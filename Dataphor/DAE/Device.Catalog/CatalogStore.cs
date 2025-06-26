@@ -142,21 +142,19 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					
 					connection.ExecuteStatement
 					(
-						String.Format
-						(
-							"insert into DAEServerInfo (Name, Version, MaxConcurrentProcesses, ProcessWaitTimeout, ProcessTerminationTimeout, PlanCacheSize) values ('{0}', '{1}', {2}, {3}, {4}, {5})",
-							server.Name.Replace("'", "''"),
-							server.Catalog.Libraries[server.SystemLibrary.Name].Version.ToString(),
-							server.MaxConcurrentProcesses,
-							(int)server.ProcessWaitTimeout.TotalMilliseconds,
-							(int)server.ProcessTerminationTimeout.TotalMilliseconds,
-							server.PlanCacheSize
-						)
+						@$"insert into DAEServerInfo (Name, Version, MaxConcurrentProcesses, ProcessWaitTimeout, ProcessTerminationTimeout, PlanCacheSize)
+							values (
+								'{server.Name.Replace("'", "''")}',
+								'{server.Catalog.Libraries[server.SystemLibrary.Name].Version}',
+								{server.MaxConcurrentProcesses},
+								{(int)server.ProcessWaitTimeout.TotalMilliseconds},
+								{(int)server.ProcessTerminationTimeout.TotalMilliseconds},
+								{server.PlanCacheSize})"						
 					);
 					
-					connection.ExecuteStatement(String.Format("insert into DAELoadedLibraries (Library_Name) values ('{0}')", Server.Engine.SystemLibraryName));
-					connection.ExecuteStatement(String.Format("insert into DAELibraryVersions (Library_Name, VersionNumber) values ('{0}', '{1}')", Server.Engine.SystemLibraryName, GetType().Assembly.GetName().Version.ToString()));
-					connection.ExecuteStatement(String.Format("insert into DAELibraryOwners (Library_Name, Owner_User_ID) values ('{0}', '{1}')", Server.Engine.SystemLibraryName, Server.Engine.SystemUserID));
+					connection.ExecuteStatement($"insert into DAELoadedLibraries (Library_Name) values ('{Server.Engine.SystemLibraryName}')");
+					connection.ExecuteStatement($"insert into DAELibraryVersions (Library_Name, VersionNumber) values ('{Server.Engine.SystemLibraryName}', '{GetType().Assembly.GetName().Version}')");
+					connection.ExecuteStatement($"insert into DAELibraryOwners (Library_Name, Owner_User_ID) values ('{Server.Engine.SystemLibraryName}', '{Server.Engine.SystemUserID}')");
 				}
 			}
 			finally

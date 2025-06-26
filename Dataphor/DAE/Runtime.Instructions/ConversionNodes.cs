@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -641,7 +641,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				short tempValue = (short)argument1;
 				if ((tempValue < Byte.MinValue) || (tempValue > Byte.MaxValue))
-					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Byte values", tempValue.ToString()));
+					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, $" The value ({tempValue}) is outside the range of System.Byte values");
 				return (byte)tempValue;
 			}			
 		}
@@ -704,7 +704,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				int tempValue = (int)argument1;
 				if ((tempValue < Byte.MinValue) || (tempValue > Byte.MaxValue))
-					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Byte values", tempValue.ToString()));
+					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, $" The value ({tempValue}) is outside the range of System.Byte values");
 				return (byte)tempValue;
 			}
 		}
@@ -767,7 +767,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				long tempValue = (long)argument1;
 				if ((tempValue < Byte.MinValue) || (tempValue > Byte.MaxValue))
-					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Byte values", tempValue.ToString()));
+					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, $" The value ({tempValue}) is outside the range of System.Byte values");
 				return (byte)tempValue;
 			}
 		}
@@ -1030,7 +1030,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				int tempValue = (int)argument1;
 				if ((tempValue < Int16.MinValue) || (tempValue > Int16.MaxValue))
-					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Short values", tempValue.ToString()));
+					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, $" The value ({tempValue}) is outside the range of System.Short values");
 				return (short)tempValue;
 			}
 		}
@@ -1093,7 +1093,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				long tempValue = (long)argument1;
 				if ((tempValue < Int16.MinValue) || (tempValue > Int16.MaxValue))
-					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Short values", tempValue.ToString()));
+					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, $" The value ({tempValue}) is outside the range of System.Short values");
 				return (short)tempValue;
 			}
 		}
@@ -1296,7 +1296,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				long tempValue = (long)argument1;
 				if ((tempValue < Int32.MinValue) || (tempValue > Int32.MaxValue))
-					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Integer values", tempValue.ToString()));
+					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, $" The value ({tempValue}) is outside the range of System.Integer values");
 				return (int)tempValue;
 			}
 		}
@@ -1523,7 +1523,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				decimal tempValue = (decimal)argument1;
 				if ((tempValue < Int32.MinValue) || (tempValue > Int32.MaxValue))
-					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Integer values", tempValue.ToString()));
+					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, $" The value ({tempValue}) is outside the range of System.Integer values");
 				return Convert.ToInt32(tempValue);
 			}
 		}
@@ -1619,7 +1619,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				decimal tempValue = (decimal)argument1;
 				if ((tempValue < Int64.MinValue) || (tempValue > Int64.MaxValue))
-					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(@" The value ({0}) is outside the range of System.Long", tempValue.ToString()));
+					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, $" The value ({tempValue}) is outside the range of System.Long");
 				return Convert.ToInt64(tempValue);
 			}
 		}

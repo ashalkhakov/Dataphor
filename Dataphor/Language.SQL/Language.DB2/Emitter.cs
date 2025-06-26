@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -39,9 +39,15 @@ namespace Alphora.Dataphor.DAE.Language.DB2
 		protected override void EmitColumnDefinition(ColumnDefinition column)
 		{
 			EmitIdentifier(column.ColumnName);
-			AppendFormat(" {0}", column.DomainName);
+			Space();
+			Append(column.DomainName);
 			if (!column.IsNullable)
-				AppendFormat(" {0} {1}", SQL.Keywords.Not, SQL.Keywords.Null);
+			{
+				Space();
+				Append(SQL.Keywords.Not);
+				Space();
+				Append(SQL.Keywords.Null);
+			}
 		}
 
 		protected override void EmitTableSpecifier(TableSpecifier tableSpecifier)
@@ -51,12 +57,17 @@ namespace Alphora.Dataphor.DAE.Language.DB2
 			else
 			{
 				if (_product == UDB)
-					AppendFormat("{0} ", SQL.Keywords.Table);
+				{
+					Append(SQL.Keywords.Table);
+					Space();
+				}
 				EmitSubQueryExpression(tableSpecifier.TableExpression);
 			}	
 			if (tableSpecifier.TableAlias != String.Empty)
 			{
-				AppendFormat(" {0} ", SQL.Keywords.As);
+				Space();
+				Append(SQL.Keywords.As);
+				Space();
 				EmitIdentifier(tableSpecifier.TableAlias);
 			}
 		}
@@ -64,18 +75,25 @@ namespace Alphora.Dataphor.DAE.Language.DB2
 		protected override void EmitCreateIndexStatement(CreateIndexStatement statement)
 		{   
 			Indent();
-			AppendFormat("{0} ", SQL.Keywords.Create);
+			Append(SQL.Keywords.Create);
+			Space();
 			if (statement.IsUnique)
-				AppendFormat("{0} ", SQL.Keywords.Unique);
-			
-			AppendFormat("{0} ", SQL.Keywords.Index);
+			{
+				Append(SQL.Keywords.Unique);
+				Space();
+			}
+
+			Append(SQL.Keywords.Index);
+			Space();
 			if (statement.IndexSchema != String.Empty)
 			{
 				EmitIdentifier(statement.IndexSchema);
 				Append(SQL.Keywords.Qualifier);
 			}
 			EmitIdentifier(statement.IndexName);
-			AppendFormat(" {0} ", SQL.Keywords.On);
+			Space();
+			Append(SQL.Keywords.On);
+			Space();
 			if (statement.TableSchema != String.Empty)
 			{
 				EmitIdentifier(statement.TableSchema);
@@ -91,7 +109,10 @@ namespace Alphora.Dataphor.DAE.Language.DB2
 			}
 			Append(SQL.Keywords.EndGroup);
 			if ((_product == UDB) && statement.IsClustered)
-					AppendFormat("{0} ", DB2.Keywords.Cluster);			
+			{
+				Append(DB2.Keywords.Cluster);
+				Space();
+			}
 		}
 		
 		protected override void EmitBinaryExpression(BinaryExpression expression)
@@ -113,10 +134,15 @@ namespace Alphora.Dataphor.DAE.Language.DB2
 			if (clause.JoinType == JoinType.Cross)
 			{
 				NewLine();
-				Indent();				
-				AppendFormat("{0} {1} ", Alphora.Dataphor.DAE.Language.SQL.Keywords.Inner, Alphora.Dataphor.DAE.Language.SQL.Keywords.Join);
+				Indent();
+				Append(Alphora.Dataphor.DAE.Language.SQL.Keywords.Inner);
+				Space();
+				Append(Alphora.Dataphor.DAE.Language.SQL.Keywords.Join);
+				Space();
 				EmitTableSpecifier(clause.FromClause.TableSpecifier);
-				AppendFormat(" {0} 1 = 1", Alphora.Dataphor.DAE.Language.SQL.Keywords.On);
+				Space();
+				Append(Alphora.Dataphor.DAE.Language.SQL.Keywords.On);
+				Append(" 1 = 1");
 			}
 			else
 			{

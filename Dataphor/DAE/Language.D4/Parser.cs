@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -1647,7 +1647,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 						int line = _lexer[0, false].Line;
 						int linePos = _lexer[0, false].LinePos;
 						if (isQualifier)
-							identifier = String.Format("{0}{1}", Keywords.Qualifier, identifier);
+							identifier = String.Concat(Keywords.Qualifier, identifier);
 							
 						switch (_lexer.PeekTokenSymbol(1))
 						{
@@ -1865,7 +1865,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				ARightIdentifier = CollapseQualifierExpressionToIdentifier((QualifierExpression)expression.RightExpression);
 			else
 				throw new ParserException(ParserException.Codes.InvalidColumnExtractorExpression);
-			return String.Format("{0}{1}{2}", ALeftIdentifier, Keywords.Qualifier, ARightIdentifier);
+			return String.Concat(ALeftIdentifier, Keywords.Qualifier, ARightIdentifier);
 		}
 		
 		protected ColumnExpression ExpressionToColumnExpression(Expression expression)
@@ -2363,7 +2363,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				_lexer.NextToken().CheckSymbol(Keywords.BeginList);
 				do
 				{
-					LExpression.Capabilities = LExpression.Capabilities | (CursorCapability)Enum.Parse(typeof(CursorCapability), _lexer.NextToken().AsSymbol, true);
+					LExpression.Capabilities = LExpression.Capabilities | Enum.Parse<CursorCapability>(_lexer.NextToken().AsSymbol, true);
 					if (_lexer.NextToken().Type == TokenType.Symbol)
 					{
 						switch (_lexer[0].AsSymbol)
@@ -2389,7 +2389,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			if (_lexer.PeekTokenSymbol(1) == Keywords.Isolation)
 			{
 				_lexer.NextToken();
-				LExpression.Isolation = (CursorIsolation)Enum.Parse(typeof(CursorIsolation), _lexer.NextToken().AsSymbol, true);
+				LExpression.Isolation = Enum.Parse<CursorIsolation>(_lexer.NextToken().AsSymbol, true);
 			}
 		}
 		
@@ -2404,7 +2404,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				_lexer.NextToken();
 				LExpression.SpecifiesType = true;
-				LExpression.CursorType = (CursorType)Enum.Parse(typeof(CursorType), _lexer.NextToken().AsSymbol, true);
+				LExpression.CursorType = Enum.Parse<CursorType>(_lexer.NextToken().AsSymbol, true);
 			}
 		}
 		
@@ -3795,7 +3795,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				case Keywords.To: isPositive = true; break;
 				case Keywords.Downto: isPositive = false; break;
-				default : throw new LexerException(LexerException.Codes.SymbolExpected, String.Format("{0} or {1}", Keywords.To, Keywords.Downto));
+				default : throw new LexerException(LexerException.Codes.SymbolExpected, $"{Keywords.To} or {Keywords.Downto}");
 			}
 			Expression finalExpression = Expression();
 			Expression stepExpression = null;
@@ -6088,7 +6088,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 							bool innerDone = false;
 							do
 							{
-								settings.ReconcileMode = settings.ReconcileMode | (ReconcileMode)Enum.Parse(typeof(ReconcileMode), _lexer.NextToken().AsSymbol, true);
+								settings.ReconcileMode = settings.ReconcileMode | Enum.Parse<ReconcileMode>(_lexer.NextToken().AsSymbol, true);
 								
 								switch (_lexer.NextToken().AsSymbol)
 								{
@@ -6101,7 +6101,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 
 						case Keywords.Master:
 							_lexer.NextToken().CheckSymbol(Keywords.Equal);
-							settings.ReconcileMaster = (ReconcileMaster)Enum.Parse(typeof(ReconcileMaster), _lexer.NextToken().AsSymbol, true);
+							settings.ReconcileMaster = Enum.Parse<ReconcileMaster>(_lexer.NextToken().AsSymbol, true);
 						break;
 					}
 					

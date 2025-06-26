@@ -19,7 +19,7 @@ namespace Alphora.Dataphor.DAE.Connection.ODBC
 		{
 			SettingsList classes = new SettingsList();
 			
-			classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, "ODBCConnection"), typeof(ODBCConnection).AssemblyQualifiedName));
+			classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", "ODBCConnection"), typeof(ODBCConnection).AssemblyQualifiedName));
 			
 			return classes;
 		}

@@ -54,7 +54,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 						return new ListType(NativeTypeNameToDataType(dataTypes, arrayTypeName));
 					}
 					else
-						throw new ArgumentException(String.Format("Invalid native data type name: \"{0}\".", nativeDataTypeName));
+						throw new ArgumentException($"Invalid native data type name: \"{nativeDataTypeName}\".");
 			}
 		}
 
@@ -126,7 +126,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 
 			ListType listType = dataType as ListType;
 			if (listType != null)
-				return String.Format("list({0})", DataTypeToDataTypeName(dataTypes, listType.ElementType));
+				return $"list({DataTypeToDataTypeName(dataTypes, listType.ElementType)})";
 
 			RowType rowType = dataType as RowType;
 			if (rowType != null)
@@ -191,7 +191,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 			if (scalarType.NativeType == NativeAccessors.AsInt64.NativeType) return "Int64";
 			if (scalarType.NativeType == NativeAccessors.AsString.NativeType) return "String";
 			if (scalarType.NativeType == NativeAccessors.AsTimeSpan.NativeType) return "TimeSpan";
-			throw new ArgumentException(String.Format("Scalar type \"{0}\" has no native type.", scalarType.Name));
+			throw new ArgumentException($"Scalar type \"{scalarType.Name}\" has no native type.");
 		}
 		
 		public static NativeColumn[] ColumnsToNativeColumns(Schema.DataTypes dataTypes, Columns columns)
@@ -316,7 +316,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 				return table;
 			}
 			
-			throw new NotSupportedException(String.Format("Unknown native value type: \"{0}\".", nativeValue.GetType().Name));
+			throw new NotSupportedException($"Unknown native value type: \"{nativeValue.GetType().Name}\".");
 		}
 
 		private static IDataType NativeValueToDataType(ServerProcess process, NativeValue nativeValue)
@@ -355,7 +355,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 				return tableType;
 			}
 
-			throw new NotSupportedException(String.Format("Values of type \"{0}\" are not supported.", nativeTable.GetType().Name));
+			throw new NotSupportedException($"Values of type \"{nativeTable.GetType().Name}\" are not supported.");
 		}
 
 		public static NativeValue DataTypeToNativeValue(IServerProcess process, IDataType dataType)
@@ -391,7 +391,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 				return nativeTable;
 			}
 				
-			throw new NotSupportedException(String.Format("Values of type \"{0}\" are not supported.", dataType.Name));
+			throw new NotSupportedException($"Values of type \"{dataType.Name}\" are not supported.");
 		}
 		
 		public static NativeValue DataValueToNativeValue(IServerProcess process, IDataValue dataValue)
@@ -487,7 +487,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 					scan.Dispose();
 			}
 
-			throw new NotSupportedException(String.Format("Values of type \"{0}\" are not supported.", dataValue.DataType.Name));
+			throw new NotSupportedException($"Values of type \"{dataValue.DataType.Name}\" are not supported.");
 		}
 		
 		public static NativeTableValue TableVarToNativeTableValue(IServerProcess process, TableVar tableVar)
@@ -616,7 +616,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 				return nativeTable;
 			}
 
-			throw new NotSupportedException(String.Format("Values of type \"{0}\" are not supported.", dataParam.DataType.Name));
+			throw new NotSupportedException($"Values of type \"{dataParam.DataType.Name}\" are not supported.");
 		}
 		
 		public static DataParams NativeParamsToDataParams(ServerProcess process, NativeParam[] nativeParams)

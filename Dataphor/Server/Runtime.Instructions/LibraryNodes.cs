@@ -484,7 +484,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 					
 				if (library.Files[file.FileName].Environments.Count > 0)
-					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, String.Format("File '{0}' in library '{1}' cannot be removed because it has environments defined.", file.FileName, libraryName));
+					throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, $"File '{file.FileName}' in library '{libraryName}' cannot be removed because it has environments defined.");
 					
 				FileReference removedFile = library.Files.RemoveAt(library.Files.IndexOf(file.FileName));
 				try
@@ -1194,13 +1194,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public static string GetFileNameFromVersion(VersionNumber version)
 		{
 			CheckValidVersionNumber(version);
-			return String.Format("{0}.{1}.d4", UpgradeFileName, version.ToString().Replace(".*", ""));
+			return $"{UpgradeFileName}.{version.ToString().Replace(".*", "")}.d4";
 		}
 		
 		public static string GetRequisitesFileNameFromVersion(VersionNumber version)
 		{
 			CheckValidVersionNumber(version);
-			return String.Format("{0}.{1}.d4r", UpgradeFileName, version.ToString().Replace(".*", ""));
+			return $"{UpgradeFileName}.{version.ToString().Replace(".*", "")}.d4r";
 		}
 
 		public static string GetUpgradeDirectory(Program program, string libraryName, string libraryDirectory)
@@ -1262,7 +1262,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			string upgradeDirectory = UpgradeUtility.GetUpgradeDirectory(program, library.Name, library.Directory);
 			if (Directory.Exists(upgradeDirectory))
 			{
-				string[] fileNames = Directory.GetFiles(upgradeDirectory, String.Format("{0}*.d4", UpgradeUtility.UpgradeFileName));
+				string[] fileNames = Directory.GetFiles(upgradeDirectory, $"{UpgradeUtility.UpgradeFileName}*.d4");
 				for (int index = 0; index < fileNames.Length; index++)
 					PopulateUpgradeVersion(program, table, row, UpgradeUtility.GetVersionFromFileName(Path.GetFileName(fileNames[index])));
 			}

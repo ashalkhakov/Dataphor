@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Alphora Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -412,7 +412,7 @@ namespace Alphora.Dataphor.DAE.Device.Memory
 		protected NativeTable EnsureNativeTable(Schema.TableVar tableVar)
 		{
 			if (!tableVar.IsSessionObject && !tableVar.IsATObject)
-				tableVar.Scope = (Schema.TableVarScope)Enum.Parse(typeof(Schema.TableVarScope), MetaData.GetTag(tableVar.MetaData, "Storage.Scope", "Database"), false);
+				tableVar.Scope = Enum.Parse<Schema.TableVarScope>(MetaData.GetTag(tableVar.MetaData, "Storage.Scope", "Database"), false);
 
 			NativeTables tables = GetTables(tableVar.Scope);
 			lock (tables)

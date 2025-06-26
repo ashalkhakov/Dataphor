@@ -38,7 +38,7 @@ namespace Alphora.Dataphor.DAE.Debug
 
 		public override string ToString()
 		{
-			return String.Format("{0}:{1}", _index, _description);
+			return $"{_index}:{_description}";
 		}
 	}
 	

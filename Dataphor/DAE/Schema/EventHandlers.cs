@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -61,7 +61,7 @@ namespace Alphora.Dataphor.DAE.Schema
 					case EventType.AfterInsert :
 					case EventType.AfterUpdate :
 					case EventType.AfterDelete :
-						return Boolean.Parse(MetaData.GetTag(MetaData, "DAE.IsDeferred", (!IsRemotable).ToString()));
+						return MetaData.GetBooleanTag(MetaData, "DAE.IsDeferred", (!IsRemotable));
 				} 
 				return false;
 			}
@@ -97,9 +97,9 @@ namespace Alphora.Dataphor.DAE.Schema
 					case EventType.AfterInsert :
 					case EventType.AfterUpdate :
 					case EventType.AfterDelete :
-						return Boolean.Parse(MetaData.GetTag(MetaData, "DAE.ShouldTranslate", "false")); 
+						return MetaData.GetBooleanTag(MetaData, "DAE.ShouldTranslate", false); 
 				}
-				return Boolean.Parse(MetaData.GetTag(MetaData, "DAE.ShouldTranslate", "true")); 
+				return MetaData.GetBooleanTag(MetaData, "DAE.ShouldTranslate", true); 
 			}
 			set 
 			{ 

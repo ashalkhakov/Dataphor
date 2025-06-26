@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -87,7 +87,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			switch (FModifier)
 			{
-				case Modifier.Var: return String.Format("{0} {1}", Keywords.Var, FDataType.Name); 
+				case Modifier.Var: return String.Concat(Keywords.Var, " ", FDataType.Name); 
 				//case Modifier.Const: return String.Format("{0} {1}", Keywords.Const, FDataType.Name); 
 				default: return FDataType.Name; 
 			}

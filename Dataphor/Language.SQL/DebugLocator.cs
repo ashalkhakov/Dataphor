@@ -69,7 +69,7 @@ namespace Alphora.Dataphor.DAE.Debug
 		/// </summary>
 		public override string ToString()
 		{
-			return String.Format("{0}@{1}:{2}", _locator, _line, _linePos);
+			return $"{_locator}@{_line}:{_linePos}";
 		}
 		
 		/// <summary>
@@ -105,7 +105,7 @@ namespace Alphora.Dataphor.DAE.Debug
 		
 		public static string ProgramLocator(Guid planID)
 		{
-			return String.Format("{0}:{1}", ProgramLocatorPrefix, planID.ToString());
+			return $"{ProgramLocatorPrefix}:{planID}";
 		}
 		
 		/// <summary>
@@ -129,9 +129,9 @@ namespace Alphora.Dataphor.DAE.Debug
 		/// </summary>
 		public static string OperatorLocator(string operatorSpecifier)
 		{
-			return String.Format("{0}:{1}", OperatorLocatorPrefix, operatorSpecifier);
+			return $"{OperatorLocatorPrefix}:{operatorSpecifier}";
 		}
-		
+
 		/// <summary>
 		/// Returns true if the locator is an operator locator
 		/// </summary>

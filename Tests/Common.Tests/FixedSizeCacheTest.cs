@@ -37,18 +37,18 @@ namespace Alphora.Dataphor.Common.Tests
 			for (int i = 1; i <= FTestCache.Size; i++)
 			{
 				FTestCache.Add(GetKey(i), GetValue(i));
-				Assert.AreEqual(i, FTestCache.Count);
-				Assert.AreEqual(FTestCache[GetKey(i)], GetValue(i));
-				Assert.True(FTestCache.ContainsKey(GetKey(i)));
+				Assert.That(i == FTestCache.Count);
+				Assert.That(FTestCache[GetKey(i)] == GetValue(i));
+				Assert.That(FTestCache.ContainsKey(GetKey(i)));
 
-				Assert.True(ValidateCutoff());
+				Assert.That(ValidateCutoff());
 			}
-			Assert.AreEqual(5, FTestCache.Count);
+			Assert.That(5 == FTestCache.Count);
 
 			FTestCache.Add(GetKey(FTestCache.Size + 1), GetValue(FTestCache.Size + 1));
-			Assert.AreEqual(LCacheSize, FTestCache.Count);
-			Assert.True(ValidateCutoff());
-			Assert.True(ValidateList());
+			Assert.That(LCacheSize == FTestCache.Count);
+			Assert.That(ValidateCutoff());
+			Assert.That(ValidateList());
 		}
 
 		[Test]
@@ -59,13 +59,13 @@ namespace Alphora.Dataphor.Common.Tests
 			for (int i = 1; i <= FTestCache.Size; i++)
 			{
 				FTestCache.Add(GetKey(i), GetValue(i));
-				Assert.AreEqual(i, FTestCache.Count);
+				Assert.That(i == FTestCache.Count);
 			}
-			Assert.AreEqual(LCacheSize, FTestCache.Count);
+			Assert.That(LCacheSize == FTestCache.Count);
 
 			FTestCache.Clear();
-			Assert.AreEqual(0, FTestCache.Count);
-			Assert.True(ValidateList());
+			Assert.That(0 == FTestCache.Count);
+			Assert.That(ValidateList());
 		}
 
 		[Test]
@@ -75,16 +75,16 @@ namespace Alphora.Dataphor.Common.Tests
 			int LTestCacheItem = 3;
 			FTestCache = new FixedSizeCache<string, string>(LCacheSize);
 
-			Assert.False(FTestCache.ContainsKey(GetKey(LTestCacheItem)));
+			Assert.That(!FTestCache.ContainsKey(GetKey(LTestCacheItem)));
 
 			for (int i = 1; i <= FTestCache.Size; i++)
 				FTestCache.Add(GetKey(i), GetValue(i));
 
-			Assert.True(FTestCache.ContainsKey(GetKey(LTestCacheItem)));
+			Assert.That(FTestCache.ContainsKey(GetKey(LTestCacheItem)));
 
 			FTestCache.Clear();
-			Assert.False(FTestCache.ContainsKey(GetKey(LTestCacheItem)));
-			Assert.True(ValidateList());
+			Assert.That(!FTestCache.ContainsKey(GetKey(LTestCacheItem)));
+			Assert.That(ValidateList());
 		}
 
 		[Test]
@@ -96,16 +96,16 @@ namespace Alphora.Dataphor.Common.Tests
 			for (int i = 1; i <= FTestCache.Size; i++)
 			{
 				LReference = FTestCache.Reference(GetKey(i), GetValue(i));
-				Assert.AreEqual(i, FTestCache.Count);
-				Assert.True(FTestCache.ContainsKey(GetKey(i)));
-				Assert.AreEqual(FTestCache[GetKey(i)], GetValue(i));
-				Assert.IsNull(LReference);
+				Assert.That(i == FTestCache.Count);
+				Assert.That(FTestCache.ContainsKey(GetKey(i)));
+				Assert.That(FTestCache[GetKey(i)] == GetValue(i));
+				Assert.That(LReference == null);
 			}
-			Assert.AreEqual(LCacheSize, FTestCache.Count);
+			Assert.That(LCacheSize == FTestCache.Count);
 
 			LReference = FTestCache.Reference(GetKey(1), GetValue(1));
 
-			Assert.IsNull(LReference);
+			Assert.That(LReference == null);
 
 			LReference = null;
 			LCacheSize = 5;
@@ -113,17 +113,17 @@ namespace Alphora.Dataphor.Common.Tests
 			for (int i = 1; i <= FTestCache.Size; i++)
 			{
 				LReference = FTestCache.Reference(GetKey(i), GetValue(i));
-				Assert.AreEqual(i, FTestCache.Count);
-				Assert.True(FTestCache.ContainsKey(GetKey(i)));
-				Assert.AreEqual(FTestCache[GetKey(i)], GetValue(i));
-				Assert.IsNull(LReference);
+				Assert.That(i == FTestCache.Count);
+				Assert.That(FTestCache.ContainsKey(GetKey(i)));
+				Assert.That(FTestCache[GetKey(i)] == GetValue(i));
+				Assert.That(LReference == null);
 			}
-			Assert.AreEqual(LCacheSize, FTestCache.Count);
+			Assert.That(LCacheSize == FTestCache.Count);
 
 			LReference = FTestCache.Reference(GetKey(FTestCache.Size + 1), GetValue(FTestCache.Size + 1));
-			Assert.AreEqual(LCacheSize, FTestCache.Count);
-			Assert.IsNotNull(LReference);
-			Assert.True(ValidateList());
+			Assert.That(LCacheSize == FTestCache.Count);
+			Assert.That(LReference != null);
+			Assert.That(ValidateList());
 		}
 
 		[Test]
@@ -136,27 +136,27 @@ namespace Alphora.Dataphor.Common.Tests
 
 			int LTestKey = 3;
 			FTestCache.Remove(GetKey(LTestKey));
-			Assert.False(FTestCache.ContainsKey(GetValue(LTestKey)));
-			Assert.AreEqual(LCacheSize - 1, FTestCache.Count);
+			Assert.That(!FTestCache.ContainsKey(GetValue(LTestKey)));
+			Assert.That(LCacheSize - 1 == FTestCache.Count);
 
 			LTestKey = 1;
 			FTestCache.Remove(GetKey(LTestKey));
-			Assert.False(FTestCache.ContainsKey(GetValue(LTestKey)));
-			Assert.AreEqual(LCacheSize - 2, FTestCache.Count);
+			Assert.That(!FTestCache.ContainsKey(GetValue(LTestKey)));
+			Assert.That(LCacheSize - 2 == FTestCache.Count);
 
 			LTestKey = 5;
 			FTestCache.Remove(GetKey(LTestKey));
-			Assert.False(FTestCache.ContainsKey(GetValue(LTestKey)));
-			Assert.AreEqual(LCacheSize - 3, FTestCache.Count);
-			Assert.True(ValidateList());
+			Assert.That(!FTestCache.ContainsKey(GetValue(LTestKey)));
+			Assert.That(LCacheSize - 3 == FTestCache.Count);
+			Assert.That(ValidateList());
 		}
 
 		[Test]
 		public void Size()
 		{
 			FTestCache = new FixedSizeCache<string, string>(5);
-			Assert.AreEqual(5, FTestCache.Size);
-			Assert.True(ValidateList());
+			Assert.That(5 == FTestCache.Size);
+			Assert.That(ValidateList());
 		}
 
 		[Test]
@@ -171,19 +171,19 @@ namespace Alphora.Dataphor.Common.Tests
 			foreach (string LValue in (IEnumerable<string>)FTestCache)
 			{
 				LValueIndex++;
-				Assert.AreEqual(GetValue(LValueIndex), LValue);
+				Assert.That(GetValue(LValueIndex) == LValue);
 			}
 
-			Assert.AreEqual(FTestCache.Size, LValueIndex);
+			Assert.That(FTestCache.Size == LValueIndex);
 
 			LValueIndex = 0;
 			foreach (FixedSizeCache<string, string>.Entry LEntry in (IEnumerable)FTestCache)
 			{
 				LValueIndex++;
-				Assert.AreEqual(GetValue(LValueIndex), LEntry.Value);
+				Assert.That(GetValue(LValueIndex) == LEntry.Value);
 			}
 
-			Assert.AreEqual(FTestCache.Size, LValueIndex);
+			Assert.That(FTestCache.Size == LValueIndex);
 		}
 
 		[Test]
@@ -192,15 +192,15 @@ namespace Alphora.Dataphor.Common.Tests
 			int LCacheSize = 5;
 			FTestCache = new FixedSizeCache<string, string>(LCacheSize);
 
-			Assert.IsNull(FTestCache[GetKey(0)]);
+			Assert.That(FTestCache[GetKey(0)] == null);
 
 			for (int i = 1; i <= FTestCache.Size; i++)
 				FTestCache.Add(GetKey(i), GetValue(i));
 
 			for (int j = 1; j <= FTestCache.Size; j++)
-				Assert.AreEqual(GetValue(j), FTestCache[GetKey(j)]);
+				Assert.That(GetValue(j) == FTestCache[GetKey(j)]);
 
-			Assert.IsNull(FTestCache[GetKey(FTestCache.Size + 1)]);
+			Assert.That(FTestCache[GetKey(FTestCache.Size + 1)] == null);
 		}
 
 		[Test]
@@ -221,11 +221,11 @@ namespace Alphora.Dataphor.Common.Tests
 				LHead = GetHead();
 				LCutoff = GetCutoff();
 				LTail = GetTail();
-				Assert.AreEqual(0, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
-				Assert.IsNull(LHead);
-				Assert.IsNull(LCutoff);
-				Assert.IsNull(LTail);
+				Assert.That(0 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
+				Assert.That(LHead == null);
+				Assert.That(LCutoff == null);
+				Assert.That(LTail == null);
 
 				IncrementTestEntry();
 
@@ -235,17 +235,17 @@ namespace Alphora.Dataphor.Common.Tests
 				LTail = GetTail();
 				FixedSizeCache<string, string>.Entry LEntry1 = LHead;
 
-				Assert.AreEqual(1, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(1 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LKey, LHead.Key);
-				Assert.AreEqual(LKey, LCutoff.Key);
-				Assert.AreEqual(LKey, LTail.Key);
+				Assert.That(LKey == LHead.Key);
+				Assert.That(LKey == LCutoff.Key);
+				Assert.That(LKey == LTail.Key);
 
-				Assert.IsNull(GetPrior(LHead));
-				Assert.IsNull(GetNext(LHead));
+				Assert.That(GetPrior(LHead) == null);
+				Assert.That(GetNext(LHead) == null);
 
-				Assert.False(GetPreCutoff(LHead));
+				Assert.That(!GetPreCutoff(LHead));
 
 				IncrementTestEntry();
 
@@ -255,19 +255,19 @@ namespace Alphora.Dataphor.Common.Tests
 				LTail = GetTail();
 				FixedSizeCache<string, string>.Entry LEntry2 = GetEntry(2);
 
-				Assert.AreEqual(2, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(2 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead, LEntry2);
-				Assert.AreEqual(LCutoff, LEntry2);
-				Assert.IsNull(GetNext(LEntry2));
-				Assert.AreEqual(LEntry1, GetPrior(LEntry2));
-				Assert.False(GetPreCutoff(LEntry2));
+				Assert.That(LHead == LEntry2);
+				Assert.That(LCutoff == LEntry2);
+				Assert.That(GetNext(LEntry2) == null);
+				Assert.That(LEntry1 == GetPrior(LEntry2));
+				Assert.That(!GetPreCutoff(LEntry2));
 
-				Assert.AreEqual(LTail, LEntry1);
-				Assert.AreEqual(LEntry2, GetNext(LEntry1));
-				Assert.IsNull(GetPrior(LEntry1));
-				Assert.False(GetPreCutoff(LEntry1));
+				Assert.That(LTail == LEntry1);
+				Assert.That(LEntry2 == GetNext(LEntry1));
+				Assert.That(GetPrior(LEntry1) == null);
+				Assert.That(!GetPreCutoff(LEntry1));
 
 				IncrementTestEntry();
 
@@ -277,23 +277,23 @@ namespace Alphora.Dataphor.Common.Tests
 				LTail = GetTail();
 				FixedSizeCache<string, string>.Entry LEntry3 = GetEntry(3);
 
-				Assert.AreEqual(3, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(3 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead, LEntry3);
-				Assert.AreEqual(LCutoff, LEntry3);
-				Assert.IsNull(GetNext(LEntry3));
-				Assert.AreEqual(LEntry2, GetPrior(LEntry3));
-				Assert.False(GetPreCutoff(LEntry3));
+				Assert.That(LHead == LEntry3);
+				Assert.That(LCutoff == LEntry3);
+				Assert.That(GetNext(LEntry3) == null);
+				Assert.That(LEntry2 == GetPrior(LEntry3));
+				Assert.That(!GetPreCutoff(LEntry3));
 
-				Assert.AreEqual(LEntry3, GetNext(LEntry2));
-				Assert.AreEqual(LEntry1, GetPrior(LEntry2));
-				Assert.False(GetPreCutoff(LEntry2));
+				Assert.That(LEntry3 == GetNext(LEntry2));
+				Assert.That(LEntry1 == GetPrior(LEntry2));
+				Assert.That(!GetPreCutoff(LEntry2));
 
-				Assert.AreEqual(LTail, LEntry1);
-				Assert.AreEqual(LEntry2, GetNext(LEntry1));
-				Assert.IsNull(GetPrior(LEntry1));
-				Assert.False(GetPreCutoff(LEntry1));
+				Assert.That(LTail == LEntry1);
+				Assert.That(LEntry2 == GetNext(LEntry1));
+				Assert.That(GetPrior(LEntry1) == null);
+				Assert.That(!GetPreCutoff(LEntry1));
 
 				IncrementTestEntry();
 
@@ -303,27 +303,27 @@ namespace Alphora.Dataphor.Common.Tests
 				LTail = GetTail();
 				FixedSizeCache<string, string>.Entry LEntry4 = GetEntry(4);
 
-				Assert.AreEqual(4, FTestCache.Count);
-				Assert.AreEqual(1, PreCutoffCount());
+				Assert.That(4 == FTestCache.Count);
+				Assert.That(1 == PreCutoffCount());
 
-				Assert.AreEqual(LHead, LEntry4);
-				Assert.IsNull(GetNext(LEntry4));
-				Assert.AreEqual(LEntry3, GetPrior(LEntry4));
-				Assert.True(GetPreCutoff(LEntry4));
+				Assert.That(LHead == LEntry4);
+				Assert.That(GetNext(LEntry4) == null);
+				Assert.That(LEntry3 == GetPrior(LEntry4));
+				Assert.That(GetPreCutoff(LEntry4));
 
-				Assert.AreEqual(LCutoff, LEntry3);
-				Assert.AreEqual(LEntry4, GetNext(LEntry3));
-				Assert.AreEqual(LEntry2, GetPrior(LEntry3));
-				Assert.False(GetPreCutoff(LEntry3));
+				Assert.That(LCutoff == LEntry3);
+				Assert.That(LEntry4 == GetNext(LEntry3));
+				Assert.That(LEntry2 == GetPrior(LEntry3));
+				Assert.That(!GetPreCutoff(LEntry3));
 
-				Assert.AreEqual(LEntry3, GetNext(LEntry2));
-				Assert.AreEqual(LEntry1, GetPrior(LEntry2));
-				Assert.False(GetPreCutoff(LEntry2));
+				Assert.That(LEntry3 == GetNext(LEntry2));
+				Assert.That(LEntry1 == GetPrior(LEntry2));
+				Assert.That(!GetPreCutoff(LEntry2));
 
-				Assert.AreEqual(LTail, LEntry1);
-				Assert.AreEqual(LEntry2, GetNext(LEntry1));
-				Assert.IsNull(GetPrior(LEntry1));
-				Assert.False(GetPreCutoff(LEntry1));
+				Assert.That(LTail == LEntry1);
+				Assert.That(LEntry2 == GetNext(LEntry1));
+				Assert.That(GetPrior(LEntry1) == null);
+				Assert.That(!GetPreCutoff(LEntry1));
 
 				IncrementTestEntry();
 
@@ -333,31 +333,31 @@ namespace Alphora.Dataphor.Common.Tests
 				LTail = GetTail();
 				FixedSizeCache<string, string>.Entry LEntry5 = GetEntry(5);
 
-				Assert.AreEqual(5, FTestCache.Count);
-				Assert.AreEqual(1, PreCutoffCount());
+				Assert.That(5 == FTestCache.Count);
+				Assert.That(1 == PreCutoffCount());
 
-				Assert.AreEqual(LHead, LEntry4);
-				Assert.IsNull(GetNext(LEntry4));
-				Assert.AreEqual(LEntry5, GetPrior(LEntry4));
-				Assert.True(GetPreCutoff(LEntry4));
+				Assert.That(LHead == LEntry4);
+				Assert.That(GetNext(LEntry4) == null);
+				Assert.That(LEntry5 == GetPrior(LEntry4));
+				Assert.That(GetPreCutoff(LEntry4));
 
-				Assert.AreEqual(LCutoff, LEntry5);
-				Assert.AreEqual(LEntry4, GetNext(LEntry5));
-				Assert.AreEqual(LEntry3, GetPrior(LEntry5));
-				Assert.False(GetPreCutoff(LEntry5));
+				Assert.That(LCutoff == LEntry5);
+				Assert.That(LEntry4 == GetNext(LEntry5));
+				Assert.That(LEntry3 == GetPrior(LEntry5));
+				Assert.That(!GetPreCutoff(LEntry5));
 
-				Assert.AreEqual(LEntry5, GetNext(LEntry3));
-				Assert.AreEqual(LEntry2, GetPrior(LEntry3));
-				Assert.False(GetPreCutoff(LEntry3));
+				Assert.That(LEntry5 == GetNext(LEntry3));
+				Assert.That(LEntry2 == GetPrior(LEntry3));
+				Assert.That(!GetPreCutoff(LEntry3));
 
-				Assert.AreEqual(LEntry3, GetNext(LEntry2));
-				Assert.AreEqual(LEntry1, GetPrior(LEntry2));
-				Assert.False(GetPreCutoff(LEntry2));
+				Assert.That(LEntry3 == GetNext(LEntry2));
+				Assert.That(LEntry1 == GetPrior(LEntry2));
+				Assert.That(!GetPreCutoff(LEntry2));
 
-				Assert.AreEqual(LTail, LEntry1);
-				Assert.AreEqual(LEntry2, GetNext(LEntry1));
-				Assert.IsNull(GetPrior(LEntry1));
-				Assert.False(GetPreCutoff(LEntry1));
+				Assert.That(LTail == LEntry1);
+				Assert.That(LEntry2 == GetNext(LEntry1));
+				Assert.That(GetPrior(LEntry1) == null);
+				Assert.That(!GetPreCutoff(LEntry1));
 
 				IncrementTestEntry();
 
@@ -367,30 +367,30 @@ namespace Alphora.Dataphor.Common.Tests
 				LTail = GetTail();
 				FixedSizeCache<string, string>.Entry LEntry6 = GetEntry(6);
 
-				Assert.AreEqual(6, FTestCache.Count);
-				Assert.AreEqual(1, PreCutoffCount());
+				Assert.That(6 == FTestCache.Count);
+				Assert.That(1 == PreCutoffCount());
 
-				Assert.AreEqual(LHead, LEntry4);
-				Assert.IsNull(GetNext(LEntry4));
-				Assert.AreEqual(LEntry6, GetPrior(LEntry4));
-				Assert.True(GetPreCutoff(LEntry4));
+				Assert.That(LHead == LEntry4);
+				Assert.That(GetNext(LEntry4) == null);
+				Assert.That(LEntry6 == GetPrior(LEntry4));
+				Assert.That(GetPreCutoff(LEntry4));
 
-				Assert.AreEqual(LCutoff, LEntry6);
-				Assert.AreEqual(LEntry4, GetNext(LEntry6));
-				Assert.AreEqual(LEntry5, GetPrior(LEntry6));
-				Assert.False(GetPreCutoff(LEntry6));
+				Assert.That(LCutoff == LEntry6);
+				Assert.That(LEntry4 == GetNext(LEntry6));
+				Assert.That(LEntry5 == GetPrior(LEntry6));
+				Assert.That(!GetPreCutoff(LEntry6));
 
-				Assert.AreEqual(LEntry6, GetNext(LEntry5));
-				Assert.AreEqual(LEntry3, GetPrior(LEntry5));
-				Assert.False(GetPreCutoff(LEntry5));
+				Assert.That(LEntry6 == GetNext(LEntry5));
+				Assert.That(LEntry3 == GetPrior(LEntry5));
+				Assert.That(!GetPreCutoff(LEntry5));
 
-				Assert.AreEqual(LEntry5, GetNext(LEntry3));
-				Assert.AreEqual(LEntry2, GetPrior(LEntry3));
-				Assert.False(GetPreCutoff(LEntry3));
+				Assert.That(LEntry5 == GetNext(LEntry3));
+				Assert.That(LEntry2 == GetPrior(LEntry3));
+				Assert.That(!GetPreCutoff(LEntry3));
 
-				Assert.AreEqual(LEntry3, GetNext(LEntry2));
-				Assert.AreEqual(LEntry1, GetPrior(LEntry2));
-				Assert.False(GetPreCutoff(LEntry2));
+				Assert.That(LEntry3 == GetNext(LEntry2));
+				Assert.That(LEntry1 == GetPrior(LEntry2));
+				Assert.That(!GetPreCutoff(LEntry2));
 
 				IncrementTestEntry();
 
@@ -400,38 +400,38 @@ namespace Alphora.Dataphor.Common.Tests
 				LTail = GetTail();
 				FixedSizeCache<string, string>.Entry LEntry7 = GetEntry(7);
 
-				Assert.AreEqual(7, FTestCache.Count);
-				Assert.AreEqual(2, PreCutoffCount());
+				Assert.That(7 == FTestCache.Count);
+				Assert.That(2 == PreCutoffCount());
 
-				Assert.AreEqual(LHead, LEntry4);
-				Assert.IsNull(GetNext(LEntry4));
-				Assert.AreEqual(LEntry7, GetPrior(LEntry4));
-				Assert.True(GetPreCutoff(LEntry4));
+				Assert.That(LHead == LEntry4);
+				Assert.That(GetNext(LEntry4) == null);
+				Assert.That(LEntry7 == GetPrior(LEntry4));
+				Assert.That(GetPreCutoff(LEntry4));
 
-				Assert.AreEqual(LEntry4, GetNext(LEntry7));
-				Assert.AreEqual(LEntry6, GetPrior(LEntry7));
-				Assert.True(GetPreCutoff(LEntry7));
+				Assert.That(LEntry4 == GetNext(LEntry7));
+				Assert.That(LEntry6 == GetPrior(LEntry7));
+				Assert.That(GetPreCutoff(LEntry7));
 
-				Assert.AreEqual(LCutoff, LEntry6);
-				Assert.AreEqual(LEntry7, GetNext(LEntry6));
-				Assert.AreEqual(LEntry5, GetPrior(LEntry6));
-				Assert.False(GetPreCutoff(LEntry6));
+				Assert.That(LCutoff == LEntry6);
+				Assert.That(LEntry7 == GetNext(LEntry6));
+				Assert.That(LEntry5 == GetPrior(LEntry6));
+				Assert.That(!GetPreCutoff(LEntry6));
 
-				Assert.AreEqual(LEntry6, GetNext(LEntry5));
-				Assert.AreEqual(LEntry3, GetPrior(LEntry5));
-				Assert.False(GetPreCutoff(LEntry5));
+				Assert.That(LEntry6 == GetNext(LEntry5));
+				Assert.That(LEntry3 == GetPrior(LEntry5));
+				Assert.That(!GetPreCutoff(LEntry5));
 
-				Assert.AreEqual(LEntry5, GetNext(LEntry3));
-				Assert.AreEqual(LEntry2, GetPrior(LEntry3));
-				Assert.False(GetPreCutoff(LEntry3));
+				Assert.That(LEntry5 == GetNext(LEntry3));
+				Assert.That(LEntry2 == GetPrior(LEntry3));
+				Assert.That(!GetPreCutoff(LEntry3));
 
-				Assert.AreEqual(LEntry3, GetNext(LEntry2));
-				Assert.AreEqual(LEntry1, GetPrior(LEntry2));
-				Assert.False(GetPreCutoff(LEntry2));
-				Assert.AreEqual(LTail, LEntry1);
-				Assert.AreEqual(LEntry2, GetNext(LEntry1));
-				Assert.IsNull(GetPrior(LEntry1));
-				Assert.False(GetPreCutoff(LEntry1));
+				Assert.That(LEntry3 == GetNext(LEntry2));
+				Assert.That(LEntry1 == GetPrior(LEntry2));
+				Assert.That(!GetPreCutoff(LEntry2));
+				Assert.That(LTail == LEntry1);
+				Assert.That(LEntry2 == GetNext(LEntry1));
+				Assert.That(GetPrior(LEntry1) == null);
+				Assert.That(!GetPreCutoff(LEntry1));
 
 				TestSetUp();
 				FTestCache = new FixedSizeCache<string, string>(25);
@@ -441,7 +441,7 @@ namespace Alphora.Dataphor.Common.Tests
 				{
 					IncrementTestEntry();
 					LPreCutoffCount = (int)(TestEntry * FixedSizeCache<string, string>.DefaultCutoff);
-					Assert.AreEqual(LPreCutoffCount, PreCutoffCount());
+					Assert.That(LPreCutoffCount == PreCutoffCount());
 
 					LHead = GetHead();
 					LCutoff = GetCutoff();
@@ -451,39 +451,39 @@ namespace Alphora.Dataphor.Common.Tests
 					{
 						if (TestEntry == 1)
 						{
-							Assert.True(CompareEntry(TestEntry, LHead));
-							Assert.True(CompareEntry(TestEntry, LCutoff));
-							Assert.True(CompareEntry(TestEntry, LTail));
-							Assert.False(GetPreCutoff(TestEntry));
+							Assert.That(CompareEntry(TestEntry, LHead));
+							Assert.That(CompareEntry(TestEntry, LCutoff));
+							Assert.That(CompareEntry(TestEntry, LTail));
+							Assert.That(!GetPreCutoff(TestEntry));
 						}
 						else
 						{
-							Assert.True(CompareEntry(TestEntry, LHead));
-							Assert.True(CompareEntry(TestEntry, LCutoff));
-							Assert.False(CompareEntry(TestEntry, LTail));
-							Assert.False(GetPreCutoff(TestEntry));
+							Assert.That(CompareEntry(TestEntry, LHead));
+							Assert.That(CompareEntry(TestEntry, LCutoff));
+							Assert.That(!CompareEntry(TestEntry, LTail));
+							Assert.That(!GetPreCutoff(TestEntry));
 						}
 					}
 					else if (((TestEntry - 1) % 3) == 0)
 					{
 						if (LPreCutoffCount == 1)
-							Assert.True(CompareEntry(TestEntry, LHead));
+							Assert.That(CompareEntry(TestEntry, LHead));
 						else
-							Assert.False(CompareEntry(TestEntry, LHead));
-						Assert.False(CompareEntry(TestEntry, LCutoff));
-						Assert.False(CompareEntry(TestEntry, LTail));
-						Assert.True(GetPreCutoff(TestEntry));
+							Assert.That(!CompareEntry(TestEntry, LHead));
+						Assert.That(!CompareEntry(TestEntry, LCutoff));
+						Assert.That(!CompareEntry(TestEntry, LTail));
+						Assert.That(GetPreCutoff(TestEntry));
 					}
 					else
 					{
-						Assert.False(CompareEntry(TestEntry, LHead));
-						Assert.True(CompareEntry(TestEntry, LCutoff));
-						Assert.False(CompareEntry(TestEntry, LTail));
-						Assert.False(GetPreCutoff(TestEntry));
+						Assert.That(!CompareEntry(TestEntry, LHead));
+						Assert.That(CompareEntry(TestEntry, LCutoff));
+						Assert.That(!CompareEntry(TestEntry, LTail));
+						Assert.That(!GetPreCutoff(TestEntry));
 					}
 				}
 
-				Assert.True(ValidateList());
+				Assert.That(ValidateList());
 			}
 			finally
 			{
@@ -504,18 +504,18 @@ namespace Alphora.Dataphor.Common.Tests
 				while (TestEntry < FTestCache.Size)
 					IncrementTestEntry();
 				FixedSizeCache<string, string>.Entry LEntry = GetPrior(GetHead());
-				Assert.AreNotEqual(GetHead(), LEntry);
+				Assert.That(GetHead() != LEntry);
 				int LLocation = GetLocation(LEntry);
 				for (int i = (FTestCache.Size - GetLastAccess(LEntry)); i < FixedSizeCache<string, string>.DefaultCorrelatedReferencePeriod; i++)
 				{
 					FTestCache.Reference(LEntry.Key, LEntry.Value);
-					Assert.AreEqual(LLocation, GetLocation(LEntry));
+					Assert.That(LLocation == GetLocation(LEntry));
 				}
 
 				FTestCache.Reference(LEntry.Key, LEntry.Value);
-				Assert.AreNotEqual(LLocation, GetLocation(LEntry));
-				Assert.AreEqual(GetHead(), LEntry);
-				Assert.True(ValidateList());
+				Assert.That(LLocation != GetLocation(LEntry));
+				Assert.That(GetHead() == LEntry);
+				Assert.That(ValidateList());
 
 				// Entries PreCutoff get demoted to not PreCutoff 
 				TestSetUp();
@@ -523,14 +523,14 @@ namespace Alphora.Dataphor.Common.Tests
 				while (TestEntry < FTestCache.Size)
 				{
 					IncrementTestEntry();
-					Assert.True(ValidateCutoff());
+					Assert.That(ValidateCutoff());
 				}
 
 				LEntry = GetHead();
 				FixedSizeCache<string, string>.Entry LReferenced;
 				FixedSizeCache<string, string>.Entry LTail;
 
-				Assert.True(GetPreCutoff(LEntry));
+				Assert.That(GetPreCutoff(LEntry));
 				int LPreCutoffCount = PreCutoffCount();
 				int LMoveCount = 0;
 				while (LMoveCount < LPreCutoffCount)
@@ -540,14 +540,14 @@ namespace Alphora.Dataphor.Common.Tests
 						LReferenced = LTail.GetType().GetField(CNextName, CFieldFlags).GetValue(LTail) as FixedSizeCache<string, string>.Entry;
 					else
 						LReferenced = LTail;
-					Assert.True(ValidateCutoff());
-					Assert.False(GetPreCutoff(LReferenced));
+					Assert.That(ValidateCutoff());
+					Assert.That(!GetPreCutoff(LReferenced));
 					FTestCache.Reference(LReferenced.Key, LReferenced.Value);
 					if (GetPreCutoff(LReferenced))
 						LMoveCount++;
 				}
-				Assert.False(GetPreCutoff(LEntry));
-				Assert.True(ValidateList());
+				Assert.That(!GetPreCutoff(LEntry));
+				Assert.That(ValidateList());
 			}
 			finally
 			{
@@ -581,12 +581,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(0, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(0 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.IsNull(LHead);
-				Assert.IsNull(LCutoff);
-				Assert.IsNull(LTail);
+				Assert.That(LHead == null);
+				Assert.That(LCutoff == null);
+				Assert.That(LTail == null);
 
 				//add two remove head								   
 				TestSetUp();
@@ -602,16 +602,16 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(1, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(1 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(1));
-				Assert.AreEqual(LCutoff.Key, GetKey(1));
-				Assert.AreEqual(LTail.Key, GetKey(1));
+				Assert.That(LHead.Key == GetKey(1));
+				Assert.That(LCutoff.Key == GetKey(1));
+				Assert.That(LTail.Key == GetKey(1));
 
-				Assert.IsNull(GetNext(LHead));
-				Assert.IsNull(GetPrior(LHead));
-				Assert.False(GetPreCutoff(LHead));
+				Assert.That(GetNext(LHead) == null);
+				Assert.That(GetPrior(LHead) == null);
+				Assert.That(!GetPreCutoff(LHead));
 
 				//add two remove tail
 				TestSetUp();
@@ -627,12 +627,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(1, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(1 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(2));
-				Assert.AreEqual(LCutoff.Key, GetKey(2));
-				Assert.AreEqual(LTail.Key, GetKey(2));
+				Assert.That(LHead.Key == GetKey(2));
+				Assert.That(LCutoff.Key == GetKey(2));
+				Assert.That(LTail.Key == GetKey(2));
 
 				//add three remove head, head
 				TestSetUp();
@@ -648,19 +648,19 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(2, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(2 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(2));
-				Assert.AreEqual(LCutoff.Key, GetKey(2));
-				Assert.IsNull(GetNext(LHead));
-				Assert.AreEqual(LTail, GetPrior(LHead));
-				Assert.False(GetPreCutoff(LHead));
+				Assert.That(LHead.Key == GetKey(2));
+				Assert.That(LCutoff.Key == GetKey(2));
+				Assert.That(GetNext(LHead) == null);
+				Assert.That(LTail == GetPrior(LHead));
+				Assert.That(!GetPreCutoff(LHead));
 
-				Assert.AreEqual(LTail.Key, GetKey(1));
-				Assert.AreEqual(LHead, GetNext(LTail));
-				Assert.IsNull(GetPrior(LTail));
-				Assert.False(GetPreCutoff(LTail));
+				Assert.That(LTail.Key == GetKey(1));
+				Assert.That(LHead == GetNext(LTail));
+				Assert.That(GetPrior(LTail) == null);
+				Assert.That(!GetPreCutoff(LTail));
 
 				FTestCache.Remove(GetKey(2));
 
@@ -668,12 +668,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(1, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(1 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(1));
-				Assert.AreEqual(LCutoff.Key, GetKey(1));
-				Assert.AreEqual(LTail.Key, GetKey(1));
+				Assert.That(LHead.Key == GetKey(1));
+				Assert.That(LCutoff.Key == GetKey(1));
+				Assert.That(LTail.Key == GetKey(1));
 
 				//add three remove head, tail
 				TestSetUp();
@@ -689,12 +689,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(2, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(2 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(2));
-				Assert.AreEqual(LCutoff.Key, GetKey(2));
-				Assert.AreEqual(LTail.Key, GetKey(1));
+				Assert.That(LHead.Key == GetKey(2));
+				Assert.That(LCutoff.Key == GetKey(2));
+				Assert.That(LTail.Key == GetKey(1));
 
 				FTestCache.Remove(GetKey(1));
 
@@ -702,12 +702,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(1, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(1 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(2));
-				Assert.AreEqual(LCutoff.Key, GetKey(2));
-				Assert.AreEqual(LTail.Key, GetKey(2));
+				Assert.That(LHead.Key == GetKey(2));
+				Assert.That(LCutoff.Key == GetKey(2));
+				Assert.That(LTail.Key == GetKey(2));
 
 				//add three remove tail, middle
 				TestSetUp();
@@ -723,19 +723,19 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(2, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(2 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(3));
-				Assert.AreEqual(LCutoff.Key, GetKey(3));
-				Assert.IsNull(GetNext(LHead));
-				Assert.AreEqual(LTail, GetPrior(LHead));
-				Assert.False(GetPreCutoff(LHead));
+				Assert.That(LHead.Key == GetKey(3));
+				Assert.That(LCutoff.Key == GetKey(3));
+				Assert.That(GetNext(LHead) == null);
+				Assert.That(LTail == GetPrior(LHead));
+				Assert.That(!GetPreCutoff(LHead));
 
-				Assert.AreEqual(LTail.Key, GetKey(2));
-				Assert.AreEqual(LHead, GetNext(LTail));
-				Assert.IsNull(GetPrior(LTail));
-				Assert.False(GetPreCutoff(LTail));
+				Assert.That(LTail.Key == GetKey(2));
+				Assert.That(LHead == GetNext(LTail));
+				Assert.That(GetPrior(LTail) == null);
+				Assert.That(!GetPreCutoff(LTail));
 
 				FTestCache.Remove(GetKey(2));
 
@@ -743,12 +743,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(1, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(1 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(3));
-				Assert.AreEqual(LCutoff.Key, GetKey(3));
-				Assert.AreEqual(LTail.Key, GetKey(3));
+				Assert.That(LHead.Key == GetKey(3));
+				Assert.That(LCutoff.Key == GetKey(3));
+				Assert.That(LTail.Key == GetKey(3));
 
 				//add three remove tail, head
 				TestSetUp();
@@ -764,12 +764,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(2, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(2 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(3));
-				Assert.AreEqual(LCutoff.Key, GetKey(3));
-				Assert.AreEqual(LTail.Key, GetKey(2));
+				Assert.That(LHead.Key == GetKey(3));
+				Assert.That(LCutoff.Key == GetKey(3));
+				Assert.That(LTail.Key == GetKey(2));
 
 				FTestCache.Remove(GetKey(3));
 
@@ -777,12 +777,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(1, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(1 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(2));
-				Assert.AreEqual(LCutoff.Key, GetKey(2));
-				Assert.AreEqual(LTail.Key, GetKey(2));
+				Assert.That(LHead.Key == GetKey(2));
+				Assert.That(LCutoff.Key == GetKey(2));
+				Assert.That(LTail.Key == GetKey(2));
 
 				//add four remove head
 				TestSetUp();
@@ -796,18 +796,18 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(3, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(3 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
 
-				Assert.AreEqual(LHead.Key, GetKey(3));
-				Assert.AreEqual(LCutoff.Key, GetKey(3));
-				Assert.IsNull(GetNext(LHead));
-				//Assert.AreEqual(LTail, GetPrior(LHead));
+				Assert.That(LHead.Key == GetKey(3));
+				Assert.That(LCutoff.Key == GetKey(3));
+				Assert.That(GetNext(LHead) == null);
+				//Assert.That(LTail, GetPrior(LHead));
 				//Assert.False(GetPreCutoff(LHead));
 
-				//Assert.AreEqual(LTail.Key, GetKey(2));
-				//Assert.AreEqual(LHead, GetNext(LTail));
+				//Assert.That(LTail.Key, GetKey(2));
+				//Assert.That(LHead, GetNext(LTail));
 				//Assert.IsNull(GetPrior(LTail));
 				//Assert.False(GetPreCutoff(LTail));
 
@@ -824,12 +824,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(3, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(3 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(4));
-				Assert.AreEqual(LCutoff.Key, GetKey(4));
-				Assert.AreEqual(LTail.Key, GetKey(2));
+				Assert.That(LHead.Key == GetKey(4));
+				Assert.That(LCutoff.Key == GetKey(4));
+				Assert.That(LTail.Key == GetKey(2));
 
 				//add four remove cutoff
 				TestSetUp();
@@ -843,12 +843,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(3, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(3 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(4));
-				Assert.AreEqual(LCutoff.Key, GetKey(4));
-				Assert.AreEqual(LTail.Key, GetKey(1));
+				Assert.That(LHead.Key == GetKey(4));
+				Assert.That(LCutoff.Key == GetKey(4));
+				Assert.That(LTail.Key == GetKey(1));
 
 				//add four remove middle
 				TestSetUp();
@@ -862,12 +862,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(3, FTestCache.Count);
-				Assert.AreEqual(0, PreCutoffCount());
+				Assert.That(3 == FTestCache.Count);
+				Assert.That(0 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(4));
-				Assert.AreEqual(LCutoff.Key, GetKey(4));
-				Assert.AreEqual(LTail.Key, GetKey(1));
+				Assert.That(LHead.Key == GetKey(4));
+				Assert.That(LCutoff.Key == GetKey(4));
+				Assert.That(LTail.Key == GetKey(1));
 
 				//add five remove head
 				TestSetUp();
@@ -881,12 +881,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(4, FTestCache.Count);
-				Assert.AreEqual(1, PreCutoffCount());
+				Assert.That(4 == FTestCache.Count);
+				Assert.That(1 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(5));
-				Assert.AreEqual(LCutoff.Key, GetKey(3));
-				Assert.AreEqual(LTail.Key, GetKey(1));
+				Assert.That(LHead.Key == GetKey(5));
+				Assert.That(LCutoff.Key == GetKey(3));
+				Assert.That(LTail.Key == GetKey(1));
 
 				//add five remove tail
 				TestSetUp();
@@ -900,12 +900,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(4, FTestCache.Count);
-				Assert.AreEqual(1, PreCutoffCount());
+				Assert.That(4 == FTestCache.Count);
+				Assert.That(1 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(4));
-				Assert.AreEqual(LCutoff.Key, GetKey(5));
-				Assert.AreEqual(LTail.Key, GetKey(2));
+				Assert.That(LHead.Key == GetKey(4));
+				Assert.That(LCutoff.Key == GetKey(5));
+				Assert.That(LTail.Key == GetKey(2));
 
 				//add five remove cutoff
 				TestSetUp();
@@ -919,12 +919,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(4, FTestCache.Count);
-				Assert.AreEqual(1, PreCutoffCount());
+				Assert.That(4 == FTestCache.Count);
+				Assert.That(1 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(4));
-				Assert.AreEqual(LCutoff.Key, GetKey(3));
-				Assert.AreEqual(LTail.Key, GetKey(1));
+				Assert.That(LHead.Key == GetKey(4));
+				Assert.That(LCutoff.Key == GetKey(3));
+				Assert.That(LTail.Key == GetKey(1));
 
 				//add five remove middle, next to cutoff
 				TestSetUp();
@@ -938,12 +938,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(4, FTestCache.Count);
-				Assert.AreEqual(1, PreCutoffCount());
+				Assert.That(4 == FTestCache.Count);
+				Assert.That(1 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(4));
-				Assert.AreEqual(LCutoff.Key, GetKey(5));
-				Assert.AreEqual(LTail.Key, GetKey(1));
+				Assert.That(LHead.Key == GetKey(4));
+				Assert.That(LCutoff.Key == GetKey(5));
+				Assert.That(LTail.Key == GetKey(1));
 
 				//add five remove middle, next to tail
 				TestSetUp();
@@ -957,12 +957,12 @@ namespace Alphora.Dataphor.Common.Tests
 				LCutoff = GetCutoff();
 				LTail = GetTail();
 
-				Assert.AreEqual(4, FTestCache.Count);
-				Assert.AreEqual(1, PreCutoffCount());
+				Assert.That(4 == FTestCache.Count);
+				Assert.That(1 == PreCutoffCount());
 
-				Assert.AreEqual(LHead.Key, GetKey(4));
-				Assert.AreEqual(LCutoff.Key, GetKey(5));
-				Assert.AreEqual(LTail.Key, GetKey(1));
+				Assert.That(LHead.Key == GetKey(4));
+				Assert.That(LCutoff.Key == GetKey(5));
+				Assert.That(LTail.Key == GetKey(1));
 
 				//FTestCache = new FixedSizeCache<string, string>(2);
 				//while (TestEntry < FTestCache.Size)
@@ -974,18 +974,18 @@ namespace Alphora.Dataphor.Common.Tests
 				//    IncrementTestEntry();
 
 				//FTestCache.Remove(GetHead().Key);
-				//Assert.True(ValidateList());
+				//Assert.That(ValidateList());
 
 				//FTestCache.Remove(GetCutoff().Key);
-				//Assert.True(ValidateList());
+				//Assert.That(ValidateList());
 
 				//FTestCache.Remove(GetTail().Key);
-				//Assert.True(ValidateList());	 
+				//Assert.That(ValidateList());	 
 
 				//while (FTestCache.Count > 0)
 				//{
 				//    FTestCache.Remove(GetCutoff().Key);
-				//    Assert.True(ValidateList());
+				//    Assert.That(ValidateList());
 				//}
 			}
 			finally
@@ -1003,7 +1003,7 @@ namespace Alphora.Dataphor.Common.Tests
 				LReflectionPermission.Assert();
 
 				new RandomFixedSizeCacheAccess(new FixedSizeCache<string, string>(50), 50, 100000, 100).Run();
-				Assert.True(ValidateList());
+				Assert.That(ValidateList());
 			}
 			finally
 			{
@@ -1200,9 +1200,9 @@ namespace Alphora.Dataphor.Common.Tests
 			{
 				if (LPrior == null)
 					return false;
-				Assert.AreEqual(LEntry.Key.Replace("Key", "Value"), LEntry.Value);
-				Assert.AreEqual(FTestCache[LEntry.Key], LEntry.Value);
-				Assert.AreEqual(LEntry.Key.Replace("Key", "Value"), FTestCache[LEntry.Key]);
+				Assert.That(LEntry.Key.Replace("Key", "Value") == LEntry.Value);
+				Assert.That(FTestCache[LEntry.Key] == LEntry.Value);
+				Assert.That(LEntry.Key.Replace("Key", "Value") == FTestCache[LEntry.Key]);
 
 				LNext = LEntry;
 				LEntry = LPrior;

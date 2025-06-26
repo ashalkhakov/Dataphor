@@ -72,7 +72,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 
 			NativeListValue listValue = value as NativeListValue;
 			if (listValue != null)
-				return String.Format("list({0})", listValue.ElementDataTypeName);
+				return $"list({listValue.ElementDataTypeName})";
 
 			NativeRowValue rowValue = value as NativeRowValue;
 			if (rowValue != null)

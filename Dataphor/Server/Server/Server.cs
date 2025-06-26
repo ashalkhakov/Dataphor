@@ -526,7 +526,7 @@ namespace Alphora.Dataphor.DAE.Server
 
 		private string GetLogName(int logIndex)
 		{
-			return String.Format("{0}{1}", ServerLogName, logIndex == 0 ? " (current)" : logIndex.ToString());
+			return String.Concat("{0}{1}", ServerLogName, logIndex == 0 ? " (current)" : logIndex.ToString());
 		}
 
 		private string GetLogDirectory()
@@ -538,7 +538,7 @@ namespace Alphora.Dataphor.DAE.Server
 
 		private string GetLogFileName(int logIndex)
 		{
-			return Path.Combine(GetLogDirectory(), String.Format("{0}{1}.log", ServerLogName, logIndex == 0 ? String.Empty : logIndex.ToString()));
+			return Path.Combine(GetLogDirectory(), String.Concat("{0}{1}.log", ServerLogName, logIndex == 0 ? String.Empty : logIndex.ToString()));
 		}
 
 		public override List<string> ListLogs()
@@ -575,7 +575,7 @@ namespace Alphora.Dataphor.DAE.Server
 				if (IsAdministrator() && (System.Environment.OSVersion.Platform == PlatformID.Win32NT))
 					try
 					{
-						EventLog.WriteEntry(ServerSourceName, String.Format("Server: {0}\r\n{1}", Name, description), LogEntryTypeToEventLogEntryType(entryType));
+						EventLog.WriteEntry(ServerSourceName, $"Server: {Name}\r\n{description}", LogEntryTypeToEventLogEntryType(entryType));
 					}
 					catch
 					{

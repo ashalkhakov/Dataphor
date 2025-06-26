@@ -61,7 +61,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			if (planNode is CreateTableNode)
 			{
 				Schema.TableVar tableVar = ((CreateTableNode)planNode).Table;
-				CatalogCacheLevel cacheLevel = (CatalogCacheLevel)Enum.Parse(typeof(CatalogCacheLevel), MetaData.GetTag(tableVar.MetaData, "Catalog.CacheLevel", "Normal"), true);
+				CatalogCacheLevel cacheLevel = Enum.Parse<CatalogCacheLevel>(MetaData.GetTag(tableVar.MetaData, "Catalog.CacheLevel", "Normal"), true);
 				if (!((cacheLevel == CatalogCacheLevel.StoreTable) || (cacheLevel == CatalogCacheLevel.StoreView)))
 				{
 					lock (Device.Headers)

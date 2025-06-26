@@ -1,4 +1,5 @@
-﻿/*
+﻿#if !NET
+/*
 	Dataphor
 	© Copyright 2000-2012 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -123,3 +124,4 @@ namespace Alphora.Common.WCF
 		}
 	}
 }
+#endif

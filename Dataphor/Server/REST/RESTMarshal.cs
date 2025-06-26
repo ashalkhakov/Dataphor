@@ -240,7 +240,7 @@ namespace Alphora.Dataphor.DAE.REST
 					scan.Dispose();
 			}
 
-			throw new NotSupportedException(string.Format("Values of type \"{0}\" are not supported.", dataValue.DataType.Name));
+			throw new NotSupportedException($"Values of type \"{dataValue.DataType.Name}\" are not supported.");
 		}
 
 		public static IDataType ScalarTypeNameToDataType(DataTypes dataTypes, string dataTypeName)
@@ -267,7 +267,7 @@ namespace Alphora.Dataphor.DAE.REST
 				case "time": return dataTypes.SystemTime;
 				case "timespan": return dataTypes.SystemTimeSpan;
 				default:
-					throw new ArgumentException(string.Format("Invalid native data type name: \"{0}\".", dataTypeName));
+					throw new ArgumentException($"Invalid native data type name: \"{dataTypeName}\".");
 			}
 		}
 
@@ -282,7 +282,7 @@ namespace Alphora.Dataphor.DAE.REST
 				case "date": return dataTypeValue.AsDateTime;
 				case "datetime": return dataTypeValue.AsDateTime;
 				case "decimal": return dataTypeValue.AsDecimal;
-				case "exception": return new ArgumentException(string.Format("Exception: \"{0}\".", dataTypeName));
+				case "exception": return new ArgumentException($"Exception: \"{dataTypeName}\".");
 				case "guid": return dataTypeValue.AsGuid;
 				case "int32":
 				case "integer": return dataTypeValue.AsInt32;
@@ -295,7 +295,7 @@ namespace Alphora.Dataphor.DAE.REST
 				case "time": return dataTypeValue.AsDateTime;
 				case "timespan": return dataTypeValue.AsTimeSpan;
 				default:
-					throw new ArgumentException(string.Format("Invalid native data type name: \"{0}\".", dataTypeName));
+					throw new ArgumentException($"Invalid native data type name: \"{dataTypeName}\".");
 			}
 		}
 	}

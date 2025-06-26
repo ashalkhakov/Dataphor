@@ -32,7 +32,10 @@ namespace Alphora.Dataphor.DAE.Language.TSQL
 		{
 			base.EmitTableSpecifier(tableSpecifier);
 			if (tableSpecifier.TableExpression is TableExpression)
-				AppendFormat(" {0}", ((TableExpression)tableSpecifier.TableExpression).OptimizerHints);
+			{
+				Space();
+				Append(((TableExpression)tableSpecifier.TableExpression).OptimizerHints);
+			}
 		}
 		
 		protected override void EmitSelectStatement(Alphora.Dataphor.DAE.Language.SQL.SelectStatement selectStatement)
@@ -53,7 +56,10 @@ namespace Alphora.Dataphor.DAE.Language.TSQL
 			if (statement is DropIndexStatement)
 			{
 				Indent();
-				AppendFormat("{0} {1} ", SQL.Keywords.Drop, SQL.Keywords.Index);
+				Append(SQL.Keywords.Drop);
+				Space();
+				Append(SQL.Keywords.Index);
+				Space();
 				if (((DropIndexStatement)statement).TableSchema != String.Empty)
 				{
 					EmitIdentifier(((DropIndexStatement)statement).TableSchema);

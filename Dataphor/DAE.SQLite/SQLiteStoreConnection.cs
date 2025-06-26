@@ -1,6 +1,6 @@
-/*
+﻿/*
 	Dataphor
-	� Copyright 2000-2008 Alphora
+	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 
@@ -31,7 +31,10 @@ namespace Alphora.Dataphor.DAE.Store.SQLite
 
         public override bool HasTable(string tableName)
         {
-            return Convert.ToInt32(this.ExecuteScalar(String.Format("select count(*) from SQLITE_MASTER where type = 'table' and name = '{0}'", tableName))) != 0;
+			var statement = "select count(*) from SQLITE_MASTER where type = 'table' and name = '{0}'"
+				.Replace("{0}", tableName);
+
+			return Convert.ToInt32(this.ExecuteScalar(statement)) != 0;
         }
 
 		protected override SQLStoreCursor InternalOpenCursor(string tableName, System.Collections.Generic.List<string> columns, SQLIndex index, bool isUpdatable)

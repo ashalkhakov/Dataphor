@@ -98,7 +98,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 
 				selectExpression.SelectClause.Distinct =
 					(tableVar.Keys.Count == 1) &&
-					Convert.ToBoolean(MetaData.GetTag(tableVar.Keys[0].MetaData, "Storage.IsImposedKey", "false"));
+					MetaData.GetBooleanTag(tableVar.Keys[0].MetaData, "Storage.IsImposedKey", false);
 				// TODO: Fix this in the DB2 and base SQL devices !!!
 
 				return selectExpression;

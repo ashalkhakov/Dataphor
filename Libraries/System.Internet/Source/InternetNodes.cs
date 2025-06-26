@@ -155,7 +155,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 					{
 						headers.Select(row);
 
-						var header = (HttpRequestHeader)Enum.Parse(typeof(HttpRequestHeader), (string)row["Header"]);
+						var header = Enum.Parse<HttpRequestHeader>((string)row["Header"]);
 
 						switch (header) 
 						{

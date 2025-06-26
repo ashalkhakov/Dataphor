@@ -55,7 +55,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						return newList;
 					}
 
-					throw new RuntimeException(RuntimeException.Codes.InternalError, String.Format("Unexpected type for property: {0}", value.GetType().FullName));
+					throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for property: " + value.GetType().FullName);
 				}
 
 				var tableType = dataType as Schema.ITableType;
@@ -91,7 +91,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						return newTable;
 					}
 
-					throw new RuntimeException(RuntimeException.Codes.InternalError, String.Format("Unexpected type for property: {0}", value.GetType().FullName));
+					throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for property: " + value.GetType().FullName);
 				}
 			}
 
@@ -172,14 +172,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						// If the target property supports assignment, construct a new dictionary and perform the assignment
 						targetDictionaryValue = Activator.CreateInstance(property.PropertyType) as IDictionary;
 						if (targetDictionaryValue == null)
-							throw new RuntimeException(RuntimeException.Codes.InternalError, String.Format("Unexpected type for target property: {0}", property.PropertyType.FullName));
+							throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for target property: " + property.PropertyType.FullName);
 					}
 					else
 					{
 						// Otherwise, we clear the current dictionary and then add the elements to it
 						targetDictionaryValue = property.GetValue(instance, null) as IDictionary;
 						if (targetDictionaryValue == null)
-							throw new RuntimeException(RuntimeException.Codes.InternalError, String.Format("Unexpected type for target property: {0}", property.PropertyType.FullName));
+							throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for target property: " + property.PropertyType.FullName);
 
 						targetDictionaryValue.Clear();
 					}
@@ -205,7 +205,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					// In theory, the only way this is possible is if the source is a ListValue and the target is a native list representation such as List<T> or other IList
 					var sourceListValue = value as IList;
 					if (sourceListValue == null)
-						throw new RuntimeException(RuntimeException.Codes.InternalError, String.Format("Unexpected type for source value: {0}", value.GetType().FullName));
+						throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for source value: " + value.GetType().FullName);
 
 					IList targetListValue = null;
 
@@ -214,14 +214,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						// If the target property supports assignment, we construct a new list of the type of the property, and perform the assignment
 						targetListValue = Activator.CreateInstance(ResolveInstantiableListType(property.PropertyType)) as IList;
 						if (targetListValue == null)
-							throw new RuntimeException(RuntimeException.Codes.InternalError, String.Format("Unexpected type for target property: {0}", property.PropertyType.FullName));
+							throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for target property: " + property.PropertyType.FullName);
 					}
 					else
 					{
 						// Otherwise, we attempt to clear the current list and then add the elements to it
 						targetListValue = property.GetValue(instance, null) as IList;
 						if (targetListValue == null)
-							throw new RuntimeException(RuntimeException.Codes.InternalError, String.Format("Unexpected type for target property: {0}", property.PropertyType.FullName));
+							throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for target property: " + property.PropertyType.FullName);
 
 						targetListValue.Clear();
 					}
@@ -246,7 +246,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				}
 				else
 				{
-					throw new RuntimeException(RuntimeException.Codes.InternalError, String.Format("Cannot assign source value of type {0} to property {1} of type {2}.", value.GetType().Name, property.Name, property.PropertyType.Name));
+					throw new RuntimeException(RuntimeException.Codes.InternalError, $"Cannot assign source value of type {value.GetType().Name} to property {property.Name} of type {property.PropertyType.Name}.");
 				}
 			}
 			else

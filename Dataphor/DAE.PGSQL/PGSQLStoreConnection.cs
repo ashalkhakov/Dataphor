@@ -1,6 +1,6 @@
-/*
+﻿/*
 	Alphora Dataphor
-	� Copyright 2000-2008 Alphora
+	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 
@@ -41,7 +41,8 @@ namespace Alphora.Dataphor.DAE.Store.PGSQL
 
         public override bool HasTable(string tableName)
         {
-            string statement = String.Format("select count(*)>0 from PG_TABLES where TABLENAME = '{0}'", tableName.ToLower());
+            string statement = "select count(*)>0 from PG_TABLES where TABLENAME = '{0}'"
+				.Replace("{0}", tableName.ToLower());
             bool tableExists = (bool) this.ExecuteScalar(statement);
             return tableExists;           
         }

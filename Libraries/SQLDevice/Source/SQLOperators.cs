@@ -126,7 +126,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 
 				selectExpression.SelectClause.Distinct = 
 					(tableVar.Keys.Count == 1) && 
-					Convert.ToBoolean(D4.MetaData.GetTag(tableVar.Keys[0].MetaData, "Storage.IsImposedKey", "false"));
+					D4.MetaData.GetBooleanTag(tableVar.Keys[0].MetaData, "Storage.IsImposedKey", false);
 				
 				return selectExpression;
 			}

@@ -1747,7 +1747,7 @@ namespace Alphora.Dataphor.DAE.Server
 						_executingThread = System.Threading.Thread.CurrentThread;
 						_isAborted = false;
 						//FExecutingThread.ApartmentState = ApartmentState.STA; // This had no effect, the ADO thread lock is still occurring
-						ThreadUtility.SetThreadName(_executingThread, String.Format("ServerProcess {0}", _processID.ToString()));
+						ThreadUtility.SetThreadName(_executingThread, $"ServerProcess {_processID}");
 					}
 				}
 				finally

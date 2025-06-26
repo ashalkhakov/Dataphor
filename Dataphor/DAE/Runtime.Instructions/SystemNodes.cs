@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -273,7 +273,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 					if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
 						if (Operator.Operands[1].DataType.Is(program.DataTypes.SystemString))
-							return new DataphorException((ErrorSeverity)Enum.Parse(typeof(ErrorSeverity), (string)arguments[0], false), DataphorException.ApplicationError, (string)arguments[1]);
+							return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[0], false), DataphorException.ApplicationError, (string)arguments[1]);
 						else
 							return new DataphorException(ErrorSeverity.User, DataphorException.ApplicationError, (string)arguments[0], (Exception)arguments[1]);
 
@@ -293,9 +293,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					else
 					{
 						if (Operator.Operands[1].DataType.Is(program.DataTypes.SystemInteger))
-							return new DataphorException((ErrorSeverity)Enum.Parse(typeof(ErrorSeverity), (string)arguments[0], false), (int)arguments[1], (string)arguments[2]);
+							return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[0], false), (int)arguments[1], (string)arguments[2]);
 						else
-							return new DataphorException((ErrorSeverity)Enum.Parse(typeof(ErrorSeverity), (string)arguments[0], false), DataphorException.ApplicationError, (string)arguments[1], (Exception)arguments[2]);
+							return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[0], false), DataphorException.ApplicationError, (string)arguments[1], (Exception)arguments[2]);
 					}
 				
 				default :
@@ -305,7 +305,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						return null;
 					#endif
 					
-					return new DataphorException((ErrorSeverity)Enum.Parse(typeof(ErrorSeverity), (string)arguments[0], false), (int)arguments[1], (string)arguments[2], (Exception)arguments[3]);
+					return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[0], false), (int)arguments[1], (string)arguments[2], (Exception)arguments[3]);
 			}
 		}
 	}
@@ -338,9 +338,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			Exception exception = (Exception)arguments[0];
 			DataphorException dataphorException = exception as DataphorException;
 			if (dataphorException != null)
-				return new DataphorException((ErrorSeverity)Enum.Parse(typeof(ErrorSeverity), (string)arguments[1], false), dataphorException.Code, dataphorException.Message, dataphorException.InnerException);
+				return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[1], false), dataphorException.Code, dataphorException.Message, dataphorException.InnerException);
 			else
-				return new DataphorException((ErrorSeverity)Enum.Parse(typeof(ErrorSeverity), (string)arguments[1], false), DataphorException.ApplicationError, exception.Message, exception.InnerException);
+				return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[1], false), DataphorException.ApplicationError, exception.Message, exception.InnerException);
 		}
 	}
 	
@@ -1839,7 +1839,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments.Length == 0)
 				program.ServerProcess.BeginTransaction(program.ServerProcess.DefaultIsolationLevel);
 			else
-				program.ServerProcess.BeginTransaction((IsolationLevel)Enum.Parse(typeof(IsolationLevel), (string)arguments[0], true));
+				program.ServerProcess.BeginTransaction(Enum.Parse<IsolationLevel>((string)arguments[0], true));
 			return null;
 		}
 	}
@@ -1962,7 +1962,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, object[] arguments)
 		{
-			program.ServerProcess.ProcessInfo.Language = (QueryLanguage)Enum.Parse(typeof(QueryLanguage), (string)arguments[0], true);
+			program.ServerProcess.ProcessInfo.Language = Enum.Parse<QueryLanguage>((string)arguments[0], true);
 			return null;
 		}
 	}
@@ -1972,7 +1972,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, object[] arguments)
 		{
-			program.ServerProcess.ServerSession.SessionInfo.DefaultIsolationLevel = (IsolationLevel)Enum.Parse(typeof(IsolationLevel), (string)arguments[0], true);
+			program.ServerProcess.ServerSession.SessionInfo.DefaultIsolationLevel = Enum.Parse<IsolationLevel>((string)arguments[0], true);
 			return null;
 		}
 	}
@@ -1982,7 +1982,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, object[] arguments)
 		{
-			program.ServerProcess.DefaultIsolationLevel = (IsolationLevel)Enum.Parse(typeof(IsolationLevel), (string)arguments[0], true);
+			program.ServerProcess.DefaultIsolationLevel = Enum.Parse<IsolationLevel>((string)arguments[0], true);
 			return null;
 		}
 	}
@@ -2525,7 +2525,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						new Token("#Process", program.ServerProcess), 
 						new Token("#Session", program.ServerProcess.ServerSession)
 					), 
-					(TraversalMode)Enum.Parse(typeof(TraversalMode), (string)argument2, true)
+					Enum.Parse<TraversalMode>((string)argument2, true)
 				);
 		}
 	}
@@ -2582,7 +2582,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								new Token("#Process", program.ServerProcess), 
 								new Token("#Session", program.ServerProcess.ServerSession)
 							), 
-							(TraversalMode)Enum.Parse(typeof(TraversalMode), (string)Nodes[1].Execute(program), true)
+							Enum.Parse<TraversalMode>((string)Nodes[1].Execute(program), true)
 						);
 						
 					for (int index = 0; index < fieldSizes.Count; index++)

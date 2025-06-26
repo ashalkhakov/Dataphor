@@ -28,7 +28,7 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 			{
 				// Nodes
 				if (type.IsSubclassOf(typeof(PlanNode)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
+					classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
 				
 				// Devices
 //				if (LType.IsSubclassOf(typeof(Schema.Device)))

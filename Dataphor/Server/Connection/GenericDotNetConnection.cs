@@ -109,7 +109,7 @@ namespace Alphora.Dataphor.DAE.Connection
 			{
 				parameter = Parameters[_parameterIndexes[index]];
 				DbParameter dBParameter = Connection.ProviderFactory.CreateParameter();
-				dBParameter.ParameterName = String.Format("@{0}", parameter.Name);
+				dBParameter.ParameterName = "@" + parameter.Name;
 				switch (parameter.Direction)
 				{
 					case SQLDirection.Out : dBParameter.Direction = System.Data.ParameterDirection.Output; break;

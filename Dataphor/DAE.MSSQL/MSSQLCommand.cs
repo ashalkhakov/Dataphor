@@ -5,11 +5,9 @@
 */
 
 using System;
-using System.IO;
 using System.Text;
-using System.Reflection;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 
 namespace Alphora.Dataphor.DAE.Connection
 {
@@ -38,7 +36,7 @@ namespace Alphora.Dataphor.DAE.Connection
 			{
 				SQLParameter parameter = Parameters[_parameterIndexes[index]];
 				SqlParameter mSSQLParameter = (SqlParameter)_command.CreateParameter();
-				mSSQLParameter.ParameterName = String.Format("@{0}", ConvertParameterName(parameter.Name));
+				mSSQLParameter.ParameterName = "@" + ConvertParameterName(parameter.Name);
 				switch (parameter.Direction)
 				{
 					case SQLDirection.Out:

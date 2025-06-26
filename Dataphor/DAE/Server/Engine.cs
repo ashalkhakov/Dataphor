@@ -139,7 +139,9 @@ namespace Alphora.Dataphor.DAE.Server
             
 				base.Dispose(disposing);
 
+#if !NET
 				System.Data.SqlClient.SqlConnection.ClearAllPools();
+#endif
 			}
 		}
 
@@ -852,14 +854,14 @@ namespace Alphora.Dataphor.DAE.Server
 			BeginCall();
 			try
 			{
-				#if TIMING
+#if TIMING
 				System.Diagnostics.Debug.WriteLine(String.Format("{0} -- IServer.Connect", DateTime.Now.ToString("hh:mm:ss.ffff")));
-				#endif
+#endif
 				CheckState(ServerState.Started);
-				#if !SILVERLIGHT
+#if !SILVERLIGHT
 				if (String.IsNullOrEmpty(sessionInfo.HostName))
 					sessionInfo.HostName = System.Environment.MachineName;
-				#endif
+#endif
 				return (IServerSession)InternalConnect(GetNextSessionID(), sessionInfo);
 			}
 			catch (Exception E)
@@ -1017,7 +1019,7 @@ namespace Alphora.Dataphor.DAE.Server
 		
 		public void LogEvent(LogEvent eventValue)
 		{
-			LogMessage(LogEntryType.Information, String.Format("Event: {0}", eventValue.ToString()));
+			LogMessage(LogEntryType.Information, $"Event: {eventValue}");
 		}
 
 		public virtual void LogMessage(LogEntryType entryType, string description)
@@ -1315,9 +1317,9 @@ namespace Alphora.Dataphor.DAE.Server
 			_catalog.DataTypes.SystemGuid.NativeType = typeof(Guid);
 			_catalog.DataTypes.SystemString.NativeType = typeof(string);
 			_catalog.DataTypes.SystemName.NativeType = typeof(string);
-			#if USEISTRING
+#if USEISTRING
 			FCatalog.DataTypes.SystemIString.NativeType = typeof(string);
-			#endif
+#endif
 			_catalog.DataTypes.SystemError.NativeType = typeof(Exception);
 			_catalog.DataTypes.SystemBinary.NativeType = typeof(byte[]);
 			_catalog.DataTypes.SystemGraphic.NativeType = typeof(byte[]);

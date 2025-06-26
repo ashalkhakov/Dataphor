@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -6,6 +6,7 @@
 namespace Alphora.Dataphor.DAE.Language
 {
 	using System;
+	using System.Globalization;
 	using System.Text;
 	
 	public abstract class TextEmitter
@@ -34,28 +35,26 @@ namespace Alphora.Dataphor.DAE.Language
 			for (int index = 0; index < _indent; index++)
 				_text.Append("\t");
 		}
+
+		protected void Space()
+		{
+			_text.Append(' ');
+		}
 		
 		protected void Append(string stringValue)
 		{
 			_text.Append(stringValue);
 		}
 		
-		protected void AppendFormat(string stringValue, params object[] paramsValue)
+		protected void AppendFormat(CompositeFormat stringValue, ReadOnlySpan<object> paramsValue)
 		{
-			_text.AppendFormat(stringValue, paramsValue);
+			_text.AppendFormat(CultureInfo.InvariantCulture, stringValue, paramsValue);
 		}
 		
 		protected void AppendLine(string stringValue)
 		{
 			Indent();
 			Append(stringValue);
-			NewLine();
-		}
-		
-		protected void AppendFormatLine(string stringValue, params object[] paramsValue)
-		{
-			Indent();
-			AppendFormat(stringValue, paramsValue);
 			NewLine();
 		}
 
@@ -136,7 +135,8 @@ namespace Alphora.Dataphor.DAE.Language
 
 		protected virtual void EmitUnaryExpression(UnaryExpression expression)
 		{
-			AppendFormat("{0}{1}", GetInstructionKeyword(Schema.Object.Unqualify(expression.Instruction)), "(");
+			Append(GetInstructionKeyword(Schema.Object.Unqualify(expression.Instruction)));
+			Append("(");
 			EmitExpression(expression.Expression);
 			Append(")");
 		}
@@ -145,18 +145,21 @@ namespace Alphora.Dataphor.DAE.Language
 		{
 			Append("(");
 			EmitExpression(expression.LeftExpression);
-			AppendFormat(" {0} ", GetInstructionKeyword(Schema.Object.Unqualify(expression.Instruction)));
+			Space();
+			Append(GetInstructionKeyword(Schema.Object.Unqualify(expression.Instruction)));
+			Space();
 			EmitExpression(expression.RightExpression);
 			Append(")");
 		}
 		
 		protected virtual void EmitCallExpression(CallExpression expression)
 		{
-			AppendFormat("{0}{1}", expression.Identifier, "(");
+			Append(expression.Identifier);
+			Append("(");
 			for (int index = 0; index < expression.Expressions.Count; index++)
 			{
 				if (index > 0)
-					AppendFormat("{0} ", ",");
+					Append(", ");
 				EmitExpression(expression.Expressions[index]);
 			}
 			Append(")");
@@ -194,29 +197,29 @@ namespace Alphora.Dataphor.DAE.Language
 		
 		protected virtual void EmitCaseExpression(CaseExpression expression)
 		{
-			AppendFormat("{0}", "case");
+			Append("case");
 
 			if (expression.Expression != null)
 			{
-				Append(" ");
+				Space();
 				EmitExpression(expression.Expression);
 			}
 			
 			for (int index = 0; index < expression.CaseItems.Count; index++)
 			{
-				AppendFormat(" {0} ", "when");
+				Append(" when ");
 				EmitExpression(expression.CaseItems[index].WhenExpression);
-				AppendFormat(" {0} ", "then");
+				Append(" then ");
 				EmitExpression(expression.CaseItems[index].ThenExpression);
 			}
 			
 			if (expression.ElseExpression != null)
 			{
-				AppendFormat(" {0} ", "else");
+				Append(" else ");
 				EmitExpression(((CaseElseExpression)expression.ElseExpression).Expression);
 			}
 
-			AppendFormat(" {0}", "end");
+			Append(" end ");
 		}
 		
 		protected virtual void EmitStatement(Statement statement)

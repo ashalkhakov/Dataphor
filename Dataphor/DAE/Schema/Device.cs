@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -859,7 +859,7 @@ namespace Alphora.Dataphor.DAE.Schema
 						try
 						{
 							Schema.BaseTableVar tableVar = (Schema.BaseTableVar)objectValue;
-							if (Convert.ToBoolean(D4.MetaData.GetTag(tableVar.MetaData, "Storage.ShouldReconcile", "true")))
+							if (D4.MetaData.GetBooleanTag(tableVar.MetaData, "Storage.ShouldReconcile", true))
 							{
 								int objectIndex = deviceCatalog.IndexOf(tableVar.Name);
 								if (objectIndex < 0)
@@ -881,7 +881,7 @@ namespace Alphora.Dataphor.DAE.Schema
 						try
 						{
 							Schema.BaseTableVar tableVar = (Schema.BaseTableVar)objectValue;
-							if (Convert.ToBoolean(D4.MetaData.GetTag(tableVar.MetaData, "Storage.ShouldReconcile", "true")))
+							if (D4.MetaData.GetBooleanTag(tableVar.MetaData, "Storage.ShouldReconcile", true))
 							{
 								int objectIndex = serverCatalog.IndexOf(tableVar.Name);
 								if ((objectIndex < 0) || (serverCatalog[objectIndex].Library == null)) // Library will be null if this table was created only to specify a name for the table to reconcile
@@ -900,7 +900,7 @@ namespace Alphora.Dataphor.DAE.Schema
 						try
 						{
 							Schema.Reference reference = (Schema.Reference)objectValue;
-							if (Convert.ToBoolean(D4.MetaData.GetTag(reference.MetaData, "Storage.ShouldReconcile", "true")))
+							if (D4.MetaData.GetBooleanTag(reference.MetaData, "Storage.ShouldReconcile", true))
 							{
 								int objectIndex = serverCatalog.IndexOf(reference.Name);
 								if (objectIndex < 0)
@@ -1427,7 +1427,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public override string ToString()
 		{
-			return String.Format("{0}\\{1}={2}", _deviceName, _settingName, _settingValue);
+			return $"{_deviceName}\\{_settingName}={_settingValue}";
 		}
 	}
 	
@@ -2084,12 +2084,12 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override string ToString()
 		{
 			if (_linePos == -1)
-				return String.Format("{0}\r\n\t{1}", _message, _context);
+				return $"{_message}\r\n\t{_context}";
 
 			if (_context == null)
 				return _message;
 
-			return String.Format("{0} ({1}, {2})", _message, _line.ToString(), _linePos.ToString());
+			return $"{_message} ({_line}, {_linePos})";
 		}
     }
 

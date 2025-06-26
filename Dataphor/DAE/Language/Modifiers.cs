@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -166,6 +166,13 @@ namespace Alphora.Dataphor.DAE.Language
 			}
 
 			return defaultValue;
+		}
+
+		public static bool GetBooleanModifier(LanguageModifiers modifiers, string modifierName, bool defaultValue)
+		{
+			var realValue = defaultValue ? "true" : "false";
+
+			return bool.Parse(GetModifier(modifiers, modifierName, realValue));
 		}
 	}
 }

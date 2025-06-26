@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -116,11 +116,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 			if (Modifiers != null)
 			{
-				IsLiteral = Convert.ToBoolean(LanguageModifiers.GetModifier(Modifiers, "IsLiteral", Operator.IsLiteral.ToString()));
-				IsFunctional = Convert.ToBoolean(LanguageModifiers.GetModifier(Modifiers, "IsFunctional", Operator.IsFunctional.ToString()));
-				IsDeterministic = Convert.ToBoolean(LanguageModifiers.GetModifier(Modifiers, "IsDeterministic", Operator.IsDeterministic.ToString()));
-				IsRepeatable = Convert.ToBoolean(LanguageModifiers.GetModifier(Modifiers, "IsRepeatable", Operator.IsRepeatable.ToString()));
-				IsNilable = Convert.ToBoolean(LanguageModifiers.GetModifier(Modifiers, "IsNilable", Operator.IsNilable.ToString()));
+				IsLiteral = LanguageModifiers.GetBooleanModifier(Modifiers, "IsLiteral", Operator.IsLiteral);
+				IsFunctional = LanguageModifiers.GetBooleanModifier(Modifiers, "IsFunctional", Operator.IsFunctional);
+				IsDeterministic = LanguageModifiers.GetBooleanModifier(Modifiers, "IsDeterministic", Operator.IsDeterministic);
+				IsRepeatable = LanguageModifiers.GetBooleanModifier(Modifiers, "IsRepeatable", Operator.IsRepeatable);
+				IsNilable = LanguageModifiers.GetBooleanModifier(Modifiers, "IsNilable", Operator.IsNilable);
 			}
 			else
 			{
@@ -140,8 +140,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				IsNilable = IsNilable || Nodes[index].IsNilable;
 			} 
 
-			IsUniquePreserving = Convert.ToBoolean(MetaData.GetTag(Operator.MetaData, "DAE.IsUniquePreserving", IsUniquePreserving.ToString()));
-			IsOrderPreserving = Convert.ToBoolean(MetaData.GetTag(Operator.MetaData, "DAE.IsOrderPreserving", IsOrderPreserving.ToString()));
+			IsUniquePreserving = MetaData.GetBooleanTag(Operator.MetaData, "DAE.IsUniquePreserving", IsUniquePreserving);
+			IsOrderPreserving = MetaData.GetBooleanTag(Operator.MetaData, "DAE.IsOrderPreserving", IsOrderPreserving);
 			// Order preserving is strictly stronger than unique preserving, so set it explicitly here
 			if (IsOrderPreserving)
 			{

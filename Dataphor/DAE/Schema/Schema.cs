@@ -642,7 +642,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			if (name.IndexOf(Keywords.Qualifier) == 0)
 				return name.Substring(1);
 			else if (nameSpace != String.Empty)
-				return String.Format("{0}{1}{2}", nameSpace, Keywords.Qualifier, name);
+				return String.Concat(nameSpace, Keywords.Qualifier, name);
 			else
 				return name;
         }
@@ -654,7 +654,7 @@ namespace Alphora.Dataphor.DAE.Schema
         
         public static string EnsureRooted(string name)
         {
-			return String.Format("{0}{1}", name.IndexOf(Keywords.Qualifier) == 0 ? String.Empty : Keywords.Qualifier, name);
+			return String.Concat(name.IndexOf(Keywords.Qualifier) == 0 ? String.Empty : Keywords.Qualifier, name);
         }
         
         public static string EnsureUnrooted(string name)
@@ -752,12 +752,12 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public static string GetGeneratedName(string seed, int objectID)
 		{
-			return String.Format("{0}{1}", seed.Length > MaxGeneratedNameLength ? seed.Substring(0, MaxGeneratedNameLength) : seed, objectID.ToString().PadLeft(MaxObjectIDLength, '0'));
+			return String.Concat(seed.Length > MaxGeneratedNameLength ? seed.Substring(0, MaxGeneratedNameLength) : seed, objectID.ToString().PadLeft(MaxObjectIDLength, '0'));
 		}
 		
 		public static string NameFromGuid(Guid iD)
 		{
-			return String.Format("Object_{0}", iD.ToString().Replace("-", "_"));
+			return String.Concat("Object_", iD.ToString().Replace("-", "_"));
 		}
 
 		private static int _nextID = 0;		
@@ -1241,7 +1241,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public override string ToString()
 		{
-			return String.Format("{0}: {1}", _iD.ToString(), _displayName);
+			return $"{_iD}: {_displayName}";
 		}
 	}
 	

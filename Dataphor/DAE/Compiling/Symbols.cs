@@ -60,15 +60,13 @@ namespace Alphora.Dataphor.DAE.Compiling
 
 		public override string ToString()
 		{
-			return 
-				String.Format
-				(
-					"{0}{1} : {2}{3}", 
-					IsConstant ? "const " : "", 
-					Name == null ? "<unnamed>" : Name, 
-					DataType == null ? "<untyped>" : DataType.Name, 
-					IsModified ? " (modified)" : ""
-				);
+			return
+				string.Concat(
+					IsConstant ? "const " : "",
+					Name == null ? "<unnamed>" : Name,
+					" : ",
+					DataType == null ? "<untyped>" : DataType.Name,
+					IsModified ? " (modified)" : "");
 		}
 		
 		public static Symbol Empty = new Symbol(null, null, false, false);

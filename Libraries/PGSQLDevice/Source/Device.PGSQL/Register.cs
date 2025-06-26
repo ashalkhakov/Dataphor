@@ -27,32 +27,32 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 			{
 				// Nodes
 				if (type.IsSubclassOf(typeof (InstructionNodeBase)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Object.Unqualify(type.Name)),
+					classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", Object.Unqualify(type.Name)),
 					                              type.AssemblyQualifiedName));
 
 				// Devices
 				if (type.IsSubclassOf(typeof (Schema.Device)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Object.Unqualify(type.Name)),
+					classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", Object.Unqualify(type.Name)),
 					                              type.AssemblyQualifiedName));
 
 				// Conveyors
 				if (type.IsSubclassOf(typeof (Conveyor)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Object.Unqualify(type.Name)),
+					classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", Object.Unqualify(type.Name)),
 					                              type.AssemblyQualifiedName));
 
 				// DeviceOperator
 				if (type.IsSubclassOf(typeof (DeviceOperator)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Object.Unqualify(type.Name)),
+					classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", Object.Unqualify(type.Name)),
 					                              type.AssemblyQualifiedName));
 
 				// DeviceScalarType
 				if (type.IsSubclassOf(typeof (DeviceScalarType)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Object.Unqualify(type.Name)),
+					classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", Object.Unqualify(type.Name)),
 					                              type.AssemblyQualifiedName));
 
 				// ConnectionStringBuilder
 				if (type.IsSubclassOf(typeof (ConnectionStringBuilder)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Object.Unqualify(type.Name)),
+					classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", Object.Unqualify(type.Name)),
 					                              type.AssemblyQualifiedName));
 			}
 

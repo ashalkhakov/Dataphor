@@ -519,6 +519,44 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
             statement.Modifiers.Add(new LanguageModifier("OptimizerHints", "option (fast 1)"));
             return base.TranslateOrder(devicePlan, node, statement, inContextOrderBy);
         }
-    }    
-    
+
+        protected override void CreateServerTableInDevice(ServerProcess process, TableVar tableVar)
+        {
+            using (Plan plan = new Plan(process))
+            {
+                SQLDevicePlan devicePlan = new SQLDevicePlan(plan, this, null);
+                Statement statement = TranslateCreateTable(devicePlan, tableVar);
+                SQLDeviceSession deviceSession = (SQLDeviceSession)plan.DeviceConnect(this);
+                try
+                {
+                    SQLConnection connection = deviceSession.Connection;
+                    if (!connection.InTransaction)
+                        connection.BeginTransaction(SQLIsolationLevel.Serializable);
+                    try
+                    {
+                        Batch batch = statement as Batch;
+                        if (batch != null)
+                        {
+                            foreach (Statement singleStatement in batch.Statements)
+                                deviceSession.Connection.Execute(Emitter.Emit(singleStatement));
+                        }
+                        else
+                            deviceSession.Connection.Execute(Emitter.Emit(statement));
+
+                        connection.CommitTransaction();
+                    }
+                    catch
+                    {
+                        connection.RollbackTransaction();
+                        throw;
+                    }
+                }
+                finally
+                {
+                    Disconnect(deviceSession);
+                }
+            }
+        }
+    }
+
 }

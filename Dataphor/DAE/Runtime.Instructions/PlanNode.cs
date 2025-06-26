@@ -243,8 +243,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         {
 			if (Modifiers != null)
 			{
-				IgnoreUnsupported = Boolean.Parse(LanguageModifiers.GetModifier(Modifiers, "IgnoreUnsupported", IgnoreUnsupported.ToString()));
-				ShouldSupport = Boolean.Parse(LanguageModifiers.GetModifier(Modifiers, "ShouldSupport", ShouldSupport.ToString()));
+				IgnoreUnsupported = LanguageModifiers.GetBooleanModifier(Modifiers, "IgnoreUnsupported", IgnoreUnsupported);
+				ShouldSupport = LanguageModifiers.GetBooleanModifier(Modifiers, "ShouldSupport", ShouldSupport);
 			}
         }
 
@@ -564,7 +564,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 			catch
 			{
-				return String.Format(@"Statement cannot be emitted for plan nodes of type ""{0}"".", GetType().Name);
+				return $@"Statement cannot be emitted for plan nodes of type ""{GetType().Name}"".";
 			}
 		}
 

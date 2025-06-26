@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -840,7 +840,7 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 			if (lexer.PeekTokenSymbol(1) == Keywords.Qualifier)
 			{
 				lexer.NextToken();
-				localExpression = new IdentifierExpression(String.Format("{0}{1}", Keywords.Qualifier, Identifier(lexer)));
+				localExpression = new IdentifierExpression(String.Concat(Keywords.Qualifier, Identifier(lexer)));
 			}
 			else
 				localExpression = QualifierExpression(lexer);

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -220,7 +220,7 @@ namespace Alphora.Dataphor.BOP
 			if (qualifier == String.Empty)
 				return original;
 			else
-				return String.Format("{0}.{1}", qualifier, original);
+				return $"{qualifier}.{original}";
 		}
 
 		/// <summary> Creates an appends a new XML element. </summary>

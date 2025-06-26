@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -15,7 +15,8 @@ namespace Alphora.Dataphor.DAE.Language.PGSQL
 	{
 		protected override void EmitSelectExpression(SQL.SelectExpression expression)
 		{
-			AppendFormat("{0} ", Alphora.Dataphor.DAE.Language.SQL.Keywords.Select);
+			Append(Alphora.Dataphor.DAE.Language.SQL.Keywords.Select);
+			Space();
 			IncreaseIndent();
 			EmitSelectClause(expression.SelectClause);
 			EmitFromClause(expression.FromClause);
@@ -55,19 +56,26 @@ namespace Alphora.Dataphor.DAE.Language.PGSQL
         protected override void EmitCreateIndexStatement(SQL.CreateIndexStatement statement)
         {
             Indent();
-            AppendFormat("{0} ", SQL.Keywords.Create);
-            if (statement.IsUnique)
-                AppendFormat("{0} ", SQL.Keywords.Unique);
+            Append(SQL.Keywords.Create);
+			Space();
+			if (statement.IsUnique)
+			{
+				Append(SQL.Keywords.Unique);
+				Space();
+			}
             //if (AStatement.IsClustered)
             //	AppendFormat("{0} ", SQL.Keywords.Clustered);
-            AppendFormat("{0} ", SQL.Keywords.Index);
+            Append(SQL.Keywords.Index);
+			Space();
             if (statement.IndexSchema != String.Empty)
             {
                 EmitIdentifier(statement.IndexSchema);
                 Append(SQL.Keywords.Qualifier);
             }
             EmitIdentifier(statement.IndexName);
-            AppendFormat(" {0} ", SQL.Keywords.On);
+			Space();
+            Append(SQL.Keywords.On);
+			Space();
             if (statement.TableSchema != String.Empty)
             {
                 EmitIdentifier(statement.TableSchema);
@@ -88,20 +96,34 @@ namespace Alphora.Dataphor.DAE.Language.PGSQL
 		{
 			if (column.DomainName != null)
 			{
-				AppendFormat("{0} {1} ", SQL.Keywords.Alter, SQL.Keywords.Column);
+				Append(SQL.Keywords.Alter);
+				Space();
+				Append(SQL.Keywords.Column);
+				Space();
 				EmitIdentifier(column.ColumnName);
-				AppendFormat(" type {0}", column.DomainName);
+				Space();
+				Append("type");
+				Space();
+				Append(column.DomainName);
 				if (column.AlterNullable)
 					Append(", ");
 			}
 			if (column.AlterNullable)
 			{
-				AppendFormat("{0} {1} ", SQL.Keywords.Alter, SQL.Keywords.Column);
+				Append(SQL.Keywords.Alter);
+				Space();
+				Append(SQL.Keywords.Column);
+				Space();
 				EmitIdentifier(column.ColumnName);
+				Append(" set ");
 				if (column.IsNullable)
-					AppendFormat(" set {0}", SQL.Keywords.Null);
+					Append(SQL.Keywords.Null);
 				else
-					AppendFormat(" set {0} {1}", SQL.Keywords.Not, SQL.Keywords.Null);
+				{
+					Append(SQL.Keywords.Not);
+					Space();
+					Append(SQL.Keywords.Null);
+				}
 			}
 		}
 	}

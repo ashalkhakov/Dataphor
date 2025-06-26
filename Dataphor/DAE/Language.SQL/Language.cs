@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -7,8 +7,8 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 {
     using System;
     using System.Collections;
-
-    using Alphora.Dataphor.DAE.Language;
+	using System.Text;
+	using Alphora.Dataphor.DAE.Language;
     
     /*
     
@@ -95,25 +95,37 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			set { _isRowLevel = value; }
 		}
     }
-    
-    public class UserExpression : Expression
-    {
-		public UserExpression() : base() {}
+
+	public class UserExpression : Expression
+	{
+		public UserExpression() : base() { }
 		public UserExpression(string translationString, Expression[] arguments) : base()
 		{
 			_translationString = translationString;
 			_expressions.AddRange(arguments);
 		}
-		
+
 		private string _translationString = String.Empty;
 		public string TranslationString
 		{
 			get { return _translationString; }
-			set { _translationString = value == null ? String.Empty : value; }
+			set {
+				_translationString = value == null ? String.Empty : value;
+				_translationStringFormat = null;
+			}
 		}
-        
-        // Expressions
-        protected Expressions _expressions = new Expressions();
+
+		private CompositeFormat _translationStringFormat = null;
+		public CompositeFormat TranslationStringFormat
+		{
+			get
+			{
+				return _translationStringFormat ?? CompositeFormat.Parse(_translationString);
+			}
+		}
+
+		// Expressions
+		protected Expressions _expressions = new Expressions();
         public Expressions Expressions { get { return _expressions; } }
 	}
     

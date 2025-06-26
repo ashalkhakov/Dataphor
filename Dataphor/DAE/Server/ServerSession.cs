@@ -195,7 +195,7 @@ namespace Alphora.Dataphor.DAE.Server
 			while (_applicationTransactions.Count > 0)
 				foreach (Guid iD in _applicationTransactions.Keys)
 				{
-					_server.RunScript(String.Format("System.RollbackApplicationTransaction(Guid('{0}'));", iD.ToString()), String.Empty);
+					_server.RunScript($"System.RollbackApplicationTransaction(Guid('{iD}'));", String.Empty);
 					break;
 				}
 		}

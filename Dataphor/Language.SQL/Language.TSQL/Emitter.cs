@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -32,7 +32,10 @@ namespace Alphora.Dataphor.DAE.Language.TSQL
 		{
 			base.EmitTableSpecifier(tableSpecifier);
 			if (tableSpecifier.TableExpression is TableExpression)
-				AppendFormat(" {0}", ((TableExpression)tableSpecifier.TableExpression).OptimizerHints);
+			{
+				Append(" ");
+				Append(((TableExpression)tableSpecifier.TableExpression).OptimizerHints);
+			}
 		}
 		
 		protected override void EmitSelectStatement(SQL.SelectStatement selectStatement)
@@ -61,15 +64,20 @@ namespace Alphora.Dataphor.DAE.Language.TSQL
 			var topClause = _topClauses.Count > 0 ? _topClauses.Peek() : null;
 			if (topClause != null)
 			{
-				AppendFormat("top({0})", topClause.IsPercent ? topClause.Quota.ToString() : ((int)topClause.Quota).ToString());
+				Append("top(");
+				if (topClause.IsPercent)
+					Append(topClause.Quota);
+				else
+					Append((int)topClause.Quota);
+				Append(")");
 				if (topClause.IsPercent)
 				{
-					AppendFormat(" percent");
+					Append(" percent");
 				}
 
 				if (topClause.WithTies)
 				{
-					AppendFormat(" with ties");
+					Append(" with ties");
 				}
 			}
 
@@ -81,7 +89,10 @@ namespace Alphora.Dataphor.DAE.Language.TSQL
 			if (statement is DropIndexStatement)
 			{
 				Indent();
-				AppendFormat("{0} {1} ", SQL.Keywords.Drop, SQL.Keywords.Index);
+				Append(SQL.Keywords.Drop);
+				Append(" ");
+				Append(SQL.Keywords.Index);
+				Append(" ");
 				if (!String.IsNullOrEmpty(((DropIndexStatement)statement).TableSchema))
 				{
 					EmitIdentifier(((DropIndexStatement)statement).TableSchema);

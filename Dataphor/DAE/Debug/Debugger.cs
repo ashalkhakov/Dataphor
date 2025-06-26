@@ -546,7 +546,7 @@ namespace Alphora.Dataphor.DAE.Debug
 										new StackEntry
 										{
 											Index = index,
-											Name = String.Format("Location{0}", index),
+											Name = $"Location{index}",
 											Type = stackWindow[stackWindowIndex] == null ? "<no value>" : stackWindow[stackWindowIndex].GetType().FullName,
 											Value = stackWindow[stackWindowIndex] == null ? "<no value>" : stackWindow[stackWindowIndex].ToString()
 										}

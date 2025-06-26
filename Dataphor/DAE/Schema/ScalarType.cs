@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -1402,7 +1402,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public void SaveIsDefaultConveyor()
 		{
-			MetaData.Tags.AddOrUpdate("DAE.IsDefaultConveyor", _isDefaultConveyor.ToString(), true);
+			MetaData.Tags.AddOrUpdateBoolean("DAE.IsDefaultConveyor", _isDefaultConveyor, true);
 		}
 
 		public void RemoveIsDefaultConveyor()

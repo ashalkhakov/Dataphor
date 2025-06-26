@@ -4,12 +4,7 @@
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 
-using System;
-using System.IO;
-using System.Text;
-using System.Reflection;
 using System.Data;
-using System.Data.SqlClient;
 
 namespace Alphora.Dataphor.DAE.Connection
 {

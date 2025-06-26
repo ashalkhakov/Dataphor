@@ -1,4 +1,5 @@
-﻿//#define USENAMEDPIPES
+﻿#if !NET
+//#define USENAMEDPIPES
 
 /*
 	Alphora Dataphor
@@ -125,3 +126,4 @@ namespace Alphora.Dataphor.DAE.Contracts
 		}
 	}
 }
+#endif

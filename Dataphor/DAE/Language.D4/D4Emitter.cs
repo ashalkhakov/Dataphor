@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -37,11 +37,15 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				IncreaseIndent();
 				Indent();
 				if (staticValue)
-					AppendFormat("{0} ", Keywords.Static);
+				{
+					Append(Keywords.Static);
+					Space();
+				}
 				Append(Keywords.Tags);
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.BeginList);
+				Append(Keywords.BeginList);
+				Space();
 				NewLine();
 				IncreaseIndent();
 				Indent();
@@ -49,8 +53,15 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			else
 			{
 				if (staticValue)
-					AppendFormat(" {0}", Keywords.Static);
-				AppendFormat(" {0} {1} ", Keywords.Tags, Keywords.BeginList);
+				{
+					Space();
+					Append(Keywords.Static);
+				}
+				Space();
+				Append(Keywords.Tags);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 			}
 			
 			bool first = true;
@@ -73,7 +84,13 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					NewLine();
 					Indent();
 				}
-				AppendFormat(@"{0} {1} ""{2}""", tag.Name, Keywords.Equal, tag.Value.Replace(@"""", @"""""")); 
+				Append(tag.Name);
+				Space();
+				Append(Keywords.Equal);
+				Space();
+				Append(@"""");
+				Append(tag.Value.Replace(@"""", @""""""));
+				Append(@"""");
 			}
 			if (tags.Count > 2)
 			{
@@ -84,7 +101,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				DecreaseIndent();
 			}
 			else
-				AppendFormat(" {0}", Keywords.EndList);
+			{
+				Space();
+				Append(Keywords.EndList);
+			}
 		}
 
 		protected virtual void EmitMetaData(MetaData metaData)
@@ -137,7 +157,13 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				Tags dropTags = alterMetaData.DropTags;
 				if (((createTags.Count > 0) || (alterTags.Count > 0) || (dropTags.Count > 0)))
 				{
-					AppendFormat(" {0} {1} {2} ", Keywords.Alter, Keywords.Tags, Keywords.BeginList);
+					Space();
+					Append(Keywords.Alter);
+					Space();
+					Append(Keywords.Tags);
+					Space();
+					Append(Keywords.BeginList);
+					Space();
 					bool first = true;
 					#if USEHASHTABLEFORTAGS
 					foreach (Tag tag in createTags)
@@ -152,7 +178,17 @@ namespace Alphora.Dataphor.DAE.Language.D4
 							EmitListSeparator();
 						else
 							first = false;
-						AppendFormat(@"{0} {1} {2} {3} ""{4}""", new object[]{Keywords.Create, tag.IsStatic ? Keywords.Static : Keywords.Dynamic, tag.Name, Keywords.Equal, tag.Value.Replace(@"""", @"""""")});
+						Append(Keywords.Create);
+						Space();
+						Append(tag.IsStatic ? Keywords.Static : Keywords.Dynamic);
+						Space();
+						Append(tag.Name);
+						Space();
+						Append(Keywords.Equal);
+						Space();
+						Append(@"""""");
+						Append(tag.Value.Replace(@"""", @""""""));
+						Append(@"""""");
 					}
 					
 					#if USEHASHTABLEFORTAGS
@@ -167,7 +203,18 @@ namespace Alphora.Dataphor.DAE.Language.D4
 							EmitListSeparator();
 						else
 							first = false;
-						AppendFormat(@"{0} {1} {2} {3} ""{4}""", new object[]{Keywords.Alter, tag.IsStatic ? Keywords.Static : Keywords.Dynamic, tag.Name, Keywords.Equal, tag.Value.Replace(@"""", @"""""")});
+
+						Append(Keywords.Alter);
+						Space();
+						Append(tag.IsStatic ? Keywords.Static : Keywords.Dynamic);
+						Space();
+						Append(tag.Name);
+						Space();
+						Append(Keywords.Equal);
+						Space();
+						Append(@"""""");
+						Append(tag.Value.Replace(@"""", @""""""));
+						Append(@"""""");
 					}
 					
 					#if USEHASHTABLEFORTAGS
@@ -182,9 +229,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 							EmitListSeparator();
 						else
 							first = false;
-						AppendFormat("{0} {1}", Keywords.Drop, tag.Name);
+						Append(Keywords.Drop);
+						Space();
+						Append(tag.Name);
 					}
-					AppendFormat(" {0}", Keywords.EndList);
+					Space();
+					Append(Keywords.EndList);
 				}
 			}
 		}
@@ -193,14 +243,28 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		{
 			if ((statement.Modifiers != null) && (statement.Modifiers.Count > 0))
 			{
-				AppendFormat(" {0} {1} ", D4.Keywords.With, D4.Keywords.BeginList);
+				Space();
+				Append(D4.Keywords.With);
+				Space();
+				Append(D4.Keywords.BeginList);
+				Space();
 				for (int index = 0; index < statement.Modifiers.Count; index++)
 				{
 					if (index > 0)
-						AppendFormat("{0} ", D4.Keywords.ListSeparator);
-					AppendFormat(@"{0} {1} ""{2}""", statement.Modifiers[index].Name, D4.Keywords.Equal, statement.Modifiers[index].Value);
+					{
+						Append(D4.Keywords.ListSeparator);
+						Space();
+					}
+					Append(statement.Modifiers[index].Name);
+					Space();
+					Append(D4.Keywords.Equal);
+					Space();
+					Append(@"""""");
+					Append(statement.Modifiers[index].Value);
+					Append(@"""""");
 				}
-				AppendFormat(" {0}", D4.Keywords.EndList);
+				Space();
+				Append(D4.Keywords.EndList);
 			}
 		}
 		
@@ -336,7 +400,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		protected virtual void EmitParameterExpression(ParameterExpression expression)
 		{
 			if (expression.Modifier == Modifier.Var)
-				AppendFormat("{0} ", Keywords.Var);
+			{
+				Append(Keywords.Var);
+				Space();
+			}
 			EmitExpression(expression.Expression);
 		}
 		
@@ -353,7 +420,11 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			
 			if (expression.HasByClause)
 			{
-				AppendFormat(" {0} {1} ", Keywords.By, Keywords.BeginList);
+				Space();
+				Append(Keywords.By);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 				for (int index = 0; index < expression.ByClause.Count; index++)
 				{
 					if (index > 0)
@@ -361,9 +432,14 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					EmitKeyColumnDefinition(expression.ByClause[index]);
 				}
 				if (expression.ByClause.Count > 0)
-					AppendFormat(" {0}", Keywords.EndList);
+				{
+					Space();
+					Append(Keywords.EndList);
+				}
 				else
-					AppendFormat("{0}", Keywords.EndList);
+				{
+					Append(Keywords.EndList);
+				}
 			}
 			
 			Append(Keywords.EndIndexer);
@@ -372,11 +448,16 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		protected virtual void EmitIfExpression(IfExpression expression)
 		{
 			Append(Keywords.BeginGroup);
-			AppendFormat("{0} ", Keywords.If);
+			Append(Keywords.If);
+			Space();
 			EmitExpression(expression.Expression);
-			AppendFormat(" {0} ", Keywords.Then);
+			Space();
+			Append(Keywords.Then);
+			Space();
 			EmitExpression(expression.TrueExpression);
-			AppendFormat(" {0} ", Keywords.Else);
+			Space();
+			Append(Keywords.Else);
+			Space();
 			EmitExpression(expression.FalseExpression);
 			Append(Keywords.EndGroup);
 		}
@@ -544,9 +625,17 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			if (expression.ChangeNilable)
 			{
 				if (expression.IsNilable)
-					AppendFormat(" {0}", Keywords.Nil);
+				{
+					Space();
+					Append(Keywords.Nil);
+				}
 				else
-					AppendFormat(" {0} {1}", Keywords.Not, Keywords.Nil);
+				{
+					Space();
+					Append(Keywords.Not);
+					Space();
+					Append(Keywords.Nil);
+				}
 			}
 
 			bool first = true;			
@@ -625,7 +714,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitRedefineColumnExpression(NamedColumnExpression expression)
 		{
-			AppendFormat("{0} {1} ", expression.ColumnAlias, Keywords.Assign);
+			Append(expression.ColumnAlias);
+			Space();
+			Append(Keywords.Assign);
+			Space();
 			EmitExpression(expression.Expression);
 		}
 		
@@ -639,7 +731,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} {1}", Keywords.On, expression.ServerName);
+			Append(Keywords.On);
+			Space();
+			Append(expression.ServerName);
 			DecreaseIndent();
 			DecreaseIndent();
 			NewLine();
@@ -658,7 +752,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} {1}", Keywords.Rename, expression.Identifier);
+			Append(Keywords.Rename);
+			Space();
+			Append(expression.Identifier);
 			DecreaseIndent();
 			DecreaseIndent();
 			NewLine();
@@ -671,7 +767,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		{
 			Append(Keywords.BeginGroup);
 			EmitExpression(expression.Expression);
-			AppendFormat(" {0} ", Keywords.Is);
+			Space();
+			Append(Keywords.Is);
+			Space();
 			EmitTypeSpecifier(expression.TypeSpecifier);
 			Append(Keywords.EndGroup);
 		}
@@ -680,7 +778,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		{
 			Append(Keywords.BeginGroup);
 			EmitExpression(expression.Expression);
-			AppendFormat(" {0} ", Keywords.As);
+			Space();
+			Append(Keywords.As);
+			Space();
 			EmitTypeSpecifier(expression.TypeSpecifier);
 			Append(Keywords.EndGroup);
 		}
@@ -698,18 +798,22 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			Append(Keywords.Table);
 			if (expression.TypeSpecifier != null)
 			{
-				AppendFormat(" {0} ", Keywords.Of);
+				Space();
+				Append(Keywords.Of);
+				Space();
 				if (expression.TypeSpecifier is TableTypeSpecifier)
 				{
 					TableTypeSpecifier typeSpecifier = (TableTypeSpecifier)expression.TypeSpecifier;
-					AppendFormat("{0} ", Keywords.BeginList);
+					Append(Keywords.BeginList);
+					Space();
 					for (int index = 0; index < typeSpecifier.Columns.Count; index++)
 					{
 						if (index > 0)
 							EmitListSeparator();
 						EmitNamedTypeSpecifier(typeSpecifier.Columns[index]);
 					}
-					AppendFormat(" {0}", Keywords.EndList);
+					Space();
+					Append(Keywords.EndList);
 				}
 				else
 					EmitTypeSpecifier(expression.TypeSpecifier);
@@ -750,37 +854,47 @@ namespace Alphora.Dataphor.DAE.Language.D4
 
 			if (expression.TypeSpecifier != null)
 			{
-				AppendFormat(" {0} ", Keywords.Of);
+				Space();
+				Append(Keywords.Of);
+				Space();
 				if (expression.TypeSpecifier is RowTypeSpecifier)
 				{
 					RowTypeSpecifier typeSpecifier = (RowTypeSpecifier)expression.TypeSpecifier;
-					AppendFormat("{0} ", Keywords.BeginList);
+					Append(Keywords.BeginList);
+					Space();
 					for (int index = 0; index < typeSpecifier.Columns.Count; index++)
 					{
 						if (index > 0)
 							EmitListSeparator();
 						EmitNamedTypeSpecifier(typeSpecifier.Columns[index]);
 					}
-					AppendFormat(" {0}", Keywords.EndList);
+					Space();
+					Append(Keywords.EndList);
 				}
 				else
 					EmitTypeSpecifier(expression.TypeSpecifier);
 			}
-			
-			AppendFormat(" {0} ", Keywords.BeginList);
+
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < expression.Expressions.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitNamedColumnExpression(expression.Expressions[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 		}
 		
 		protected virtual void EmitRowExtractorExpressionBase(RowExtractorExpressionBase expression)
 		{
 			Append(Keywords.BeginGroup);
-			AppendFormat("{0} {1} ", Keywords.Row, Keywords.From);
+			Append(Keywords.Row);
+			Space();
+			Append(Keywords.From);
+			Space();
 			EmitExpression(expression.Expression);
 			Append(Keywords.EndGroup);
 		}
@@ -789,30 +903,53 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		{
 			Append(Keywords.BeginGroup);
 			if (expression.Columns.Count == 1)
-				AppendFormat("{0} {1} ", expression.Columns[0].ColumnName, Keywords.From);
+			{
+				Append(expression.Columns[0].ColumnName);
+				Space();
+				Append(Keywords.From);
+				Space();
+			}
 			else
 			{
-				AppendFormat("{0} ", Keywords.BeginList);
+				Append(Keywords.BeginList);
+				Space();
 				for (int index = 0; index < expression.Columns.Count; index++)
 				{
 					if (index > 0)
-						AppendFormat("{0} ", Keywords.ListSeparator);
+					{
+						Append(Keywords.ListSeparator);
+						Space();
+					}
 					Append(expression.Columns[index].ColumnName);
 				}
-				AppendFormat(" {0} {1} ", Keywords.EndList, Keywords.From);
+				Space();
+				Append(Keywords.EndList);
+				Space();
+				Append(Keywords.From);
+				Space();
 			}
 			EmitExpression(expression.Expression);
 			
 			if (expression.HasByClause)
 			{
-				AppendFormat(" {0} {1} {2} ", Keywords.Order, Keywords.By, Keywords.BeginList);
+				Space();
+				Append(Keywords.Order);
+				Space();
+				Append(Keywords.By);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 				for (int index = 0; index < expression.OrderColumns.Count; index++)
 				{
 					if (index > 0)
-						AppendFormat("{0} ", Keywords.ListSeparator);
+					{
+						Append(Keywords.ListSeparator);
+						Space();
+					}
 					EmitOrderColumnDefinition(expression.OrderColumns[index]);
 				}
-				AppendFormat(" {0}", Keywords.EndList);
+				Space();
+				Append(Keywords.EndList);
 			}
 			
 			Append(Keywords.EndGroup);
@@ -822,14 +959,16 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		{
 			if (expression.TypeSpecifier != null)
 				EmitListTypeSpecifier((ListTypeSpecifier)expression.TypeSpecifier);
-			AppendFormat("{0} ", Keywords.BeginList);
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < expression.Expressions.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitExpression(expression.Expressions[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 		}
 		
 		protected virtual void EmitCursorDefinition(CursorDefinition expression)
@@ -839,7 +978,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} ", Keywords.Capabilities, Keywords.BeginList);
+				Append(Keywords.Capabilities);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 				bool first = true;
 				CursorCapability capability;
 				for (int index = 0; index < 7; index++)
@@ -855,21 +997,26 @@ namespace Alphora.Dataphor.DAE.Language.D4
 						Append(capability.ToString().ToLower());
 					}
 				}
-				AppendFormat(" {0}", Keywords.EndList);
+				Space();
+				Append(Keywords.EndList);
 			}
 
 			if (expression.Isolation != CursorIsolation.None)
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1}", Keywords.Isolation, expression.Isolation.ToString().ToLower());
+				Append(Keywords.Isolation);
+				Space();
+				Append(expression.Isolation.ToString().ToLower());
 			}
 			
 			if (expression.SpecifiesType)
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1}", Keywords.Type, expression.CursorType.ToString().ToLower());
+				Append(Keywords.Type);
+				Space();
+				Append(expression.CursorType.ToString().ToLower());
 			}
 		}
 		
@@ -897,7 +1044,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} ", Keywords.Where);
+			Append(Keywords.Where);
+			Space();
 			EmitExpression(expression.Condition);
 			DecreaseIndent();
 			DecreaseIndent();
@@ -922,14 +1070,20 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} {1} ", Keywords.Over, Keywords.BeginList);
+			Append(Keywords.Over);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
+
 			for (int index = 0; index < expression.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitColumnExpression(expression.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+
+			Space();
+			Append(Keywords.EndList);
 			DecreaseIndent();
 			DecreaseIndent();
 			NewLine();
@@ -948,14 +1102,18 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} {1} ", Keywords.Remove, Keywords.BeginList);
+			Append(Keywords.Remove);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < expression.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitColumnExpression(expression.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 			DecreaseIndent();
 			DecreaseIndent();
 			NewLine();
@@ -967,7 +1125,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		protected virtual void EmitNamedColumnExpression(NamedColumnExpression expression)
 		{
 			EmitExpression(expression.Expression);
-			AppendFormat(" {0}", expression.ColumnAlias);
+			Space();
+			Append(expression.ColumnAlias);
 			EmitMetaData(expression.MetaData);
 		}
 		
@@ -1040,7 +1199,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitRenameColumnExpression(RenameColumnExpression expression)
 		{
-			AppendFormat("{0} {1}", expression.ColumnName, expression.ColumnAlias);
+			Append(expression.ColumnName);
+			Space();
+			Append(expression.ColumnAlias);
 			EmitMetaData(expression.MetaData);
 		}
 		
@@ -1081,29 +1242,47 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitAggregateColumnExpression(AggregateColumnExpression expression)
 		{
-			AppendFormat("{0}{1}", expression.AggregateOperator, Keywords.BeginGroup);
+			Append(expression.AggregateOperator);
+			Append(Keywords.BeginGroup);
 			if (expression.Distinct)
-				AppendFormat("{0} ", Keywords.Distinct);
+			{
+				Append(Keywords.Distinct);
+				Space();
+			}
 			for (int index = 0; index < expression.Columns.Count; index++)
 			{
 				if (index > 0)
-					AppendFormat("{0} ", Keywords.ListSeparator);
+				{
+					Append(Keywords.ListSeparator);
+					Space();
+				}
 				Append(expression.Columns[index].ColumnName);
 			}
 
 			if (expression.HasByClause)
 			{
-				AppendFormat(" {0} {1} {2} ", Keywords.Order, Keywords.By, Keywords.BeginList);
+				Append(Keywords.Order);
+				Space();
+				Append(Keywords.By);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 				for (int index = 0; index < expression.OrderColumns.Count; index++)
 				{
 					if (index > 0)
-						AppendFormat("{0} ", Keywords.ListSeparator);
+					{
+						Append(Keywords.ListSeparator);
+						Space();
+					}
 					EmitOrderColumnDefinition(expression.OrderColumns[index]);
 				}
-				AppendFormat(" {0}", Keywords.EndList);
+				Space();
+				Append(Keywords.EndList);
 			}
-			
-			AppendFormat("{0} {1}", Keywords.EndGroup, expression.ColumnAlias);
+
+			Append(Keywords.EndGroup);
+			Space();
+			Append(expression.ColumnAlias);
 			EmitMetaData(expression.MetaData);
 		}
 		
@@ -1117,20 +1296,24 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0}", Keywords.Group);
+			Append(Keywords.Group);
 			IncreaseIndent();
 			if (expression.ByColumns.Count > 0)
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} ", Keywords.By, Keywords.BeginList);
+				Append(Keywords.By);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 				for (int index = 0; index < expression.ByColumns.Count; index++)
 				{
 					if (index > 0)
 						EmitListSeparator();
 					EmitColumnExpression(expression.ByColumns[index]);
 				}
-				AppendFormat(" {0}", Keywords.EndList);
+				Space();
+				Append(Keywords.EndList);
 			}
 			NewLine();
 			Indent();
@@ -1176,14 +1359,19 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} {1} {2} ", Keywords.Order, Keywords.By, Keywords.BeginList);
+			Append(Keywords.Order);
+			Space();
+			Append(Keywords.By);
+			Space();
+			Append(Keywords.BeginList);
 			for (int index = 0; index < expression.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitOrderColumnDefinition(expression.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 			EmitIncludeColumnExpression(expression.SequenceColumn, Schema.TableVarColumnType.Sequence);
 			DecreaseIndent();
 		}
@@ -1194,14 +1382,20 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} {1} {2} ", Keywords.Browse, Keywords.By, Keywords.BeginList);
+			Append(Keywords.Browse);
+			Space();
+			Append(Keywords.By);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < expression.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitOrderColumnDefinition(expression.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 			DecreaseIndent();
 		}
 
@@ -1215,16 +1409,22 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} ", Keywords.Return);
+			Append(Keywords.Return);
+			Space();
 			EmitExpression(expression.Quota);
-			AppendFormat(" {0} {1} ", Keywords.By, Keywords.BeginList);
+			Space();
+			Append(Keywords.By);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < expression.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitOrderColumnDefinition(expression.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 			DecreaseIndent();
 			DecreaseIndent();
 			NewLine();
@@ -1235,22 +1435,29 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitExplodeColumnExpression(ExplodeColumnExpression expression)
 		{
-			AppendFormat("{0}{1}{2}", Keywords.Parent, Keywords.Qualifier, expression.ColumnName);
+			Append(Keywords.Parent);
+			Append(Keywords.Qualifier);
+			Append(expression.ColumnName);
 		}
 		
 		protected virtual void EmitIncludeColumnExpression(IncludeColumnExpression expression, Schema.TableVarColumnType columnType)
 		{
 			if (expression != null)
 			{
-				AppendFormat(" {0}", Keywords.Include);
+				Space();
+				Append(Keywords.Include);
+				Space();
 				switch (columnType)
 				{
-					case Schema.TableVarColumnType.Sequence: AppendFormat(" {0}", Keywords.Sequence); break;
-					case Schema.TableVarColumnType.Level: AppendFormat(" {0}", Keywords.Level); break;
-					case Schema.TableVarColumnType.RowExists: AppendFormat(" {0}", Keywords.RowExists); break;
+					case Schema.TableVarColumnType.Sequence: Append(Keywords.Sequence); break;
+					case Schema.TableVarColumnType.Level: Append(Keywords.Level); break;
+					case Schema.TableVarColumnType.RowExists: Append(Keywords.RowExists); break;
 				}
 				if (expression.ColumnAlias != String.Empty)
-					AppendFormat(" {0}", expression.ColumnAlias);
+				{
+					Space();
+					Append(expression.ColumnAlias);
+				}
 				EmitMetaData(expression.MetaData);
 			}
 		}
@@ -1269,23 +1476,35 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} ", Keywords.By);
+			Append(Keywords.By);
+			Space();
 			EmitExpression(expression.ByExpression);
 			NewLine();
 			Indent();
-			AppendFormat("{0} ", Keywords.Where);
+			Append(Keywords.Where);
+			Space();
 			EmitExpression(expression.RootExpression);
 
 			if (expression.HasOrderByClause)
 			{
-				AppendFormat(" {0} {1} {2} ", Keywords.Order, Keywords.By, Keywords.BeginList);
+				Space();
+				Append(Keywords.Order);
+				Space();
+				Append(Keywords.By);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 				for (int index = 0; index < expression.OrderColumns.Count; index++)
 				{
 					if (index > 0)
-						AppendFormat("{0} ", Keywords.ListSeparator);
+					{
+						Append(Keywords.ListSeparator);
+						Space();
+					}
 					EmitOrderColumnDefinition(expression.OrderColumns[index]);
 				}
-				AppendFormat(" {0}", Keywords.EndList);
+				Space();
+				Append(Keywords.EndList);
 			}
 			
 			if (expression.LevelColumn != null)
@@ -1337,7 +1556,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		{
 			Append(Keywords.BeginGroup);
 			EmitExpression(expression.LeftExpression);
-			AppendFormat(" {0} ", Keywords.Union);
+			Space();
+			Append(Keywords.Union);
+			Space();
 			EmitExpression(expression.RightExpression);
 			EmitLanguageModifiers(expression);
 			Append(Keywords.EndGroup);
@@ -1459,7 +1680,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.By);
+				Append(Keywords.By);
+				Space();
 				EmitExpression(expression.Condition);
 			}
 			DecreaseIndent();
@@ -1488,7 +1710,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.By);
+				Append(Keywords.By);
+				Space();
 				EmitExpression(expression.Condition);
 			}
 			DecreaseIndent();
@@ -1517,7 +1740,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.By);
+				Append(Keywords.By);
+				Space();
 				EmitExpression(expression.Condition);
 			}
 			DecreaseIndent();
@@ -1548,7 +1772,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} {1}", Keywords.Left, expression.IsLookup ? Keywords.Lookup : Keywords.Join);
+			Append(Keywords.Left);
+			Space();
+			Append(expression.IsLookup ? Keywords.Lookup : Keywords.Join);
 			NewLine();
 			Indent();
 			EmitExpression(expression.RightExpression);
@@ -1557,7 +1783,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.By);
+				Append(Keywords.By);
+				Space();
 				EmitExpression(expression.Condition);
 			}
 
@@ -1586,7 +1813,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			IncreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} {1}", Keywords.Right, expression.IsLookup ? Keywords.Lookup : Keywords.Join);
+			Append(Keywords.Right);
+			Space();
+			Append(expression.IsLookup ? Keywords.Lookup : Keywords.Join);
 			NewLine();
 			Indent();
 			EmitExpression(expression.RightExpression);
@@ -1595,7 +1824,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.By);
+				Append(Keywords.By);
+				Space();
 				EmitExpression(expression.Condition);
 			}
 
@@ -1671,23 +1901,30 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		protected virtual void EmitAssignmentStatement(AssignmentStatement statement)
 		{
 			EmitExpression(statement.Target);
-			AppendFormat(" {0} ", Keywords.Assign);
+			Space();
+			Append(Keywords.Assign);
+			Space();
 			EmitExpression(statement.Expression);
 		}
 		
 		protected virtual void EmitVariableStatement(VariableStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Var);
+			Append(Keywords.Var);
+			Space();
 			EmitIdentifierExpression(statement.VariableName);
 			if (statement.TypeSpecifier != null)
 			{
-				AppendFormat(" {0} ", Keywords.TypeSpecifier);
+				Space();
+				Append(Keywords.TypeSpecifier);
+				Space();
 				EmitTypeSpecifier(statement.TypeSpecifier);
 			}
 
 			if (statement.Expression != null)
 			{
-				AppendFormat(" {0} ", Keywords.Assign);
+				Space();
+				Append(Keywords.Assign);
+				Space();
 				EmitExpression(statement.Expression);
 			}
 		}
@@ -1699,9 +1936,11 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitIfStatement(IfStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.If);
+			Append(Keywords.If);
+			Space();
 			EmitExpression(statement.Expression);
-			AppendFormat(" {0}", Keywords.Then);
+			Space();
+			Append(Keywords.Then);
 			IncreaseIndent();
 			NewLine();
 			Indent();
@@ -1745,9 +1984,11 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitWhileStatement(WhileStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.While);
+			Append(Keywords.While);
+			Space();
 			EmitExpression(statement.Condition);
-			AppendFormat(" {0}", Keywords.Do);
+			Space();
+			Append(Keywords.Do);
 			IncreaseIndent();
 			EmitTerminatedStatement(statement.Statement);
 			DecreaseIndent();
@@ -1755,30 +1996,41 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitDoWhileStatement(DoWhileStatement statement)
 		{
-			AppendFormat("{0}", Keywords.Do);
+			Append(Keywords.Do);
 			IncreaseIndent();
 			EmitTerminatedStatement(statement.Statement);
 			DecreaseIndent();
 			NewLine();
 			Indent();
-			AppendFormat("{0} ", Keywords.While);
+			Append(Keywords.While);
+			Space();
 			EmitExpression(statement.Condition);
 		}
 		
 		protected virtual void EmitForEachStatement(ForEachStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.ForEach);
+			Append(Keywords.ForEach);
+			Space();
 			if (statement.VariableName == String.Empty)
-				AppendFormat("{0} ", Keywords.Row);
+			{
+				Append(Keywords.Row);
+				Space();
+			}
 			else
 			{
 				if (statement.IsAllocation)
-					AppendFormat("{0} ", Keywords.Var);
-				AppendFormat("{0} ", statement.VariableName);
+				{
+					Append(Keywords.Var);
+					Space();
+				}
+				Append(statement.VariableName);
+				Space();
 			}
-			AppendFormat("{0} ", Keywords.In);
+			Append(Keywords.In);
+			Space();
 			EmitCursorDefinition(statement.Expression);
-			AppendFormat(" {0}", Keywords.Do);
+			Space();
+			Append(Keywords.Do);
 			IncreaseIndent();
 			EmitTerminatedStatement(statement.Statement);
 			DecreaseIndent();
@@ -1786,18 +2038,28 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitForEachExpression(ForEachExpression expression)
 		{
-			AppendFormat("{0} ", Keywords.ForEach);
+			Append(Keywords.ForEach);
+			Space();
 			if (expression.VariableName == String.Empty)
-				AppendFormat("{0} ", Keywords.Row);
+			{
+				Append(Keywords.Row);
+				Space();
+			}
 			else
 			{
 				if (expression.IsAllocation)
-					AppendFormat("{0} ", Keywords.Var);
-				AppendFormat("{0} ", expression.VariableName);
+				{
+					Append(Keywords.Var);
+					Space();
+				}
+				Append(expression.VariableName);
+				Space();
 			}
-			AppendFormat("{0} ", Keywords.In);
+			Append(Keywords.In);
+			Space();
 			EmitCursorDefinition(expression.Expression);
-			AppendFormat(" {0}", Keywords.Do);
+			Space();
+			Append(Keywords.Do);
 			IncreaseIndent();
 			EmitExpression(expression.Return);
 			DecreaseIndent();
@@ -1818,7 +2080,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			Append(Keywords.Case);
 			if (statement.Expression != null)
 			{
-				Append(" ");
+				Space();
 				EmitExpression(statement.Expression);
 			}
 			IncreaseIndent();
@@ -1827,9 +2089,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.When);
+				Append(Keywords.When);
+				Space();
 				EmitExpression(statement.CaseItems[index].WhenExpression);
-				AppendFormat(" {0} ", Keywords.Then);
+				Space();
+				Append(Keywords.Then);
+				Space();
 				EmitTerminatedStatement(statement.CaseItems[index].ThenStatement);
 			}
 			
@@ -1837,7 +2102,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.Else);
+				Append(Keywords.Else);
+				Space();
 				EmitTerminatedStatement(statement.ElseStatement);
 			}
 			
@@ -1852,7 +2118,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			Append(Keywords.Raise);
 			if (statement.Expression != null)
 			{
-				Append(" ");
+				Space();
 				EmitExpression(statement.Expression);
 			}
 		}
@@ -1898,11 +2164,19 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.On);
+				Append(Keywords.On);
+				Space();
 				if (statement is ParameterizedErrorHandler)
-					AppendFormat("{0} {1} ", ((ParameterizedErrorHandler)statement).VariableName, Keywords.TypeSpecifier);
-				AppendFormat("{0} ", ((SpecificErrorHandler)statement).ErrorTypeName);
-				AppendFormat("{0} ", Keywords.Do);
+				{
+					Append(((ParameterizedErrorHandler)statement).VariableName);
+					Space();
+					Append(Keywords.TypeSpecifier);
+					Space();
+				}
+				Append(((SpecificErrorHandler)statement).ErrorTypeName);
+				Space();
+				Append(Keywords.Do);
+				Space();
 				IncreaseIndent();
 			}
 			EmitTerminatedStatement(statement.Statement);
@@ -2010,35 +2284,47 @@ namespace Alphora.Dataphor.DAE.Language.D4
 
 		protected virtual void EmitSelectStatement(SelectStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Select);
+			Append(Keywords.Select);
+			Space();
 			EmitCursorDefinition(statement.CursorDefinition);
 		}
 		
 		protected virtual void EmitInsertStatement(InsertStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Insert);
+			Append(Keywords.Insert);
+			Space();
 			EmitLanguageModifiers(statement);
 			EmitExpression(statement.SourceExpression);
-			AppendFormat(" {0} ", Keywords.Into);
+			Space();
+			Append(Keywords.Into);
+			Space();
 			EmitExpression(statement.Target);
 		}
 		
 		protected virtual void EmitUpdateStatement(UpdateStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Update);
+			Append(Keywords.Update);
+			Space();
 			EmitLanguageModifiers(statement);
 			EmitExpression(statement.Target);
-			AppendFormat(" {0} {1} ", Keywords.Set, Keywords.BeginList);
+			Space();
+			Append(Keywords.Set);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitUpdateColumnExpression(statement.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 			if (statement.Condition != null)
 			{
-				AppendFormat(" {0} ", Keywords.Where);
+				Space();
+				Append(Keywords.Where);
+				Space();
 				EmitExpression(statement.Condition);
 			}
 		}
@@ -2046,13 +2332,16 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		protected virtual void EmitUpdateColumnExpression(UpdateColumnExpression expression)
 		{
 			EmitExpression(expression.Target);
-			AppendFormat(" {0} ", Keywords.Assign);
+			Space();
+			Append(Keywords.Assign);
+			Space();
 			EmitExpression(expression.Expression);
 		}
 		
 		protected virtual void EmitDeleteStatement(DeleteStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Delete);
+			Append(Keywords.Delete);
+			Space();
 			EmitLanguageModifiers(statement);
 			EmitExpression(statement.Target);
 		}
@@ -2069,18 +2358,28 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreateTableStatement(CreateTableStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			if (statement.IsSession)
-				AppendFormat("{0} ", Keywords.Session);
-			AppendFormat("{0} {1}", Keywords.Table, statement.TableVarName);
+			{
+				Append(Keywords.Session);
+				Space();
+			}
+			Append(Keywords.Table);
+			Space();
+			Append(statement.TableVarName);
 			if (statement.DeviceName != null)
 			{
-				AppendFormat(" {0} ", Keywords.In);
+				Space();
+				Append(Keywords.In);
+				Space();
 				EmitIdentifierExpression(statement.DeviceName);
 			}
 			if (statement.FromExpression != null)
 			{
-				AppendFormat(" {0} ", Keywords.From);
+				Space();
+				Append(Keywords.From);
+				Space();
 				EmitExpression(statement.FromExpression);
 			}
 			else
@@ -2157,10 +2456,16 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreateViewStatement(CreateViewStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			if (statement.IsSession)
-				AppendFormat("{0} ", Keywords.Session);
-			AppendFormat("{0} {1}", Keywords.View, statement.TableVarName);
+			{
+				Append(Keywords.Session);
+				Space();
+			}
+			Append(Keywords.View);
+			Space();
+			Append(statement.TableVarName);
 			NewLine();
 			Indent();
 			Append(Keywords.BeginGroup);
@@ -2240,28 +2545,44 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreateScalarTypeStatement(CreateScalarTypeStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Create, Keywords.Type, statement.ScalarTypeName);
+			Append(Keywords.Create);
+			Space();
+			Append(Keywords.Type);
+			Space();
+			Append(statement.ScalarTypeName);
 
 			if (statement.FromClassDefinition != null)
 			{
-				AppendFormat(" {0}", Keywords.From);
+				Space();
+				Append(Keywords.From);
 				EmitClassDefinition(statement.FromClassDefinition);
 			}
 
 			if (statement.ParentScalarTypes.Count > 0)
 			{
-				AppendFormat(" {0} {1} ", Keywords.Is, Keywords.BeginList);
+				Space();
+				Append(Keywords.Is);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
+
 				for (int index = 0; index < statement.ParentScalarTypes.Count; index++)
 				{
 					if (index > 0)
 						EmitListSeparator();
 					EmitScalarTypeNameDefinition(statement.ParentScalarTypes[index]);
 				}
-				AppendFormat(" {0}", Keywords.EndList);
+				Space();
+				Append(Keywords.EndList);
 			}
 
 			if (statement.LikeScalarTypeName != String.Empty)
-				AppendFormat(" {0} {1}", Keywords.Like, statement.LikeScalarTypeName);
+			{
+				Space();
+				Append(Keywords.Like);
+				Space();
+				Append(statement.LikeScalarTypeName);
+			}
 
 			if 
 				(
@@ -2340,10 +2661,17 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreateOperatorStatement(CreateOperatorStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			if (statement.IsSession)
-				AppendFormat("{0} ", Keywords.Session);
-			AppendFormat("{0} {1}{2}", Keywords.Operator, statement.OperatorName, Keywords.BeginGroup);
+			{
+				Append(Keywords.Session);
+				Space();
+			}
+			Append(Keywords.Operator);
+			Space();
+			Append(statement.OperatorName);
+			Append(Keywords.BeginGroup);
 
 			for (int index = 0; index < statement.FormalParameters.Count; index++)
 			{
@@ -2356,7 +2684,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 
 			if (statement.ReturnType != null)
 			{
-				AppendFormat(" {0} ", Keywords.TypeSpecifier);
+				Space();
+				Append(Keywords.TypeSpecifier);
+				Space();
 				EmitTypeSpecifier(statement.ReturnType);
 			}
 			
@@ -2391,10 +2721,19 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreateAggregateOperatorStatement(CreateAggregateOperatorStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			if (statement.IsSession)
-				AppendFormat("{0} ", Keywords.Session);
-			AppendFormat("{0} {1} {2}{3}", Keywords.Aggregate, Keywords.Operator, statement.OperatorName, Keywords.BeginGroup);
+			{
+				Append(Keywords.Session);
+				Space();
+			}
+			Append(Keywords.Aggregate);
+			Space();
+			Append(Keywords.Operator);
+			Space();
+			Append(statement.OperatorName);
+			Append(Keywords.BeginGroup);
 
 			for (int index = 0; index < statement.FormalParameters.Count; index++)
 			{
@@ -2407,7 +2746,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 
 			if (statement.ReturnType != null)
 			{
-				AppendFormat(" {0} ", Keywords.TypeSpecifier);
+				Space();
+				Append(Keywords.TypeSpecifier);
+				Space();
 				EmitTypeSpecifier(statement.ReturnType);
 			}
 			
@@ -2491,13 +2832,21 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreateServerStatement(CreateServerStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Create, Keywords.Server, statement.ServerName);
+			Append(Keywords.Create);
+			Space();
+			Append(Keywords.Server);
+			Space();
+			Append(statement.ServerName);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitCreateDeviceStatement(CreateDeviceStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Create, Keywords.Device, statement.DeviceName);
+			Append(Keywords.Create);
+			Space();
+			Append(Keywords.Device);
+			Space();
+			Append(statement.DeviceName);
 			if ((statement.DeviceScalarTypeMaps.Count > 0) || (statement.DeviceOperatorMaps.Count > 0))
 			{
 				bool first = true;
@@ -2546,12 +2895,23 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			if ((reconciliationSettings != null) && (reconciliationSettings.ReconcileModeSet || reconciliationSettings.ReconcileMasterSet))
 			{
 				if (isAlter)
-					AppendFormat(" {0}", Keywords.Alter);
-				AppendFormat(" {0} {1} ", Keywords.Reconciliation, Keywords.BeginList);
+				{
+					Space();
+					Append(Keywords.Alter);
+				}
+				Space();
+				Append(Keywords.Reconciliation);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 				bool first = true;
 				if (reconciliationSettings.ReconcileModeSet)
 				{
-					AppendFormat("{0} {1} {2}", Keywords.Mode, Keywords.Equal, Keywords.BeginList);
+					Append(Keywords.Mode);
+					Space();
+					Append(Keywords.Equal);
+					Space();
+					Append(Keywords.BeginList);
 					bool firstMode = true;
 					if (reconciliationSettings.ReconcileMode == ReconcileMode.None)
 						Append(ReconcileMode.None.ToString().ToLower());
@@ -2594,11 +2954,16 @@ namespace Alphora.Dataphor.DAE.Language.D4
 						EmitListSeparator();
 					else
 						first = false;
-						
-					AppendFormat("{0} {1} {2}", Keywords.Master, Keywords.Equal, reconciliationSettings.ReconcileMaster.ToString().ToLower());
+
+					Append(Keywords.Master);
+					Space();
+					Append(Keywords.Equal);
+					Space();
+					Append(reconciliationSettings.ReconcileMaster.ToString().ToLower());
 				}
-				
-				AppendFormat(" {0}", Keywords.EndList);
+
+				Space();
+				Append(Keywords.EndList);
 			}
 		}
 		
@@ -2614,7 +2979,11 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitAlterTableStatement(AlterTableStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Table, statement.TableVarName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Table);
+			Space();
+			Append(statement.TableVarName);
 			if
 				(
 					(statement.CreateColumns.Count > 0) ||
@@ -2815,7 +3184,11 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitAlterViewStatement(AlterViewStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.View, statement.TableVarName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.View);
+			Space();
+			Append(statement.TableVarName);
 			if
 				(
 					(statement.CreateKeys.Count > 0) ||
@@ -2980,7 +3353,11 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitAlterScalarTypeStatement(AlterScalarTypeStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Type, statement.ScalarTypeName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Type);
+			Space();
+			Append(statement.ScalarTypeName);
 			if
 				(
 					(statement.Default != null) ||
@@ -3137,7 +3514,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitAlterOperatorStatement(AlterOperatorStatement statement)
 		{
-			AppendFormat("{0} {1} ", Keywords.Alter, Keywords.Operator);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Operator);
+			Space();
 			EmitOperatorSpecifier(statement.OperatorSpecifier);
 			if (statement.Block.AlterClassDefinition != null)
 				EmitAlterClassDefinition(statement.Block.AlterClassDefinition);
@@ -3158,7 +3538,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitAlterAggregateOperatorStatement(AlterAggregateOperatorStatement statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.Alter, Keywords.Aggregate, Keywords.Operator);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Aggregate);
+			Space();
+			Append(Keywords.Operator);
+			Space();
 			EmitOperatorSpecifier(statement.OperatorSpecifier);
 
 			if ((statement.Initialization.AlterClassDefinition != null) || (statement.Initialization.Block != null))
@@ -3229,13 +3614,21 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitAlterServerStatement(AlterServerStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Server, statement.ServerName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Server);
+			Space();
+			Append(statement.ServerName);
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
 		
 		protected virtual void EmitAlterDeviceStatement(AlterDeviceStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Device, statement.DeviceName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Device);
+			Space();
+			Append(statement.DeviceName);
 			if
 				(
 					(statement.CreateDeviceScalarTypeMaps.Count > 0) ||
@@ -3348,22 +3741,39 @@ namespace Alphora.Dataphor.DAE.Language.D4
 
 		protected virtual void EmitDropTableStatement(DropTableStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Table, statement.ObjectName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Table);
+			Space();
+			Append(statement.ObjectName);
 		}
 		
 		protected virtual void EmitDropViewStatement(DropViewStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.View, statement.ObjectName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.View);
+			Space();
+			Append(statement.ObjectName);
 		}
 		
 		protected virtual void EmitDropScalarTypeStatement(DropScalarTypeStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Type, statement.ObjectName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Type);
+			Space();
+			Append(statement.ObjectName);
 		}
 		
 		protected virtual void EmitDropOperatorStatement(DropOperatorStatement statement)
 		{
-			AppendFormat("{0} {1} {2}{3}", Keywords.Drop, Keywords.Operator, statement.ObjectName, Keywords.BeginGroup);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Operator);
+			Space();
+			Append(statement.ObjectName);
+			Append(Keywords.BeginGroup);
 			for (int index = 0; index < statement.FormalParameterSpecifiers.Count; index++)
 			{
 				if (index > 0)
@@ -3375,12 +3785,20 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitDropServerStatement(DropServerStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Server, statement.ObjectName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Server);
+			Space();
+			Append(statement.ObjectName);
 		}
 		
 		protected virtual void EmitDropDeviceStatement(DropDeviceStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Device, statement.ObjectName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Device);
+			Space();
+			Append(statement.ObjectName);
 		}
 		
 		protected virtual void EmitScalarTypeNameDefinition(ScalarTypeNameDefinition statement)
@@ -3442,7 +3860,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitRepresentationDefinition(RepresentationDefinition statement)
 		{
-			AppendFormat("{0} {1}", Keywords.Representation, statement.RepresentationName);
+			Append(Keywords.Representation);
+			Space();
+			Append(statement.RepresentationName);
 			NewLine();
 			Indent();
 			Append(Keywords.BeginList);
@@ -3461,7 +3881,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			Append(Keywords.EndList);
 			if (statement.SelectorAccessorBlock != null)
 			{
-				AppendFormat("{0} ", Keywords.Selector);
+				Append(Keywords.Selector);
+				Space();
 				EmitAccessorBlock(statement.SelectorAccessorBlock);
 			}
 			EmitMetaData(statement.MetaData);
@@ -3469,13 +3890,18 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreateRepresentationDefinition(RepresentationDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitRepresentationDefinition(statement);
 		}
 		
 		protected virtual void EmitAlterRepresentationDefinition(AlterRepresentationDefinition statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Representation, statement.RepresentationName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Representation);
+			Space();
+			Append(statement.RepresentationName);
 			if 
 				(
 					(statement.CreateProperties.Count > 0) ||
@@ -3522,7 +3948,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}
 			if (statement.SelectorAccessorBlock != null)
 			{
-				AppendFormat("{0} {1} ", Keywords.Alter, Keywords.Selector);
+				Append(Keywords.Alter);
+				Space();
+				Append(Keywords.Selector);
+				Space();
 				EmitAlterAccessorBlock(statement.SelectorAccessorBlock);
 			}
 			EmitAlterMetaData(statement.AlterMetaData);
@@ -3530,7 +3959,11 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitDropRepresentationDefinition(DropRepresentationDefinition statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Representation, statement.RepresentationName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Representation);
+			Space();
+			Append(statement.RepresentationName);
 		}
 		
 		protected virtual void EmitPropertyDefinitionBase(PropertyDefinitionBase statement)
@@ -3547,7 +3980,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitPropertyDefinition(PropertyDefinition statement)
 		{
-			AppendFormat("{0} {1} ", statement.PropertyName, Keywords.TypeSpecifier);
+			Append(statement.PropertyName);
+			Space();
+			Append(Keywords.TypeSpecifier);
+			Space();
 			EmitTypeSpecifier(statement.PropertyType);
 			IncreaseIndent();
 			
@@ -3555,7 +3991,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.Read);
+				Append(Keywords.Read);
+				Space();
 				EmitAccessorBlock(statement.ReadAccessorBlock);
 			}
 			
@@ -3563,7 +4000,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.Write);
+				Append(Keywords.Write);
+				Space();
 				EmitAccessorBlock(statement.WriteAccessorBlock);
 			}
 
@@ -3579,16 +4017,21 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreatePropertyDefinition(PropertyDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitPropertyDefinition(statement);
 		}
 		
 		protected virtual void EmitAlterPropertyDefinition(AlterPropertyDefinition statement)
 		{
-			AppendFormat("{0} {1}", Keywords.Alter, statement.PropertyName);
+			Append(Keywords.Alter);
+			Space();
+			Append(statement.PropertyName);
 			if (statement.PropertyType != null)
 			{
-				AppendFormat(" {0} ", Keywords.TypeSpecifier);
+				Space();
+				Append(Keywords.TypeSpecifier);
+				Space();
 				EmitTypeSpecifier(statement.PropertyType);
 			}
 			
@@ -3598,7 +4041,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} ", Keywords.Alter, Keywords.Read);
+				Append(Keywords.Alter);
+				Space();
+				Append(Keywords.Read);
+				Space();
 				EmitAlterAccessorBlock(statement.ReadAccessorBlock);
 			}
 			
@@ -3606,7 +4052,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} ", Keywords.Alter, Keywords.Write);
+				Append(Keywords.Alter);
+				Space();
+				Append(Keywords.Write);
+				Space();
 				EmitAlterAccessorBlock(statement.WriteAccessorBlock);
 			}
 			
@@ -3622,38 +4071,54 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitDropPropertyDefinition(DropPropertyDefinition statement)
 		{
-			AppendFormat("{0} {1}", Keywords.Drop, statement.PropertyName);
+			Append(Keywords.Drop);
+			Space();
+			Append(statement.PropertyName);
 		}
 		
 		protected virtual void EmitSpecialDefinition(SpecialDefinition statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Special, statement.Name, Keywords.BeginGroup);
+			Append(Keywords.Special);
+			Space();
+			Append(statement.Name);
+			Space();
+			Append(Keywords.BeginGroup);
 			EmitExpression(statement.Value);
-			AppendFormat("{0}", Keywords.EndGroup);
+			Append(Keywords.EndGroup);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitCreateSpecialDefinition(SpecialDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitSpecialDefinition(statement);
 		}
 		
 		protected virtual void EmitAlterSpecialDefinition(AlterSpecialDefinition statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Special, statement.Name);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Special);
+			Space();
+			Append(statement.Name);
 			if (statement.Value != null)
 			{
-				AppendFormat(" {0}", Keywords.BeginGroup);
+				Space();
+				Append(Keywords.BeginGroup);
 				EmitExpression(statement.Value);
-				AppendFormat("{0}", Keywords.EndGroup);
+				Append(Keywords.EndGroup);
 			}
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
 		
 		protected virtual void EmitDropSpecialDefinition(DropSpecialDefinition statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Special, statement.Name);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Special);
+			Space();
+			Append(statement.Name);
 		}
 		
 		protected virtual void EmitColumnDefinitionBase(ColumnDefinitionBase statement)
@@ -3676,11 +4141,16 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitColumnDefinition(ColumnDefinition statement)
 		{
-			AppendFormat("{0} {1} ", statement.ColumnName, Keywords.TypeSpecifier);
+			Append(statement.ColumnName);
+			Space();
+			Append(Keywords.TypeSpecifier);
+			Space();
 			EmitTypeSpecifier(statement.TypeSpecifier);
 			if (statement.IsNilable)
-				AppendFormat(" {0}", Keywords.Nil);
-			
+			{
+				Space();
+				Append(Keywords.Nil);
+			}
 			if ((statement.Default != null) || (statement.Constraints.Count > 0))
 			{
 				NewLine();
@@ -3721,16 +4191,25 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreateColumnDefinition(ColumnDefinition statement)
 		{
-			AppendFormat("{0} {1} ", Keywords.Create, Keywords.Column);
+			Append(Keywords.Create);
+			Space();
+			Append(Keywords.Column);
+			Space();
 			EmitColumnDefinition(statement);
 		}
 		
 		protected virtual void EmitAlterColumnDefinition(AlterColumnDefinition statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Column, statement.ColumnName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Column);
+			Space();
+			Append(statement.ColumnName);
 			if (statement.TypeSpecifier != null)
 			{
-				AppendFormat(" {0} ", Keywords.TypeSpecifier);
+				Space();
+				Append(Keywords.TypeSpecifier);
+				Space();
 				EmitTypeSpecifier(statement.TypeSpecifier);
 			}
 			
@@ -3755,7 +4234,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					NewLine();
 					Indent();
 					if (!statement.IsNilable)
-						AppendFormat("{0} ", Keywords.Not);
+					{
+						Append(Keywords.Not);
+						Space();
+					}
 					Append(Keywords.Nil);
 				}
 
@@ -3821,7 +4303,11 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitDropColumnDefinition(DropColumnDefinition statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Column, statement.ColumnName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Column);
+			Space();
+			Append(statement.ColumnName);
 		}
 		
 		protected virtual void EmitKeyColumnDefinition(KeyColumnDefinition statement)
@@ -3836,15 +4322,21 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitOrderColumnDefinition(OrderColumnDefinition statement)
 		{
-			AppendFormat("{0} ", statement.ColumnName);
+			Append(statement.ColumnName);
+			Space();
 			if (statement.Sort != null)
 			{
 				EmitSortDefinition(statement.Sort);
-				Append(" ");
+				Space();
 			}
-			AppendFormat("{0}", statement.Ascending ? Keywords.Asc : Keywords.Desc);
+			Append(statement.Ascending ? Keywords.Asc : Keywords.Desc);
 			if (statement.IncludeNils)
-				AppendFormat(" {0} {1}", Keywords.Include, Keywords.Nil);
+			{
+				Space();
+				Append(Keywords.Include);
+				Space();
+				Append(Keywords.Nil);
+			}
 		}
 		
 		protected virtual void EmitKeyDefinitionBase(KeyDefinitionBase statement)
@@ -3861,46 +4353,63 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitKeyDefinition(KeyDefinition statement)
 		{
-			AppendFormat("{0} {1} ", Keywords.Key, Keywords.BeginList);
+			Append(Keywords.Key);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitKeyColumnDefinition(statement.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitCreateKeyDefinition(KeyDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitKeyDefinition(statement);
 		}
 		
 		protected virtual void EmitAlterKeyDefinition(AlterKeyDefinition statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.Alter, Keywords.Key, Keywords.BeginList);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Key);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitKeyColumnDefinition(statement.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
 		
 		protected virtual void EmitDropKeyDefinition(DropKeyDefinition statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.Drop, Keywords.Key, Keywords.BeginList);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Key);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitKeyColumnDefinition(statement.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 		}
 		
 		protected virtual void EmitReferenceDefinitionBase(ReferenceDefinitionBase statement)
@@ -3917,105 +4426,163 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitReferenceDefinition(ReferenceDefinition statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.Reference, statement.ReferenceName, Keywords.BeginList);
+			Append(Keywords.Reference);
+			Space();
+			Append(statement.ReferenceName);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitReferenceColumnDefinition(statement.Columns[index]);
 			}
-			AppendFormat(" {0} ", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
+			Space();
 			EmitReferencesDefinition(statement.ReferencesDefinition);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitCreateReferenceDefinition(ReferenceDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitReferenceDefinition(statement);
 		}
 		
 		protected virtual void EmitCreateReferenceStatement(CreateReferenceStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			if (statement.IsSession)
-				AppendFormat("{0} ", Keywords.Session);
-			AppendFormat("{0} {1} {2} {3} ", Keywords.Reference, statement.ReferenceName, statement.TableVarName, Keywords.BeginList);
+			{
+				Append(Keywords.Session);
+				Space();
+			}
+			Append(Keywords.Reference);
+			Space();
+			Append(statement.ReferenceName);
+			Space();
+			Append(statement.TableVarName);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitReferenceColumnDefinition(statement.Columns[index]);
 			}
-			AppendFormat(" {0} ", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
+			Space();
 			EmitReferencesDefinition(statement.ReferencesDefinition);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitAlterReferenceDefinition(AlterReferenceDefinition statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Reference, statement.ReferenceName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Reference);
+			Space();
+			Append(statement.ReferenceName);
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
 		
 		protected virtual void EmitAlterReferenceStatement(AlterReferenceStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Reference, statement.ReferenceName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Reference);
+			Space();
+			Append(statement.ReferenceName);
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
 		
 		protected virtual void EmitDropReferenceDefinition(DropReferenceDefinition statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Reference, statement.ReferenceName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Reference);
+			Space();
+			Append(statement.ReferenceName);
 		}
 		
 		protected virtual void EmitDropReferenceStatement(DropReferenceStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Reference, statement.ReferenceName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Reference);
+			Space();
+			Append(statement.ReferenceName);
 		}
 		
 		protected virtual void EmitReferencesDefinition(ReferencesDefinition statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.References, statement.TableVarName, Keywords.BeginList);
+			Append(Keywords.Reference);
+			Space();
+			Append(statement.TableVarName);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitReferenceColumnDefinition(statement.Columns[index]);
 			}
-			AppendFormat(" {0} ", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
+			Space();
 
 			switch (statement.UpdateReferenceAction)
 			{
-				case ReferenceAction.Require: AppendFormat(" {0} {1}", Keywords.Update, Keywords.Require); break;
-				case ReferenceAction.Cascade: AppendFormat(" {0} {1}", Keywords.Update, Keywords.Cascade); break;
-				case ReferenceAction.Clear: AppendFormat(" {0} {1}", Keywords.Update, Keywords.Clear); break;
+				case ReferenceAction.Require: Space(); Append(Keywords.Update); Space(); Append(Keywords.Require); break;
+				case ReferenceAction.Cascade: Space(); Append(Keywords.Update); Space(); Append(Keywords.Cascade); break;
+				case ReferenceAction.Clear: Space(); Append(Keywords.Update); Space(); Append(Keywords.Clear); break;
 				case ReferenceAction.Set:
-					AppendFormat(" {0} {1} {2} ", Keywords.Update, Keywords.Set, Keywords.BeginList);
+					Space();
+					Append(Keywords.Update);
+					Space();
+					Append(Keywords.Set);
+					Space();
+					Append(Keywords.BeginList);
+					Space();
 					for (int index = 0; index < statement.UpdateReferenceExpressions.Count; index++)
 					{
 						if (index > 0)
 							EmitListSeparator();
 						EmitExpression(statement.UpdateReferenceExpressions[index]);
 					}
-					AppendFormat(" {0}", Keywords.EndList);
+					Space();
+					Append(Keywords.EndList);
 				break;
 			}
 
 			switch (statement.DeleteReferenceAction)
 			{
-				case ReferenceAction.Require: AppendFormat(" {0} {1}", Keywords.Delete, Keywords.Require); break;
-				case ReferenceAction.Cascade: AppendFormat(" {0} {1}", Keywords.Delete, Keywords.Cascade); break;
-				case ReferenceAction.Clear: AppendFormat(" {0} {1}", Keywords.Delete, Keywords.Clear); break;
+				case ReferenceAction.Require: Space(); Append(Keywords.Delete); Space(); Append(Keywords.Require); break;
+				case ReferenceAction.Cascade: Space(); Append(Keywords.Delete); Space(); Append(Keywords.Cascade); break;
+				case ReferenceAction.Clear: Space(); Append(Keywords.Delete); Space(); Append(Keywords.Clear); break;
 				case ReferenceAction.Set:
-					AppendFormat(" {0} {1} {2} ", Keywords.Delete, Keywords.Set, Keywords.BeginList);
+					Space();
+					Append(Keywords.Delete);
+					Space();
+					Append(Keywords.Set);
+					Space();
+					Append(Keywords.BeginList);
+					Space();
 					for (int index = 0; index < statement.DeleteReferenceExpressions.Count; index++)
 					{
 						if (index > 0)
 							EmitListSeparator();
 						EmitExpression(statement.DeleteReferenceExpressions[index]);
 					}
-					AppendFormat(" {0}", Keywords.EndList);
+					Space();
+					Append(Keywords.EndList);
 				break;
 			}
 		}
@@ -4034,46 +4601,63 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitOrderDefinition(OrderDefinition statement)
 		{
-			AppendFormat("{0} {1} ", Keywords.Order, Keywords.BeginList);
+			Append(Keywords.Order);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitOrderColumnDefinition(statement.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitCreateOrderDefinition(OrderDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitOrderDefinition(statement);
 		}
 		
 		protected virtual void EmitAlterOrderDefinition(AlterOrderDefinition statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.Alter, Keywords.Order, Keywords.BeginList);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Order);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitOrderColumnDefinition(statement.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
 		
 		protected virtual void EmitDropOrderDefinition(DropOrderDefinition statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.Drop, Keywords.Order, Keywords.BeginList);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Order);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.Columns.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitOrderColumnDefinition(statement.Columns[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 		}
 		
 		protected virtual void EmitConstraintDefinitionBase(ConstraintDefinitionBase statement)
@@ -4090,9 +4674,13 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitConstraintDefinition(ConstraintDefinition statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Constraint, statement.ConstraintName, Keywords.BeginGroup);
+			Append(Keywords.Constraint);
+			Space();
+			Append(statement.ConstraintName);
+			Space();
+			Append(Keywords.BeginGroup);
 			EmitExpression(statement.Expression);
-			AppendFormat("{0}", Keywords.EndGroup);
+			Append(Keywords.EndGroup);
 			EmitMetaData(statement.MetaData);
 		}
 		
@@ -4106,27 +4694,42 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitTransitionConstraintDefinition(TransitionConstraintDefinition statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.Transition, Keywords.Constraint, statement.ConstraintName);
+			Append(Keywords.Transition);
+			Space();
+			Append(Keywords.Constraint);
+			Space();
+			Append(statement.ConstraintName);
+			Space();
 			IncreaseIndent();
 			if (statement.OnInsertExpression != null)
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} ", Keywords.On, Keywords.Insert);
+				Append(Keywords.On);
+				Space();
+				Append(Keywords.Insert);
+				Space();
 				EmitExpression(statement.OnInsertExpression);
 			}
 			if (statement.OnUpdateExpression != null)
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} ", Keywords.On, Keywords.Update);
+				Append(Keywords.On);
+				Space();
+				Append(Keywords.Update);
+				Space();
 				EmitExpression(statement.OnUpdateExpression);
 			}
 			if (statement.OnDeleteExpression != null)
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} ", Keywords.On, Keywords.Delete);
+				Append(Keywords.On);
+				Space();
+				Append(Keywords.Delete);
+				Space();
+
 				EmitExpression(statement.OnDeleteExpression);
 			}
 			NewLine();
@@ -4137,24 +4740,34 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreateConstraintDefinition(ConstraintDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitConstraintDefinition(statement);
 		}
 		
 		protected virtual void EmitCreateCreateConstraintDefinition(CreateConstraintDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitCreateConstraintDefinition(statement);
 		}
 		
 		protected virtual void EmitCreateConstraintStatement(CreateConstraintStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			if (statement.IsSession)
-				AppendFormat("{0} ", Keywords.Session);
-			AppendFormat("{0} {1} {2}", Keywords.Constraint, statement.ConstraintName, Keywords.BeginGroup);
+			{
+				Append(Keywords.Session);
+				Space();
+			}
+			Append(Keywords.Constraint);
+			Space();
+			Append(statement.ConstraintName);
+			Space();
+			Append(Keywords.BeginGroup);
 			EmitExpression(statement.Expression);
-			AppendFormat("{0}", Keywords.EndGroup);
+			Append(Keywords.EndGroup);
 			EmitMetaData(statement.MetaData);
 		}
 		
@@ -4168,13 +4781,17 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitAlterConstraintDefinition(AlterConstraintDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Alter);
-			AppendFormat("{0} {1}", Keywords.Constraint, statement.ConstraintName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Constraint);
+			Space();
+			Append(statement.ConstraintName);
 			if (statement.Expression != null)
 			{
-				AppendFormat(" {0}", Keywords.BeginGroup);
+				Space();
+				Append(Keywords.BeginGroup);
 				EmitExpression(statement.Expression);
-				AppendFormat("{0}", Keywords.EndGroup);
+				Append(Keywords.EndGroup);
 			}
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
@@ -4185,27 +4802,47 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} {2} ", Keywords.Create, Keywords.On, transition);
+				Append(Keywords.Create);
+				Space();
+				Append(Keywords.On);
+				Space();
+				Append(transition);
+				Space();
 				EmitExpression(((AlterTransitionConstraintDefinitionCreateItem)item).Expression);
 			}
 			else if (item is AlterTransitionConstraintDefinitionAlterItem)
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} {2} ", Keywords.Alter, Keywords.On, transition);
+				Append(Keywords.Alter);
+				Space();
+				Append(Keywords.On);
+				Space();
+				Append(transition);
+				Space();
 				EmitExpression(((AlterTransitionConstraintDefinitionAlterItem)item).Expression);
 			}
 			else if (item is AlterTransitionConstraintDefinitionDropItem)
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.On, transition);
+				Append(Keywords.Drop);
+				Space();
+				Append(Keywords.On);
+				Space();
+				Append(transition);
 			}
 		}
 		
 		protected virtual void EmitAlterTransitionConstraintDefinition(AlterTransitionConstraintDefinition statement)
 		{
-			AppendFormat("{0} {1} {2} {3}", Keywords.Alter, Keywords.Transition, Keywords.Constraint, statement.ConstraintName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Transition);
+			Space();
+			Append(Keywords.Constraint);
+			Space();
+			Append(statement.ConstraintName);
 			IncreaseIndent();
 			EmitAlterTransitionConstraintDefinitionItem(Keywords.Insert, statement.OnInsert);
 			EmitAlterTransitionConstraintDefinitionItem(Keywords.Update, statement.OnUpdate);
@@ -4223,27 +4860,42 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitAlterConstraintStatement(AlterConstraintStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Constraint, statement.ConstraintName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Constraint);
+			Space();
+			Append(statement.ConstraintName);
 			if (statement.Expression != null)
 			{
-				AppendFormat(" {0}", Keywords.BeginGroup);
+				Space();
+				Append(Keywords.BeginGroup);
 				EmitExpression(statement.Expression);
-				AppendFormat("{0}", Keywords.EndGroup);
+				Append(Keywords.EndGroup);
 			}
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
 		
 		protected virtual void EmitDropConstraintDefinition(DropConstraintDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Drop);
+			Append(Keywords.Drop);
+			Space();
 			if (statement.IsTransition)
-				AppendFormat("{0} ", Keywords.Transition);
-			AppendFormat("{0} {1}", Keywords.Constraint, statement.ConstraintName);
+			{
+				Append(Keywords.Transition);
+				Space();
+			}
+			Append(Keywords.Constraint);
+			Space();
+			Append(statement.ConstraintName);
 		}
 		
 		protected virtual void EmitDropConstraintStatement(DropConstraintStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Constraint, statement.ConstraintName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Constraint);
+			Space();
+			Append(statement.ConstraintName);
 		}
 		
 		protected virtual void EmitAttachStatementBase(AttachStatementBase statement)
@@ -4260,46 +4912,69 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitAttachStatement(AttachStatement statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.Attach, statement.OperatorName, Keywords.To);
+			Append(Keywords.Attach);
+			Space();
+			Append(statement.OperatorName);
+			Space();
+			Append(Keywords.To);
+			Space();
 			EmitEventSourceSpecifier(statement.EventSourceSpecifier);
-			Append(" ");
+			Space();
 			EmitEventSpecifier(statement.EventSpecifier);
-			Append(" ");
+			Space();
 			if (statement.BeforeOperatorNames.Count > 0)
 			{
-				AppendFormat("{0} {1} ", Keywords.Before, Keywords.BeginList);
+				Append(Keywords.Before);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 				for (int index = 0; index < statement.BeforeOperatorNames.Count; index++)
 				{
 					if (index > 1)
 						EmitListSeparator();
 					Append(statement.BeforeOperatorNames[index]);
 				}
-				AppendFormat(" {0}", Keywords.EndList);
+				Space();
+				Append(Keywords.EndList);
 			}
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitInvokeStatement(InvokeStatement statement)
-		{	
-			AppendFormat("{0} {1} {2} ", Keywords.Invoke, statement.OperatorName, Keywords.On);
+		{
+			Append(Keywords.Invoke);
+			Space();
+			Append(statement.OperatorName);
+			Space();
+			Append(Keywords.On);
+			Space();
 			EmitEventSourceSpecifier(statement.EventSourceSpecifier);
-			Append(" ");
+			Space();
 			EmitEventSpecifier(statement.EventSpecifier);
-			AppendFormat("{0} {1} ", Keywords.Before, Keywords.BeginList);
+			Append(Keywords.Before);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			for (int index = 0; index < statement.BeforeOperatorNames.Count; index++)
 			{
 				if (index > 1)
 					EmitListSeparator();
 				Append(statement.BeforeOperatorNames[index]);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 		}
 		
 		protected virtual void EmitDetachStatement(DetachStatement statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.Detach, statement.OperatorName, Keywords.From);
+			Append(Keywords.Detach);
+			Space();
+			Append(statement.OperatorName);
+			Space();
+			Append(Keywords.From);
+			Space();
 			EmitEventSourceSpecifier(statement.EventSourceSpecifier);
-			Append(" ");
+			Space();
 			EmitEventSpecifier(statement.EventSpecifier);
 		}
 		
@@ -4320,12 +4995,19 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitColumnEventSourceSpecifier(ColumnEventSourceSpecifier statement)
 		{
-			AppendFormat("{0} {1} {2}", statement.ColumnName, Keywords.In, statement.TableVarName);
+			Append(statement.ColumnName);
+			Space();
+			Append(Keywords.In);
+			Space();
+			Append(statement.TableVarName);
 		}
 		
 		protected virtual void EmitEventSpecifier(EventSpecifier statement)
 		{
-			AppendFormat("{0} {1} ", Keywords.On, Keywords.BeginList);
+			Append(Keywords.On);
+			Space();
+			Append(Keywords.BeginList);
+			Space();
 			bool first = true;
 			if ((statement.EventType & EventType.BeforeInsert) != 0)
 			{
@@ -4333,7 +5015,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					EmitListSeparator();
 				else
 					first = false;
-				AppendFormat("{0} {1}", Keywords.Before, Keywords.Insert);
+				Append(Keywords.Before);
+				Space();
+				Append(Keywords.Insert);
 			}
 
 			if ((statement.EventType & EventType.BeforeUpdate) != 0)
@@ -4342,7 +5026,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					EmitListSeparator();
 				else
 					first = false;
-				AppendFormat("{0} {1}", Keywords.Before, Keywords.Update);
+				Append(Keywords.Before);
+				Space();
+				Append(Keywords.Update);
 			}
 
 			if ((statement.EventType & EventType.BeforeDelete) != 0)
@@ -4351,7 +5037,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					EmitListSeparator();
 				else
 					first = false;
-				AppendFormat("{0} {1}", Keywords.Before, Keywords.Delete);
+				Append(Keywords.Before);
+				Space();
+				Append(Keywords.Delete);
 			}
 
 			if ((statement.EventType & EventType.AfterInsert) != 0)
@@ -4360,7 +5048,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					EmitListSeparator();
 				else
 					first = false;
-				AppendFormat("{0} {1}", Keywords.After, Keywords.Insert);
+				Append(Keywords.After);
+				Space();
+				Append(Keywords.Insert);
 			}
 
 			if ((statement.EventType & EventType.AfterUpdate) != 0)
@@ -4369,7 +5059,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					EmitListSeparator();
 				else
 					first = false;
-				AppendFormat("{0} {1}", Keywords.After, Keywords.Update);
+				Append(Keywords.After);
+				Space();
+				Append(Keywords.Update);
 			}
 
 			if ((statement.EventType & EventType.AfterDelete) != 0)
@@ -4378,7 +5070,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					EmitListSeparator();
 				else
 					first = false;
-				AppendFormat("{0} {1}", Keywords.After, Keywords.Delete);
+				Append(Keywords.After);
+				Space();
+				Append(Keywords.Delete);
 			}
 
 			if ((statement.EventType & EventType.Default) != 0)
@@ -4407,7 +5101,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					first = false;
 				Append(Keywords.Validate);
 			}
-			AppendFormat(" {0}", Keywords.EndList);
+			Space();
+			Append(Keywords.EndList);
 		}
 		
 		protected virtual void EmitRightStatementBase(RightStatementBase statement)
@@ -4424,40 +5119,55 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitGrantStatement(GrantStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Grant);
+			Append(Keywords.Grant);
+			Space();
 			EmitRightSpecifier(statement);
 			if (statement.Target != null)
 			{
-				AppendFormat(" {0} ", Keywords.On);
+				Space();
+				Append(Keywords.On);
+				Space();
 				EmitCatalogObjectSpecifier(statement.Target);
 			}
-			AppendFormat(" {0} ", Keywords.To);
+			Space();
+			Append(Keywords.To);
+			Space();
 			EmitSecuritySpecifier(statement);
 		}
 		
 		protected virtual void EmitRevokeStatement(RevokeStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Revoke);
+			Append(Keywords.Revoke);
+			Space();
 			EmitRightSpecifier(statement);
 			if (statement.Target != null)
 			{
-				AppendFormat(" {0} ", Keywords.On);
+				Space();
+				Append(Keywords.On);
+				Space();
 				EmitCatalogObjectSpecifier(statement.Target);
 			}
-			AppendFormat(" {0} ", Keywords.From);
+			Space();
+			Append(Keywords.From);
+			Space();
 			EmitSecuritySpecifier(statement);
 		}
 		
 		protected virtual void EmitRevertStatement(RevertStatement statement)
 		{
-			AppendFormat("{0} ", Keywords.Revert);
+			Append(Keywords.Revert);
+			Space();
 			EmitRightSpecifier(statement);
 			if (statement.Target != null)
 			{
-				AppendFormat(" {0} ", Keywords.On);
+				Space();
+				Append(Keywords.On);
+				Space();
 				EmitCatalogObjectSpecifier(statement.Target);
 			}
-			AppendFormat(" {0} ", Keywords.For);
+			Space();
+			Append(Keywords.For);
+			Space();
 			EmitSecuritySpecifier(statement);
 		}
 		
@@ -4468,14 +5178,19 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				case RightSpecifierType.All : Append(Keywords.All); break;
 				case RightSpecifierType.Usage : Append(Keywords.Usage); break;
 				default:
-					AppendFormat("{0} ", Keywords.BeginList);
+					Append(Keywords.BeginList);
+					Space();
 					for (int index = 0; index < statement.Rights.Count; index++)
 					{
 						if (index > 0)
-							AppendFormat("{0} ", Keywords.ListSeparator);
+						{
+							Append(Keywords.ListSeparator);
+							Space();
+						}
 						Append(statement.Rights[index].RightName);
 					}
-					AppendFormat(" {0}", Keywords.EndList);
+					Space();
+					Append(Keywords.EndList);
 				break;
 			}
 		}
@@ -4493,23 +5208,49 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			switch (statement.GranteeType)
 			{
 				case GranteeType.User :
-					AppendFormat(@"{0} ""{1}""i", Keywords.User, statement.Grantee.Replace(@"""", @""""""));
+					Append(Keywords.User);
+					Space();
+					Append(@"""");
+					Append(statement.Grantee.Replace(@"""", @""""""));
+					Append(@"""i");
 				break;
 				
 				case GranteeType.Role :
-					AppendFormat(@"{0} {1}", Keywords.Role, statement.Grantee);
+					Append(Keywords.Role);
+					Space();
+					Append(statement.Grantee);
 					if (statement.IsInherited)
-						AppendFormat(" {0}", Keywords.Inherited);
+					{
+						Space();
+						Append(Keywords.Inherited);
+					}
 				break;
 				
 				case GranteeType.Group :
-					AppendFormat(@"{0} ""{1}""i", Keywords.Group, statement.Grantee.Replace(@"""", @""""""));
+					Append(Keywords.Group);
+					Space();
+					Append(@"""""");
+					Append(statement.Grantee.Replace(@"""", @""""""));
+					Append(@"""""i");
 					if (statement.IsInherited)
-						AppendFormat(" {0}", Keywords.Inherited);
+					{
+						Space();
+						Append(Keywords.Inherited);
+					}
 					if (statement.ApplyRecursively)
-						AppendFormat(" {0} {1}", Keywords.Apply, Keywords.Recursively);
+					{
+						Space();
+						Append(Keywords.Apply);
+						Space();
+						Append(Keywords.Recursively);
+					}
 					if (statement.IncludeUsers)
-						AppendFormat(" {0} {1}", Keywords.Include, Keywords.Users);
+					{
+						Space();
+						Append(Keywords.Include);
+						Space();
+						Append(Keywords.Users);
+					}
 				break;
 			}
 		}
@@ -4528,23 +5269,37 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitSortDefinition(SortDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Sort);
+			Append(Keywords.Sort);
+			Space();
 			EmitExpression(statement.Expression);
 		}
 		
 		protected virtual void EmitCreateSortStatement(CreateSortStatement statement)
 		{
-			AppendFormat("{0} {1} {2} {3} ", Keywords.Create, Keywords.Sort, statement.ScalarTypeName, Keywords.Using);
+			Append(Keywords.Create);
+			Space();
+			Append(Keywords.Sort);
+			Space();
+			Append(statement.ScalarTypeName);
+			Space();
+			Append(Keywords.Using);
+			Space();
 			EmitExpression(statement.Expression);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitAlterSortStatement(AlterSortStatement statement)
 		{
-			AppendFormat("{0} {1} {2} ", Keywords.Alter, Keywords.Sort, statement.ScalarTypeName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Sort);
+			Space();
+			Append(statement.ScalarTypeName);
+			Space();
 			if (statement.Expression != null)
 			{
-				AppendFormat("{0} ", Keywords.Using);
+				Append(Keywords.Using);
+				Space();
 				EmitExpression(statement.Expression);
 			}
 			EmitAlterMetaData(statement.AlterMetaData);
@@ -4552,103 +5307,159 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitDropSortStatement(DropSortStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Sort, statement.ScalarTypeName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Sort);
+			Space();
+			Append(statement.ScalarTypeName);
 		}
 		
 		protected virtual void EmitCreateRoleStatement(CreateRoleStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Create, Keywords.Role, statement.RoleName);
+			Append(Keywords.Create);
+			Space();
+			Append(Keywords.Role);
+			Space();
+			Append(statement.RoleName);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitAlterRoleStatement(AlterRoleStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Role, statement.RoleName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Role);
+			Space();
+			Append(statement.RoleName);
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
 		
 		protected virtual void EmitDropRoleStatement(DropRoleStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Role, statement.RoleName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Role);
+			Space();
+			Append(statement.RoleName);
 		}
 		
 		protected virtual void EmitCreateRightStatement(CreateRightStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Create, Keywords.Right, statement.RightName);
+			Append(Keywords.Create);
+			Space();
+			Append(Keywords.Right);
+			Space();
+			Append(statement.RightName);
 		}
 		
 		protected virtual void EmitDropRightStatement(DropRightStatement statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Right, statement.RightName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Right);
+			Space();
+			Append(statement.RightName);
 		}
 		
 		protected virtual void EmitCreateConversionStatement(CreateConversionStatement statement)
 		{
-			AppendFormat("{0} {1} ", Keywords.Create, Keywords.Conversion);
+			Append(Keywords.Create);
+			Space();
+			Append(Keywords.Conversion);
+			Space();
 			EmitTypeSpecifier(statement.SourceScalarTypeName);
-			AppendFormat(" {0} ", Keywords.To);
+			Space();
+			Append(Keywords.To);
+			Space();
 			EmitTypeSpecifier(statement.TargetScalarTypeName);
-			AppendFormat(" {0} ", Keywords.Using);
+			Space();
+			Append(Keywords.Using);
+			Space();
 			EmitIdentifierExpression(statement.OperatorName);
-			AppendFormat(" {0}", statement.IsNarrowing ? Keywords.Narrowing : Keywords.Widening);
+			Space();
+			Append(statement.IsNarrowing ? Keywords.Narrowing : Keywords.Widening);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitDropConversionStatement(DropConversionStatement statement)
 		{
-			AppendFormat("{0} {1} ", Keywords.Drop, Keywords.Conversion);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Conversion);
+			Space();
 			EmitTypeSpecifier(statement.SourceScalarTypeName);
-			AppendFormat(" {0} ", Keywords.To);
+			Space();
+			Append(Keywords.To);
+			Space();
 			EmitTypeSpecifier(statement.TargetScalarTypeName);
 		}
 		
 		protected virtual void EmitDefaultDefinition(DefaultDefinition statement)
 		{
-			AppendFormat("{0} {1}", Keywords.Default, Keywords.BeginGroup);
+			Append(Keywords.Default);
+			Space();
+			Append(Keywords.BeginGroup);
 			EmitExpression(statement.Expression);
-			AppendFormat("{0}", Keywords.EndGroup);
+			Append(Keywords.EndGroup);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitCreateDefaultDefinition(DefaultDefinition statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitDefaultDefinition(statement);
 		}
 		
 		protected virtual void EmitAlterDefaultDefinition(AlterDefaultDefinition statement)
 		{
-			AppendFormat("{0} {1} ", Keywords.Alter, Keywords.Default);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Default);
 			if (statement.Expression != null)
 			{
-				AppendFormat(" {0}", Keywords.BeginGroup);
+				Space();
+				Append(Keywords.BeginGroup);
 				EmitExpression(statement.Expression);
-				AppendFormat("{0}", Keywords.EndGroup);
+				Append(Keywords.EndGroup);
 			}
+			Space();
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
 		
 		protected virtual void EmitDropDefaultDefinition(DropDefaultDefinition statement)
 		{
-			AppendFormat("{0} {1}", Keywords.Drop, Keywords.Default);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Default);
 		}
 		
 		protected virtual void EmitClassDefinition(ClassDefinition statement)
 		{
 			if (statement != null)
 			{
-				AppendFormat(@" {0} ""{1}""", Keywords.Class, statement.ClassName.Replace(@"""", @""""""));
+				Space();
+				Append(Keywords.Class);
+				Space();
+				Append(@"""""");
+				Append(statement.ClassName.Replace(@"""", @""""""));
+				Append(@"""""");
 				
 				if (statement.Attributes.Count > 0)
 				{
-					AppendFormat(" {0} {1} ", Keywords.Attributes, Keywords.BeginList);
+					Space();
+					Append(Keywords.Attributes);
+					Space();
+					Append(Keywords.BeginList);
+					Space();
 					for (int index = 0; index < statement.Attributes.Count; index++)
 					{
 						if (index > 0)
 							EmitListSeparator();
 						EmitClassAttributeDefinition(statement.Attributes[index]);
 					}
-					AppendFormat(" {0}", Keywords.EndList);
+					Space();
+					Append(Keywords.EndList);
 				}
 			}
 		}
@@ -4657,9 +5468,17 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		{
 			if (statement != null)
 			{
-				AppendFormat(" {0} {1}", Keywords.Alter, Keywords.Class);
+				Space();
+				Append(Keywords.Alter);
+				Space();
+				Append(Keywords.Class);
 				if (statement.ClassName != String.Empty)
-					AppendFormat(@" ""{0}""", statement.ClassName.Replace(@"""", @""""""));
+				{
+					Space();
+					Append(@"""""");
+					Append(statement.ClassName.Replace(@"""", @""""""));
+					Append(@"""""");
+				}
 				if 
 					(
 						(statement.CreateAttributes.Count > 0) || 
@@ -4667,7 +5486,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 						(statement.DropAttributes.Count > 0)
 					)
 				{
-					AppendFormat(" {0} ", Keywords.BeginList);
+					Space();
+					Append(Keywords.BeginList);
+					Space();
 					bool first = true;
 					foreach (ClassAttributeDefinition attribute in statement.CreateAttributes)
 					{
@@ -4675,7 +5496,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 							EmitListSeparator();
 						else
 							first = false;
-						AppendFormat("{0} ", Keywords.Create);
+						Append(Keywords.Create);
+						Space();
 						EmitClassAttributeDefinition(attribute);
 					}
 					
@@ -4685,7 +5507,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 							EmitListSeparator();
 						else
 							first = false;
-						AppendFormat("{0} ", Keywords.Alter);
+						Append(Keywords.Alter);
+						Space();
 						EmitClassAttributeDefinition(attribute);
 					}
 					
@@ -4695,17 +5518,29 @@ namespace Alphora.Dataphor.DAE.Language.D4
 							EmitListSeparator();
 						else
 							first = false;
-						AppendFormat(@"{0} ""{1}""", new object[]{Keywords.Drop, attribute.AttributeName.Replace(@"""", @"""""")}); 
+						Append(Keywords.Drop);
+						Space();
+						Append(@"""""");
+						Append(attribute.AttributeName.Replace(@"""", @""""""));
+						Append(@"""""");
 					}
-					
-					AppendFormat(" {0}", Keywords.EndList);
+
+					Space();
+					Append(Keywords.EndList);
 				}
 			}
 		}
 		
 		protected virtual void EmitClassAttributeDefinition(ClassAttributeDefinition statement)
 		{
-			AppendFormat(@"""{0}"" {1} ""{2}""", statement.AttributeName.Replace(@"""", @""""""), Keywords.Equal, statement.AttributeValue.Replace(@"""", @""""""));
+			Append(@"""""");
+			Append(statement.AttributeName.Replace(@"""", @""""""));
+			Append(@"""""");
+			Space();
+			Append(Keywords.Equal);
+			Append(@"""""");
+			Append(statement.AttributeValue.Replace(@"""", @""""""));
+			Append(@"""""");
 		}
 		
 		protected virtual void EmitNamedTypeSpecifier(NamedTypeSpecifier statement)
@@ -4714,7 +5549,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				EmitFormalParameter((FormalParameter)statement);
 			else
 			{
-				AppendFormat("{0} {1} ", statement.Identifier, Keywords.TypeSpecifier);
+				Append(statement.Identifier);
+				Space();
+				Append(Keywords.TypeSpecifier);
+				Space();
 				EmitTypeSpecifier(statement.TypeSpecifier);
 			};
 		}
@@ -4723,10 +5561,13 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		{
 			switch (statement.Modifier)
 			{
-				case Modifier.Var: AppendFormat("{0} ", Keywords.Var); break;
-				case Modifier.Const: AppendFormat("{0} ", Keywords.Const); break;
+				case Modifier.Var: Append(Keywords.Var); Space(); break;
+				case Modifier.Const: Append(Keywords.Const); Space(); break;
 			}
-			AppendFormat("{0} {1} ", statement.Identifier, Keywords.TypeSpecifier);
+			Append(statement.Identifier);
+			Space();
+			Append(Keywords.TypeSpecifier);
+			Space();
 			EmitTypeSpecifier(statement.TypeSpecifier);
 		}
 		
@@ -4734,8 +5575,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		{
 			switch (statement.Modifier)
 			{
-				case Modifier.Var: AppendFormat("{0} ", Keywords.Var); break;
-				case Modifier.Const: AppendFormat("{0} ", Keywords.Const); break;
+				case Modifier.Var: Append(Keywords.Var); Space(); break;
+				case Modifier.Const: Append(Keywords.Const); Space(); break;
 			}
 			EmitTypeSpecifier(statement.TypeSpecifier);
 		}
@@ -4747,7 +5588,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitOperatorSpecifier(string operatorName, FormalParameterSpecifiers formalParameterSpecifiers)
 		{
-			AppendFormat("{0}{1}", operatorName, Keywords.BeginGroup);
+			Append(operatorName);
+			Append(Keywords.BeginGroup);
 			for (int index = 0; index < formalParameterSpecifiers.Count; index++)
 			{
 				if (index > 0)
@@ -4785,7 +5627,11 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		protected virtual void EmitScalarTypeSpecifier(ScalarTypeSpecifier statement)
 		{
 			if (statement.IsGeneric)
-				AppendFormat("{0} {1}", Keywords.Generic, Keywords.Scalar);
+			{
+				Append(Keywords.Generic);
+				Space();
+				Append(Keywords.Scalar);
+			}
 			else
 				Append(statement.ScalarTypeName);
 		}
@@ -4793,28 +5639,43 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		protected virtual void EmitRowTypeSpecifier(RowTypeSpecifier statement)
 		{
 			if (statement.IsGeneric)
-				AppendFormat("{0} {1}", Keywords.Generic, Keywords.Row);
+			{
+				Append(Keywords.Generic);
+				Space();
+				Append(Keywords.Row);
+			}
 			else
 			{
-				AppendFormat("{0} {1} ", Keywords.Row, Keywords.BeginList);
+				Append(Keywords.Row);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 				for (int index = 0; index < statement.Columns.Count; index++)
 				{
 					if (index > 0)
 						EmitListSeparator();
 					EmitNamedTypeSpecifier(statement.Columns[index]);
 				}
-				AppendFormat(" {0}", Keywords.EndList);
+				Space();
+				Append(Keywords.EndList);
 			}
 		}
 
 		protected virtual void EmitTableTypeSpecifier(TableTypeSpecifier statement)
 		{
 			if (statement.IsGeneric)
-				AppendFormat("{0} {1}", Keywords.Generic, Keywords.Table);
+			{
+				Append(Keywords.Generic);
+				Space();
+				Append(Keywords.Table);
+			}
 			else
 			{
 				bool first = true;
-				AppendFormat("{0} {1} ", Keywords.Table, Keywords.BeginList);
+				Append(Keywords.Table);
+				Space();
+				Append(Keywords.BeginList);
+				Space();
 				for (int index = 0; index < statement.Columns.Count; index++)
 				{
 					if (!first)
@@ -4824,17 +5685,21 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					EmitNamedTypeSpecifier(statement.Columns[index]);
 				}
 
-				AppendFormat(" {0}", Keywords.EndList);
+				Space();
+				Append(Keywords.EndList);
 			}
 		}
 
 		protected virtual void EmitListTypeSpecifier(ListTypeSpecifier statement)
 		{
 			if (statement.IsGeneric)
-				AppendFormat("{0}", Keywords.List);
+			{
+				Append(Keywords.List);
+			}
 			else
 			{
-				AppendFormat("{0}{1}", Keywords.List, Keywords.BeginGroup);
+				Append(Keywords.List);
+				Append(Keywords.BeginGroup);
 				EmitTypeSpecifier(statement.TypeSpecifier);
 				Append(Keywords.EndGroup);
 			}
@@ -4843,10 +5708,15 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		protected virtual void EmitCursorTypeSpecifier(CursorTypeSpecifier statement)
 		{
 			if (statement.IsGeneric)
-				AppendFormat("{0} {1}", Keywords.Generic, Keywords.Cursor);
+			{
+				Append(Keywords.Generic);
+				Space();
+				Append(Keywords.Cursor);
+			}
 			else
 			{
-				AppendFormat("{0}{1}", Keywords.Cursor, Keywords.BeginGroup);
+				Append(Keywords.Cursor);
+				Append(Keywords.BeginGroup);
 				EmitTypeSpecifier(statement.TypeSpecifier);
 				Append(Keywords.EndGroup);
 			}
@@ -4854,7 +5724,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitTypeOfTypeSpecifier(TypeOfTypeSpecifier statement)
 		{
-			AppendFormat("{0}{1}", Keywords.TypeOf, Keywords.BeginGroup);
+			Append(Keywords.TypeOf);
+			Append(Keywords.BeginGroup);
 			EmitExpression(statement.Expression);
 			Append(Keywords.EndGroup);
 		}
@@ -4883,27 +5754,38 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitDeviceScalarTypeMap(DeviceScalarTypeMap statement)
 		{
-			AppendFormat("{0} {1}", Keywords.Type, statement.ScalarTypeName);
+			Append(Keywords.Type);
+			Space();
+			Append(statement.ScalarTypeName);
 			EmitClassDefinition(statement.ClassDefinition);
 			EmitMetaData(statement.MetaData);
 		}
 		
 		protected virtual void EmitCreateDeviceScalarTypeMap(DeviceScalarTypeMap statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitDeviceScalarTypeMap(statement);
 		}
 		
 		protected virtual void EmitAlterDeviceScalarTypeMap(AlterDeviceScalarTypeMap statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Alter, Keywords.Type, statement.ScalarTypeName);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Type);
+			Space();
+			Append(statement.ScalarTypeName);
 			EmitAlterClassDefinition(statement.AlterClassDefinition);
 			EmitAlterMetaData(statement.AlterMetaData);
 		}
 		
 		protected virtual void EmitDropDeviceScalarTypeMap(DropDeviceScalarTypeMap statement)
 		{
-			AppendFormat("{0} {1} {2}", Keywords.Drop, Keywords.Type, statement.ScalarTypeName);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Type);
+			Space();
+			Append(statement.ScalarTypeName);
 		}
 		
 		protected virtual void EmitDeviceOperatorMapBase(DeviceOperatorMapBase statement)
@@ -4920,7 +5802,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitDeviceOperatorMap(DeviceOperatorMap statement)
 		{
-			AppendFormat("{0} ", Keywords.Operator);
+			Append(Keywords.Operator);
+			Space();
 			EmitOperatorSpecifier(statement.OperatorSpecifier);
 			if (statement.ClassDefinition != null)
 				EmitClassDefinition(statement.ClassDefinition);
@@ -4929,13 +5812,17 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitCreateDeviceOperatorMap(DeviceOperatorMap statement)
 		{
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			EmitDeviceOperatorMap(statement);
 		}
 		
 		protected virtual void EmitAlterDeviceOperatorMap(AlterDeviceOperatorMap statement)
 		{
-			AppendFormat("{0} {1} ", Keywords.Alter, Keywords.Operator);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Operator);
+			Space();
 			EmitOperatorSpecifier(statement.OperatorSpecifier);
 			EmitAlterClassDefinition(statement.AlterClassDefinition);
 			EmitAlterMetaData(statement.AlterMetaData);
@@ -4943,7 +5830,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitDropDeviceOperatorMap(DropDeviceOperatorMap statement)
 		{
-			AppendFormat("{0} {1} ", Keywords.Drop, Keywords.Operator);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Operator);
+			Space();
 			EmitOperatorSpecifier(statement.OperatorSpecifier);
 		}
 	}

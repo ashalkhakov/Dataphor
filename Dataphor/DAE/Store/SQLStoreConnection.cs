@@ -323,7 +323,7 @@ namespace Alphora.Dataphor.DAE.Store
 			if (tempValue is bool)
 				return ((bool)tempValue ? 1 : 0).ToString();
 			if (tempValue is string)
-				return String.Format("'{0}'", ((string)tempValue).Replace("'", "''"));
+				return $"'{((string)tempValue).Replace("'", "''")}'";
 			if (tempValue == null)
 				return "null";
 			return tempValue.ToString();

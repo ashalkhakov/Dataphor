@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Alphora Dataphor
 	© Copyright 2000-2009 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -325,7 +325,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			_statement = statement;
 			_operatorNameContext = new NameBindingContext(operatorName, resolutionPath);
 			if (callSignature == null)
-				Error.Fail(String.Format("Call signature null in operator binding context for operator {0}", operatorName));
+				Error.Fail($"Call signature null in operator binding context for operator {operatorName}");
 			_callSignature = callSignature;
 			_isExact = isExact;
 		}
@@ -2758,7 +2758,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					conversionTargetType = targetNode.DataType;
 				}
 				
-				if (Boolean.Parse(LanguageModifiers.GetModifier(node.Modifiers, "InsertedUpdate", "false")))
+				if (LanguageModifiers.GetBooleanModifier(node.Modifiers, "InsertedUpdate", false))
 				{
 					// if this is an inserted update, then the source expression will have old and new columns,
 					// and the target type must be made to look the same
@@ -3092,7 +3092,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					plan.Messages.Add(new CompilerException(CompilerException.Codes.DeprecatedTag, CompilerErrorLevel.Warning, tag.Name, newTag.Name));
 			}
 				
-			return Convert.ToBoolean(MetaData.GetTag(metaData, "DAE.Enforced", defaultEnforced.ToString()));
+			return MetaData.GetBooleanTag(metaData, "DAE.Enforced", defaultEnforced);
 		}
 		
 		public static bool GetIsSparse(Plan plan, MetaData metaData)
@@ -3107,7 +3107,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					plan.Messages.Add(new CompilerException(CompilerException.Codes.DeprecatedTag, CompilerErrorLevel.Warning, tag.Name, newTag.Name));
 			}
 			
-			return Convert.ToBoolean(MetaData.GetTag(metaData, "DAE.IsSparse", "false"));
+			return MetaData.GetBooleanTag(metaData, "DAE.IsSparse", false);
 		}
 		
 		public static void ProcessIsClusteredTag(Plan plan, MetaData metaData)
@@ -3209,7 +3209,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			Schema.Key minimumKey = null;
 			foreach (Schema.Key key in tableVar.Keys)
 			{
-				if (Convert.ToBoolean(MetaData.GetTag(key.MetaData, "DAE.IsClustered", "false")))
+				if (MetaData.GetBooleanTag(key.MetaData, "DAE.IsClustered", false))
 					return key;
 				
 				if (!key.IsSparse)
@@ -3470,7 +3470,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			Schema.Key minimumKey = null;
 			foreach (Schema.Key key in tableVar.Keys)
 			{
-				if (Convert.ToBoolean(MetaData.GetTag(key.MetaData, "DAE.IsClustered", "false")))
+				if (MetaData.GetBooleanTag(key.MetaData, "DAE.IsClustered", false))
 					return OrderFromKey(plan, key);
 					
 				if (!key.IsSparse)
@@ -3482,7 +3482,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 
 			foreach (Schema.Order order in tableVar.Orders)
-				if (Convert.ToBoolean(MetaData.GetTag(order.MetaData, "DAE.IsClustered", "false")))
+				if (MetaData.GetBooleanTag(order.MetaData, "DAE.IsClustered", false))
 					return order;
 					
 			if (minimumKey != null)
@@ -3854,7 +3854,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static Schema.TransitionConstraint CompileKeyConstraint(Plan plan, Schema.TableVar tableVar, Schema.Key key)
 		{
 			TransitionConstraintDefinition definition = new TransitionConstraintDefinition();
-			definition.ConstraintName = String.Format("Key{0}", ExceptionUtility.StringsToList(key.Columns.ColumnNames));
+			definition.ConstraintName = $"Key{ExceptionUtility.StringsToList(key.Columns.ColumnNames)}";
 			definition.IsGenerated = true;
 			definition.MetaData = key.MetaData == null ? key.MetaData : key.MetaData.Copy();
 			if (definition.MetaData == null)
@@ -4001,7 +4001,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static Schema.ScalarTypeDefault CompileScalarTypeDefault(Plan plan, Schema.ScalarType scalarType, DefaultDefinition defaultValue)
 		{
 			int defaultID = Schema.Object.GetObjectID(defaultValue.MetaData);
-			string defaultName = Schema.Object.EnsureNameLength(String.Format("{0}_Default", scalarType.Name));
+			string defaultName = Schema.Object.EnsureNameLength(scalarType.Name + "_Default");
 			Schema.ScalarTypeDefault localDefaultValue = new Schema.ScalarTypeDefault(defaultID, defaultName);
 			localDefaultValue.Library = scalarType.Library == null ? null : plan.CurrentLibrary;
 			CompileDefault(plan, localDefaultValue, scalarType, defaultValue);
@@ -4011,7 +4011,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static Schema.TableVarColumnDefault CompileTableVarColumnDefault(Plan plan, Schema.TableVar tableVar, Schema.TableVarColumn column, DefaultDefinition defaultValue)
 		{
 			int defaultID = Schema.Object.GetObjectID(defaultValue.MetaData);
-			string defaultName = Schema.Object.EnsureNameLength(String.Format("{0}_{1}_Default", tableVar.Name, column.Name));
+			string defaultName = Schema.Object.EnsureNameLength($"{tableVar.Name}_{column.Name}_Default");
 			Schema.TableVarColumnDefault localDefaultValue = new Schema.TableVarColumnDefault(defaultID, defaultName);
 			localDefaultValue.Library = tableVar.Library == null ? null : plan.CurrentLibrary;
 			CompileDefault(plan, localDefaultValue, column.DataType, defaultValue);
@@ -4120,7 +4120,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				bool remotable = Boolean.Parse(tag.Value);
 				newTableVarColumn.IsDefaultRemotable = newTableVarColumn.IsDefaultRemotable && remotable;
 				if (!(newTableVarColumn.IsDefaultRemotable ^ remotable))
-					newTableVarColumn.MetaData.Tags.Update("DAE.IsDefaultRemotable", newTableVarColumn.IsDefaultRemotable.ToString());
+					newTableVarColumn.MetaData.Tags.UpdateBoolean("DAE.IsDefaultRemotable", newTableVarColumn.IsDefaultRemotable);
 			}
 			
 			// if the change is not remotable, make sure that the DAE.IsChangeRemotable tag is false, if it exists
@@ -4130,7 +4130,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				bool remotable = Boolean.Parse(tag.Value);
 				newTableVarColumn.IsChangeRemotable = newTableVarColumn.IsChangeRemotable && remotable;
 				if (!(newTableVarColumn.IsChangeRemotable ^ remotable))
-					newTableVarColumn.MetaData.Tags.Update("DAE.IsChangeRemotable", newTableVarColumn.IsChangeRemotable.ToString());
+					newTableVarColumn.MetaData.Tags.UpdateBoolean("DAE.IsChangeRemotable", newTableVarColumn.IsChangeRemotable);
 			}
 			
 			// if the validate is not remotable, make sure that the DAE.IsValidateRemotable tag is false, if it exists
@@ -4140,7 +4140,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				bool remotable = Boolean.Parse(tag.Value);
 				newTableVarColumn.IsValidateRemotable = newTableVarColumn.IsValidateRemotable && remotable;
 				if (!(newTableVarColumn.IsValidateRemotable ^ remotable))
-					newTableVarColumn.MetaData.Tags.Update("DAE.IsValidateRemotable", newTableVarColumn.IsValidateRemotable.ToString());
+					newTableVarColumn.MetaData.Tags.UpdateBoolean("DAE.IsValidateRemotable", newTableVarColumn.IsValidateRemotable);
 			}
 			
 			return newTableVarColumn;
@@ -4185,7 +4185,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				node.Table.SessionObjectName = sessionTableName;
 				node.Table.SessionID = plan.SessionID;
 				node.Table.SourceTableName = sourceTableName;
-				node.Table.IsDeletedTable = Boolean.Parse(MetaData.GetTag(localStatement.MetaData, "DAE.IsDeletedTable", "False"));
+				node.Table.IsDeletedTable = MetaData.GetBooleanTag(localStatement.MetaData, "DAE.IsDeletedTable", false);
 				node.Table.IsGenerated = localStatement.IsSession || (sourceTableName != null);
 				node.Table.Owner = plan.User;
 				node.Table.Library = node.Table.IsGenerated ? null : plan.CurrentLibrary;
@@ -4253,7 +4253,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 								bool remotable = Boolean.Parse(tag.Value);
 								node.Table.IsDefaultRemotable = node.Table.IsDefaultRemotable && remotable;
 								if (!(node.Table.IsDefaultRemotable ^ remotable))
-									node.Table.MetaData.Tags.Update("DAE.IsDefaultRemotable", node.Table.IsDefaultRemotable.ToString());
+									node.Table.MetaData.Tags.UpdateBoolean("DAE.IsDefaultRemotable", node.Table.IsDefaultRemotable);
 							}
 
 							tag = node.Table.GetMetaDataTag("DAE.IsChangeRemotable");
@@ -4262,7 +4262,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 								bool remotable = Boolean.Parse(tag.Value);
 								node.Table.IsChangeRemotable = node.Table.IsChangeRemotable && remotable;
 								if (!(node.Table.IsChangeRemotable ^ remotable))
-									node.Table.MetaData.Tags.Update("DAE.IsChangeRemotable", node.Table.IsChangeRemotable.ToString());
+									node.Table.MetaData.Tags.UpdateBoolean("DAE.IsChangeRemotable", node.Table.IsChangeRemotable);
 							}
 
 							tag = node.Table.GetMetaDataTag("DAE.IsValidateRemotable");
@@ -4271,7 +4271,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 								bool remotable = Boolean.Parse(tag.Value);
 								node.Table.IsValidateRemotable = node.Table.IsValidateRemotable && remotable;
 								if (!(node.Table.IsValidateRemotable ^ remotable))
-									node.Table.MetaData.Tags.Update("DAE.IsValidateRemotable", node.Table.IsValidateRemotable.ToString());
+									node.Table.MetaData.Tags.UpdateBoolean("DAE.IsValidateRemotable", node.Table.IsValidateRemotable);
 							}
 						}
 						else
@@ -4619,7 +4619,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		{
 			// Read Accessor
 			// operator <type name>.Read<property name>(const value : <type>) : <property type>
-			Schema.Operator operatorValue = new Schema.Operator(String.Format("{0}{1}{2}{3}", scalarType.Name, Keywords.Qualifier, ReadAccessorName, property.Name));
+			Schema.Operator operatorValue = new Schema.Operator(String.Concat(scalarType.Name, Keywords.Qualifier, ReadAccessorName, property.Name));
 			operatorValue.IsGenerated = true;
 			operatorValue.Generator = property;
 			operatorValue.ReturnDataType = property.DataType;
@@ -4665,7 +4665,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		{
 			// Write Accessor
 			// operator <type name>.Write<property name>(const value : <type>, const <property name> : <property type>) : <type>
-			Schema.Operator operatorValue = new Schema.Operator(String.Format("{0}{1}{2}{3}", scalarType.Name, Keywords.Qualifier, WriteAccessorName, property.Name));
+			Schema.Operator operatorValue = new Schema.Operator(String.Concat(scalarType.Name, Keywords.Qualifier, WriteAccessorName, property.Name));
 			operatorValue.IsGenerated = true;
 			operatorValue.Generator = property;
 			operatorValue.ReturnDataType = scalarType;
@@ -5092,7 +5092,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static Schema.Operator CompileSpecialSelector(Plan plan, Schema.ScalarType scalarType, Schema.Special special, string specialName, PlanNode valueNode)
 		{
 			// Create an operator of the form ScalarTypeNameSpecialName() : ScalarType as a selector for the given special
-			Schema.Operator operatorValue = new Schema.Operator(String.Format("{0}{1}", scalarType.Name, specialName));
+			Schema.Operator operatorValue = new Schema.Operator(String.Concat(scalarType.Name, specialName));
 			operatorValue.IsGenerated = true;
 			operatorValue.Generator = special;
 			operatorValue.ReturnDataType = scalarType;
@@ -5127,7 +5127,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static Schema.Operator CompileSpecialComparer(Plan plan, Schema.ScalarType scalarType, Schema.Special special, string specialName, PlanNode valueNode)
 		{
 			// Create an operator of the form <scalar type name qualifier>.Is<special name>(const AValue : <scalar type name>) : Boolean as a comparison operator for the given special
-			Schema.Operator operatorValue = new Schema.Operator(Schema.Object.Qualify(String.Format("{0}{1}", IsSpecialComparerPrefix, specialName), Schema.Object.Qualifier(scalarType.Name)));
+			Schema.Operator operatorValue = new Schema.Operator(Schema.Object.Qualify(String.Concat(IsSpecialComparerPrefix, specialName), Schema.Object.Qualifier(scalarType.Name)));
 			operatorValue.IsGenerated = true;
 			operatorValue.Generator = special;
 			plan.PushCreationObject(operatorValue);
@@ -5637,7 +5637,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 								{
 									string representationName = Schema.Object.Unqualify(node.ScalarType.Name);
 									if (localStatement.Representations.Contains(representationName))
-										representationName = String.Format("As{0}", Schema.Object.Unqualify(node.ScalarType.LikeType.Name)); 
+										representationName = String.Concat("As", Schema.Object.Unqualify(node.ScalarType.LikeType.Name)); 
 									representationDefinition = new RepresentationDefinition(representationName);
 									representationDefinition.IsGenerated = true;
 									if (!localStatement.Representations.Contains(representationDefinition.RepresentationName))
@@ -5771,7 +5771,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 							// create conversion ScalarTypeName to LikeScalarTypeName using ScalarTypeName.LikeRepresentation.ReadAccessor widening
 							
 							Schema.Representation representation = FindLikeRepresentation(node.ScalarType);
-							string conversionName = Schema.Object.Qualify(Schema.Object.MangleQualifiers(String.Format("Conversion_{0}_{1}", node.ScalarType.LikeType.Name, node.ScalarType.Name)), plan.CurrentLibrary.Name);
+							string conversionName = Schema.Object.Qualify(Schema.Object.MangleQualifiers($"Conversion_{node.ScalarType.LikeType.Name}_{node.ScalarType.Name}"), plan.CurrentLibrary.Name);
 							CheckValidCatalogObjectName(plan, statement, conversionName);
 							narrowingConversion = new Schema.Conversion(Schema.Object.GetNextObjectID(), conversionName, node.ScalarType.LikeType, node.ScalarType, representation.Selector, true);
 							narrowingConversion.IsGenerated = true;
@@ -5784,7 +5784,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 							if (!node.ScalarType.LikeType.ImplicitConversions.Contains(narrowingConversion))
 								node.ScalarType.LikeType.ImplicitConversions.Add(narrowingConversion);
 
-							conversionName = Schema.Object.Qualify(Schema.Object.MangleQualifiers(String.Format("Conversion_{0}_{1}", node.ScalarType.Name, node.ScalarType.LikeType.Name)), plan.CurrentLibrary.Name);
+							conversionName = Schema.Object.Qualify(Schema.Object.MangleQualifiers($"Conversion_{node.ScalarType.Name}_{node.ScalarType.LikeType.Name}"), plan.CurrentLibrary.Name);
 							CheckValidCatalogObjectName(plan, statement, conversionName);							
 							wideningConversion = new Schema.Conversion(Schema.Object.GetNextObjectID(), conversionName, node.ScalarType, node.ScalarType.LikeType, representation.Properties[0].ReadAccessor, false);
 							wideningConversion.IsGenerated = true;
@@ -5913,7 +5913,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				}
 			}
 
-			Schema.Sort sort = new Schema.Sort(objectID, String.Format("{0}{1}Sort{2}", dataType.Name, sortQualifier, isScalarSort ? String.Empty : objectID.ToString()), dataType);
+			Schema.Sort sort = new Schema.Sort(objectID, String.Concat(dataType.Name, sortQualifier, "Sort", isScalarSort ? String.Empty : objectID.ToString()), dataType);
 			sort.IsGenerated = true;
 			sort.Owner = plan.User;
 			sort.Library = plan.CurrentLibrary;
@@ -5975,7 +5975,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			int messageIndex = plan.Messages.Count;
 			try
 			{
-				Schema.Sort sort = new Schema.Sort(Schema.Object.GetNextObjectID(), String.Format("{0}EqualitySort", dataType.Name), dataType);
+				Schema.Sort sort = new Schema.Sort(Schema.Object.GetNextObjectID(), String.Concat(dataType.Name, "EqualitySort"), dataType);
 				sort.Library = plan.CurrentLibrary;
 				sort.Owner = plan.User;
 				sort.IsGenerated = true;
@@ -6041,7 +6041,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			int messageIndex = plan.Messages.Count;
 			try
 			{
-				Schema.Sort sort = new Schema.Sort(Schema.Object.GetNextObjectID(), String.Format("{0}UniqueSort", dataType.Name), dataType);
+				Schema.Sort sort = new Schema.Sort(Schema.Object.GetNextObjectID(), String.Concat(dataType.Name, "UniqueSort"), dataType);
 				sort.Library = plan.CurrentLibrary;
 				sort.Owner = plan.User;
 				sort.IsGenerated = true;
@@ -6548,12 +6548,12 @@ namespace Alphora.Dataphor.DAE.Compiling
 							node.CreateOperator.DetermineRemotable(plan.CatalogDeviceSession);
 						}
 						
-						node.CreateOperator.IsRemotable = Convert.ToBoolean(MetaData.GetTag(node.CreateOperator.MetaData, "DAE.IsRemotable", node.CreateOperator.IsRemotable.ToString()));
-						node.CreateOperator.IsLiteral = Convert.ToBoolean(MetaData.GetTag(node.CreateOperator.MetaData, "DAE.IsLiteral", node.CreateOperator.IsLiteral.ToString()));
-						node.CreateOperator.IsFunctional = Convert.ToBoolean(MetaData.GetTag(node.CreateOperator.MetaData, "DAE.IsFunctional", node.CreateOperator.IsFunctional.ToString()));
-						node.CreateOperator.IsDeterministic = Convert.ToBoolean(MetaData.GetTag(node.CreateOperator.MetaData, "DAE.IsDeterministic", node.CreateOperator.IsDeterministic.ToString()));
-						node.CreateOperator.IsRepeatable = Convert.ToBoolean(MetaData.GetTag(node.CreateOperator.MetaData, "DAE.IsRepeatable", node.CreateOperator.IsRepeatable.ToString()));
-						node.CreateOperator.IsNilable = Convert.ToBoolean(MetaData.GetTag(node.CreateOperator.MetaData, "DAE.IsNilable", node.CreateOperator.IsNilable.ToString()));
+						node.CreateOperator.IsRemotable = MetaData.GetBooleanTag(node.CreateOperator.MetaData, "DAE.IsRemotable", node.CreateOperator.IsRemotable);
+						node.CreateOperator.IsLiteral = MetaData.GetBooleanTag(node.CreateOperator.MetaData, "DAE.IsLiteral", node.CreateOperator.IsLiteral);
+						node.CreateOperator.IsFunctional = MetaData.GetBooleanTag(node.CreateOperator.MetaData, "DAE.IsFunctional", node.CreateOperator.IsFunctional);
+						node.CreateOperator.IsDeterministic = MetaData.GetBooleanTag(node.CreateOperator.MetaData, "DAE.IsDeterministic", node.CreateOperator.IsDeterministic);
+						node.CreateOperator.IsRepeatable = MetaData.GetBooleanTag(node.CreateOperator.MetaData, "DAE.IsRepeatable", node.CreateOperator.IsRepeatable);
+						node.CreateOperator.IsNilable = MetaData.GetBooleanTag(node.CreateOperator.MetaData, "DAE.IsNilable", node.CreateOperator.IsNilable);
 						
 						if (!node.CreateOperator.IsRepeatable && node.CreateOperator.IsDeterministic)
 							node.CreateOperator.IsDeterministic = false;
@@ -6643,12 +6643,12 @@ namespace Alphora.Dataphor.DAE.Compiling
 												operatorValue.Block.BlockNode = blockNode;
 												operatorValue.DetermineRemotable(plan.CatalogDeviceSession);
 
-												operatorValue.IsRemotable = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsRemotable", operatorValue.IsRemotable.ToString()));
-												operatorValue.IsLiteral = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsLiteral", operatorValue.IsLiteral.ToString()));
-												operatorValue.IsFunctional = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsFunctional", operatorValue.IsFunctional.ToString()));
-												operatorValue.IsDeterministic = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsDeterministic", operatorValue.IsDeterministic.ToString()));
-												operatorValue.IsRepeatable = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsRepeatable", operatorValue.IsRepeatable.ToString()));
-												operatorValue.IsNilable = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsNilable", operatorValue.IsNilable.ToString()));
+												operatorValue.IsRemotable = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsRemotable", operatorValue.IsRemotable);
+												operatorValue.IsLiteral = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsLiteral", operatorValue.IsLiteral);
+												operatorValue.IsFunctional = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsFunctional", operatorValue.IsFunctional);
+												operatorValue.IsDeterministic = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsDeterministic", operatorValue.IsDeterministic);
+												operatorValue.IsRepeatable = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsRepeatable", operatorValue.IsRepeatable);
+												operatorValue.IsNilable = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsNilable", operatorValue.IsNilable);
 													
 												if (!operatorValue.IsRepeatable && operatorValue.IsDeterministic)
 													operatorValue.IsDeterministic = false;
@@ -6839,7 +6839,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			{
 				Schema.AggregateOperator operatorValue = new Schema.AggregateOperator(Schema.Object.GetObjectID(localStatement.MetaData), operatorName);
 				operatorValue.MetaData = localStatement.MetaData;
-				operatorValue.IsOrderDependent = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsOrderDependent", "false"));
+				operatorValue.IsOrderDependent = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsOrderDependent", false);
 				operatorValue.SessionObjectName = sessionOperatorName;
 				operatorValue.SessionID = plan.SessionID;
 				node.CreateOperator = operatorValue;
@@ -6893,7 +6893,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 								plan.CheckRight(Schema.RightNames.HostImplementation);
 								plan.CheckClassDependency(operatorValue.Library, localStatement.Initialization.ClassDefinition);
 								operatorValue.Initialization.ClassDefinition = localStatement.Initialization.ClassDefinition;
-								operatorValue.Initialization.StackDisplacement = Convert.ToInt32(MetaData.GetTag(operatorValue.MetaData, "DAE.Initialization.StackDisplacement", "0"));
+								operatorValue.Initialization.StackDisplacement = MetaData.GetIntegerTag(operatorValue.MetaData, "DAE.Initialization.StackDisplacement", 0);
 							}
 							else
 							{
@@ -6978,12 +6978,12 @@ namespace Alphora.Dataphor.DAE.Compiling
 						*/
 
 						operatorValue.DetermineRemotable(plan.CatalogDeviceSession);
-						operatorValue.IsRemotable = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsRemotable", operatorValue.IsRemotable.ToString()));
-						operatorValue.IsLiteral = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsLiteral", operatorValue.IsLiteral.ToString()));
-						operatorValue.IsFunctional = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsFunctional", operatorValue.IsFunctional.ToString()));
-						operatorValue.IsDeterministic = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsDeterministic", operatorValue.IsDeterministic.ToString()));
-						operatorValue.IsRepeatable = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsRepeatable", operatorValue.IsRepeatable.ToString()));
-						operatorValue.IsNilable = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsNilable", operatorValue.IsNilable.ToString()));
+						operatorValue.IsRemotable = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsRemotable", operatorValue.IsRemotable);
+						operatorValue.IsLiteral = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsLiteral", operatorValue.IsLiteral);
+						operatorValue.IsFunctional = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsFunctional", operatorValue.IsFunctional);
+						operatorValue.IsDeterministic = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsDeterministic", operatorValue.IsDeterministic);
+						operatorValue.IsRepeatable = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsRepeatable", operatorValue.IsRepeatable);
+						operatorValue.IsNilable = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsNilable", operatorValue.IsNilable);
 
 						if (!operatorValue.IsRepeatable && operatorValue.IsDeterministic)
 							operatorValue.IsDeterministic = false;
@@ -7183,12 +7183,12 @@ namespace Alphora.Dataphor.DAE.Compiling
 										}
 											
 										operatorValue.DetermineRemotable(plan.CatalogDeviceSession);
-										operatorValue.IsRemotable = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsRemotable", operatorValue.IsRemotable.ToString()));
-										operatorValue.IsLiteral = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsLiteral", operatorValue.IsLiteral.ToString()));
-										operatorValue.IsFunctional = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsFunctional", operatorValue.IsFunctional.ToString()));
-										operatorValue.IsDeterministic = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsDeterministic", operatorValue.IsDeterministic.ToString()));
-										operatorValue.IsRepeatable = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsRepeatable", operatorValue.IsRepeatable.ToString()));
-										operatorValue.IsNilable = Convert.ToBoolean(MetaData.GetTag(operatorValue.MetaData, "DAE.IsNilable", operatorValue.IsNilable.ToString()));
+										operatorValue.IsRemotable = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsRemotable", operatorValue.IsRemotable);
+										operatorValue.IsLiteral = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsLiteral", operatorValue.IsLiteral);
+										operatorValue.IsFunctional = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsFunctional", operatorValue.IsFunctional);
+										operatorValue.IsDeterministic = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsDeterministic", operatorValue.IsDeterministic);
+										operatorValue.IsRepeatable = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsRepeatable", operatorValue.IsRepeatable);
+										operatorValue.IsNilable = MetaData.GetBooleanTag(operatorValue.MetaData, "DAE.IsNilable", operatorValue.IsNilable);
 											
 										if (!operatorValue.IsRepeatable && operatorValue.IsDeterministic)
 											operatorValue.IsDeterministic = false;
@@ -7513,7 +7513,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			plan.PushCursorContext(new CursorContext(CursorType.Dynamic, CursorCapability.Navigable, CursorIsolation.Isolated));
 			try
 			{
-				Schema.TransitionConstraint constraint = new Schema.TransitionConstraint(String.Format("{0}{1}", "Source", reference.Name));
+				Schema.TransitionConstraint constraint = new Schema.TransitionConstraint(String.Concat("Source", reference.Name));
 				constraint.Library = reference.Library;
 				constraint.MergeMetaData(reference.MetaData);
 				if (constraint.MetaData == null)
@@ -7753,7 +7753,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			plan.PushCursorContext(new CursorContext(CursorType.Dynamic, CursorCapability.Navigable, CursorIsolation.Isolated));
 			try
 			{
-				Schema.TransitionConstraint constraint = new Schema.TransitionConstraint(String.Format("{0}{1}", "Target", reference.Name));
+				Schema.TransitionConstraint constraint = new Schema.TransitionConstraint(String.Concat("Target", reference.Name));
 				constraint.Library = reference.Library;
 				constraint.MergeMetaData(reference.MetaData);
 				if (constraint.MetaData == null)
@@ -8751,10 +8751,10 @@ namespace Alphora.Dataphor.DAE.Compiling
 							switch (node.Reference.UpdateReferenceAction)
 							{
 								case ReferenceAction.Cascade:
-									node.Reference.UpdateHandler = new Schema.TableVarEventHandler(String.Format("{0}_{1}_{2}_{3}", node.Reference.TargetTable.Name, "AfterUpdate", node.Reference.Name, "UpdateHandler"));
+									node.Reference.UpdateHandler = new Schema.TableVarEventHandler($"{node.Reference.TargetTable.Name}_AfterUpdate_{node.Reference.Name}_UpdateHandler");
 									node.Reference.UpdateHandler.Owner = node.Reference.Owner;
 									node.Reference.UpdateHandler.Library = node.Reference.Library;
-									node.Reference.UpdateHandler.Operator = new Schema.Operator(String.Format("{0}_{1}", node.Reference.Name, "UpdateHandler"));
+									node.Reference.UpdateHandler.Operator = new Schema.Operator($"{node.Reference.Name}_UpdateHandler");
 									node.Reference.UpdateHandler.EventType = EventType.AfterUpdate;
 									node.Reference.UpdateHandler.IsGenerated = true;
 									node.Reference.UpdateHandler.Operator.IsGenerated = true;
@@ -8798,10 +8798,10 @@ namespace Alphora.Dataphor.DAE.Compiling
 										}
 									}
 
-									node.Reference.UpdateHandler = new Schema.TableVarEventHandler(String.Format("{0}_{1}_{2}_{3}", node.Reference.TargetTable.Name, "AfterUpdate", node.Reference.Name, "UpdateHandler"));
+									node.Reference.UpdateHandler = new Schema.TableVarEventHandler($"{node.Reference.TargetTable.Name}_AfterUpdate_{node.Reference.Name}_UpdateHandler");
 									node.Reference.UpdateHandler.Owner = node.Reference.Owner;
 									node.Reference.UpdateHandler.Library = node.Reference.Library;
-									node.Reference.UpdateHandler.Operator = new Schema.Operator(String.Format("{0}_{1}", node.Reference.Name, "UpdateHandler"));
+									node.Reference.UpdateHandler.Operator = new Schema.Operator($"{node.Reference.Name}_UpdateHandler");
 									node.Reference.UpdateHandler.EventType = EventType.AfterUpdate;
 									node.Reference.UpdateHandler.IsGenerated = true;
 									node.Reference.UpdateHandler.Operator.IsGenerated = true;
@@ -8831,10 +8831,10 @@ namespace Alphora.Dataphor.DAE.Compiling
 									for (int index = 0; index < localStatement.ReferencesDefinition.UpdateReferenceExpressions.Count; index++)
 										expressionNodes[index] = CompileExpression(plan, localStatement.ReferencesDefinition.UpdateReferenceExpressions[index]);
 
-									node.Reference.UpdateHandler = new Schema.TableVarEventHandler(String.Format("{0}_{1}_{2}_{3}", node.Reference.TargetTable.Name, "AfterUpdate", node.Reference.Name, "UpdateHandler"));
+									node.Reference.UpdateHandler = new Schema.TableVarEventHandler($"{node.Reference.TargetTable.Name}_AfterUpdate_{node.Reference.Name}_UpdateHandler");
 									node.Reference.UpdateHandler.Owner = node.Reference.Owner;
 									node.Reference.UpdateHandler.Library = node.Reference.Library;
-									node.Reference.UpdateHandler.Operator = new Schema.Operator(String.Format("{0}_{1}", node.Reference.Name, "UpdateHandler"));
+									node.Reference.UpdateHandler.Operator = new Schema.Operator($"{node.Reference.Name}_UpdateHandler");
 									node.Reference.UpdateHandler.EventType = EventType.AfterUpdate;
 									node.Reference.UpdateHandler.IsGenerated = true;
 									node.Reference.UpdateHandler.Operator.IsGenerated = true;
@@ -8871,10 +8871,10 @@ namespace Alphora.Dataphor.DAE.Compiling
 							switch (node.Reference.DeleteReferenceAction)
 							{
 								case ReferenceAction.Cascade:
-									node.Reference.DeleteHandler = new Schema.TableVarEventHandler(String.Format("{0}_{1}_{2}_{3}", node.Reference.TargetTable.Name, "AfterDelete", node.Reference.Name, "DeleteHandler"));
+									node.Reference.DeleteHandler = new Schema.TableVarEventHandler($"{node.Reference.TargetTable.Name}_AfterDelete_{node.Reference.Name}_DeleteHandler");
 									node.Reference.DeleteHandler.Owner = node.Reference.Owner;
 									node.Reference.DeleteHandler.Library = node.Reference.Library;
-									node.Reference.DeleteHandler.Operator = new Schema.Operator(String.Format("{0}_{1}", node.Reference.Name, "DeleteHandler"));
+									node.Reference.DeleteHandler.Operator = new Schema.Operator($"{node.Reference.Name}_DeleteHandler");
 									node.Reference.DeleteHandler.EventType = EventType.AfterDelete;
 									node.Reference.DeleteHandler.IsGenerated = true;
 									node.Reference.DeleteHandler.Operator.IsGenerated = true;
@@ -8923,10 +8923,10 @@ namespace Alphora.Dataphor.DAE.Compiling
 										}
 									}
 
-									node.Reference.DeleteHandler = new Schema.TableVarEventHandler(String.Format("{0}_{1}_{2}_{3}", node.Reference.TargetTable.Name, "AfterDelete", node.Reference.Name, "DeleteHandler"));
+									node.Reference.DeleteHandler = new Schema.TableVarEventHandler($"{node.Reference.TargetTable.Name}_AfterDelete_{node.Reference.Name}_DeleteHandler");
 									node.Reference.DeleteHandler.Owner = node.Reference.Owner;
 									node.Reference.DeleteHandler.Library = node.Reference.Library;
-									node.Reference.DeleteHandler.Operator = new Schema.Operator(String.Format("{0}_{1}", node.Reference.Name, "DeleteHandler"));
+									node.Reference.DeleteHandler.Operator = new Schema.Operator($"{node.Reference.Name}_DeleteHandler");
 									node.Reference.DeleteHandler.EventType = EventType.AfterDelete;
 									node.Reference.DeleteHandler.IsGenerated = true;
 									node.Reference.DeleteHandler.Operator.IsGenerated = true;
@@ -8962,10 +8962,10 @@ namespace Alphora.Dataphor.DAE.Compiling
 									for (int index = 0; index < localStatement.ReferencesDefinition.DeleteReferenceExpressions.Count; index++)
 										expressionNodes[index] = CompileExpression(plan, localStatement.ReferencesDefinition.DeleteReferenceExpressions[index]);
 									
-									node.Reference.DeleteHandler = new Schema.TableVarEventHandler(String.Format("{0}_{1}_{2}_{3}", node.Reference.TargetTable.Name, "AfterDelete", node.Reference.Name, "DeleteHandler"));
+									node.Reference.DeleteHandler = new Schema.TableVarEventHandler($"{node.Reference.TargetTable.Name}_AfterDelete_{node.Reference.Name}_DeleteHandler");
 									node.Reference.DeleteHandler.Owner = node.Reference.Owner;
 									node.Reference.DeleteHandler.Library = node.Reference.Library;
-									node.Reference.DeleteHandler.Operator = new Schema.Operator(String.Format("{0}_{1}", node.Reference.Name, "DeleteHandler"));
+									node.Reference.DeleteHandler.Operator = new Schema.Operator($"{node.Reference.Name}_DeleteHandler");
 									node.Reference.DeleteHandler.EventType = EventType.AfterDelete;
 									node.Reference.DeleteHandler.IsGenerated = true;
 									node.Reference.DeleteHandler.Operator.IsGenerated = true;
@@ -9094,7 +9094,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				plan.CheckRight(Schema.RightNames.HostImplementation);
 
 			int objectID = Schema.Object.GetObjectID(deviceScalarTypeMap.MetaData);
-			string deviceScalarTypeName = Schema.Object.GetGeneratedName(String.Format("{0}_{1}_Map", device.Name, dataType.Name), objectID);
+			string deviceScalarTypeName = Schema.Object.GetGeneratedName($"{device.Name}_{dataType.Name}_Map", objectID);
 			object deviceScalarTypeObject = plan.CreateObject(classDefinition, new object[]{objectID, deviceScalarTypeName});
 			if (!(deviceScalarTypeObject is Schema.DeviceScalarType))
 				throw new CompilerException(CompilerException.Codes.DeviceScalarTypeClassExpected, classDefinition, deviceScalarTypeObject == null ? "null" : deviceScalarTypeObject.GetType().AssemblyQualifiedName);
@@ -9152,7 +9152,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 				
 			int objectID = Schema.Object.GetObjectID(deviceOperatorMap.MetaData);
-			string deviceOperatorName = Schema.Object.GetGeneratedName(String.Format("{0}_{1}_Map", device.Name, operatorValue.Name), objectID);
+			string deviceOperatorName = Schema.Object.GetGeneratedName($"{device.Name}_{operatorValue.Name}_Map", objectID);
 			object deviceOperatorObject = plan.CreateObject(deviceOperatorMap.ClassDefinition, new object[]{objectID, deviceOperatorName});
 			if (!(deviceOperatorObject is Schema.DeviceOperator))
 				throw new CompilerException(CompilerException.Codes.DeviceOperatorClassExpected, deviceOperatorMap.ClassDefinition, deviceOperatorObject == null ? "null" : deviceOperatorObject.GetType().AssemblyQualifiedName);
@@ -9186,7 +9186,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			{
 				deviceScalarType.AddDependency(baseDeviceScalarType);
 				int objectID = Schema.Object.GetNextObjectID();
-				string deviceOperatorName = Schema.Object.GetGeneratedName(String.Format("{0}_{1}_Map", device.Name, operatorValue.Name), objectID);
+				string deviceOperatorName = Schema.Object.GetGeneratedName($"{device.Name}_{operatorValue.Name}_Map", objectID);
 				deviceOperator = (Schema.DeviceOperator)plan.CreateObject(classDefinition, new object[] { objectID, deviceOperatorName });
 				deviceOperator.Library = deviceScalarType.Library;
 				deviceOperator.Owner = deviceScalarType.Owner;
@@ -9765,7 +9765,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			if ((localStatement.MetaData != null) && (localStatement.MetaData.Tags.Contains("DAE.RootedIdentifier")))
 				conversionName = localStatement.MetaData.Tags["DAE.RootedIdentifier"].Value;
 			else
-				conversionName = Schema.Object.Qualify(Schema.Object.MangleQualifiers(String.Format("Conversion_{0}_{1}", sourceScalarType.Name, targetScalarType.Name)), plan.CurrentLibrary.Name);
+				conversionName = Schema.Object.Qualify(Schema.Object.MangleQualifiers($"Conversion_{sourceScalarType.Name}_{targetScalarType.Name}"), plan.CurrentLibrary.Name);
 			CheckValidCatalogObjectName(plan, localStatement, conversionName);
 			Schema.Conversion conversion = new Schema.Conversion(Schema.Object.GetObjectID(localStatement.MetaData), conversionName, sourceScalarType, targetScalarType, context.Operator, localStatement.IsNarrowing);
 			conversion.Owner = plan.User;
@@ -10571,7 +10571,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					node.EventSource = ResolveCatalogIdentifier(plan, ((ObjectEventSourceSpecifier)statement.EventSourceSpecifier).ObjectName, true);
 					if (node.EventSource is Schema.TableVar)
 					{
-						node.EventHandler = new Schema.TableVarEventHandler(objectID, Schema.Object.GetGeneratedName(String.Format("{0}_{1}", node.EventSource.Name, eventType.ToString()), objectID));
+						node.EventHandler = new Schema.TableVarEventHandler(objectID, Schema.Object.GetGeneratedName($"{node.EventSource.Name}_{eventType}", objectID));
 						node.EventHandler.Owner = plan.User;
 						node.EventHandler.Library = node.EventSource.Library == null ? null : plan.CurrentLibrary;
 						node.EventHandler.IsGenerated = statement.IsGenerated;
@@ -10589,7 +10589,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					}
 					else if (node.EventSource is Schema.ScalarType)
 					{
-						node.EventHandler = new Schema.ScalarTypeEventHandler(objectID, Schema.Object.GetGeneratedName(String.Format("{0}_{1}", node.EventSource.Name, eventType.ToString()), objectID));
+						node.EventHandler = new Schema.ScalarTypeEventHandler(objectID, Schema.Object.GetGeneratedName($"{node.EventSource.Name}_{eventType}", objectID));
 						node.EventHandler.Owner = plan.User;
 						node.EventHandler.Library = node.EventSource.Library == null ? null : plan.CurrentLibrary;
 						node.EventHandler.IsGenerated = statement.IsGenerated;
@@ -10618,7 +10618,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					if (node.EventSourceColumnIndex < 0)
 						throw new CompilerException(CompilerException.Codes.ColumnNameExpected, statement.EventSourceSpecifier);
 						
-					node.EventHandler = new Schema.TableVarColumnEventHandler(objectID, Schema.Object.GetGeneratedName(String.Format("{0}_{1}_{2}", node.EventSource.Name, ((Schema.TableVar)node.EventSource).Columns[node.EventSourceColumnIndex].Name, eventType.ToString()), objectID));
+					node.EventHandler = new Schema.TableVarColumnEventHandler(objectID, Schema.Object.GetGeneratedName($"{node.EventSource.Name}_{((Schema.TableVar)node.EventSource).Columns[node.EventSourceColumnIndex].Name}_{eventType}", objectID));
 					node.EventHandler.MergeMetaData(statement.MetaData);
 					Tag tag = MetaData.GetTag(node.EventHandler.MetaData, "DAE.ATHandlerName");
 					if (tag != Tag.None)
@@ -10679,9 +10679,9 @@ namespace Alphora.Dataphor.DAE.Compiling
 				}
 					
 				if (node.EventSourceColumnIndex >= 0)
-					node.EventHandler.Name = Schema.Object.GetGeneratedName(String.Format("{0}_{1}_{2}_{3}", node.EventSource.Name, ((Schema.TableVar)node.EventSource).DataType.Columns[node.EventSourceColumnIndex].Name, node.EventHandler.Operator.OperatorName, node.EventHandler.EventType.ToString()), node.EventHandler.ID);
+					node.EventHandler.Name = Schema.Object.GetGeneratedName($"{node.EventSource.Name}_{((Schema.TableVar)node.EventSource).DataType.Columns[node.EventSourceColumnIndex].Name}_{node.EventHandler.Operator.OperatorName}_{node.EventHandler.EventType}", node.EventHandler.ID);
 				else
-					node.EventHandler.Name = Schema.Object.GetGeneratedName(String.Format("{0}_{1}_{2}", node.EventSource.Name, node.EventHandler.Operator.OperatorName, node.EventHandler.EventType.ToString()), node.EventHandler.ID);
+					node.EventHandler.Name = Schema.Object.GetGeneratedName($"{node.EventSource.Name}_{node.EventHandler.Operator.OperatorName}_{node.EventHandler.EventType}", node.EventHandler.ID);
 				
 				return node;
 			}
@@ -12162,7 +12162,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			ResolveOperator(plan, context);
 			if (context.Operator != null)
 			{
-				if (Convert.ToBoolean(MetaData.GetTag(context.Operator.MetaData, "DAE.IsDeprecated", "False")) && !plan.SuppressWarnings)
+				if (MetaData.GetBooleanTag(context.Operator.MetaData, "DAE.IsDeprecated", false) && !plan.SuppressWarnings)
 					plan.Messages.Add(new CompilerException(CompilerException.Codes.DeprecatedOperator, CompilerErrorLevel.Warning, context.Operator.DisplayName));
 					
 				if (context.IsExact)
@@ -12574,7 +12574,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 						for (int index = 0; index < tableNode.TableVar.Keys.Count; index++)
 							if (tableNode.TableVar.Keys[index].Columns.Count == terms.Length)
 							{
-								Schema.Operator operatorValue = new Schema.Operator(String.Format("{0}", index.ToString()));
+								Schema.Operator operatorValue = new Schema.Operator(index.ToString());
 								foreach (Schema.TableVarColumn column in tableNode.TableVar.Keys[index].Columns)
 									operatorValue.Operands.Add(new Schema.Operand(operatorValue, column.Name, column.DataType));
 								if (operatorSignatures.Contains(operatorValue.Signature))
@@ -14679,7 +14679,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			do
 			{
 				index++;
-				columnName = String.Format("Column{0}", index.ToString());
+				columnName = $"Column{index}";
 			} while (columnNames.Contains(columnName));
 			
 			return columnName;
@@ -14692,7 +14692,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			do
 			{
 				index++;
-				columnName = String.Format("Column{0}", index.ToString());
+				columnName = $"Column{index}";
 			} while (columns.ContainsName(columnName));
 			
 			return columnName;

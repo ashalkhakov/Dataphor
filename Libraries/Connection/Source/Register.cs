@@ -6,9 +6,8 @@
 namespace Alphora.Dataphor.DAE.Connection
 {
 	using System;
-	using System.Reflection;
-	
-	using Alphora.Dataphor;
+    using System.Reflection;
+    using Alphora.Dataphor;
 	using Alphora.Dataphor.BOP;
 
 	class DAERegister
@@ -18,11 +17,15 @@ namespace Alphora.Dataphor.DAE.Connection
 		public static SettingsList GetClasses()
 		{
 			SettingsList classes = new SettingsList();
-			
-			classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, "MSSQLConnection"), typeof(MSSQLConnection).AssemblyQualifiedName));
+
+#if !NET
+            classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, "MSSQLConnection"), typeof(MSSQLConnection).AssemblyQualifiedName));
 			classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, "OLEDBConnection"), typeof(OLEDBConnection).AssemblyQualifiedName));
 			classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, "SQLCEConnection"), typeof(SQLCEConnection).AssemblyQualifiedName));
-			classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, "ClearAllPoolsNode"), typeof(ClearAllPoolsNode).AssemblyQualifiedName));
+#else
+            classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", "SQLiteConnection"), typeof(SQLiteConnection).AssemblyQualifiedName));
+#endif
+            classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", "ClearAllPoolsNode"), typeof(ClearAllPoolsNode).AssemblyQualifiedName));
 			
 			return classes;
 		}

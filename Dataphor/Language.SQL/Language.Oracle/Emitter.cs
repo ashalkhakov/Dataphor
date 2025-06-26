@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -33,12 +33,18 @@ namespace Alphora.Dataphor.DAE.Language.Oracle
 		protected override void EmitAlterTableStatement(SQL.AlterTableStatement statement)
 		{
 			Indent();
-			AppendFormat("{0} {1} ", SQL.Keywords.Alter, SQL.Keywords.Table);
+			Append(SQL.Keywords.Alter);
+			Space();
+			Append(SQL.Keywords.Table);
+			Space();
 			EmitIdentifier(statement.TableName);
 			
 			for (int index = 0; index < statement.AddColumns.Count; index++)
 			{
-				AppendFormat(" {0} {1}", SQL.Keywords.Add, SQL.Keywords.BeginGroup);
+				Space();
+				Append(SQL.Keywords.Add);
+				Space();
+				Append(SQL.Keywords.BeginGroup);
 				EmitColumnDefinition(statement.AddColumns[index]);
 				Append(SQL.Keywords.EndGroup);
 			}
@@ -48,18 +54,28 @@ namespace Alphora.Dataphor.DAE.Language.Oracle
 				SQL.AlterColumnDefinition definition = statement.AlterColumns[index];
 				if (definition.AlterNullable)
 				{
-					AppendFormat(" {0} ", "modify");
+					Space();
+					Append("modify");
+					Space();
 					EmitIdentifier(definition.ColumnName);
+					Space();
 					if (definition.IsNullable)
-						AppendFormat(" {0}", SQL.Keywords.Null);
+						Append(SQL.Keywords.Null);
 					else
-						AppendFormat(" {0} {1}", SQL.Keywords.Not, SQL.Keywords.Null);
+					{
+						Append(SQL.Keywords.Not);
+						Space();
+						Append(SQL.Keywords.Null);
+					}
 				}
 			}
 			
 			for (int index = 0; index < statement.DropColumns.Count; index++)
 			{
-				AppendFormat(" {0} {1}", SQL.Keywords.Drop, SQL.Keywords.BeginGroup);
+				Space();
+				Append(SQL.Keywords.Drop);
+				Space();
+				Append(SQL.Keywords.BeginGroup);
 				EmitIdentifier(statement.DropColumns[index].ColumnName);
 				Append(SQL.Keywords.EndGroup);
 			}
@@ -74,14 +90,17 @@ namespace Alphora.Dataphor.DAE.Language.Oracle
 				
 			if (tableSpecifier.TableAlias != String.Empty)
 			{
-				Append(" ");
+				Space();
 				EmitIdentifier(tableSpecifier.TableAlias);
 			}
 		}
 
 		protected override void EmitSelectExpression(SQL.SelectExpression expression)
 		{
-			AppendFormat("{0} /*+ {1}*/ ", SQL.Keywords.Select, expression is SelectExpression ? ((SelectExpression)expression).OptimizerHints : "FIRST_ROWS(20)");
+			Append(SQL.Keywords.Select);
+			Append(" /*+ ");
+			Append(expression is SelectExpression ? ((SelectExpression)expression).OptimizerHints : "FIRST_ROWS(20)");
+			Append("*/ ");
 			IncreaseIndent();
 			EmitSelectClause(expression.SelectClause);
 			EmitFromClause(expression.FromClause);
@@ -94,19 +113,26 @@ namespace Alphora.Dataphor.DAE.Language.Oracle
 		protected override void EmitCreateIndexStatement(SQL.CreateIndexStatement statement)
 		{
 			Indent();
-			AppendFormat("{0} ", SQL.Keywords.Create);
+			Append(SQL.Keywords.Create);
+			Space();
 			if (statement.IsUnique)
-				AppendFormat("{0} ", SQL.Keywords.Unique);
+			{
+				Append(SQL.Keywords.Unique);
+				Space();
+			}
 			//if (AStatement.IsClustered)
 			//	AppendFormat("{0} ", SQL.Keywords.Clustered);
-			AppendFormat("{0} ", SQL.Keywords.Index);
+			Append(SQL.Keywords.Index);
+			Space();
 			if (statement.IndexSchema != String.Empty)
 			{
 				EmitIdentifier(statement.IndexSchema);
 				Append(SQL.Keywords.Qualifier);
 			}
 			EmitIdentifier(statement.IndexName);
-			AppendFormat(" {0} ", SQL.Keywords.On);
+			Space();
+			Append(SQL.Keywords.On);
+			Space();
 			if (statement.TableSchema != String.Empty)
 			{
 				EmitIdentifier(statement.TableSchema);

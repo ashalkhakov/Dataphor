@@ -1,0 +1,56 @@
+﻿AttachLibrary("Connection", "C:\Users\User\source\projects\Dataphor\Libraries\Connection\");
+RegisterLibrary("Connection");
+AttachLibrary("SQLDevice", "C:\Users\User\source\projects\Dataphor\Libraries\SQLDevice\");
+RegisterLibrary("SQLDevice");
+AttachLibrary("PGSQLConnection", "C:\Users\User\source\projects\Dataphor\Libraries\PGSQLConnection\");
+RegisterLibrary("PGSQLConnection");
+AttachLibrary("PGSQLDevice", "C:\Users\User\source\projects\Dataphor\Libraries\PGSQLDevice\");
+RegisterLibrary("PGSQLDevice");
+
+create device Shipping
+    reconciliation { mode = { command }, master = server }
+    class "PostgreSQLDevice.PostgreSQLDevice"
+        attributes
+        {
+            "Server" = "192.168.50.15",
+			//Port
+            "Database" = "dataphor_dev",
+			"UserID" = "dataphor_dev",
+			"Password" = "S0rtd3cl+"
+        };
+
+CreateUser("inventree", "inventree", "S0rtd3cl;+");
+CreateDeviceUser("inventree", Name("Shipping"), "inventree", "S0rtd3cl%3B+");
+
+EnsureGenerators();
+
+//* Type: Description
+// Generic description type
+create type Description like String
+{
+	constraint LengthValid Length(value) <= 50
+}
+	tags { Frontend.Width = "30" }
+	static tags { Storage.Length = "50" };
+//grant usage on Description to role ShippingUser;
+
+//* Type: LocationID
+// ID type for locations, 5 digit alphanumeric code
+create type LocationID like String
+{
+	constraint LocationIDValid Length(value) between 1 and 5
+}
+	tags { Frontend.Title = "Location #", Frontend.Width = "7" }
+	static tags { Storage.Length = "5" };
+//grant usage on LocationID to role ShippingUser;
+
+create table Location in Shipping
+{
+    ID : LocationID,
+	Description : Description,
+	//MyInt : Integer nil,
+    key { ID }
+}
+	static tags { Storage.Schema = "public" };
+
+Reconcile(Name("Shipping"));

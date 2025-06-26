@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -965,7 +965,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (alterClassDefinition.ClassName != String.Empty)
 				{
 					if (instance != null)
-						throw new RuntimeException(RuntimeException.Codes.UnimplementedAlterCommand, String.Format("Class name for objects of type {0}", instance.GetType().Name));
+						throw new RuntimeException(RuntimeException.Codes.UnimplementedAlterCommand, $"Class name for objects of type {instance.GetType().Name}");
 
 					classDefinition.ClassName = alterClassDefinition.ClassName;
 				}
@@ -1697,7 +1697,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (ShouldAffectDerivationTimeStamp)
 				{
 					program.Catalog.UpdateCacheTimeStamp();
-					program.ServerProcess.ServerSession.Server.LogMessage(String.Format("Catalog CacheTimeStamp updated to {0}: alter table {1}", program.Catalog.CacheTimeStamp.ToString(), _alterTableVarStatement.TableVarName));
+					program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: alter table {_alterTableVarStatement.TableVarName}");
 					program.Catalog.UpdatePlanCacheTimeStamp();
 					program.Catalog.UpdateDerivationTimeStamp();
 				}
@@ -1770,7 +1770,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (ShouldAffectDerivationTimeStamp)
 				{
 					program.Catalog.UpdateCacheTimeStamp();
-					program.ServerProcess.ServerSession.Server.LogMessage(String.Format("Catalog CacheTimeStamp updated to {0}: alter view {1}", program.Catalog.CacheTimeStamp.ToString(), _alterTableVarStatement.TableVarName));
+					program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: alter view {_alterTableVarStatement.TableVarName}");
 					program.Catalog.UpdatePlanCacheTimeStamp();
 					program.Catalog.UpdateDerivationTimeStamp();
 				}
@@ -2289,7 +2289,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (ShouldAffectDerivationTimeStamp)
 			{
 				program.Catalog.UpdateCacheTimeStamp();
-				program.ServerProcess.ServerSession.Server.LogMessage(String.Format("Catalog CacheTimeStamp updated to {0}: alter scalar {1}", program.Catalog.CacheTimeStamp.ToString(), _alterScalarTypeStatement.ScalarTypeName));
+				program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: alter scalar {_alterScalarTypeStatement.ScalarTypeName}");
 				program.Catalog.UpdatePlanCacheTimeStamp();
 				program.Catalog.UpdateDerivationTimeStamp();
 			}
@@ -2365,7 +2365,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				program.CatalogDeviceSession.AlterMetaData(operatorValue, _alterOperatorStatement.AlterMetaData);
 				program.Catalog.UpdateCacheTimeStamp();
-				program.ServerProcess.ServerSession.Server.LogMessage(String.Format("Catalog CacheTimeStamp updated to {0}: alter operator {1}", program.Catalog.CacheTimeStamp.ToString(), _alterOperatorStatement.OperatorSpecifier));
+				program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: alter operator {_alterOperatorStatement.OperatorSpecifier}");
 				program.Catalog.UpdatePlanCacheTimeStamp();
 			}
 
@@ -2476,7 +2476,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				program.CatalogDeviceSession.AlterMetaData(aggregateOperator, _alterAggregateOperatorStatement.AlterMetaData);
 				program.Catalog.UpdateCacheTimeStamp();
-				program.ServerProcess.ServerSession.Server.LogMessage(String.Format("Catalog CacheTimeStamp updated to {0}: alter aggregate operator {1}", program.Catalog.CacheTimeStamp.ToString(), _alterAggregateOperatorStatement.OperatorSpecifier));
+				program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: alter aggregate operator {_alterAggregateOperatorStatement.OperatorSpecifier}");
 				program.Catalog.UpdatePlanCacheTimeStamp();
 			}
 
@@ -2900,7 +2900,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (ShouldAffectDerivationTimeStamp)
 				{
 					program.Catalog.UpdateCacheTimeStamp();
-                    program.ServerProcess.ServerSession.Server.LogMessage(String.Format("Catalog CacheTimeStamp updated to {0}: drop table {1}", program.Catalog.CacheTimeStamp.ToString(), _table.Name));
+                    program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop table {_table.Name}");
 					program.Catalog.UpdatePlanCacheTimeStamp();
 					program.Catalog.UpdateDerivationTimeStamp();
 				}
@@ -2953,7 +2953,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (ShouldAffectDerivationTimeStamp)
 				{
 					program.Catalog.UpdateCacheTimeStamp();
-                    program.ServerProcess.ServerSession.Server.LogMessage(String.Format("Catalog CacheTimeStamp updated to {0}: drop view {1}", program.Catalog.CacheTimeStamp.ToString(), _derivedTableVar.Name));
+                    program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop view {_derivedTableVar.Name}");
 					program.Catalog.UpdatePlanCacheTimeStamp();
 					program.Catalog.UpdateDerivationTimeStamp();
 				}
@@ -3024,7 +3024,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (ShouldAffectDerivationTimeStamp)
 				{
 					program.Catalog.UpdateCacheTimeStamp();
-					program.ServerProcess.ServerSession.Server.LogMessage(String.Format("Catalog CacheTimeStamp updated to {0}: drop scalar {1}", program.Catalog.CacheTimeStamp.ToString(), _scalarType.Name));
+					program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop scalar {_scalarType.Name}");
 					program.Catalog.UpdatePlanCacheTimeStamp();
 					program.Catalog.UpdateDerivationTimeStamp();
 				}
@@ -3088,7 +3088,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (ShouldAffectDerivationTimeStamp)
 			{
 				program.Catalog.UpdateCacheTimeStamp();
-                program.ServerProcess.ServerSession.Server.LogMessage(String.Format("Catalog CacheTimeStamp updated to {0}: drop operator {1}", program.Catalog.CacheTimeStamp.ToString(), _operatorSpecifier));					
+                program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop operator {_operatorSpecifier}");					
 				program.Catalog.UpdatePlanCacheTimeStamp();
 			}
 			return null;
@@ -3173,7 +3173,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (ShouldAffectDerivationTimeStamp)
 				{
 					program.Catalog.UpdateCacheTimeStamp();
-					program.ServerProcess.ServerSession.Server.LogMessage(String.Format("Catalog CacheTimeStamp updated to {0}: drop  reference {1}", program.Catalog.CacheTimeStamp.ToString(), _referenceName));
+					program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop  reference {_referenceName}");
 					program.Catalog.UpdatePlanCacheTimeStamp();
 					program.Catalog.UpdateDerivationTimeStamp();
 				}

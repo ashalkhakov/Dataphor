@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -7,7 +7,9 @@ using System;
 using System.Text;
 using System.Collections;
 using System.Reflection;
+#if !NET
 using System.Runtime.Remoting.Messaging;
+#endif
 
 using Alphora.Dataphor.DAE.Language;
 using Alphora.Dataphor.DAE.Language.D4;
@@ -490,10 +492,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						ChangeObjectOwner(program, special.Comparer, user);
 					}
 				
-					#if USETYPEINHERITANCE	
+#if USETYPEINHERITANCE
 					foreach (Schema.Operator operatorValue in scalarType.ExplicitCastOperators)
 						ChangeObjectOwner(AProgram, operatorValue, AUser);
-					#endif
+#endif
 					
 					foreach (Schema.Representation representation in scalarType.Representations)
 					{

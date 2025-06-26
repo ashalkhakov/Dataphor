@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if !NET
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.ServiceModel;
@@ -37,3 +38,4 @@ namespace Alphora.Dataphor.DAE.Service
 		}
 	}
 }
+#endif

@@ -72,7 +72,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 			if (_nativeSessions.TryGetValue(sessionHandle.ID, out nativeSession))
 				return nativeSession;
 			
-			throw new ArgumentException(String.Format("Invalid session handle: \"{0}\".", sessionHandle.ID.ToString()));
+			throw new ArgumentException($"Invalid session handle: \"{sessionHandle.ID}\".");
 		}
 		
 		private NativeSession RemoveNativeSession(NativeSessionHandle sessionHandle)
@@ -87,7 +87,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 				}
 			}
 
-			throw new ArgumentException(String.Format("Invalid session handle: \"{0}\".", sessionHandle.ID.ToString()));
+			throw new ArgumentException($"Invalid session handle: \"{sessionHandle.ID}\".");
 		}
 		
 		public NativeSessionHandle StartSession(NativeSessionInfo sessionInfo)

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -55,7 +55,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			SetColumn(column);
 			MergeMetaData(metaData);
-			IsComputed = Convert.ToBoolean(MetaData.GetTag(MetaData, "DAE.IsComputed", (_columnType != TableVarColumnType.Stored).ToString()));
+			IsComputed = MetaData.GetBooleanTag(MetaData, "DAE.IsComputed", (_columnType != TableVarColumnType.Stored));
 			ReadOnly = !((_columnType == TableVarColumnType.Stored) || (_columnType == TableVarColumnType.RowExists) || !IsComputed);
 		}
 		
@@ -64,7 +64,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			SetColumn(column);
 			MergeMetaData(metaData);
 			_columnType = columnType;
-			IsComputed = Convert.ToBoolean(MetaData.GetTag(MetaData, "DAE.IsComputed", (_columnType != TableVarColumnType.Stored).ToString()));
+			IsComputed = MetaData.GetBooleanTag(MetaData, "DAE.IsComputed", (_columnType != TableVarColumnType.Stored));
 			ReadOnly = !((_columnType == TableVarColumnType.Stored) || (_columnType == TableVarColumnType.RowExists) || !IsComputed);
 		}
 		
@@ -73,7 +73,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			SetColumn(column);
 			MergeMetaData(metaData);
 			_columnType = columnType;
-			IsComputed = Convert.ToBoolean(MetaData.GetTag(MetaData, "DAE.IsComputed", (_columnType != TableVarColumnType.Stored).ToString()));
+			IsComputed = MetaData.GetBooleanTag(MetaData, "DAE.IsComputed", (_columnType != TableVarColumnType.Stored));
 			ReadOnly = !((_columnType == TableVarColumnType.Stored) || (_columnType == TableVarColumnType.RowExists) || !IsComputed);
 		}
 
@@ -2294,9 +2294,9 @@ namespace Alphora.Dataphor.DAE.Schema
         
 		public override void DetermineRemotable(CatalogDeviceSession session)
 		{
-			IsDefaultRemotable = Convert.ToBoolean(MetaData.GetTag(MetaData, "DAE.IsDefaultRemotable", "true"));
-			IsValidateRemotable = Convert.ToBoolean(MetaData.GetTag(MetaData, "DAE.IsValidateRemotable", "true"));
-			IsChangeRemotable = Convert.ToBoolean(MetaData.GetTag(MetaData, "DAE.IsChangeRemotable", "true"));
+			IsDefaultRemotable = MetaData.GetBooleanTag(MetaData, "DAE.IsDefaultRemotable", true);
+			IsValidateRemotable = MetaData.GetBooleanTag(MetaData, "DAE.IsValidateRemotable", true);
+			IsChangeRemotable = MetaData.GetBooleanTag(MetaData, "DAE.IsChangeRemotable", true);
 			
 			foreach (TableVarColumn column in Columns)
 			{
@@ -2351,12 +2351,12 @@ namespace Alphora.Dataphor.DAE.Schema
 		/// </remarks>
 		public bool ShouldTranslate
 		{
-			get { return Boolean.Parse(MetaData.GetTag(MetaData, "DAE.ShouldTranslate", "true")); }
+			get { return MetaData.GetBooleanTag(MetaData, "DAE.ShouldTranslate", true); }
 			set 
 			{ 
 				if (MetaData == null)
 					MetaData = new MetaData();
-				MetaData.Tags.AddOrUpdate("DAE.ShouldTranslate", value.ToString(), true); 
+				MetaData.Tags.AddOrUpdateBoolean("DAE.ShouldTranslate", value, true); 
 			}
 		}
 		
@@ -2551,13 +2551,13 @@ namespace Alphora.Dataphor.DAE.Schema
 					MetaData = new MetaData();
 
 				if (!sourceNode.TableVar.IsChangeRemotable)
-					MetaData.Tags.AddOrUpdate("DAE.IsChangeRemotable", "false", true);
+					MetaData.Tags.AddOrUpdateBoolean("DAE.IsChangeRemotable", false, true);
 					
 				if (!sourceNode.TableVar.IsDefaultRemotable)
-					MetaData.Tags.AddOrUpdate("DAE.IsDefaultRemotable", "false", true);
+					MetaData.Tags.AddOrUpdateBoolean("DAE.IsDefaultRemotable", false, true);
 					
 				if (!sourceNode.TableVar.IsValidateRemotable)
-					MetaData.Tags.AddOrUpdate("DAE.IsValidateRemotable", "false", true);
+					MetaData.Tags.AddOrUpdateBoolean("DAE.IsValidateRemotable", false, true);
 			}
 			
 			// Copy keys

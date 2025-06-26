@@ -28,7 +28,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	{
 		public static string NameFromID(Guid iD)
 		{
-			return String.Format("AT_{0}", iD.ToString().Replace("-", "_"));
+			return $"AT_{iD.ToString().Replace("-", "_")}";
 		}
 		
 		/// <summary>Gets the application transaction and acquires a lock on it. The caller is responsible for releasing the lock.</summary>
@@ -1192,7 +1192,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 		
 		protected void CopyTableVar(ServerProcess process, Schema.TableVar sourceTableVar, bool isMainTableVar)
 		{
-			string tableVarName = String.Format(".AT_{0}{1}", sourceTableVar.Name.Replace('.', '_'), isMainTableVar ? String.Empty : "_Deleted");
+			string tableVarName = $".AT_{sourceTableVar.Name.Replace('.', '_')}{(isMainTableVar ? String.Empty : "_Deleted")}";
 			Block block = new Block();
 			CreateTableVarStatement statement = (CreateTableVarStatement)sourceTableVar.EmitStatement(EmitMode.ForCopy);
 			statement.TableVarName = tableVarName;
@@ -1799,7 +1799,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 				if (translatedOperatorName != null)
 					operatorMap = new OperatorMap(operatorName, translatedOperatorName);
 				else
-					operatorMap = new OperatorMap(operatorName, String.Format("AT_{0}", operatorName.Replace('.', '_')));
+					operatorMap = new OperatorMap(operatorName, $"AT_{operatorName.Replace('.', '_')}");
 				_operatorMaps.Add(operatorMap);
 			}
 			return operatorMap;
@@ -1824,7 +1824,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 					sourceContext = new SourceContext(((SourceStatement)sourceStatement).Source, null);
 					statement = (CreateOperatorStatement)new Parser().ParseStatement(sourceContext.Script, null);
 				}
-				statement.OperatorName = String.Format(".{0}", operatorMap.TranslatedOperatorName);
+				statement.OperatorName = $".{operatorMap.TranslatedOperatorName}";
 				statement.IsSession = false;
 				if (statement.MetaData == null)
 					statement.MetaData = new MetaData();

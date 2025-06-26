@@ -2519,7 +2519,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				session.CurrentLibrary = ServerProcess.CatalogDeviceSession.ResolveLoadedLibrary((string)newRow["Current_Library_Name"]);
 
 			if ((string)oldRow["DefaultIsolationLevel"] != (string)newRow["DefaultIsolationLevel"])
-				session.SessionInfo.DefaultIsolationLevel = (IsolationLevel)Enum.Parse(typeof(IsolationLevel), (string)newRow["DefaultIsolationLevel"], true);
+				session.SessionInfo.DefaultIsolationLevel = Enum.Parse<IsolationLevel>((string)newRow["DefaultIsolationLevel"], true);
 
 			if ((bool)oldRow["DefaultUseDTC"] ^ (bool)newRow["DefaultUseDTC"])
 				session.SessionInfo.DefaultUseDTC = (bool)newRow["DefaultUseDTC"];
@@ -2528,7 +2528,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				session.SessionInfo.DefaultUseImplicitTransactions = (bool)newRow["DefaultUseImplicitTransactions"];
 
 			if ((string)oldRow["Language"] != (string)newRow["Language"])
-				session.SessionInfo.Language = (QueryLanguage)Enum.Parse(typeof(QueryLanguage), (string)newRow["Language"], true);
+				session.SessionInfo.Language = Enum.Parse<QueryLanguage>((string)newRow["Language"], true);
 
 			if ((int)oldRow["DefaultMaxStackDepth"] != (int)newRow["DefaultMaxStackDepth"])
 				session.SessionInfo.DefaultMaxStackDepth = (int)newRow["DefaultMaxStackDepth"];
@@ -2556,7 +2556,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			ServerProcess process = session.Processes.GetProcess((int)newRow["ID"]);
 
 			if ((string)oldRow["DefaultIsolationLevel"] != (string)newRow["DefaultIsolationLevel"])
-				process.DefaultIsolationLevel = (IsolationLevel)Enum.Parse(typeof(IsolationLevel), (string)newRow["DefaultIsolationLevel"], true);
+				process.DefaultIsolationLevel = Enum.Parse<IsolationLevel>((string)newRow["DefaultIsolationLevel"], true);
 
 			if ((bool)oldRow["UseDTC"] ^ (bool)newRow["UseDTC"])
 				process.UseDTC = (bool)newRow["UseDTC"];
@@ -2565,7 +2565,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				process.UseImplicitTransactions = (bool)newRow["UseImplicitTransactions"];
 
 			if ((string)oldRow["Language"] != (string)newRow["Language"])
-				process.ProcessInfo.Language = (QueryLanguage)Enum.Parse(typeof(QueryLanguage), (string)newRow["Language"], true);
+				process.ProcessInfo.Language = Enum.Parse<QueryLanguage>((string)newRow["Language"], true);
 
 			if ((int)oldRow["MaxStackDepth"] != (int)newRow["MaxStackDepth"])
 				process.MaxStackDepth = (int)newRow["MaxStackDepth"];

@@ -21,7 +21,7 @@ namespace Alphora.Dataphor.DAE.Connection.PGSQL
 		{
 			SettingsList classes = new SettingsList();
 
-            classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, "PostgreSQLConnection"), typeof(PostgreSQLConnection).AssemblyQualifiedName));
+            classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", "PostgreSQLConnection"), typeof(PostgreSQLConnection).AssemblyQualifiedName));
 			
 			return classes;
 		}

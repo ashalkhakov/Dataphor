@@ -62,7 +62,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			if (name.IndexOf(Keywords.Qualifier) == 0)
 				return name.Substring(1);
 			else if (nameSpace != String.Empty)
-				return String.Format("{0}{1}{2}", nameSpace, Keywords.Qualifier, name);
+				return String.Concat(nameSpace, Keywords.Qualifier, name);
 			else
 				return name;
         }
@@ -74,7 +74,7 @@ namespace Alphora.Dataphor.DAE.Schema
         
         public static string EnsureRooted(string name)
         {
-			return String.Format("{0}{1}", name.IndexOf(Keywords.Qualifier) == 0 ? String.Empty : Keywords.Qualifier, name);
+			return String.Concat(name.IndexOf(Keywords.Qualifier) == 0 ? String.Empty : Keywords.Qualifier, name);
         }
         
         public static string EnsureUnrooted(string name)

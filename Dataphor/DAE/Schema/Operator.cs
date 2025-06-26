@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -188,7 +188,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			_operands.Changed += OperandsChanged;
 		}
 		
-		public override string DisplayName { get { return String.Format("{0}{1}", _operatorName, _signature.ToString()); } }
+		public override string DisplayName { get { return String.Concat(_operatorName, _signature.ToString()); } }
 		
 		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Operator"), OperatorName, Signature.ToString()); } }
 
@@ -240,7 +240,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		/// Because the mangled name may exceed the maximum identifier length, this is only useful for
 		/// in-memory resolution, it is not used as a persistent reference to the operator.
 		/// </remarks>
-		public string MangledName { get { return String.Format("{0}{1}", _operatorName, EnsureValidIdentifier(_signature.ToString())); } }
+		public string MangledName { get { return String.Concat(_operatorName, EnsureValidIdentifier(_signature.ToString())); } }
 		
 		private bool _nameReset = true;
 		public override string Name
@@ -263,7 +263,12 @@ namespace Alphora.Dataphor.DAE.Schema
 				if (_operatorName != value)
 				{
 					_operatorName = (value == null ? String.Empty : value);
-					Name = String.Format("{0}_{1}", _operatorName.Length > Schema.Object.MaxGeneratedNameLength ? _operatorName.Substring(0, Schema.Object.MaxGeneratedNameLength) : _operatorName, ID.ToString().PadLeft(Schema.Object.MaxObjectIDLength, '0'));
+					Name = String.Concat(
+						_operatorName.Length > Schema.Object.MaxGeneratedNameLength
+							? _operatorName.Substring(0, Schema.Object.MaxGeneratedNameLength)
+							: _operatorName,
+						"_",
+						ID.ToString().PadLeft(Schema.Object.MaxObjectIDLength, '0'));
 					OperandsChanged();
 				}
 			}
@@ -382,12 +387,12 @@ namespace Alphora.Dataphor.DAE.Schema
 		/// </remarks>
 		public bool ShouldTranslate
 		{
-			get { return Boolean.Parse(MetaData.GetTag(MetaData, "DAE.ShouldTranslate", ((Block.BlockNode != null) && !IsRemotable && !IsFunctional).ToString())); }
+			get { return MetaData.GetBooleanTag(MetaData, "DAE.ShouldTranslate", ((Block.BlockNode != null) && !IsRemotable && !IsFunctional)); }
 			set
 			{
 				if (MetaData == null)
 					MetaData = new MetaData();
-				MetaData.Tags.AddOrUpdate("DAE.ShouldTranslate", value.ToString(), true);
+				MetaData.Tags.AddOrUpdateBoolean("DAE.ShouldTranslate", value, true);
 			}
 		}
 		

@@ -39,7 +39,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 		public static Schema.Key FindIdentifyingKey(Program program, Schema.TableVar tableVar)
 		{
 			foreach (var key in tableVar.Keys)
-				if (Convert.ToBoolean(MetaData.GetTag(key.MetaData, "REST.IsIdentity", "false")))
+				if (MetaData.GetBooleanTag(key.MetaData, "REST.IsIdentity", false))
 					return key;
 
 			return program.FindClusteringKey(tableVar);

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -50,26 +50,29 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		
 		protected virtual void EmitQueryParameterExpression(QueryParameterExpression expression)
 		{
-			AppendFormat("@{0}", expression.ParameterName);
+			Append("@");
+			Append(expression.ParameterName);
 		}
 
 		protected virtual void EmitCastExpression(CastExpression expression)
 		{
-			AppendFormat("cast(");
+			Append("cast(");
 			EmitExpression(expression.Expression);
-			AppendFormat(" as {0})", expression.DomainName);
+			Append(" as ");
+			Append(expression.DomainName);
+			Append(")");
 		}
 		
 		protected virtual void EmitListExpression(ListExpression expression)
 		{
-			AppendFormat("( ");
+			Append("( ");
 			for (int index = 0; index < expression.Expressions.Count; index++)
 			{
 				if (index > 0)
 					EmitListSeparator();
 				EmitExpression(expression.Expressions[index]);
 			}
-			AppendFormat(" )");
+			Append(" )");
 		}
 		
 		protected override void EmitValueExpression(ValueExpression expression)
@@ -93,12 +96,12 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			if (expression.Instruction == "iIsNull")
 			{
 				EmitExpression(expression.Expression);
-				AppendFormat(" {0}", " is null");
+				Append(" is null");
 			}
 			else if (expression.Instruction == "iIsNotNull")
 			{
 				EmitExpression(expression.Expression);
-				AppendFormat(" {0}", " is not null");
+				Append(" is not null");
 			}
 			else
 			{
@@ -163,7 +166,10 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 
 		protected virtual void EmitOrderClause(OrderClause orderClause)
 		{
-			AppendFormat("{0} {1} ", Keywords.Order, Keywords.By);
+			Append(Keywords.Order);
+			Space();
+			Append(Keywords.By);
+			Space();
 			for (int index = 0; index < orderClause.Columns.Count; index++)
 			{
 				if (index > 0)
@@ -175,10 +181,14 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		protected virtual void EmitOrderFieldExpression(OrderFieldExpression orderFieldExpression)
 		{
 			EmitQualifiedFieldExpression(orderFieldExpression);
-			AppendFormat(" {0}", orderFieldExpression.Ascending ? Keywords.Asc : Keywords.Desc);
+			Space();
+			Append(orderFieldExpression.Ascending ? Keywords.Asc : Keywords.Desc);
 			if (orderFieldExpression.NullsFirst != null)
 			{
-				AppendFormat(" {0} {1}", Keywords.Nulls, (bool)orderFieldExpression.NullsFirst ? Keywords.First : Keywords.Last);
+				Space();
+				Append(Keywords.Nulls);
+				Space();
+				Append((bool)orderFieldExpression.NullsFirst ? Keywords.First : Keywords.Last);
 			}
 		}
 		
@@ -188,10 +198,16 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 				Append(identifier);
 			else
 			{
-				string appendString = "{0}";
 				if (_useQuotedIdentifiers)
-					appendString = "\"" + appendString + "\"";
-				AppendFormat(appendString, identifier);
+				{
+					Append("\"");
+					Append(identifier);
+					Append("\"");
+				}
+				else
+				{
+					Append(identifier);
+				}
 			}
 		}
 		
@@ -229,7 +245,10 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			Indent();
 			Append(GetTableOperatorKeyword(tableOperatorExpression.TableOperator));
 			if (!tableOperatorExpression.Distinct)
-				AppendFormat(" {0}", Keywords.All);
+			{
+				Space();
+				Append(Keywords.All);
+			}
 			
 			NewLine();
 			Indent();
@@ -238,7 +257,8 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		
 		protected virtual void EmitSelectExpression(SelectExpression expression)
 		{
-			AppendFormat("{0} ", Keywords.Select);
+			Append(Keywords.Select);
+			Space();
 			IncreaseIndent();
 			EmitSelectClause(expression.SelectClause);
 			EmitFromClause(expression.FromClause);
@@ -253,7 +273,10 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			NewLine();
 			Indent();
 			if (clause.Distinct)
-				AppendFormat("{0} ", Keywords.Distinct);
+			{
+				Append(Keywords.Distinct);
+				Space();
+			}
 			if (clause.Columns.Count == 0)
 				Append(Keywords.Star);
 			for (int index = 0; index < clause.Columns.Count; index++)
@@ -269,16 +292,22 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			EmitExpression(expression.Expression);
 			if (expression.ColumnAlias != String.Empty)
 			{
-				AppendFormat(" {0} ", Keywords.As);
+				Space();
+				Append(Keywords.As);
+				Space();
 				EmitIdentifier(expression.ColumnAlias);
 			}
 		}
 		
 		protected virtual void EmitAggregateCallExpression(AggregateCallExpression expression)
 		{
-			AppendFormat("{0}{1}", expression.Identifier, Keywords.BeginGroup);
+			Append(expression.Identifier);
+			Append(Keywords.BeginGroup);
 			if (expression.IsDistinct)
-				AppendFormat("{0} ", Keywords.Distinct);
+			{
+				Append(Keywords.Distinct);
+				Space();
+			}
             for (int index = 0; index < expression.Expressions.Count; index++)
             {
                 if (index > 0)
@@ -290,12 +319,12 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		
 		protected virtual void EmitUserExpression(UserExpression expression)
 		{
-			string[] arguments = new string[expression.Expressions.Count];
+			var arguments = new object[expression.Expressions.Count];
 			SQLTextEmitter emitter = Clone();
 			for (int index = 0; index < arguments.Length; index++)
 				arguments[index] = emitter.Emit(expression.Expressions[index]);
-				
-			AppendFormat(expression.TranslationString, arguments);
+
+			AppendFormat(expression.TranslationStringFormat, arguments);
 		}
 		
 		protected virtual void EmitFromClause(FromClause clause)
@@ -310,7 +339,8 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		{
 			NewLine();
 			Indent();
-			AppendFormat("{0} ", Keywords.From);
+			Append(Keywords.From);
+			Space();
 			EmitTableSpecifier(clause.TableSpecifier);
 			IncreaseIndent();
 			for (int index = 0; index < clause.Joins.Count; index++)
@@ -324,7 +354,10 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			Indent();
 			if (clause.JoinType == JoinType.Cross)
 			{
-				AppendFormat("{0} {1} ", Keywords.Cross, Keywords.Join);
+				Append(Keywords.Cross);
+				Space();
+				Append(Keywords.Join);
+				Space();
 				EmitTableSpecifier(clause.FromClause.TableSpecifier);
 			}
 			else
@@ -332,14 +365,18 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 				switch (clause.JoinType)
 				{
 					case JoinType.Inner : Append(Keywords.Inner); break;
-					case JoinType.Left : AppendFormat("{0} {1}", Keywords.Left, Keywords.Outer); break;
-					case JoinType.Right : AppendFormat("{0} {1}", Keywords.Right, Keywords.Outer); break;
+					case JoinType.Left : Append(Keywords.Left); Space(); Append(Keywords.Outer); break;
+					case JoinType.Right : Append(Keywords.Right); Space(); Append(Keywords.Outer); break;
 					default : throw new LanguageException(LanguageException.Codes.InvalidJoinType, clause.JoinType.ToString());
 				}
-				
-				AppendFormat(" {0} ", Keywords.Join);
+
+				Space();
+				Append(Keywords.Join);
+				Space();
 				EmitTableSpecifier(clause.FromClause.TableSpecifier);
-				AppendFormat(" {0} ", Keywords.On);
+				Space();
+				Append(Keywords.On);
+				Space();
 				EmitExpression(clause.JoinExpression);
 			}
 			
@@ -353,7 +390,8 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		{
 			NewLine();
 			Indent();
-			AppendFormat("{0} ", Keywords.From);
+			Append(Keywords.From);
+			Space();
 			for (int index = 0; index < clause.TableSpecifiers.Count; index++)
 			{
 				if (index > 0)
@@ -383,7 +421,9 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 				
 			if (tableSpecifier.TableAlias != String.Empty)
 			{
-				AppendFormat(" {0} ", Keywords.As);
+				Space();
+				Append(Keywords.As);
+				Space();
 				EmitIdentifier(tableSpecifier.TableAlias);
 			}
 		}
@@ -394,7 +434,8 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.Where);
+				Append(Keywords.Where);
+				Space();
 				EmitExpression(clause.Expression);
 			}
 		}
@@ -405,7 +446,10 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} {1} ", Keywords.Group, Keywords.By);
+				Append(Keywords.Group);
+				Space();
+				Append(Keywords.By);
+				Space();
 				for (int index = 0; index < clause.Columns.Count; index++)
 				{
 					if (index > 0)
@@ -421,7 +465,8 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			{
 				NewLine();
 				Indent();
-				AppendFormat("{0} ", Keywords.Having);
+				Append(Keywords.Having);
+				Space();
 				EmitExpression(clause.Expression);
 			}
 		}
@@ -429,7 +474,10 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		protected virtual void EmitInsertStatement(InsertStatement insertStatement)
 		{
 			Indent();
-			AppendFormat("{0} {1} ", Keywords.Insert, Keywords.Into);
+			Append(Keywords.Insert);
+			Space();
+			Append(Keywords.Into);
+			Space();
 			EmitExpression(insertStatement.InsertClause.TableExpression);
 			Append(Keywords.BeginGroup);
 			for (int index = 0; index < insertStatement.InsertClause.Columns.Count; index++)
@@ -468,7 +516,8 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		
 		protected virtual void EmitValuesExpression(ValuesExpression expression)
 		{
-			AppendFormat("{0}{1}", Keywords.Values, Keywords.BeginGroup);
+			Append(Keywords.Values);
+			Append(Keywords.BeginGroup);
 			for (int index = 0; index < expression.Expressions.Count; index++)
 			{
 				if (index > 0)
@@ -481,12 +530,14 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		protected virtual void EmitUpdateStatement(UpdateStatement updateStatement)
 		{
 			Indent();
-			AppendFormat("{0} ", Keywords.Update);
+			Append(Keywords.Update);
+			Space();
 			EmitExpression(updateStatement.UpdateClause.TableExpression);
 			NewLine();
 			IncreaseIndent();
 			Indent();
-			AppendFormat("{0} ", Keywords.Set);
+			Append(Keywords.Set);
+			Space();
 			for (int index = 0; index < updateStatement.UpdateClause.Columns.Count; index++)
 			{
 				if (index > 0)
@@ -501,14 +552,19 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		protected virtual void EmitUpdateFieldExpression(UpdateFieldExpression expression)
 		{
 			EmitIdentifier(expression.FieldName);
-			AppendFormat(" {0} ", Keywords.Equal);
+			Space();
+			Append(Keywords.Equal);
+			Space();
 			EmitExpression(expression.Expression);
 		}
 		
 		protected virtual void EmitDeleteStatement(DeleteStatement deleteStatement)
 		{
 			Indent();
-			AppendFormat("{0} {1} ", Keywords.Delete, Keywords.From);
+			Append(Keywords.Delete);
+			Space();
+			Append(Keywords.From);
+			Space();
 			EmitExpression(deleteStatement.DeleteClause.TableExpression);
 			IncreaseIndent();
 			EmitWhereClause(deleteStatement.WhereClause);
@@ -518,7 +574,10 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		protected virtual void EmitCreateTableStatement(CreateTableStatement statement)
 		{
 			Indent();
-			AppendFormat("{0} {1} ", Keywords.Create, Keywords.Table);
+			Append(Keywords.Create);
+			Space();
+			Append(Keywords.Table);
+			Space();
 			if (statement.TableSchema != String.Empty)
 			{
 				EmitIdentifier(statement.TableSchema);
@@ -548,30 +607,50 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		protected virtual void EmitColumnDefinition(ColumnDefinition column)
 		{
 			EmitIdentifier(column.ColumnName);
-			AppendFormat(" {0}", column.DomainName);
+			Space();
+			Append(column.DomainName);
 			if (column.IsNullable)
-				AppendFormat(" {0}", Keywords.Null);
+			{
+				Space();
+				Append(Keywords.Null);
+			}
 			else
-				AppendFormat(" {0} {1}", Keywords.Not, Keywords.Null);
+			{
+				Space();
+				Append(Keywords.Not);
+				Space();
+				Append(Keywords.Null);
+			}
 		}
 		
 		protected virtual void EmitAlterColumnDefinition(AlterColumnDefinition column)
 		{
-			AppendFormat("{0} {1} ", Keywords.Alter, Keywords.Column);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Column);
+			Space();
 			EmitIdentifier(column.ColumnName);
+			Space();
 			if (column.DomainName != null)
-				AppendFormat(" {0}", column.DomainName);
+				Append(column.DomainName);
 			if (column.AlterNullable)
 				if (column.IsNullable)
-					AppendFormat(" {0}", Keywords.Null);
+					Append(Keywords.Null);
 				else
-					AppendFormat(" {0} {1}", Keywords.Not, Keywords.Null);
+				{
+					Append(Keywords.Not);
+					Space();
+					Append(Keywords.Null);
+				}
 		}
 		
 		protected virtual void EmitAlterTableStatement(AlterTableStatement statement)
 		{
 			Indent();
-			AppendFormat("{0} {1} ", Keywords.Alter, Keywords.Table);
+			Append(Keywords.Alter);
+			Space();
+			Append(Keywords.Table);
+			Space();
 			if (statement.TableSchema != String.Empty)
 			{
 				EmitIdentifier(statement.TableSchema);
@@ -584,17 +663,24 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			for (int index = 0; index < statement.AddColumns.Count; index++)
 			{
 				if (!first)
-					AppendFormat("{0} ", Keywords.ListSeparator);
+				{
+					Append(Keywords.ListSeparator);
+					Space();
+				}
 				else
 					first = false;
-				AppendFormat("{0} ", Keywords.Add);
+				Append(Keywords.Add);
+				Space();
 				EmitColumnDefinition(statement.AddColumns[index]);
 			}
 			
 			for (int index = 0; index < statement.AlterColumns.Count; index++)
 			{
 				if (!first)
-					AppendFormat("{0} ", Keywords.ListSeparator);
+				{
+					Append(Keywords.ListSeparator);
+					Space();
+				}
 				else
 					first = false;
 				EmitAlterColumnDefinition(statement.AlterColumns[index]);
@@ -603,10 +689,16 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 			for (int index = 0; index < statement.DropColumns.Count; index++)
 			{
 				if (!first)
-					AppendFormat("{0} ", Keywords.ListSeparator);
+				{
+					Append(Keywords.ListSeparator);
+					Space();
+				}
 				else
 					first = false;
-				AppendFormat("{0} {1} ", Keywords.Drop, Keywords.Column);
+				Append(Keywords.Drop);
+				Space();
+				Append(Keywords.Column);
+				Space();
 				EmitIdentifier(statement.DropColumns[index].ColumnName);
 			}
 		}
@@ -614,7 +706,10 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		protected virtual void EmitDropTableStatement(DropTableStatement statement)
 		{
 			Indent();
-			AppendFormat("{0} {1} ", Keywords.Drop, Keywords.Table);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Table);
+			Space();
 			if (statement.TableSchema != String.Empty)
 			{
 				EmitIdentifier(statement.TableSchema);
@@ -626,19 +721,29 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		protected virtual void EmitCreateIndexStatement(CreateIndexStatement statement)
 		{
 			Indent();
-			AppendFormat("{0} ", Keywords.Create);
+			Append(Keywords.Create);
+			Space();
 			if (statement.IsUnique)
-				AppendFormat("{0} ", Keywords.Unique);
+			{
+				Append(Keywords.Unique);
+				Space();
+			}
 			if (statement.IsClustered)
-				AppendFormat("{0} ", Keywords.Clustered);
-			AppendFormat("{0} ", Keywords.Index);
+			{
+				Append(Keywords.Clustered);
+				Space();
+			}
+			Append(Keywords.Index);
+			Space();
 			if (statement.IndexSchema != String.Empty)
 			{
 				EmitIdentifier(statement.IndexSchema);
 				Append(Keywords.Qualifier);
 			}
 			EmitIdentifier(statement.IndexName);
-			AppendFormat(" {0} ", Keywords.On);
+			Space();
+			Append(Keywords.On);
+			Space();
 			if (statement.TableSchema != String.Empty)
 			{
 				EmitIdentifier(statement.TableSchema);
@@ -659,13 +764,19 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		{
 			EmitIdentifier(column.ColumnName);
 			if (!column.Ascending)
-				AppendFormat(" {0}", Keywords.Desc);
+			{
+				Space();
+				Append(Keywords.Desc);
+			}
 		}
 		
 		protected virtual void EmitDropIndexStatement(DropIndexStatement statement)
 		{
 			Indent();
-			AppendFormat("{0} {1} ", Keywords.Drop, Keywords.Index);
+			Append(Keywords.Drop);
+			Space();
+			Append(Keywords.Index);
+			Space();
 			if (statement.IndexSchema != String.Empty)
 			{
 				EmitIdentifier(statement.IndexSchema);

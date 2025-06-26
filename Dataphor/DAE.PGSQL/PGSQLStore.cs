@@ -6,17 +6,8 @@
 
 #define USESQLCONNECTION
 
-using System;
-using System.IO;
-using System.Text;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Common;
-using System.Data.SqlClient;
-
 using Alphora.Dataphor.DAE.Connection;
 using Alphora.Dataphor.DAE.Connection.PGSQL;
-using Alphora.Dataphor.DAE.Language.D4;
 
 namespace Alphora.Dataphor.DAE.Store.PGSQL
 {

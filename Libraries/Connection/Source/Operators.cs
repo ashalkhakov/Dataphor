@@ -19,7 +19,9 @@ namespace Alphora.Dataphor.DAE.Connection
 	{
 		public override object InternalExecute(Program program, object[] arguments)
 		{
+#if !NET
 			SqlConnection.ClearAllPools();
+#endif
 			return null;
 		}
 	}

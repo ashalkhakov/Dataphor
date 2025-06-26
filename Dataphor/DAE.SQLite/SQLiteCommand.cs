@@ -1,6 +1,6 @@
-/*
+﻿/*
 	Dataphor
-	� Copyright 2000-2008 Alphora
+	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 
@@ -25,7 +25,7 @@ namespace Alphora.Dataphor.DAE.Connection
             {
                 parameter = Parameters[_parameterIndexes[index]];
                 SQLiteParameter sQLiteParameter = (SQLiteParameter)_command.CreateParameter();
-                sQLiteParameter.ParameterName = String.Format("@{0}", parameter.Name);
+                sQLiteParameter.ParameterName = "@" + parameter.Name;
                 switch (parameter.Direction)
                 {
                     case SQLDirection.Out : sQLiteParameter.Direction = System.Data.ParameterDirection.Output; break;

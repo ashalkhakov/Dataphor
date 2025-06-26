@@ -44,7 +44,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public static string GetInfoFileName(string libraryName)
 		{
-			return String.Format("{0}.d4l.info", Object.EnsureUnrooted(libraryName));
+			return Object.EnsureUnrooted(libraryName) + ".d4l.info";
 		}
 		
 		public static Library LoadFromStream(Stream stream)
@@ -54,7 +54,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public static string GetFileName(string libraryName)
 		{
-			return String.Format("{0}.d4l", Object.EnsureUnrooted(libraryName));
+			return Object.EnsureUnrooted(libraryName) + ".d4l";
 		}
 		
 		public static string GetLibraryDirectory(string serverLibraryDirectory, string libraryName, string libraryDirectory)

@@ -1447,7 +1447,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			statement.TableName = ToSQLIdentifier(tableVar);
 			foreach (TableVarColumn column in tableVar.Columns)
 			{
-				if (Convert.ToBoolean(D4.MetaData.GetTag(column.MetaData, "Storage.ShouldReconcile", "true")))
+				if (D4.MetaData.GetBooleanTag(column.MetaData, "Storage.ShouldReconcile", true))
 				{
 					SQLScalarType sQLScalarType = (SQLScalarType)ResolveDeviceScalarType(plan.Plan, (Schema.ScalarType)column.DataType);
 					if (sQLScalarType == null)
@@ -1466,11 +1466,11 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			batch.Statements.Add(statement);
 
 			foreach (Key key in tableVar.Keys)
-				if (Convert.ToBoolean(D4.MetaData.GetTag(key.MetaData, "Storage.ShouldReconcile", (key.Columns.Count > 0).ToString())))
+				if (D4.MetaData.GetBooleanTag(key.MetaData, "Storage.ShouldReconcile", (key.Columns.Count > 0)))
 					batch.Statements.Add(TranslateCreateIndex(plan, tableVar, key));
 
 			foreach (Order order in tableVar.Orders)
-				if (Convert.ToBoolean(D4.MetaData.GetTag(order.MetaData, "Storage.ShouldReconcile", (order.Columns.Count > 0).ToString())))
+				if (D4.MetaData.GetBooleanTag(order.MetaData, "Storage.ShouldReconcile", (order.Columns.Count > 0)))
 					batch.Statements.Add(TranslateCreateIndex(plan, tableVar, order));
 			
 			return batch;
@@ -1517,7 +1517,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					else
 						tableVarColumn = node.TableVar.Columns[node.TableVar.Columns.IndexOfName(column.ColumnName)];
 						
-					if (Convert.ToBoolean(D4.MetaData.GetTag(tableVarColumn.MetaData, "Storage.ShouldReconcile", "true")))
+					if (D4.MetaData.GetBooleanTag(tableVarColumn.MetaData, "Storage.ShouldReconcile", true))
 					{
 						AlterTableStatement statement = new AlterTableStatement();
 						statement.TableSchema = tableSchema;
@@ -1533,7 +1533,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				foreach (D4.AlterColumnDefinition alterColumnDefinition in node.AlterTableStatement.AlterColumns)
 				{
 					TableVarColumn column = node.TableVar.Columns[alterColumnDefinition.ColumnName];
-					if (Convert.ToBoolean(D4.MetaData.GetTag(column.MetaData, "Storage.ShouldReconcile", "true")))
+					if (D4.MetaData.GetBooleanTag(column.MetaData, "Storage.ShouldReconcile", true))
 					{
 						// The assumption being made here is that the type of the column in the table var has already been changed to the new type, the presence of the type specifier is just to indicate that the alter should be performed
 						// This assumption will likely need to be revisited when (if) we actually start supporting changing the type of a column
@@ -1554,7 +1554,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				foreach (D4.ColumnDefinition columnDefinition in node.AlterTableStatement.CreateColumns)
 				{
 					TableVarColumn column = node.TableVar.Columns[columnDefinition.ColumnName];
-					if (Convert.ToBoolean(D4.MetaData.GetTag(column.MetaData, "Storage.ShouldReconcile", "true")))
+					if (D4.MetaData.GetBooleanTag(column.MetaData, "Storage.ShouldReconcile", true))
 					{
 						AlterTableStatement statement = new AlterTableStatement();
 						statement.TableSchema = tableSchema;
@@ -1574,7 +1574,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				else
 					key = Compiler.FindKey(devicePlan.Plan, node.TableVar, keyDefinition);
 
-				if (Convert.ToBoolean(D4.MetaData.GetTag(key.MetaData, "Storage.ShouldReconcile", (key.Columns.Count > 0).ToString())))
+				if (D4.MetaData.GetBooleanTag(key.MetaData, "Storage.ShouldReconcile", (key.Columns.Count > 0)))
 					batch.Statements.Add(TranslateDropIndex(devicePlan, node.TableVar, key));
 			}
 				
@@ -1587,21 +1587,21 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				else
 					order = Compiler.FindOrder(devicePlan.Plan, node.TableVar, orderDefinition);
 
-				if (Convert.ToBoolean(D4.MetaData.GetTag(order.MetaData, "Storage.ShouldReconcile", (order.Columns.Count > 0).ToString())))
+				if (D4.MetaData.GetBooleanTag(order.MetaData, "Storage.ShouldReconcile", (order.Columns.Count > 0)))
 					batch.Statements.Add(TranslateDropIndex(devicePlan, node.TableVar, order));
 			}
 				
 			foreach (D4.KeyDefinition keyDefinition in node.AlterTableStatement.CreateKeys)
 			{
 				Schema.Key key = Compiler.CompileKeyDefinition(devicePlan.Plan, node.TableVar, keyDefinition);
-				if (Convert.ToBoolean(D4.MetaData.GetTag(key.MetaData, "Storage.ShouldReconcile", (key.Columns.Count > 0).ToString())))
+				if (D4.MetaData.GetBooleanTag(key.MetaData, "Storage.ShouldReconcile", (key.Columns.Count > 0)))
 					batch.Statements.Add(TranslateCreateIndex(devicePlan, node.TableVar, key));
 			}
 				
 			foreach (D4.OrderDefinition orderDefinition in node.AlterTableVarStatement.CreateOrders)
 			{
 				Schema.Order order = Compiler.CompileOrderDefinition(devicePlan.Plan, node.TableVar, orderDefinition, false);
-				if (Convert.ToBoolean(D4.MetaData.GetTag(order.MetaData, "Storage.ShouldReconcile", (order.Columns.Count > 0).ToString())))
+				if ((D4.MetaData.GetBooleanTag(order.MetaData, "Storage.ShouldReconcile", (order.Columns.Count > 0))))
 					batch.Statements.Add(TranslateCreateIndex(devicePlan, node.TableVar, order));
 			}
 
@@ -2005,7 +2005,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				Schema.BaseTableVar baseTableVar = objectValue as Schema.BaseTableVar;
 				if (baseTableVar != null)
 				{
-					if (Convert.ToBoolean(D4.MetaData.GetTag(baseTableVar.MetaData, "Storage.ShouldReconcile", "true")))
+					if (D4.MetaData.GetBooleanTag(baseTableVar.MetaData, "Storage.ShouldReconcile", true))
 					{	
 						AlterTableNode alterTableNode = new AlterTableNode();
 						using (Plan plan = new Plan(process))
@@ -2114,7 +2114,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			
 			// Ensure ASourceTableVar.Columns is a subset of ATargetTableVar.Columns
 			foreach (Schema.TableVarColumn column in sourceTableVar.Columns)
-				if (Convert.ToBoolean(D4.MetaData.GetTag(column.MetaData, "Storage.ShouldReconcile", "true")))
+				if (D4.MetaData.GetBooleanTag(column.MetaData, "Storage.ShouldReconcile", true))
 				{
 					int targetIndex = ColumnIndexFromNativeColumnName(targetTableVar, ToSQLIdentifier(column));
 					if (targetIndex < 0)
@@ -2166,7 +2166,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			// Ensure All keys and orders have supporting indexes
 			// TODO: Replace an imposed key if a new key is added
 			foreach (Schema.Key key in sourceTableVar.Keys)
-				if (Convert.ToBoolean(D4.MetaData.GetTag(key.MetaData, "Storage.ShouldReconcile", "true")))
+				if (D4.MetaData.GetBooleanTag(key.MetaData, "Storage.ShouldReconcile", true))
 					if (!targetTableVar.Keys.Contains(key) && (!key.IsSparse || !targetTableVar.Orders.Contains(CreateOrderFromSparseKey(plan, key))))
 					{
 						// Add the key to the target table var
@@ -2181,14 +2181,14 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			// Ensure ATargetTableVar.Keys is a subset of ASourceTableVar.Keys
 			if ((options & ReconcileOptions.ShouldDropKeys) != 0)
 				foreach (Schema.Key key in targetTableVar.Keys)
-					if (!sourceTableVar.Keys.Contains(key) && !Convert.ToBoolean(D4.MetaData.GetTag(key.MetaData, "Storage.IsImposedKey", "false")))
+					if (!sourceTableVar.Keys.Contains(key) && !D4.MetaData.GetBooleanTag(key.MetaData, "Storage.IsImposedKey", false))
 					{
 						statement.DropKeys.Add(new SchemaLevelDropKeyDefinition(key));
 						reconciliationRequired = true;
 					}
 				
 			foreach (Schema.Order order in sourceTableVar.Orders)
-				if (Convert.ToBoolean(D4.MetaData.GetTag(order.MetaData, "Storage.ShouldReconcile", "true")))
+				if (D4.MetaData.GetBooleanTag(order.MetaData, "Storage.ShouldReconcile", true))
 					if (!(targetTableVar.Orders.Contains(order)))
 					{
 						// Add the order to the target table var
@@ -2731,7 +2731,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						TableVar localTableVar = (TableVar)objectValue;
 						Key key = new Key();
 						foreach (TableVarColumn column in localTableVar.Columns)
-							if (!Convert.ToBoolean(D4.MetaData.GetTag(column.MetaData, "Storage.Deferred", "false")))
+							if (!D4.MetaData.GetBooleanTag(column.MetaData, "Storage.Deferred", false))
 								key.Columns.Add(column);
 						key.IsGenerated = true;
 						key.MetaData = new D4.MetaData();
@@ -4635,7 +4635,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		{
 			Column = column;
 			ScalarType = scalarType;
-			IsDeferred = Convert.ToBoolean(D4.MetaData.GetTag(Column.MetaData, "Storage.Deferred", "false"));
+			IsDeferred = D4.MetaData.GetBooleanTag(Column.MetaData, "Storage.Deferred", false);
 		}
 		
 		public Schema.TableVarColumn Column;
@@ -5032,7 +5032,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				localList.Append((string)list[index]);
 			}
 			
-			return (ReconcileOptions)Enum.Parse(typeof(ReconcileOptions), localList.ToString());
+			return Enum.Parse<ReconcileOptions>(localList.ToString());
 		}
 	}
     

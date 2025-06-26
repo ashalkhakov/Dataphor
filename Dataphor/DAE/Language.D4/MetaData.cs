@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -55,9 +55,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			#if USETAGNAMECACHE
 			FName = AName == null ? null : TagNameCache.GetTagName(AName);
 			#else
-			FName = AName;
+			FName = AName == null ? null : string.Intern(AName);
 			#endif
-			FValue = AValue;
+			FValue = AValue == null ? null : string.Intern(AValue);
 			FIsInherited = AIsInherited;
 			FIsStatic = AIsStatic;
 		}
@@ -341,7 +341,16 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		{
 			Update(tagName, tagValue, false);
 		}
-		
+
+		/// <summary>Updates the value of the given tag, and sets IsStatic to false.</summary>
+		/// <remarks>This overload is equivalent to calling Update(ATagName, ATagValue, false)</remarks>
+		public void UpdateBoolean(string tagName, bool tagValue)
+		{
+			var realValue = tagValue ? "true" : "false";
+
+			Update(tagName, realValue, false);
+		}
+
 		/// <summary>Updates the value of the tag with the same name as the given tag to the value and static setting of the given tag.</summary>
 		/// <remarks>This overload is equivalent to calling Update(ATag.Name, ATag.Value, ATag.IsStatic)</remarks>
 		public void Update(Tag tag)
@@ -364,7 +373,14 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			else
 				_tags[index] = new Tag(tagName, tagValue, false, isStatic);
 		}
-		
+
+		public void AddOrUpdateBoolean(string tagName, bool tagValue, bool isStatic)
+		{
+			var realValue = tagValue ? "true" : "false";
+
+			AddOrUpdate(tagName, realValue, isStatic);
+		}
+
 		/// <summary>Add or updates the given tag, and sets IsStatic to false.</summary>
 		/// <remarks>This overload is equivalent to calling AddOrUpdate(ATagName, ATagValue, false)</remarks>
 		public void AddOrUpdate(string tagName, string tagValue)
@@ -1647,9 +1663,27 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			else
 				return metaData.Tags.GetTagValue(tagName, defaultValue);
 		}
-    }
 
-    public interface IMetaData
+		/// <summary>Retrieves the value of the given tag from the given metadata, defaulted to the given default value if no tag of that name exists.</summary>
+		public static bool GetBooleanTag(MetaData metaData, string tagName, bool defaultValue)
+		{
+			if (metaData == null || !metaData.HasTags())
+				return defaultValue;
+			else
+				return Convert.ToBoolean(metaData.Tags.GetTagValue(tagName, defaultValue ? "true" : "false"));
+		}
+
+		/// <summary>Retrieves the value of the given tag from the given metadata, defaulted to the given default value if no tag of that name exists.</summary>
+		public static int GetIntegerTag(MetaData metaData, string tagName, int defaultValue)
+		{
+			if (metaData == null || !metaData.HasTags())
+				return defaultValue;
+			else
+				return Convert.ToInt32(metaData.Tags.GetTagValue(tagName, defaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+		}
+	}
+
+	public interface IMetaData
     {
 		MetaData MetaData { get; set; }
     }

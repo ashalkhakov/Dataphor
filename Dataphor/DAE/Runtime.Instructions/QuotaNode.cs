@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -60,7 +60,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.DetermineModifiers(plan);
 			
 			if (Modifiers != null)
-				EnforcePredicate = Boolean.Parse(LanguageModifiers.GetModifier(Modifiers, "EnforcePredicate", EnforcePredicate.ToString()));
+				EnforcePredicate = LanguageModifiers.GetBooleanModifier(Modifiers, "EnforcePredicate", EnforcePredicate);
 		}
 		
 		public override void DetermineDataType(Plan plan)

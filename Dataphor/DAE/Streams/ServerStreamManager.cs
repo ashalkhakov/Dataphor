@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -76,7 +76,7 @@ namespace Alphora.Dataphor.DAE.Streams
 
 		public override string ToString()
 		{
-			return String.Format("StreamHeader (StreamID: {0}, Count: {1})", _streamID, _streamCount);
+			return $"StreamHeader (StreamID: {_streamID}, Count: {_streamCount})";
 		}
 	}
 	
@@ -110,7 +110,7 @@ namespace Alphora.Dataphor.DAE.Streams
 		
 		public override string ToString()
 		{
-			return String.Format("StreamID: {0}, Event: Register, Open Count: {1}, Deallocated: {2}.", StreamID.ToString(), OpenCount.ToString(), Deallocated.ToString());
+			return $"StreamID: {StreamID}, Event: Register, Open Count: {OpenCount}, Deallocated: {Deallocated}.";
 		}
 	}
 	
@@ -120,7 +120,7 @@ namespace Alphora.Dataphor.DAE.Streams
 		
 		public override string ToString()
 		{
-			return String.Format("StreamID: {0}, Event: Allocate, Open Count: {1}, Deallocated: {2}.", StreamID.ToString(), OpenCount.ToString(), Deallocated.ToString());
+			return $"StreamID: {StreamID}, Event: Allocate, Open Count: {OpenCount}, Deallocated: {Deallocated}.";
 		}
 	}
 	
@@ -135,7 +135,7 @@ namespace Alphora.Dataphor.DAE.Streams
 
 		public override string ToString()
 		{
-			return String.Format("StreamID: {0}, Event: Reference, Referenced StreamID: {1}, Open Count: {2}, Deallocated: {3}.", StreamID.ToString(), ReferencedStreamID.ToString(), OpenCount.ToString(), Deallocated.ToString());
+			return $"StreamID: {StreamID}, Event: Reference, Referenced StreamID: {ReferencedStreamID}, Open Count: {OpenCount}, Deallocated: {Deallocated}.";
 		}
 	}
 	
@@ -506,7 +506,7 @@ namespace Alphora.Dataphor.DAE.Streams
 				if (_streamTracingEnabled)
 				{
 					StreamEvents.Open(streamID);
-					StreamOpens.Add(String.Format("Open {0}", streamID.Value.ToString()));
+					StreamOpens.Add($"Open {streamID.Value}");
 				}
 				StreamHeader header = GetStreamHeader(streamID);
 				return new ManagedStream(this, ownerID, streamID, InternalOpen(header, false));
@@ -546,7 +546,7 @@ namespace Alphora.Dataphor.DAE.Streams
 				if (_streamTracingEnabled)
 				{
 					StreamEvents.Close(streamID);
-					StreamOpens.Add(String.Format("Close {0}", streamID.Value.ToString()));
+					StreamOpens.Add($"Close {streamID.Value}");
 				}
 				StreamHeader header = GetStreamHeader(streamID);
 				InternalClose(header);

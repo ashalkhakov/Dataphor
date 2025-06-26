@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -75,7 +75,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		/// </remarks>
 		public bool IsDeferred
 		{
-			get { return Boolean.Parse(MetaData.GetTag(MetaData, "DAE.IsDeferred", (ConstraintType == ConstraintType.Database).ToString())); }
+			get { return MetaData.GetBooleanTag(MetaData, "DAE.IsDeferred", (ConstraintType == ConstraintType.Database)); }
 			set
 			{
 				if (ConstraintType == ConstraintType.Database)
@@ -104,7 +104,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			{
 				message = MetaData.GetTag(MetaData, "DAE.SimpleMessage", String.Empty);
 				if (message != String.Empty)
-					message = String.Format("\"{0}\"", message);
+					message = $"\"{message}\"";
 			}
 			return message;
 		}
@@ -126,7 +126,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			}
 			catch (Exception exception)
 			{
-				return String.Format("Errors occurred attempting to generate custom error message for constraint \"{0}\": {1}", Name, exception.Message);
+				return $"Errors occurred attempting to generate custom error message for constraint \"{Name}\": {exception.Message}";
 			}
 		}
 		
@@ -905,7 +905,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		/// </remarks>
 		public bool IsDeferred
 		{
-			get { return Boolean.Parse(MetaData.GetTag(MetaData, "DAE.IsDeferred", (ConstraintType == ConstraintType.Database).ToString())); }
+			get { return MetaData.GetBooleanTag(MetaData, "DAE.IsDeferred", (ConstraintType == ConstraintType.Database)); }
 			set
 			{
 				if (ConstraintType == ConstraintType.Database)
@@ -969,7 +969,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			{
 				message = MetaData.GetTag(MetaData, "DAE.SimpleMessage", String.Empty);
 				if (message != String.Empty)
-					message = String.Format("\"{0}\"", message);
+					message = $"\"{message}\"";
 			}
 			return message;
 		}

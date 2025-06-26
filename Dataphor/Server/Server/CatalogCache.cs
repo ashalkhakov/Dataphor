@@ -63,11 +63,14 @@ namespace Alphora.Dataphor.DAE.Server
 		
 		private Schema.Objects _cachedObjects = new Schema.Objects();
 		public Schema.Objects CachedObjects { get { return _cachedObjects; } }
-		
+
+#if !NET
 		private RemoteServerSessions _sessions = new RemoteServerSessions(false);
 		public RemoteServerSessions Sessions { get { return _sessions; } }
+#endif
 	}
-	
+
+#if !NET
 	public class CatalogCaches : System.Object
 	{
 		private Hashtable _caches = new Hashtable();
@@ -133,9 +136,9 @@ namespace Alphora.Dataphor.DAE.Server
 			string[] result = new string[requiredObjects.Count];
 			requiredObjects.CopyTo(result, 0);
 
-			#if LOGCACHEEVENTS
+#if LOGCACHEEVENTS
 			ASession.Server.LogMessage(String.Format("Session {0} cache timestamp updated to {1} with required objects: {2}", ASession.SessionID.ToString(), AClientCacheTimeStamp.ToString(), ExceptionUtility.StringsToCommaList(requiredObjects)));
-			#endif
+#endif
 
 			return result;
 		}
@@ -160,4 +163,5 @@ namespace Alphora.Dataphor.DAE.Server
 				_defaultCachedObjects.Add(baseObjects[index]);
 		}
 	}
+#endif
 }

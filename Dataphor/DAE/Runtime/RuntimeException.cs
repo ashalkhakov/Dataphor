@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -512,7 +512,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 		public override string GetDetails()
 		{
 			if (_context != null)
-				return String.Format("Exception occurred while executing the following code: {0}", _context);
+				return $"Exception occurred while executing the following code: {_context}";
 			
 			return base.GetDetails();
 		}
@@ -522,7 +522,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 			get
 			{
 				if (_line > -1)
-					return String.Format("{0} ({1}{2}:{3})", base.Message, _locator == null ? "" : (_locator + "@"), _line, _linePos);
+					return $"{base.Message} ({(_locator == null ? "" : (_locator + "@"))}{_line}:{_linePos})";
 					
 				return base.Message;
 			}
