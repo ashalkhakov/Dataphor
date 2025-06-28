@@ -2478,7 +2478,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			plan.Symbols.PushFrame();
 			try
 			{
-				VariableNode node = new VariableNode(Schema.Object.NameFromGuid(Guid.NewGuid()), sourceNode.DataType);
+				VariableNode node = new VariableNode(Schema.Object.NameFromGuid(Guid.NewGuid()).ToString(), sourceNode.DataType);
 				node.SetLineInfo(plan, statement.LineInfo);
 				node.Nodes.Add(EnsureTableValueNode(plan, sourceNode));
 				node.DetermineCharacteristics(plan);
@@ -2974,7 +2974,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					
 					DelimitedBlock block = new DelimitedBlock();
 					VariableStatement variableStatement = new VariableStatement();
-					variableStatement.VariableName = new IdentifierExpression(Schema.Object.NameFromGuid(Guid.NewGuid()));
+					variableStatement.VariableName = new IdentifierExpression(Schema.Object.NameFromGuid(Guid.NewGuid()).ToString());
 					List<int> updateColumnIndexes = new List<int>();
 					StringBuilder updateColumnNames = new StringBuilder();
 
@@ -4172,7 +4172,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					if (plan.IsEngine)
 						tableName = MetaData.GetTag(localStatement.MetaData, "DAE.GlobalObjectName", Schema.Object.NameFromGuid(Guid.NewGuid()));
 					else
-						tableName = Schema.Object.NameFromGuid(Guid.NewGuid());
+						tableName = Schema.Object.NameFromGuid(Guid.NewGuid()).ToString();
 					CheckValidSessionObjectName(plan, statement, sessionTableName);
 					plan.PlanSessionObjects.Add(new Schema.SessionObject(sessionTableName, tableName));
 				}
@@ -4371,7 +4371,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				if (plan.IsEngine)
 					viewName = MetaData.GetTag(localStatement.MetaData, "DAE.GlobalObjectName", Schema.Object.NameFromGuid(Guid.NewGuid()));
 				else
-					viewName = Schema.Object.NameFromGuid(Guid.NewGuid());
+					viewName = Schema.Object.NameFromGuid(Guid.NewGuid()).ToString();
 				CheckValidSessionObjectName(plan, statement, sessionViewName);
 				plan.PlanSessionObjects.Add(new Schema.SessionObject(sessionViewName, viewName));
 			}
@@ -6460,7 +6460,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 						if (plan.IsEngine)
 							operatorName = MetaData.GetTag(localStatement.MetaData, "DAE.GlobalObjectName", Schema.Object.NameFromGuid(Guid.NewGuid()));
 						else
-							operatorName = Schema.Object.NameFromGuid(Guid.NewGuid());
+							operatorName = Schema.Object.NameFromGuid(Guid.NewGuid()).ToString();
 						plan.PlanSessionOperators.Add(new Schema.SessionObject(sessionOperatorName, operatorName));
 						addedSessionObject = true;
 					}
@@ -6830,7 +6830,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					if (plan.IsEngine)
 						operatorName = MetaData.GetTag(localStatement.MetaData, "DAE.GlobalObjectName", Schema.Object.NameFromGuid(Guid.NewGuid()));
 					else
-						operatorName = Schema.Object.NameFromGuid(Guid.NewGuid());
+						operatorName = Schema.Object.NameFromGuid(Guid.NewGuid()).ToString();
 					plan.PlanSessionOperators.Add(new Schema.SessionObject(sessionOperatorName, operatorName));
 					addedSessionObject = true;
 				}
@@ -7256,7 +7256,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					if (plan.IsEngine)
 						constraintName = MetaData.GetTag(localStatement.MetaData, "DAE.GlobalObjectName", Schema.Object.NameFromGuid(Guid.NewGuid()));
 					else
-						constraintName = Schema.Object.NameFromGuid(Guid.NewGuid());
+						constraintName = Schema.Object.NameFromGuid(Guid.NewGuid()).ToString();
 					CheckValidSessionObjectName(plan, statement, sessionConstraintName);
 					plan.PlanSessionObjects.Add(new Schema.SessionObject(sessionConstraintName, constraintName));
 				} 
@@ -7468,7 +7468,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 			{
 				if (index > 0)
 					message.Append(" and ");
-				message.AppendFormat("{0} ", MetaData.GetTag(reference.TargetTable.Columns[reference.TargetKey.Columns[index].Name].MetaData, "Frontend.Title", reference.TargetKey.Columns[index].Name));
+				message.Append(MetaData.GetTag(reference.TargetTable.Columns[reference.TargetKey.Columns[index].Name].MetaData, "Frontend.Title", reference.TargetKey.Columns[index].Name));
+				message.Append(" ");
 				scalarType = (Schema.ScalarType)reference.SourceKey.Columns[index].DataType;
 				representation = scalarType.FindRepresentation(NativeAccessors.AsDisplayString);
 				bool isString = scalarType.NativeType == NativeAccessors.AsDisplayString.NativeType;
@@ -7494,7 +7495,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 			{
 				if (index > 0)
 					message.Append(" and ");
-				message.AppendFormat("{0} ", MetaData.GetTag(reference.SourceTable.Columns[reference.SourceKey.Columns[index].Name].MetaData, "Frontend.Title", reference.SourceKey.Columns[index].Name));
+				message.Append(MetaData.GetTag(reference.SourceTable.Columns[reference.SourceKey.Columns[index].Name].MetaData, "Frontend.Title", reference.SourceKey.Columns[index].Name));
+				message.Append(" ");
 				scalarType = (Schema.ScalarType)reference.TargetKey.Columns[index].DataType;
 				representation = scalarType.FindRepresentation(NativeAccessors.AsDisplayString);
 				bool isString = scalarType.NativeType == NativeAccessors.AsDisplayString.NativeType;
@@ -8655,7 +8657,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					if (plan.IsEngine)
 						referenceName = MetaData.GetTag(localStatement.MetaData, "DAE.GlobalObjectName", Schema.Object.NameFromGuid(Guid.NewGuid()));
 					else
-						referenceName = Schema.Object.NameFromGuid(Guid.NewGuid());
+						referenceName = Schema.Object.NameFromGuid(Guid.NewGuid()).ToString();
 					CheckValidSessionObjectName(plan, statement, sessionReferenceName);
 					plan.PlanSessionObjects.Add(new Schema.SessionObject(sessionReferenceName, referenceName));
 				} 
@@ -9643,8 +9645,9 @@ namespace Alphora.Dataphor.DAE.Compiling
 								builder.Append(", ");
 							else
 								first = false;
-								
-							builder.AppendFormat("{0}{1}", context.Matches.BestMatches[index].Signature.Operator.OperatorName, context.Matches.BestMatches[index].Signature.Signature.ToString());
+
+							builder.Append(context.Matches.BestMatches[index].Signature.Operator.OperatorName);
+							builder.Append(context.Matches.BestMatches[index].Signature.Signature);
 						}
 					}
 					throw new CompilerException(CompilerException.Codes.AmbiguousOperatorCall, context.Statement, context.OperatorName, context.CallSignature.ToString(), builder.ToString());
@@ -12050,11 +12053,11 @@ namespace Alphora.Dataphor.DAE.Compiling
 			
 			if ((statement != null) && (statement.Modifiers != null))
 			{
-				plan.SetIsLiteral(Convert.ToBoolean(LanguageModifiers.GetModifier(statement.Modifiers, "IsLiteral", operatorValue.IsLiteral.ToString())));
-				plan.SetIsFunctional(Convert.ToBoolean(LanguageModifiers.GetModifier(statement.Modifiers, "IsFunctional", operatorValue.IsFunctional.ToString())));
-				plan.SetIsDeterministic(Convert.ToBoolean(LanguageModifiers.GetModifier(statement.Modifiers, "IsDeterministic", operatorValue.IsDeterministic.ToString())));
-				plan.SetIsRepeatable(Convert.ToBoolean(LanguageModifiers.GetModifier(statement.Modifiers, "IsRepeatable", operatorValue.IsRepeatable.ToString())));
-				plan.SetIsNilable(Convert.ToBoolean(LanguageModifiers.GetModifier(statement.Modifiers, "IsNilable", operatorValue.IsNilable.ToString())));
+				plan.SetIsLiteral(LanguageModifiers.GetBooleanModifier(statement.Modifiers, "IsLiteral", operatorValue.IsLiteral));
+				plan.SetIsFunctional(LanguageModifiers.GetBooleanModifier(statement.Modifiers, "IsFunctional", operatorValue.IsFunctional));
+				plan.SetIsDeterministic(LanguageModifiers.GetBooleanModifier(statement.Modifiers, "IsDeterministic", operatorValue.IsDeterministic));
+				plan.SetIsRepeatable(LanguageModifiers.GetBooleanModifier(statement.Modifiers, "IsRepeatable", operatorValue.IsRepeatable));
+				plan.SetIsNilable(LanguageModifiers.GetBooleanModifier(statement.Modifiers, "IsNilable", operatorValue.IsNilable));
 			}
 			else
 			{
@@ -13506,7 +13509,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static ApplicationTransaction PrepareShouldTranslate(Plan plan, Statement statement, string qualifier)
 		{
 			ApplicationTransaction transaction = null;
-			if ((plan.ApplicationTransactionID != Guid.Empty) && !Convert.ToBoolean(LanguageModifiers.GetModifier(statement.Modifiers, Schema.Object.Qualify("ShouldTranslate", qualifier), "true")))
+			if ((plan.ApplicationTransactionID != Guid.Empty) && !LanguageModifiers.GetBooleanModifier(statement.Modifiers, Schema.Object.Qualify("ShouldTranslate", qualifier), true))
 				transaction = plan.GetApplicationTransaction();
 			try
 			{
@@ -15392,13 +15395,13 @@ namespace Alphora.Dataphor.DAE.Compiling
 				transaction = plan.GetApplicationTransaction();
 			try
 			{
-				bool isLookup = expression.IsLookup ? !Convert.ToBoolean(LanguageModifiers.GetModifier(expression.Modifiers, "IsDetailLookup", "false")) : expression.IsLookup;
+				bool isLookup = expression.IsLookup ? !LanguageModifiers.GetBooleanModifier(expression.Modifiers, "IsDetailLookup", false) : expression.IsLookup;
 				bool isUpdateContext = plan.HasStatementContext && plan.StatementContext.StatementType != StatementType.Select;
 				if (isLookup && isUpdateContext)
 					plan.PushStatementContext(new StatementContext(StatementType.Select));
 				try
 				{
-					bool shouldTranslate = Convert.ToBoolean(LanguageModifiers.GetModifier(expression.Modifiers, "Right.ShouldTranslate", (!isLookup).ToString()));
+					bool shouldTranslate = LanguageModifiers.GetBooleanModifier(expression.Modifiers, "Right.ShouldTranslate", (!isLookup)));
 					if ((transaction != null) && !shouldTranslate)
 						transaction.PushLookup();
 					try
@@ -15505,13 +15508,13 @@ namespace Alphora.Dataphor.DAE.Compiling
 				transaction = plan.GetApplicationTransaction();
 			try
 			{
-				bool isLookup = expression.IsLookup ? !Convert.ToBoolean(LanguageModifiers.GetModifier(expression.Modifiers, "IsDetailLookup", "false")) : expression.IsLookup;
+				bool isLookup = expression.IsLookup ? !LanguageModifiers.GetBooleanModifier(expression.Modifiers, "IsDetailLookup", false) : expression.IsLookup;
 				bool isUpdateContext = plan.HasStatementContext && plan.StatementContext.StatementType != StatementType.Select;
 				if (isLookup && isUpdateContext)
 					plan.PushStatementContext(new StatementContext(StatementType.Select));
 				try
 				{
-					bool shouldTranslate = Convert.ToBoolean(LanguageModifiers.GetModifier(expression.Modifiers, "Right.ShouldTranslate", (!isLookup).ToString()));
+					bool shouldTranslate = LanguageModifiers.GetBooleanModifier(expression.Modifiers, "Right.ShouldTranslate", (!isLookup));
 					if ((transaction != null) && !shouldTranslate)
 						transaction.PushLookup();
 					try
@@ -15589,13 +15592,13 @@ namespace Alphora.Dataphor.DAE.Compiling
 				transaction = plan.GetApplicationTransaction();
 			try
 			{
-				bool isLookup = expression.IsLookup ? !Convert.ToBoolean(LanguageModifiers.GetModifier(expression.Modifiers, "IsDetailLookup", "false")) : expression.IsLookup;
+				bool isLookup = expression.IsLookup ? !LanguageModifiers.GetBooleanModifier(expression.Modifiers, "IsDetailLookup", false) : expression.IsLookup;
 				bool isUpdateContext = plan.HasStatementContext && plan.StatementContext.StatementType != StatementType.Select;
 				if (isLookup && isUpdateContext)
 					plan.PushStatementContext(new StatementContext(StatementType.Select));
 				try
 				{
-					bool shouldTranslate = Convert.ToBoolean(LanguageModifiers.GetModifier(expression.Modifiers, "Left.ShouldTranslate", (!isLookup).ToString()));
+					bool shouldTranslate = LanguageModifiers.GetBooleanModifier(expression.Modifiers, "Left.ShouldTranslate", (!isLookup));
 					if ((transaction != null) && !shouldTranslate)
 						transaction.PushLookup();
 					try

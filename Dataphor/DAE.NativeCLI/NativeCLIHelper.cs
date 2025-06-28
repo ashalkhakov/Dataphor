@@ -86,7 +86,9 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 						sb.Append(",");
 					else
 						first = false;
-					sb.AppendFormat("{0}:{1}", column.Name, column.DataTypeName);
+					sb.Append(column.Name);
+					sb.Append(":");
+					sb.Append(column.DataTypeName);
 				}
 				sb.Append("}");
 				return sb.ToString();
@@ -105,7 +107,9 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 					else
 						first = false;
 
-					sb.AppendFormat("{0}:{1}", column.Name, column.DataTypeName);
+					sb.Append(column.Name);
+					sb.Append(":");
+					sb.Append(column.DataTypeName);
 				}
 				sb.Append("}");
 				return sb.ToString();

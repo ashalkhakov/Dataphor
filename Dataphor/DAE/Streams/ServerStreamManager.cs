@@ -188,7 +188,10 @@ namespace Alphora.Dataphor.DAE.Streams
 		{
 			StringBuilder results = new StringBuilder();
 			for (int index = 0; index < Count; index++)
-				results.AppendFormat("{0}\r\n", this[index].ToString());
+			{
+				results.Append(this[index].ToString());
+				results.Append("\r\n");
+			}
 			return results.ToString();
 		}
 	}

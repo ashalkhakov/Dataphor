@@ -352,7 +352,7 @@ namespace Alphora.Dataphor.DAE.Server
 			{ 
 				CheckCompiled();
 				if (_tableVar == null)
-					_tableVar = (Schema.TableVar)_plan.PlanCatalog[Schema.Object.NameFromGuid(ID)];
+					_tableVar = (Schema.TableVar)_plan.PlanCatalog[Schema.Object.NameFromGuid(ID).ToString()];
 				return _tableVar; 
 			} 
 		}

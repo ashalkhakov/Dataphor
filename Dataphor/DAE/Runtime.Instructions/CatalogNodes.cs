@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Alphora Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -51,7 +51,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			else
 			#endif
-				return Schema.Object.NameFromGuid((Guid)argument1);
+				return Schema.Object.NameFromGuid((Guid)argument1).ToString();
 		}
 	}
 	

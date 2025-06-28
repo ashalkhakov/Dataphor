@@ -192,8 +192,9 @@ namespace Alphora.Dataphor.DAE.Store
 		protected virtual string GetReaderStatement(string tableName, SQLIndexColumns indexColumns, object[] origin, bool forward, bool inclusive)
 		{
 			StringBuilder statement = new StringBuilder();
-			
-			statement.AppendFormat("select * from {0}", tableName);
+
+			statement.Append("select * from ");
+			statement.Append(tableName);
 
 			for (int index = indexColumns.Count - 1; index >= 0; index--)
 			{
@@ -216,16 +217,16 @@ namespace Alphora.Dataphor.DAE.Store
 					
 					if (index > 0)
 						statement.Append(" and ");
-						
-					statement.AppendFormat
-					(
-						"({0} {1} {2})", 
-						indexColumns[index].Name, 
-						(indexColumns[index].Ascending == forward)
+
+					statement.Append("(");
+					statement.Append(indexColumns[index].Name);
+					statement.Append(" ");
+					statement.Append((indexColumns[index].Ascending == forward)
 							? (((index == (origin.Length - 1)) && inclusive) ? ">=" : ">")
-							: (((index == (origin.Length - 1)) && inclusive) ? "<=" : "<"),
-						_connection.NativeToLiteralValue(origin[index])
-					);
+							: (((index == (origin.Length - 1)) && inclusive) ? "<=" : "<"));
+					statement.Append(" ");
+					statement.Append(_connection.NativeToLiteralValue(origin[index]));
+					statement.Append(")");
 					
 					statement.Append(")");
 				}
@@ -237,7 +238,9 @@ namespace Alphora.Dataphor.DAE.Store
 			{
 				if (index > 0)
 					statement.Append(", ");
-				statement.AppendFormat("{0} {1}", indexColumns[index].Name, indexColumns[index].Ascending == forward ? "asc" : "desc");
+				statement.Append(indexColumns[index].Name);
+				statement.Append(" ");
+				statement.Append(indexColumns[index].Ascending == forward ? "asc" : "desc");
 			}
 			
 			return statement.ToString();

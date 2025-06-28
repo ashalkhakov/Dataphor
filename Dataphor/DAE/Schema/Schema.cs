@@ -13,6 +13,7 @@ using Alphora.Dataphor.DAE.Device.Catalog;
 using Alphora.Dataphor.DAE.Language;
 using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Runtime;
+using FixedStrings;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -722,7 +723,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public static string GetUniqueName()
 		{
-			return NameFromGuid(Guid.NewGuid());
+			return NameFromGuid(Guid.NewGuid()).ToString();
 		}
 		
 		/// <summary>Ensures that the given description is not longer than the maximum description length.</summary>
@@ -755,9 +756,23 @@ namespace Alphora.Dataphor.DAE.Schema
 			return String.Concat(seed.Length > MaxGeneratedNameLength ? seed.Substring(0, MaxGeneratedNameLength) : seed, objectID.ToString().PadLeft(MaxObjectIDLength, '0'));
 		}
 		
-		public static string NameFromGuid(Guid iD)
+		public static FixedString64 NameFromGuid(Guid iD)
 		{
-			return String.Concat("Object_", iD.ToString().Replace("-", "_"));
+			FixedString64 result = new();
+
+			result.AppendLiteral("Object_");
+
+			var str = ((IFixedString)result).GetUnsafeFullSpan().Slice(7, 36);
+			iD.TryFormat(str, out _);
+			for (var i = 0; i < str.Length; i++)
+			{
+				if (str[i] == '-')
+				{
+					str[i] = '_';
+				}
+			}
+
+			return result;
 		}
 
 		private static int _nextID = 0;		

@@ -351,7 +351,9 @@ namespace Alphora.Dataphor.DAE.Store
 		protected virtual string GenerateInsertStatement(string tableName, List<string> columns, List<string> key, object[] row)
 		{
 			StringBuilder statement = new StringBuilder();
-			statement.AppendFormat("insert into {0} values (", tableName);
+			statement.Append("insert into ");
+			statement.Append(tableName);
+			statement.Append(" values (");
 			for (int index = 0; index < columns.Count; index++)
 			{
 				if (index > 0)
@@ -383,7 +385,9 @@ namespace Alphora.Dataphor.DAE.Store
 		protected virtual string GenerateUpdateStatement(string tableName, List<string> columns, List<string> key, object[] oldRow, object[] newRow)
 		{
 			StringBuilder statement = new StringBuilder();
-			statement.AppendFormat("update {0} set", tableName);
+			statement.Append("update ");
+			statement.Append(tableName);
+			statement.Append(" set");
 			for (int index = 0; index < columns.Count; index++)
 			{
 				if (index > 0)
@@ -421,7 +425,9 @@ namespace Alphora.Dataphor.DAE.Store
 		protected virtual string GenerateDeleteStatement(string tableName, List<string> columns, List<string> key, object[] row)
 		{
 			StringBuilder statement = new StringBuilder();
-			statement.AppendFormat("delete from {0} where", tableName);
+			statement.Append("delete from ");
+			statement.Append(tableName);
+			statement.Append(" where");
 			for (int index = 0; index < key.Count; index++)
 			{
 				if (index > 0)

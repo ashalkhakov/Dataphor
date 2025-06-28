@@ -19,6 +19,7 @@ using System.Collections.Generic;
 
 using Alphora.Dataphor;
 using Alphora.Dataphor.DAE.Schema;
+using FixedStrings;
 
 namespace Alphora.Dataphor.DAE.Language.D4
 {
@@ -1662,6 +1663,20 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				return defaultValue;
 			else
 				return metaData.Tags.GetTagValue(tagName, defaultValue);
+		}
+
+		public static string GetTag<T>(MetaData metaData, string tagName, T defaultValue)
+			where T : IFixedString<T>
+		{
+			if (metaData == null || !metaData.HasTags())
+				return defaultValue.ToString();
+			else
+			{
+				Tag tag = metaData.Tags.GetTag(tagName);
+				if (tag != Tag.None)
+					return tag.Value;
+				return defaultValue.ToString();
+			}
 		}
 
 		/// <summary>Retrieves the value of the given tag from the given metadata, defaulted to the given default value if no tag of that name exists.</summary>

@@ -1363,9 +1363,13 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			else
 			{
 				StringBuilder indexName = new StringBuilder();
-				indexName.AppendFormat("UIDX_{0}", tableName);
+				indexName.Append("UIDX_");
+				indexName.Append(tableName);
 				foreach (TableVarColumn column in key.Columns)
-					indexName.AppendFormat("_{0}", (column.Name));
+				{
+					indexName.Append("_");
+					indexName.Append(column.Name);
+				}
 				return EnsureValidIdentifier(indexName.ToString());
 			}
 		}
@@ -1377,9 +1381,13 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			else
 			{
 				StringBuilder indexName = new StringBuilder();
-				indexName.AppendFormat("IDX_{0}", tableName);
+				indexName.Append("IDX_");
+				indexName.Append(tableName);
 				foreach (OrderColumn column in order.Columns)
-					indexName.AppendFormat("_{0}", (column.Column.Name));
+				{
+					indexName.Append("_");
+					indexName.Append(column.Column.Name);
+				}
 				return EnsureValidIdentifier(indexName.ToString());
 			}
 		}
@@ -1415,7 +1423,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		protected virtual Statement TranslateCreateIndex(SQLDevicePlan plan, TableVar tableVar, Order order)
 		{
 			CreateIndexStatement index = new CreateIndexStatement();
-			index.IsClustered = Convert.ToBoolean(D4.MetaData.GetTag(order.MetaData, "DAE.IsClustered", "false"));
+			index.IsClustered = D4.MetaData.GetBooleanTag(order.MetaData, "DAE.IsClustered", false);
 			index.TableSchema = D4.MetaData.GetTag(tableVar.MetaData, "Storage.Schema", Schema);
 			index.TableName = ToSQLIdentifier(tableVar);
 			index.IndexSchema = D4.MetaData.GetTag(order.MetaData, "Storage.Schema", String.Empty);
@@ -2777,7 +2785,9 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			#endif
 				if (result.Length > 0)
 					result.Append(";");
-				result.AppendFormat("{0}={1}", tag.Name, tag.Value);
+				result.Append(tag.Name);
+				result.Append("=");
+				result.Append(tag.Value);
 			}
 			return result.ToString();
 		}

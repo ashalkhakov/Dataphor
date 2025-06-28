@@ -2086,7 +2086,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 
 			identifier.Append(Identifier(throwIfReserved));
 			while (_lexer.PeekTokenSymbol(1) == Keywords.Qualifier)
-				identifier.AppendFormat("{0}{1}", _lexer.NextToken().AsSymbol, Identifier(throwIfReserved));
+			{
+				identifier.Append(_lexer.NextToken().AsSymbol);
+				identifier.Append(Identifier(throwIfReserved)); 
+			}
 
 			return identifier.ToString();
 		}

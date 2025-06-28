@@ -24,6 +24,14 @@
           "Alphora.Dataphor.DAE.Connection.dll": {}
         }
       },
+      "FixedStrings/1.1.0": {
+        "runtime": {
+          "lib/net7.0/FixedStrings.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.1.0.0"
+          }
+        }
+      },
       "Newtonsoft.Json/13.0.3": {
         "runtime": {
           "lib/net6.0/Newtonsoft.Json.dll": {
@@ -119,7 +127,8 @@
       },
       "Alphora.Dataphor.DAE/1.0.0": {
         "dependencies": {
-          "Alphora.Dataphor": "1.0.0"
+          "Alphora.Dataphor": "1.0.0",
+          "FixedStrings": "1.1.0"
         },
         "runtime": {
           "Alphora.Dataphor.DAE.dll": {
@@ -250,6 +259,13 @@
       "type": "project",
       "serviceable": false,
       "sha512": ""
+    },
+    "FixedStrings/1.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-zuYZYsu6tkK3V0VcCQ1xks2/AzgQL9VD727o027D5I0clE9/3Che8EHFjKxdxP1dX440kiKyC8tYrevscpyT1A==",
+      "path": "fixedstrings/1.1.0",
+      "hashPath": "fixedstrings.1.1.0.nupkg.sha512"
     },
     "Newtonsoft.Json/13.0.3": {
       "type": "package",

@@ -279,28 +279,34 @@ namespace Alphora.Dataphor.DAE.Server
 			{
 				if (updateStatement.Length > 0)
 					updateStatement.Append(", ");
-				updateStatement.AppendFormat("MaxConcurrentProcesses := {0}", MaxConcurrentProcesses.ToString());
+				updateStatement.Append("MaxConcurrentProcesses := ");
+				updateStatement.Append(MaxConcurrentProcesses);
 			}
 
 			if (ProcessWaitTimeout != TimeSpan.FromSeconds(DefaultProcessWaitTimeout))
 			{
 				if (updateStatement.Length > 0)
 					updateStatement.Append(", ");
-				updateStatement.AppendFormat("ProcessWaitTimeout := TimeSpan.Ticks({0})", ProcessWaitTimeout.Ticks.ToString());
+				updateStatement.Append("ProcessWaitTimeout := TimeSpan.Ticks(");
+				updateStatement.Append(ProcessWaitTimeout.Ticks);
+				updateStatement.Append(")");
 			}
 
 			if (ProcessTerminationTimeout != TimeSpan.FromSeconds(DefaultProcessTerminationTimeout))
 			{
 				if (updateStatement.Length > 0)
 					updateStatement.Append(", ");
-				updateStatement.AppendFormat("ProcessTerminateTimeout := TimeSpan.Ticks({0})", ProcessTerminationTimeout.Ticks.ToString());
+				updateStatement.Append("ProcessTerminateTimeout := TimeSpan.Ticks(");
+				updateStatement.Append(ProcessTerminationTimeout.Ticks);
+				updateStatement.Append(")");
 			}
 
 			if (PlanCacheSize != DefaultPlanCacheSize)
 			{
 				if (updateStatement.Length > 0)
 					updateStatement.Append(", ");
-				updateStatement.AppendFormat("PlanCacheSize := {0}", PlanCacheSize.ToString());
+				updateStatement.Append("PlanCacheSize := ");
+				updateStatement.Append(PlanCacheSize);
 			}
 
 			if (updateStatement.Length > 0)
@@ -526,7 +532,7 @@ namespace Alphora.Dataphor.DAE.Server
 
 		private string GetLogName(int logIndex)
 		{
-			return String.Concat("{0}{1}", ServerLogName, logIndex == 0 ? " (current)" : logIndex.ToString());
+			return String.Concat(ServerLogName, logIndex == 0 ? " (current)" : logIndex.ToString());
 		}
 
 		private string GetLogDirectory()
@@ -538,7 +544,7 @@ namespace Alphora.Dataphor.DAE.Server
 
 		private string GetLogFileName(int logIndex)
 		{
-			return Path.Combine(GetLogDirectory(), String.Concat("{0}{1}.log", ServerLogName, logIndex == 0 ? String.Empty : logIndex.ToString()));
+			return Path.Combine(GetLogDirectory(), String.Concat(ServerLogName, logIndex == 0 ? String.Empty : logIndex.ToString(), ".log"));
 		}
 
 		public override List<string> ListLogs()

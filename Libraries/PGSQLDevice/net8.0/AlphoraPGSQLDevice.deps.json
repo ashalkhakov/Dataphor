@@ -13,18 +13,26 @@
           "Alphora.Dataphor.DAE.Connection": "1.0.0",
           "Alphora.Dataphor.DAE.Device.SQL": "1.0.0",
           "AlphoraDataphorServer": "1.0.0",
-          "Alphora.Dataphor.DAE.Connection.Reference": "0.0.0.0",
-          "Alphora.Dataphor.DAE.Device.SQL.Reference": "0.0.0.0",
-          "Alphora.Dataphor.DAE.Reference": "0.0.0.0",
-          "Alphora.Dataphor.DAE.NativeCLI.Reference": "0.0.0.0",
-          "Alphora.Dataphor.DAE.SQLite.Reference": "0.0.0.0",
-          "Alphora.Dataphor.Reference": "0.0.0.0",
-          "Alphora.Dataphor.Windows.Reference": "0.0.0.0",
-          "AlphoraDataphorCommon.Reference": "0.0.0.0",
-          "AlphoraDataphorServer.Reference": "0.0.0.0"
+          "Alphora.Dataphor.DAE.Connection.Reference": "3.1.0.0",
+          "Alphora.Dataphor.DAE.Device.SQL.Reference": "3.1.0.0",
+          "Alphora.Dataphor.DAE.Reference": "3.1.0.0",
+          "Alphora.Dataphor.DAE.NativeCLI.Reference": "3.1.0.0",
+          "Alphora.Dataphor.DAE.SQLite.Reference": "3.1.0.0",
+          "Alphora.Dataphor.Reference": "3.1.0.0",
+          "Alphora.Dataphor.Windows.Reference": "3.1.0.0",
+          "AlphoraDataphorCommon.Reference": "3.1.0.0",
+          "AlphoraDataphorServer.Reference": "3.1.0.0"
         },
         "runtime": {
           "AlphoraPGSQLDevice.dll": {}
+        }
+      },
+      "FixedStrings/1.1.0": {
+        "runtime": {
+          "lib/net7.0/FixedStrings.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.1.0.0"
+          }
         }
       },
       "Newtonsoft.Json/13.0.3": {
@@ -122,7 +130,8 @@
       },
       "Alphora.Dataphor.DAE/1.0.0": {
         "dependencies": {
-          "Alphora.Dataphor": "1.0.0"
+          "Alphora.Dataphor": "1.0.0",
+          "FixedStrings": "1.1.0"
         },
         "runtime": {
           "Alphora.Dataphor.DAE.dll": {
@@ -218,75 +227,75 @@
           }
         }
       },
-      "Alphora.Dataphor.DAE.Connection.Reference/0.0.0.0": {
+      "Alphora.Dataphor.DAE.Connection.Reference/3.1.0.0": {
         "runtime": {
           "Alphora.Dataphor.DAE.Connection.dll": {
-            "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "assemblyVersion": "3.1.0.0",
+            "fileVersion": "3.1.0.0"
           }
         }
       },
-      "Alphora.Dataphor.DAE.Device.SQL.Reference/0.0.0.0": {
+      "Alphora.Dataphor.DAE.Device.SQL.Reference/3.1.0.0": {
         "runtime": {
           "Alphora.Dataphor.DAE.Device.SQL.dll": {
-            "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "assemblyVersion": "3.1.0.0",
+            "fileVersion": "3.1.0.0"
           }
         }
       },
-      "Alphora.Dataphor.DAE.Reference/0.0.0.0": {
+      "Alphora.Dataphor.DAE.Reference/3.1.0.0": {
         "runtime": {
           "Alphora.Dataphor.DAE.dll": {
-            "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "assemblyVersion": "3.1.0.0",
+            "fileVersion": "3.1.0.0"
           }
         }
       },
-      "Alphora.Dataphor.DAE.NativeCLI.Reference/0.0.0.0": {
+      "Alphora.Dataphor.DAE.NativeCLI.Reference/3.1.0.0": {
         "runtime": {
           "Alphora.Dataphor.DAE.NativeCLI.dll": {
-            "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "assemblyVersion": "3.1.0.0",
+            "fileVersion": "3.1.0.0"
           }
         }
       },
-      "Alphora.Dataphor.DAE.SQLite.Reference/0.0.0.0": {
+      "Alphora.Dataphor.DAE.SQLite.Reference/3.1.0.0": {
         "runtime": {
           "Alphora.Dataphor.DAE.SQLite.dll": {
-            "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "assemblyVersion": "3.1.0.0",
+            "fileVersion": "3.1.0.0"
           }
         }
       },
-      "Alphora.Dataphor.Reference/0.0.0.0": {
+      "Alphora.Dataphor.Reference/3.1.0.0": {
         "runtime": {
           "Alphora.Dataphor.dll": {
-            "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "assemblyVersion": "3.1.0.0",
+            "fileVersion": "3.1.0.0"
           }
         }
       },
-      "Alphora.Dataphor.Windows.Reference/0.0.0.0": {
+      "Alphora.Dataphor.Windows.Reference/3.1.0.0": {
         "runtime": {
           "Alphora.Dataphor.Windows.dll": {
-            "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "assemblyVersion": "3.1.0.0",
+            "fileVersion": "3.1.0.0"
           }
         }
       },
-      "AlphoraDataphorCommon.Reference/0.0.0.0": {
+      "AlphoraDataphorCommon.Reference/3.1.0.0": {
         "runtime": {
           "AlphoraDataphorCommon.dll": {
-            "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "assemblyVersion": "3.1.0.0",
+            "fileVersion": "3.1.0.0"
           }
         }
       },
-      "AlphoraDataphorServer.Reference/0.0.0.0": {
+      "AlphoraDataphorServer.Reference/3.1.0.0": {
         "runtime": {
           "AlphoraDataphorServer.dll": {
-            "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "assemblyVersion": "3.1.0.0",
+            "fileVersion": "3.1.0.0"
           }
         }
       }
@@ -297,6 +306,13 @@
       "type": "project",
       "serviceable": false,
       "sha512": ""
+    },
+    "FixedStrings/1.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-zuYZYsu6tkK3V0VcCQ1xks2/AzgQL9VD727o027D5I0clE9/3Che8EHFjKxdxP1dX440kiKyC8tYrevscpyT1A==",
+      "path": "fixedstrings/1.1.0",
+      "hashPath": "fixedstrings.1.1.0.nupkg.sha512"
     },
     "Newtonsoft.Json/13.0.3": {
       "type": "package",
@@ -385,47 +401,47 @@
       "serviceable": false,
       "sha512": ""
     },
-    "Alphora.Dataphor.DAE.Connection.Reference/0.0.0.0": {
+    "Alphora.Dataphor.DAE.Connection.Reference/3.1.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
     },
-    "Alphora.Dataphor.DAE.Device.SQL.Reference/0.0.0.0": {
+    "Alphora.Dataphor.DAE.Device.SQL.Reference/3.1.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
     },
-    "Alphora.Dataphor.DAE.Reference/0.0.0.0": {
+    "Alphora.Dataphor.DAE.Reference/3.1.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
     },
-    "Alphora.Dataphor.DAE.NativeCLI.Reference/0.0.0.0": {
+    "Alphora.Dataphor.DAE.NativeCLI.Reference/3.1.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
     },
-    "Alphora.Dataphor.DAE.SQLite.Reference/0.0.0.0": {
+    "Alphora.Dataphor.DAE.SQLite.Reference/3.1.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
     },
-    "Alphora.Dataphor.Reference/0.0.0.0": {
+    "Alphora.Dataphor.Reference/3.1.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
     },
-    "Alphora.Dataphor.Windows.Reference/0.0.0.0": {
+    "Alphora.Dataphor.Windows.Reference/3.1.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
     },
-    "AlphoraDataphorCommon.Reference/0.0.0.0": {
+    "AlphoraDataphorCommon.Reference/3.1.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
     },
-    "AlphoraDataphorServer.Reference/0.0.0.0": {
+    "AlphoraDataphorServer.Reference/3.1.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""

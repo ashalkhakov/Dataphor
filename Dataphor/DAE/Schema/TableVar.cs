@@ -881,10 +881,19 @@ namespace Alphora.Dataphor.DAE.Schema
 			StringBuilder stringValue = new StringBuilder(_column.Name);
 			stringValue.Append(" ");
 			if (!IsDefaultSort)
-				stringValue.AppendFormat("{0} {1} ", Keywords.Sort, _sort.CompareNode.EmitStatementAsString());
+			{
+				stringValue.Append(Keywords.Sort);
+				stringValue.Append(" ");
+				stringValue.Append(_sort.CompareNode.EmitStatementAsString());
+			}
 			stringValue.Append(_ascending ? Keywords.Asc : Keywords.Desc);
 			if (_includeNils)
-				stringValue.AppendFormat(" {0} {1}", Keywords.Include, Keywords.Nil);
+			{
+				stringValue.Append(" ");
+				stringValue.Append(Keywords.Include);
+				stringValue.Append(" ");
+				stringValue.Append(Keywords.Nil);
+			}
 			return stringValue.ToString();
 		}
 		
@@ -1178,14 +1187,21 @@ namespace Alphora.Dataphor.DAE.Schema
 		private string GetFullName()
 		{
 			StringBuilder name = new StringBuilder();
-			name.AppendFormat("{0} {1} ", Keywords.Order, Keywords.BeginList);
+			name.Append(Keywords.Order);
+			name.Append(" ");
+			name.Append(Keywords.BeginList);
+			name.Append(" ");
 			for (int index = 0; index < _columns.Count; index++)
 			{
 				if (index > 0)
-					name.AppendFormat("{0} ", Keywords.ListSeparator);
+				{
+					name.Append(Keywords.ListSeparator);
+					name.Append(" ");
+				}
 				name.Append(_columns[index].ToString());
 			}
-			name.AppendFormat("{0}{1}", _columns.Count > 0 ? " " : "", Keywords.EndList);
+			name.Append(_columns.Count > 0 ? " " : "");
+			name.Append(Keywords.EndList);
 			return name.ToString();
 		}
 
@@ -1486,14 +1502,21 @@ namespace Alphora.Dataphor.DAE.Schema
 			if (!_nameCurrent)
 			{
 				StringBuilder name = new StringBuilder();
-				name.AppendFormat("{0} {1} ", Keywords.Key, Keywords.BeginList);
+				name.Append(Keywords.Key);
+				name.Append(" ");
+				name.Append(Keywords.BeginList);
+				name.Append(" ");
 				for (int index = 0; index < _columns.Count; index++)
 				{
 					if (index > 0)
-						name.AppendFormat("{0} ", Keywords.ListSeparator);
+					{
+						name.Append(Keywords.ListSeparator);
+						name.Append(" ");
+					}
 					name.Append(_columns[index].Name);
 				}
-				name.AppendFormat("{0}{1}", _columns.Count > 0 ? " " : "", Keywords.EndList);
+				name.Append(_columns.Count > 0 ? " " : "");
+				name.Append(Keywords.EndList);
 				Name = name.ToString();
 				_nameCurrent = true;
 			}
@@ -1694,14 +1717,23 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override string ToString()
 		{
 			StringBuilder name = new StringBuilder();
-			name.AppendFormat("{0} {1} {2} ", Keywords.Join, Keywords.Key, Keywords.BeginList);
+			name.Append(Keywords.Join);
+			name.Append(" ");
+			name.Append(Keywords.Key);
+			name.Append(" ");
+			name.Append(Keywords.BeginList);
+			name.Append(" ");
 			for (int index = 0; index < _columns.Count; index++)
 			{
 				if (index > 0)
-					name.AppendFormat("{0} ", Keywords.ListSeparator);
+				{
+					name.Append(Keywords.ListSeparator);
+					name.Append(" ");
+				}
 				name.Append(_columns[index].Name);
 			}
-			name.AppendFormat("{0}{1}", _columns.Count > 0 ? " " : "", Keywords.EndList);
+			name.Append(_columns.Count > 0 ? " " : "");
+			name.Append(Keywords.EndList);
 			return name.ToString();
 		}        
     }

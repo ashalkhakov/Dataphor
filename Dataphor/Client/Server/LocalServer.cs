@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2009 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -47,7 +47,7 @@ namespace Alphora.Dataphor.DAE.Server
 			_hostName = hostName;
 			_referenceCount = 1;
 			_internalServer = new Engine();
-			_internalServer.Name = Schema.Object.NameFromGuid(Guid.NewGuid());
+			_internalServer.Name = Schema.Object.NameFromGuid(Guid.NewGuid()).ToString();
 			_internalServer.LoggingEnabled = clientSideLoggingEnabled;
 			_internalServer.Start();
 			_serverConnection = _server.Establish(_internalServer.Name, _hostName);

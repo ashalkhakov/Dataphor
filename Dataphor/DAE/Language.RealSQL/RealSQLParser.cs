@@ -1102,8 +1102,11 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 				identifier.Append(lexer.NextToken().Token);
 
 			identifier.Append(Identifier(lexer));
-            while (lexer.PeekTokenSymbol(1) == Keywords.Qualifier)
-				identifier.AppendFormat("{0}{1}", lexer.NextToken().Token, Identifier(lexer));
+			while (lexer.PeekTokenSymbol(1) == Keywords.Qualifier)
+			{
+				identifier.Append(lexer.NextToken().Token);
+				identifier.Append(Identifier(lexer));
+			}
 
             return identifier.ToString();
         }

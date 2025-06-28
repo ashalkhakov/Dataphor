@@ -13,7 +13,7 @@ namespace Compiler
 		public static void Main(string[] args)
 		{
 			var engine = new Server();
-			engine.Name = Alphora.Dataphor.DAE.Schema.Object.NameFromGuid(Guid.NewGuid());
+			engine.Name = Alphora.Dataphor.DAE.Schema.Object.NameFromGuid(Guid.NewGuid()).ToString();
 			engine.LoggingEnabled = true;
 			engine.CatalogStoreClassName = "Alphora.Dataphor.DAE.Store.SQLite.SQLiteStore,Alphora.Dataphor.DAE.SQLite";
 			engine.CatalogStoreConnectionString = @"Data Source=%CatalogPath%\DAECatalog";

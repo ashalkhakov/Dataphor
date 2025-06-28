@@ -409,9 +409,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         protected string DeriveSourceReferenceName(Schema.ReferenceBase reference, int referenceID, Schema.JoinKey sourceKey)
         {
 			StringBuilder name = new StringBuilder(reference.OriginatingReferenceName());
-			name.AppendFormat("_{0}", Keywords.Source);
+			name.Append("_");
+			name.Append(Keywords.Source);
 			for (int index = 0; index < sourceKey.Columns.Count; index++)
-				name.AppendFormat("_{0}", sourceKey.Columns[index].Column.Name);
+			{
+				name.Append("_");
+				name.Append(sourceKey.Columns[index].Column.Name);
+			}
 			if (name.Length > Schema.Object.MaxObjectNameLength)
 				return Schema.Object.GetGeneratedName(name.ToString(), referenceID);
 			return name.ToString();
@@ -425,9 +429,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         protected string DeriveTargetReferenceName(Schema.ReferenceBase reference, int referenceID, Schema.JoinKey targetKey)
         {
 			StringBuilder name = new StringBuilder(reference.OriginatingReferenceName());
-			name.AppendFormat("_{0}", Keywords.Target);
+			name.Append("_");
+			name.Append(Keywords.Target);
 			for (int index = 0; index < targetKey.Columns.Count; index++)
-				name.AppendFormat("_{0}", targetKey.Columns[index].Column.Name);
+			{
+				name.Append("_");
+				name.Append(targetKey.Columns[index].Column.Name);
+			}
 			if (name.Length > Schema.Object.MaxObjectNameLength)
 				return Schema.Object.GetGeneratedName(name.ToString(), referenceID);
 			return name.ToString();
@@ -3391,7 +3399,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				if (index > 0)
 					result.Append(", ");
-				result.AppendFormat("{0}", columns[index].Name);
+				result.Append(columns[index].Name);
 			}
 			if (columns.Count > 0)
 				result.Append(" ");

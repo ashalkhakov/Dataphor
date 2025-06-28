@@ -799,7 +799,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					{
 						if (builder.Length > 0)
 							builder.Append(", ");
-						builder.AppendFormat("{0}", libraryName);
+						builder.Append(libraryName);
 					}
 					
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.AmbiguousLibrarySetting, settingName, builder.ToString());

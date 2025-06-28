@@ -141,7 +141,9 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 					else
 						first = false;
 
-					sb.AppendFormat("{0}:{1}", column.Name, DataTypeToDataTypeName(dataTypes, column.DataType));
+					sb.Append(column.Name);
+					sb.Append(":");
+					sb.Append(DataTypeToDataTypeName(dataTypes, column.DataType));
 				}
 				sb.Append("}");
 
@@ -161,7 +163,9 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 					else
 						first = false;
 
-					sb.AppendFormat("{0}:{1}", column.Name, DataTypeToDataTypeName(dataTypes, column.DataType));
+					sb.Append(column.Name);
+					sb.Append(":");
+					sb.Append(DataTypeToDataTypeName(dataTypes, column.DataType));
 				}
 				sb.Append("}");
 

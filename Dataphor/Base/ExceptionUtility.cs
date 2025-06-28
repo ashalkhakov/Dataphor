@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -162,7 +162,9 @@ namespace Alphora.Dataphor
 			{
 				if (index > 0)
 					builder.Append(", ");
-				builder.AppendFormat(@"""{0}""", strings[index]);
+				builder.Append("\"");
+				builder.Append(strings[index]);
+				builder.Append("\"");
 			}
 			return builder.ToString();
 		}
@@ -171,7 +173,7 @@ namespace Alphora.Dataphor
 		{
 			StringBuilder builder = new StringBuilder();
 			for (int index = 0; index < strings.Count; index++)
-				builder.AppendFormat(@"{0}", strings[index]);
+				builder.Append(strings[index]);
 			return builder.ToString();
 		}
 		
@@ -179,7 +181,7 @@ namespace Alphora.Dataphor
 		{
 			StringBuilder builder = new StringBuilder();
 			for (int index = 0; index < strings.Length; index++)
-				builder.AppendFormat(@"{0}", strings[index]);
+				builder.Append(strings[index]);
 			return builder.ToString();
 		}
 		

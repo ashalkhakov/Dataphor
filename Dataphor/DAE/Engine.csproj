@@ -166,4 +166,7 @@
     <Compile Remove="Runtime.Instructions\TestNodes.cs" />
     <Compile Remove="Runtime\DataVar.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FixedStrings" Version="1.1.0" />
+  </ItemGroup>
 </Project>

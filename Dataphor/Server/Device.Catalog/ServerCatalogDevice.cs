@@ -451,7 +451,9 @@ select O.Name, D.Name Device_Name, S.Name Operator_Name
 						case Instructions.InclusiveLess:
 						case Instructions.Like:
 							TranslateExpression(devicePlan, devicePlanNode, instructionNode.Nodes[0]);
-							devicePlanNode.WhereCondition.AppendFormat(" {0} ", GetInstructionKeyword(Schema.Object.Unqualify(instructionNode.Operator.OperatorName)));
+							devicePlanNode.WhereCondition.Append(" ");
+							devicePlanNode.WhereCondition.Append(GetInstructionKeyword(Schema.Object.Unqualify(instructionNode.Operator.OperatorName)));
+							devicePlanNode.WhereCondition.Append(" ");
 							TranslateExpression(devicePlan, devicePlanNode, instructionNode.Nodes[1]);
 						return;
 						
@@ -503,7 +505,7 @@ select O.Name, D.Name Device_Name, S.Name Operator_Name
 					if (devicePlanNode.WhereCondition.Length > 0)
 					{
 						devicePlanNode.WhereCondition.Insert(0, "(");
-						devicePlanNode.WhereCondition.AppendFormat(") and ");
+						devicePlanNode.WhereCondition.Append(") and ");
 					}
 					TranslateExpression(devicePlan, devicePlanNode, restrictNode.Nodes[1]);
 
@@ -532,11 +534,14 @@ select O.Name, D.Name Device_Name, S.Name Operator_Name
 		protected void TranslateOrder(CatalogDevicePlan devicePlan, CatalogDevicePlanNode devicePlanNode, TableNode tableNode)
 		{
 			if (devicePlanNode.WhereCondition.Length > 0)
-				devicePlanNode.Statement.AppendFormat(" where {0}", devicePlanNode.WhereCondition.ToString());
+			{
+				devicePlanNode.Statement.Append(" where ");
+				devicePlanNode.Statement.Append(devicePlanNode.WhereCondition);
+			}
 				
 			if ((tableNode.Order != null) && (tableNode.Order.Columns.Count > 0))
 			{
-				devicePlanNode.Statement.AppendFormat(" order by ");
+				devicePlanNode.Statement.Append(" order by ");
 				for (int index = 0; index < tableNode.Order.Columns.Count; index++)
 				{
 					OrderColumn orderColumn = tableNode.Order.Columns[index];
