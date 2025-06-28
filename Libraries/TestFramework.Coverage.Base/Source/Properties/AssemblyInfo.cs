@@ -4,9 +4,15 @@
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 using System.Reflection;
-using System.Runtime.CompilerServices;
+
 [assembly: AssemblyTrademark("")]
-[assembly: AssemblyCulture("")]		
+[assembly: AssemblyCulture("")]
+[assembly: AssemblyTitle("Alphora Dataphor - DAE Diagnostics")]
+[assembly: AssemblyDescription("DAE Diagnostics Utilities")]
+[assembly: AssemblyCompany("Alphora")]
+[assembly: AssemblyProduct("Dataphor")]
+[assembly: AssemblyCopyright("© Copyright 2000-2015 Alphora")]
+[assembly: AssemblyVersion("3.1.0")]
 [assembly: Alphora.Dataphor.DAE.Server.DAERegister("Alphora.Dataphor.DAE.Diagnostics.DAERegister")]
 
 //

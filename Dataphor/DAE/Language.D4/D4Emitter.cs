@@ -88,9 +88,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				Space();
 				Append(Keywords.Equal);
 				Space();
-				Append(@"""");
-				Append(tag.Value.Replace(@"""", @""""""));
-				Append(@"""");
+				Append("\"");
+				Append(tag.Value.Replace("\"", "\"\""));
+				Append("\"");
 			}
 			if (tags.Count > 2)
 			{
@@ -186,9 +186,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 						Space();
 						Append(Keywords.Equal);
 						Space();
-						Append(@"""""");
-						Append(tag.Value.Replace(@"""", @""""""));
-						Append(@"""""");
+						Append("\"");
+						Append(tag.Value.Replace("\"", "\"\""));
+						Append("\"");
 					}
 					
 					#if USEHASHTABLEFORTAGS
@@ -212,9 +212,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 						Space();
 						Append(Keywords.Equal);
 						Space();
-						Append(@"""""");
-						Append(tag.Value.Replace(@"""", @""""""));
-						Append(@"""""");
+						Append("\"");
+						Append(tag.Value.Replace("\"", "\"\""));
+						Append("\"");
 					}
 					
 					#if USEHASHTABLEFORTAGS
@@ -259,9 +259,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					Space();
 					Append(D4.Keywords.Equal);
 					Space();
-					Append(@"""""");
+					Append("\"");
 					Append(statement.Modifiers[index].Value);
-					Append(@"""""");
+					Append("\"");
 				}
 				Space();
 				Append(D4.Keywords.EndList);
@@ -5211,7 +5211,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					Append(Keywords.User);
 					Space();
 					Append(@"""");
-					Append(statement.Grantee.Replace(@"""", @""""""));
+					Append(statement.Grantee.Replace("\"", "\"\""));
 					Append(@"""i");
 				break;
 				
@@ -5229,9 +5229,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				case GranteeType.Group :
 					Append(Keywords.Group);
 					Space();
-					Append(@"""""");
-					Append(statement.Grantee.Replace(@"""", @""""""));
-					Append(@"""""i");
+					Append("\"");
+					Append(statement.Grantee.Replace("\"", "\"\""));
+					Append("\"i");
 					if (statement.IsInherited)
 					{
 						Space();
@@ -5441,9 +5441,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				Space();
 				Append(Keywords.Class);
 				Space();
-				Append(@"""""");
-				Append(statement.ClassName.Replace(@"""", @""""""));
-				Append(@"""""");
+				Append("\"");
+				Append(statement.ClassName.Replace("\"", "\"\""));
+				Append("\"");
 				
 				if (statement.Attributes.Count > 0)
 				{
@@ -5475,9 +5475,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				if (statement.ClassName != String.Empty)
 				{
 					Space();
-					Append(@"""""");
-					Append(statement.ClassName.Replace(@"""", @""""""));
-					Append(@"""""");
+					Append("\"");
+					Append(statement.ClassName.Replace("\"", "\"\""));
+					Append("\"");
 				}
 				if 
 					(
@@ -5520,9 +5520,9 @@ namespace Alphora.Dataphor.DAE.Language.D4
 							first = false;
 						Append(Keywords.Drop);
 						Space();
-						Append(@"""""");
-						Append(attribute.AttributeName.Replace(@"""", @""""""));
-						Append(@"""""");
+						Append("\"");
+						Append(attribute.AttributeName.Replace("\"", "\"\""));
+						Append("\"");
 					}
 
 					Space();
@@ -5533,14 +5533,14 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		
 		protected virtual void EmitClassAttributeDefinition(ClassAttributeDefinition statement)
 		{
-			Append(@"""""");
-			Append(statement.AttributeName.Replace(@"""", @""""""));
-			Append(@"""""");
+			Append("\"");
+			Append(statement.AttributeName.Replace("\"", "\"\""));
+			Append("\"");
 			Space();
 			Append(Keywords.Equal);
-			Append(@"""""");
-			Append(statement.AttributeValue.Replace(@"""", @""""""));
-			Append(@"""""");
+			Append("\"");
+			Append(statement.AttributeValue.Replace("\"", "\"\""));
+			Append("\"");
 		}
 		
 		protected virtual void EmitNamedTypeSpecifier(NamedTypeSpecifier statement)

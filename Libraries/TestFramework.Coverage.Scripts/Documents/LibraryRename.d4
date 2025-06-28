@@ -4,6 +4,9 @@
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 
+if exists (Libraries where Name = 'LibraryTest') then
+	DropLibrary('LibraryTest');
+
 CreateLibrary(LibraryDescriptor('LibraryTest', VersionNumber(1), "", list(FileReference){}, list(LibraryReference){}));
 
 RenameLibrary('LibraryTest', 'LibraryTest2');

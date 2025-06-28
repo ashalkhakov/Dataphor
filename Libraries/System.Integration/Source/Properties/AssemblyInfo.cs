@@ -4,9 +4,15 @@
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 using System.Reflection;
-using System.Runtime.CompilerServices;
+
 [assembly: AssemblyTrademark("")]
-[assembly: AssemblyCulture("")]		
+[assembly: AssemblyCulture("")]
+[assembly: AssemblyTitle("Alphora Dataphor - System.Integration Library")]
+[assembly: AssemblyDescription("System.Integration Library containing operators for data migration/integration.")]
+[assembly: AssemblyCompany("Alphora")]
+[assembly: AssemblyProduct("Dataphor")]
+[assembly: AssemblyCopyright("© Copyright 2000-2015 Alphora")]
+[assembly: AssemblyVersion("3.1.0")]
 [assembly: Alphora.Dataphor.DAE.Server.DAERegister("Alphora.Dataphor.Libraries.System.Integration.DAERegister")]
 
 //

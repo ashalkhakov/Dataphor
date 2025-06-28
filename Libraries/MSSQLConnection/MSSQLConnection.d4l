@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<library xmlns:bop="www.alphora.com/schemas/bop" version="3.0.0.0" defaultdevicename="" assembliesasstring="" librariesasstring="" settings="" issystem="False" generatorid="-1" isgenerated="False" isremotable="True" name="PGSQLConnection" xmlns="Alphora.Dataphor.DAE.Schema,Alphora.Dataphor.DAE">
+	<files.filereference filename="net8.0/Alphora.Dataphor.DAE.Connection.MSSQL.dll" isassembly="True" />
+	<files.filereference filename="net8.0/System.Data.SqlClient.dll" isassembly="False" />
+	<files.filereference filename="net8.0/System.Diagnostics.EventLog.dll" isassembly="False" />
+	<files.filereference filename="net8.0/System.Security.Cryptography.ProtectedData.dll" isassembly="False" />
+	<files.filereference filename="net8.0/System.Configuration.ConfigurationManager.dll" isassembly="False" />
+	<libraries.libraryreference name="Connection" version="*" />
+</library>

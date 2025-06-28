@@ -5,6 +5,7 @@
 
 
 ExecuteScript('Coverage.Base', 'DiagnosticsLogic');
+// /*
 //ExecuteScript('Coverage.Base', 'Device');
 //SetDefaultDeviceName('Coverage.Base.CoverageDevice');
 ExecuteScript('Coverage.Base', 'Types');
@@ -15,6 +16,4 @@ ExecuteScript('Coverage.Base', 'Tables');
 if not exists (Cases) then
 	ExecuteScript('Coverage.Base', 'InsertCases');
 ExecuteScript('Coverage.Base', 'CreateTableFunctions');
-
-
-
+// */

@@ -83,6 +83,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 		}
 		
 		[Test]
+		[Ignore("Obsolete")]
 		public void SQLCECatalogRegressionTest()
 		{
 			CatalogRegressionTest(new SQLCEServerConfigurationManager());

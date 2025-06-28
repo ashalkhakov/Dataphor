@@ -8,6 +8,12 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
+[assembly: AssemblyTitle("Alphora Dataphor - PGSQL Store Support")]
+[assembly: AssemblyDescription("Provides the implementation of a PostgreSQL store for use by the DAE.")]
+[assembly: AssemblyCompany("Alphora")]
+[assembly: AssemblyProduct("Dataphor")]
+[assembly: AssemblyCopyright("Copyright © Alphora 2009-2015")]
+[assembly: AssemblyVersion("3.1.0")]
 
 // Si establece ComVisible como false, los tipos de este ensamblado no estarán visibles 
 // para los componentes COM. Si necesita obtener acceso a un tipo de este ensamblado desde 

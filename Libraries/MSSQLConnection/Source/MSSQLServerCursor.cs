@@ -6,7 +6,7 @@
 
 using System.Data;
 
-namespace Alphora.Dataphor.DAE.Connection
+namespace Alphora.Dataphor.DAE.Connection.MSSQL
 {
 	public class MSSQLServerCursor : DotNetCursor
 	{

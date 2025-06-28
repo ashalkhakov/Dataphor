@@ -16,6 +16,7 @@ using System.Data.SqlClient;
 
 using Alphora.Dataphor.DAE.Connection;
 using Alphora.Dataphor.DAE.Language.D4;
+using Alphora.Dataphor.DAE.Connection.MSSQL;
 
 namespace Alphora.Dataphor.DAE.Store.MSSQL
 {

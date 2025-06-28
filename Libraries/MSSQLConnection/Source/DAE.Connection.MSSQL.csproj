@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<TargetFramework>net8.0</TargetFramework>
+	<RootNamespace>Alphora.Dataphor.DAE.Connection.MSSQL</RootNamespace>
+	<AssemblyName>Alphora.Dataphor.DAE.Connection.MSSQL</AssemblyName>
+	<ImplicitUsings>disable</ImplicitUsings>
+	<Nullable>disable</Nullable>
+	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+		<OutputPath>..\</OutputPath>
+	</PropertyGroup>
+	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+		<DebugType>none</DebugType>
+		<OutputPath>..\</OutputPath>
+		<DefineConstants>TRACE;SIGNASSEMBLIES</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Dataphor\Base\Base.csproj" />
+		<ProjectReference Include="..\..\..\Dataphor\DAE\Engine.csproj" />
+		<ProjectReference Include="..\..\..\Dataphor\Server\Server.csproj" />
+		<ProjectReference Include="..\..\Connection\Source\DAE.Connection.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="System.Data.SqlClient" Version="4.9.0" />
+	</ItemGroup>
+
+	<PropertyGroup>
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+	</PropertyGroup>
+</Project>

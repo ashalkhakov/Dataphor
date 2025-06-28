@@ -4,9 +4,16 @@
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 using System.Reflection;
+using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
 [assembly: AssemblyTrademark("")]
-[assembly: AssemblyCulture("")]	
+[assembly: AssemblyCulture("")]
+[assembly: AssemblyTitle("Alphora Dataphor - Base")]
+[assembly: AssemblyDescription("Dataphor Common Base Tools")]
+[assembly: AssemblyCompany("Alphora")]
+[assembly: AssemblyProduct("Dataphor")]
+[assembly: AssemblyCopyright("© Copyright 2000-2015 Alphora")]
+[assembly: AssemblyVersion("3.1.0")]
 
 //
 // In order to sign your assembly you must specify a key to use. Refer to the 

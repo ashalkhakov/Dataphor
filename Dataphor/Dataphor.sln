@@ -1,6 +1,6 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.12.35728.132 d17.12
+VisualStudioVersion = 17.12.35728.132
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{9923DA0B-B157-41AA-AB27-E48F60EABD36}"
 	ProjectSection(SolutionItems) = preProject
@@ -90,7 +90,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAEDeviceSAS", "..\Librarie
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DocSamples", "..\Libraries\Documentation\Source\DocSamples.csproj", "{D0C89AD5-D4CA-4249-9AB1-BC8A07AC2561}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Frontend.Server", "..\Libraries\Frontend\Source\Frontend.Server.csproj", "{9C07C001-8C2D-4E8E-B7AC-A45D3CFB789F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Frontend.Server", "..\Libraries\Frontend\Source\Frontend.Server.csproj", "{9C07C001-8C2D-4E8E-B7AC-A45D3CFB789F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shipping", "..\Libraries\Sample.Shipping\Source\Shipping.csproj", "{4F32414B-6689-4AEE-8D53-DA9C5A18AF8F}"
 EndProject
@@ -159,7 +159,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Server", "Server\Server.csp
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Common", "Common\Common.csproj", "{B488ECA3-95AD-4814-BC9B-69D062B7B333}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client", "Client\Client.csproj", "{F342F781-894F-4A6F-A59A-86080E1AC737}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Client", "Client\Client.csproj", "{F342F781-894F-4A6F-A59A-86080E1AC737}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dataphoria.Web.Client", "..\Dataphoria\Dataphoria.Web.Client\Dataphoria.Web.Client.csproj", "{23565EEF-87F4-4FAA-AEEC-C507FA51FC57}"
 EndProject
@@ -194,6 +194,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FHIR.API", "..\Libraries\FHIR.API\Source\FHIR.API.csproj", "{EA0AAFBF-AD88-444C-BC7F-8A009A4FC02F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Compiler", "Compiler\Compiler.csproj", "{97E49103-04AB-4BDD-9FD2-26C06DDD6578}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAE.Connection.MSSQL", "..\Libraries\MSSQLConnection\Source\DAE.Connection.MSSQL.csproj", "{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -1124,6 +1126,18 @@ Global
 		{97E49103-04AB-4BDD-9FD2-26C06DDD6578}.Release|Any CPU.Build.0 = Release|Any CPU
 		{97E49103-04AB-4BDD-9FD2-26C06DDD6578}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
 		{97E49103-04AB-4BDD-9FD2-26C06DDD6578}.Release|Mixed Platforms.Build.0 = Release|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.BaseDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.BaseDebug|Any CPU.Build.0 = Debug|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.BaseDebug|Mixed Platforms.ActiveCfg = Debug|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.BaseDebug|Mixed Platforms.Build.0 = Debug|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD}.Release|Mixed Platforms.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1209,6 +1223,7 @@ Global
 		{A36433E8-3829-4F43-BAB4-CB994EF01D09} = {0A17AB0B-3994-4D39-86B3-D34EDA7893F9}
 		{8DD69DCF-95E3-4209-A09F-8668022DDE0A} = {0A17AB0B-3994-4D39-86B3-D34EDA7893F9}
 		{EA0AAFBF-AD88-444C-BC7F-8A009A4FC02F} = {0A17AB0B-3994-4D39-86B3-D34EDA7893F9}
+		{BACD7F98-0835-4ECE-ACA5-715B6DE008DD} = {0A17AB0B-3994-4D39-86B3-D34EDA7893F9}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {8C9C8D3D-F73F-459B-BCA9-33CBC8CA8071}

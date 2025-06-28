@@ -21,8 +21,8 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 		public static SettingsList GetClasses()
 		{
 			SettingsList classes = new SettingsList();
-			
-			Type[] types = typeof(DAERegister).Assembly.GetTypes();
+
+            Type[] types = typeof(DAERegister).Assembly.GetTypes();
 
 			foreach (Type type in types)
 			{

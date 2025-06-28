@@ -81,6 +81,8 @@ begin
 		raise Error("General library drop allowed.");
 end;
 
+if exists (Libraries where Name = 'LibraryTest') then
+	DropLibrary('LibraryTest');
 CreateLibrary(LibraryDescriptor('LibraryTest', VersionNumber(1, 0), "TestDevice", list(FileReference){}, {LibraryReference('System', VersionNumber(-1))}));
 if not exists (Libraries where Name = 'LibraryTest') then
 	raise Error("CreateLibrary failed.");

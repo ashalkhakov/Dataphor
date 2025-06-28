@@ -763,16 +763,16 @@ if not exists (select * from sysdatabases where name = '{0}')
 				(
                     Device.ConnectionClass == String.Empty
                         ?
-						#if USEADOCONNECTION
+#if USEADOCONNECTION
 						"ADOConnection.ADOConnection" 
-						#else
-						#if USEOLEDBCONNECTION
+#else
+#if USEOLEDBCONNECTION
 						"Connection.OLEDBConnection"
-						#else
-	                    "Connection.MSSQLConnection"
-						#endif
-						#endif
-	                    : Device.ConnectionClass
+#else
+                        "MSSQLConnection.MSSQLConnection"
+#endif
+#endif
+                        : Device.ConnectionClass
 				);
 
             var builderClass =

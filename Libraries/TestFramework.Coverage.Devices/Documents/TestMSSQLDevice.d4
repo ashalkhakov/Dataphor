@@ -14,7 +14,7 @@ class "MSSQLDevice.MSSQLDevice"
 	{
 		"ServerName" = ".",
 		"DatabaseName" = "DataphorTests",
-		"ConnectionClass" = "Connection.MSSQLConnection",
+		"ConnectionClass" = "MSSQLConnection.MSSQLConnection",
 		"UseIntegratedSecurity" = "True"
 	};
 

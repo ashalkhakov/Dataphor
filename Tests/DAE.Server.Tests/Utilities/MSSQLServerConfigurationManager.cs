@@ -8,7 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.IO;
 using System.Text;
 
@@ -25,7 +25,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
 			var LResult = base.GetTestConfiguration(AInstanceName);
 			
 			LResult.CatalogStoreClassName = "Alphora.Dataphor.DAE.Store.MSSQL.MSSQLStore,Alphora.Dataphor.DAE.MSSQL";
-			LResult.CatalogStoreConnectionString = "Data Source=localhost;Initial Catalog=DAECatalog;Integrated Security=True";
+			LResult.CatalogStoreConnectionString = "Data Source=localhost;Initial Catalog=DAECatalog;Integrated Security=True;";
 
 			return LResult;
 		}
@@ -40,7 +40,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
 		
 		public static void ResetDatabase(string ADatabaseName)
 		{
-			using (SqlConnection LConnection = new SqlConnection("Data Source=localhost;Initial Catalog=master;Integrated Security=True"))
+			using (SqlConnection LConnection = new SqlConnection("Data Source=localhost;Initial Catalog=master;Integrated Security=True;TrustServerCertificate=True;"))
 			{
 				LConnection.Open();
 				using (SqlCommand LCommand = LConnection.CreateCommand())

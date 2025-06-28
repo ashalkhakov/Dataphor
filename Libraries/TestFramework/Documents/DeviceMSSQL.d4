@@ -10,7 +10,7 @@ class "MSSQLDevice.MSSQLDevice"
 {
 	"ServerName" = "localhost",
 	"DatabaseName" = "DataphorTests",
-	"ConnectionClass" = "Connection.MSSQLConnection",
+	"ConnectionClass" = "MSSQLConnection.MSSQLConnection",
 	"UseIntegratedSecurity" = "True"
 };
 

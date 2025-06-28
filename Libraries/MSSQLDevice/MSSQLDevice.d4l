@@ -3,4 +3,5 @@
 	<files.filereference filename="net8.0/AlphoraMSSQLDevice.dll" isassembly="True" />
 	<libraries.libraryreference name="System" version="*" />
 	<libraries.libraryreference name="SQLDevice" version="*" />
+	<libraries.libraryreference name="MSSQLConnection" version="*" />
 </library>

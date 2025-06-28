@@ -10,6 +10,8 @@ using System;
 using System.IO;
 using System.Text;
 using System.Collections.Generic;
+using Alphora.Dataphor.DAE.Connection.MSSQL;
+
 
 #if USESQLCONNECTION
 using Alphora.Dataphor.DAE.Connection;

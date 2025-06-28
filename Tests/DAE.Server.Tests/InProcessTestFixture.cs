@@ -35,7 +35,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 		[OneTimeSetUp]
 		public void SetUpFixture()
 		{
-			FServerConfigurationManager = new SQLCEServerConfigurationManager();
+			FServerConfigurationManager = new SQLiteServerConfigurationManager();
 			FConfiguration = FServerConfigurationManager.GetTestConfiguration("TestInstance");
 			FServerConfigurationManager.ResetInstance();
 			FServer = FServerConfigurationManager.GetServer();
@@ -48,6 +48,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 				try
 				{
 					LProcess.ExecuteScript("EnsureLibraryRegistered('Frontend');");
+					LProcess.ExecuteScript("EnsureGenerators();");
 					LProcess.ExecuteScript("EnsureLibraryRegistered('TestFramework.Coverage.Base');");
 				}
 				finally

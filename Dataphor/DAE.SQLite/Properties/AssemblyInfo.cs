@@ -1,8 +1,16 @@
-﻿using System.Reflection;
+﻿using System.Data.SqlTypes;
+using System.Reflection;
+using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTrademark("Dataphor")]
 [assembly: AssemblyCulture("")]
+[assembly: AssemblyTitle("Alphora Dataphor - SQLite Support")]
+[assembly: AssemblyDescription("Provides the implementation of a SQLite store for use by the DAE.")]
+[assembly: AssemblyCompany("Alphora")]
+[assembly: AssemblyProduct("Dataphor")]
+[assembly: AssemblyCopyright("Copyright ©  2008-2015")]
+[assembly: AssemblyVersion("3.1.0")]
 
 // Setting ComVisible to false makes the types in this assembly not visible 
 // to COM components.  If you need to access a type in this assembly from 

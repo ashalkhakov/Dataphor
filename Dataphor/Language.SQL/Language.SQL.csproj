@@ -3,12 +3,6 @@
     <TargetFramework>net8.0</TargetFramework>
     <OutputType>Library</OutputType>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <AssemblyTitle>Language.SQL</AssemblyTitle>
-    <Description>Dataphor Data Access Engine</Description>
-    <Company>Alphora</Company>
-    <Product>Dataphor</Product>
-    <Copyright>© Copyright 2000-2015 Alphora</Copyright>
-    <AssemblyVersion>3.1.%2a</AssemblyVersion>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="Language.Oracle\BNF.txt" />

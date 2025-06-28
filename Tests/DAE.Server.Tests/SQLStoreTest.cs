@@ -10,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.IO;
-using System.Data.SqlServerCe;
 
 using NUnit.Framework;
 
@@ -18,8 +17,12 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 {
 	using Alphora.Dataphor.DAE.Connection;
 	using Alphora.Dataphor.DAE.Store;
+#if !NET
 	using Alphora.Dataphor.DAE.Store.MSSQL;
-	using Alphora.Dataphor.DAE.Store.SQLCE;
+#endif
+	using Alphora.Dataphor.DAE.Store.SQLite;
+    using System.Data;
+    using System.Data.SQLite;
 
     [TestFixture]
     public class SQLStoreTest
@@ -89,109 +92,40 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 		}
 		
 		[Test]
-		public void SQLCEReadAfterUpdateTest()
+		public void SQLiteReadAfterUpdateTest()
 		{
-            SQLStore LSQLStore = new SQLCEStore();
-			LSQLStore.ConnectionString = @"Data Source=TestDatabase.sdf";
+            SQLStore LSQLStore = new SQLiteStore();
+			LSQLStore.ConnectionString = @"Data Source=InMemory;Mode=Memory;Cache=Shared;";
 			LSQLStore.Initialize();
 			SQLStoreReadAfterUpdateTest(LSQLStore);
 		}		
-		
-		[Test]
-		public void SqlCeReadAfterUpdateTest()
-		{
-			SqlCeEngine LEngine = new SqlCeEngine(@"Data Source=TestDatabase.sdf");
-			if (!File.Exists("TestDatabase.sdf"))
-				LEngine.CreateDatabase();
 				
-			using (SqlCeConnection LConnection = new SqlCeConnection("Data Source=TestDatabase.sdf"))
-			{
-				LConnection.Open();
-				using (SqlCeCommand LCommand = LConnection.CreateCommand())
-				{
-					LCommand.CommandText = "select count(*) from INFORMATION_SCHEMA.TABLES where TABLE_NAME = 'Test'";
-					if ((int)LCommand.ExecuteScalar() != 0)
-					{
-						LCommand.CommandText = "drop table Test";
-						LCommand.ExecuteNonQuery();
-					}
-					
-					LCommand.CommandText = "create table Test ( ID int not null, Name nvarchar(20), constraint PK_Test primary key ( ID ) )";
-					LCommand.ExecuteNonQuery();
-					
-					LCommand.CommandText = "insert into Test ( ID, Name ) values ( 1, 'Joe' )";
-					LCommand.ExecuteNonQuery();
-				}
-				
-				using (SqlCeTransaction LTransaction = LConnection.BeginTransaction(System.Data.IsolationLevel.ReadCommitted))
-				{
-					try
-					{
-						using (SqlCeCommand LCommand = LConnection.CreateCommand())
-						{
-							LCommand.CommandType = System.Data.CommandType.TableDirect;
-							LCommand.CommandText = "Test";
-							LCommand.IndexName = "PK_Test";
-							LCommand.SetRange(DbRangeOptions.Default, null, null);
-							
-							using (SqlCeResultSet LResultSet = LCommand.ExecuteResultSet(ResultSetOptions.Scrollable | ResultSetOptions.Sensitive | ResultSetOptions.Updatable))
-							{
-								if (!LResultSet.Read())
-									throw new Exception("Expected row");
-									
-								if ((string)LResultSet[1] != "Joe")
-									throw new Exception("Expected Joe row");
-									
-								LResultSet.SetValue(1, "Joes");
-								LResultSet.Update();
-								
-								LResultSet.ReadFirst();
-								
-								//if (!LResultSet.Read())
-								//	throw new Exception("Expected row");
-									
-								if ((string)LResultSet[1] != "Joes")
-									throw new Exception("Expected Joes row");
-									
-								LResultSet.SetValue(1, "Joe");
-								LResultSet.Update();
-							}
-						}
-						
-						LTransaction.Commit(CommitMode.Immediate);
-					}
-					catch
-					{
-						LTransaction.Rollback();
-						throw;
-					}
-				}
-				
-				using (SqlCeTransaction LTransaction = LConnection.BeginTransaction(System.Data.IsolationLevel.ReadCommitted))
-				{
-				}
-			}
-		}
-		
-        [Test]        
-        public void SQLCEStoreTest()
+        [Test]
+        public void SQLiteStoreTest()
         {
-            SQLStore LSQLStore = new SQLCEStore();
-            LSQLStore.ConnectionString = @"Data Source=E:\Users\Luxspes\Documents\Visual Studio 2008\SqlCE\MyDatabase1.sdf";
+            SQLStore LSQLStore = new SQLiteStore();
+            LSQLStore.ConnectionString = @"Data Source=InMemory;Mode=Memory;Cache=Shared;";
+			LSQLStore.Initialize();
             SQLStoreConnection LConnection = LSQLStore.Connect();
-            string ATableName = "TableTest";
+
+            if (LConnection.HasTable("Test"))
+                LConnection.ExecuteStatement("drop table Test");
+            if (!LConnection.HasTable("Test"))
+                LConnection.ExecuteStatement("create table Test ( ID int not null, Name nvarchar(50), constraint PK_Test primary key ( ID ) )");
+
+            string ATableName = "Test";
             List<string> AColumns = new List<string>();
             AColumns.Add("ID");
             AColumns.Add("NAME");
-            SQLIndex AIndex = new SQLIndex("PK_TableTest", new[] { new SQLIndexColumn("ID") });
+            SQLIndex AIndex = new SQLIndex("PK_Test", new[] { new SQLIndexColumn("ID") });
 
             //The table has 2 columns ID (integer) and NAME (nvarchar 50)
 
-			#if USESQLCONNECTION
+#if USESQLCONNECTION
 			LConnection.BeginTransaction(SQLIsolationLevel.ReadCommitted);
-			#else
+#else
             LConnection.BeginTransaction(System.Data.IsolationLevel.ReadCommitted);
-            #endif
+#endif
 
             SQLStoreCursor LCursor = LConnection.OpenCursor(ATableName, AColumns, AIndex, true);
             var LRow = new object[] { 1, "Hi" };
@@ -217,8 +151,8 @@ namespace Alphora.Dataphor.DAE.Server.Tests
         }
 
         //Data Source=
-
-        [Test]
+#if !NET
+		[Test]
         public void MSSQLStoreTest()
         {
             SQLStore LSQLStore;
@@ -233,11 +167,11 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 
             //The table has 2 columns ID (integer) and NAME (nvarchar 50)
 
-			#if USESQLCONNECTION
+#if USESQLCONNECTION
 			LConnection.BeginTransaction(SQLIsolationLevel.ReadCommitted);
-			#else
+#else
             LConnection.BeginTransaction(System.Data.IsolationLevel.ReadCommitted);
-            #endif
+#endif
 
             SQLStoreCursor LCursor = LConnection.OpenCursor(ATableName, AColumns, AIndex, true);            
             var LRow=new object[]{1,"Hi"};
@@ -269,5 +203,6 @@ namespace Alphora.Dataphor.DAE.Server.Tests
             
             LConnection.CommitTransaction();                                   
         }
+#endif
     }
 }

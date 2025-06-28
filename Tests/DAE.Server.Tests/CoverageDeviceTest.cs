@@ -30,7 +30,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 		{
 			MSSQLServerConfigurationManager.ResetDatabase("DataphorTests");
 			
-			FServerConfigurationManager = new SQLCEServerConfigurationManager();
+			FServerConfigurationManager = new MSSQLServerConfigurationManager();
 			FConfiguration = FServerConfigurationManager.GetTestConfiguration("TestInstance");
 			FServerConfigurationManager.ResetInstance();
 			FServer = FServerConfigurationManager.GetServer();
@@ -43,7 +43,8 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 				try
 				{
 					LProcess.ExecuteScript("EnsureLibraryRegistered('Frontend');");
-					LProcess.ExecuteScript("EnsureLibraryRegistered('TestFramework');");
+                    LProcess.ExecuteScript("EnsureGenerators();");
+                    LProcess.ExecuteScript("EnsureLibraryRegistered('TestFramework');");
 					LProcess.ExecuteScript("EnsureLibraryRegistered('TestFramework.Coverage.Base');");
 					LProcess.ExecuteScript("EnsureLibraryRegistered('TestFramework.Coverage.Devices');");
 				}

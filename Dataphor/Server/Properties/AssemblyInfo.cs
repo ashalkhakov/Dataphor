@@ -4,10 +4,18 @@
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 using System.Reflection;
+using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
+[assembly: AssemblyTitle("Alphora Dataphor - Server")]
+[assembly: AssemblyDescription("Dataphor Server")]
+[assembly: AssemblyCompany("Alphora")]
+[assembly: AssemblyProduct("Dataphor")]
+[assembly: AssemblyCopyright("© Copyright 2000-2015 Alphora")]
+[assembly: AssemblyVersion("3.1.0")]
+
 [assembly: Alphora.Dataphor.DAE.Server.DAERegister("Alphora.Dataphor.DAE.Server.DAERegister")]
 
 // Setting ComVisible to false makes the types in this assembly not visible 

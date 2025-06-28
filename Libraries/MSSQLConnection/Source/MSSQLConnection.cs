@@ -7,7 +7,7 @@
 using System;
 using System.Reflection;
 using System.Data;
-using Microsoft.Data.SqlClient;
+using System.Data.SqlClient;
 using System.Data.Common;
 
 /*
@@ -32,7 +32,7 @@ using System.Data.Common;
 				-If the set contains exactly the number requested to fetch, the result is 0 and the cursor remains open; the subsequent fetch will result in 0 rows.
 */
 
-namespace Alphora.Dataphor.DAE.Connection
+namespace Alphora.Dataphor.DAE.Connection.MSSQL
 {
 	public class MSSQLConnection : DotNetConnection
 	{

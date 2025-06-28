@@ -7,9 +7,9 @@
 using System;
 using System.Text;
 using System.Data;
-using Microsoft.Data.SqlClient;
+using System.Data.SqlClient;
 
-namespace Alphora.Dataphor.DAE.Connection
+namespace Alphora.Dataphor.DAE.Connection.MSSQL
 {
 	public class MSSQLCommand : DotNetCommand
 	{

@@ -3,11 +3,18 @@
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
+using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
+[assembly: AssemblyTitle("Alphora Dataphor - DAE PostgreSQL Connection")]
+[assembly: AssemblyDescription("Implementation for connection to SQL-based DBMSs through the ADO.NET Oracle Provider")]
+[assembly: AssemblyCompany("Alphora")]
+[assembly: AssemblyProduct("Dataphor")]
+[assembly: AssemblyCopyright("© Copyright 2009-2015 Alphora")]
+[assembly: AssemblyVersion("3.1.0")]
 [assembly: Alphora.Dataphor.DAE.Server.DAERegister("Alphora.Dataphor.DAE.Connection.PGSQL.DAERegister")]
 
 // Si establece ComVisible como false, los tipos de este ensamblado no estarán visibles 

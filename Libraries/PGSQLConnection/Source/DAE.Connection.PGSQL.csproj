@@ -4,28 +4,7 @@
     <OutputType>Library</OutputType>
     <RootNamespace>Alphora.Dataphor.DAE.Connection.PGSQL</RootNamespace>
     <AssemblyName>Alphora.Dataphor.DAE.Connection.PGSQL</AssemblyName>
-    <PublishUrl>publish\</PublishUrl>
-    <Install>true</Install>
-    <InstallFrom>Disk</InstallFrom>
-    <UpdateEnabled>false</UpdateEnabled>
-    <UpdateMode>Foreground</UpdateMode>
-    <UpdateInterval>7</UpdateInterval>
-    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
-    <UpdatePeriodically>false</UpdatePeriodically>
-    <UpdateRequired>false</UpdateRequired>
-    <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>0</ApplicationRevision>
-    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
-    <IsWebBootstrapper>false</IsWebBootstrapper>
-    <UseApplicationTrust>false</UseApplicationTrust>
-    <BootstrapperEnabled>true</BootstrapperEnabled>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <AssemblyTitle>Alphora Dataphor - DAE PostgreSQL Connection</AssemblyTitle>
-    <Description>Implementation for connection to SQL-based DBMSs through the ADO.NET Oracle Provider</Description>
-    <Company>Alphora</Company>
-    <Product>Dataphor</Product>
-    <Copyright>© Copyright 2009-2015 Alphora</Copyright>
-    <AssemblyVersion>3.1.%2a</AssemblyVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <OutputPath>..\</OutputPath>

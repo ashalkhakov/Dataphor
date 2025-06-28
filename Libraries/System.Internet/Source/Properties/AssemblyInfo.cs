@@ -3,10 +3,17 @@
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
+using Alphora.Dataphor.DAE.Schema;
 using System.Reflection;
-using System.Runtime.CompilerServices;
+
 [assembly: AssemblyTrademark("")]
-[assembly: AssemblyCulture("")]		
+[assembly: AssemblyCulture("")]
+[assembly: AssemblyTitle("Alphora Dataphor - System.Internet Library")]
+[assembly: AssemblyDescription("System.Internet Library conatining all internet related operators available in D4")]
+[assembly: AssemblyCompany("Alphora")]
+[assembly: AssemblyProduct("Dataphor")]
+[assembly: AssemblyCopyright("© Copyright 2000-2015 Alphora")]
+[assembly: AssemblyVersion("3.1.0")]
 
 //
 // In order to sign your assembly you must specify a key to use. Refer to the 
