@@ -60,7 +60,7 @@ namespace Alphora.Dataphor.DAE.Store.MSSQL
 						#if USESQLCONNECTION
 						using (MSSQLConnection connection = new MSSQLConnection(builder.ConnectionString))
 						{
-							connection.Execute(String.Format("if not exists (select * from sysdatabases where name = '{0}') create database {0}", databaseName));
+							connection.Execute($"if not exists (select * from sysdatabases where name = '{databaseName}') create database {databaseName}");
 							#else
 							SqlConnection connection = new SqlConnection(builder.ConnectionString);
 							connection.Open();

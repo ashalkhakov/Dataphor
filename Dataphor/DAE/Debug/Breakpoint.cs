@@ -35,7 +35,7 @@ namespace Alphora.Dataphor.DAE.Debug
 
 		public override string ToString()
 		{
-			return String.Format("in {0} at {1}:{2}.", _locator, _line, _linePos);
+			return $"in {_locator} at {_line}:{_linePos}.";
 		}
 	}
 	

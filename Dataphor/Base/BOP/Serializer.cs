@@ -102,7 +102,7 @@ namespace Alphora.Dataphor.BOP
 		/// <summary> Determines the element namespace to use when writing the specified type. </summary>
 		protected virtual string GetElementNamespace(Type type)
 		{
-			return String.Format("{0},{1}", type.Namespace, AssemblyNameUtility.GetName(type.Assembly.FullName));
+			return String.Concat(type.Namespace, ",", AssemblyNameUtility.GetName(type.Assembly.FullName));
 		}
 
 		/// <summary> Determines if the specified property should be serialized. </summary>

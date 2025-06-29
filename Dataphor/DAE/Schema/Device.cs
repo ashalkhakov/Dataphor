@@ -98,7 +98,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			IsSystem = isSystem;
 		}
 		
-		public override string DisplayName { get { return String.Format("Device_{0}_Map_{1}", Device.Name, Name); } }
+		public override string DisplayName { get { return $"Device_{Device.Name}_Map_{Name}"; } }
 
 		[Reference]
 		private Device _device;

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -262,7 +262,7 @@ namespace Alphora.Dataphor
 				if (tokens[index].Name == token)
 					return tokens[index].Value;
 					
-			throw new ArgumentException(String.Format("Could not resolve token {0}.", token));
+			throw new ArgumentException($"Could not resolve token {token}.");
 		}
 		
 		public static object ResolveReference(string reference, params Token[] tokens)
@@ -279,7 +279,7 @@ namespace Alphora.Dataphor
 					if (bracketIndex > 0)
 					{
 						if (references[index].IndexOf(']') != references[index].Length - 1)
-							throw new ArgumentException(String.Format("Indexer reference does not have a closing bracket: {0}", references[index]));
+							throw new ArgumentException($"Indexer reference does not have a closing bracket: {references[index]}");
 						string memberName = references[index].Substring(0, bracketIndex);
 						objectValue = GetMemberValue(FindSimpleMember(objectValue.GetType(), memberName), objectValue);
 						
@@ -299,7 +299,7 @@ namespace Alphora.Dataphor
 						{
 							DefaultMemberAttribute defaultMember = GetAttribute(objectValue.GetType(), typeof(DefaultMemberAttribute)) as DefaultMemberAttribute;
 							if (defaultMember == null)
-								throw new ArgumentException(String.Format("Member {0} does not have a default property.", memberName));
+								throw new ArgumentException($"Member {memberName} does not have a default property.");
 
 							Type[] memberIndexTypes = new Type[memberIndexes.Length];
 							object[] memberIndexValues = new object[memberIndexes.Length];
@@ -320,7 +320,7 @@ namespace Alphora.Dataphor
 
 							PropertyInfo info = objectValue.GetType().GetProperty(defaultMember.MemberName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy, null, null, memberIndexTypes, null);
 							if (info == null)
-								throw new ArgumentException(String.Format("Could not resolve an indexer for member {0} with the reference list {1}.", memberName, referenceIndex));
+								throw new ArgumentException($"Could not resolve an indexer for member {memberName} with the reference list {referenceIndex}.");
 								
 							objectValue = info.GetValue(objectValue, memberIndexValues);
 						}

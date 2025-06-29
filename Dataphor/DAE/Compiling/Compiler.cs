@@ -3832,7 +3832,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 			{
 				if (index > 0)
 					message.Append(" and ");
-				message.AppendFormat("{0} ", MetaData.GetTag(tableVar.Columns[columns[index].Name].MetaData, "Frontend.Title", columns[index].Name));
+				message.Append(MetaData.GetTag(tableVar.Columns[columns[index].Name].MetaData, "Frontend.Title", columns[index].Name));
+				message.Append(" ");
 				scalarType = (Schema.ScalarType)columns[index].DataType;
 				representation = scalarType.FindRepresentation(NativeAccessors.AsDisplayString);
 				bool isString = scalarType.NativeType == NativeAccessors.AsDisplayString.NativeType;
@@ -15401,7 +15402,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					plan.PushStatementContext(new StatementContext(StatementType.Select));
 				try
 				{
-					bool shouldTranslate = LanguageModifiers.GetBooleanModifier(expression.Modifiers, "Right.ShouldTranslate", (!isLookup)));
+					bool shouldTranslate = LanguageModifiers.GetBooleanModifier(expression.Modifiers, "Right.ShouldTranslate", (!isLookup));
 					if ((transaction != null) && !shouldTranslate)
 						transaction.PushLookup();
 					try

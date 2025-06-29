@@ -160,7 +160,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 		
 		public string GetFileName()
 		{
-			return String.Format("{0}.{1}", Name, _documentType.ID);
+			return String.Concat(Name, ".", _documentType.ID);
 		}
 		
 		public static bool IsValidDocumentName(string fileName)

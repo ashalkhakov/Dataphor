@@ -544,8 +544,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (Modifiers != null)
 			{
 				EnforcePredicate = LanguageModifiers.GetBooleanModifier(Modifiers, "EnforcePredicate", EnforcePredicate);
-				PropagateInsertLeft = Enum.Parse<PropagateAction>(LanguageModifiers.GetModifier(Modifiers, "Left.PropagateInsert", PropagateInsertLeft.ToString()), true);
-				PropagateInsertRight = Enum.Parse<PropagateAction>(LanguageModifiers.GetModifier(Modifiers, "Right.PropagateInsert", PropagateInsertRight.ToString()), true);
+				PropagateInsertLeft = LanguageModifiers.GetEnumModifier(Modifiers, "Left.PropagateInsert", PropagateInsertLeft);
+				PropagateInsertRight = LanguageModifiers.GetEnumModifier(Modifiers, "Right.PropagateInsert", PropagateInsertRight);
 				PropagateUpdateLeft = LanguageModifiers.GetBooleanModifier(Modifiers, "Left.PropagateUpdate", PropagateUpdateLeft);
 				PropagateUpdateRight = LanguageModifiers.GetBooleanModifier(Modifiers, "Right.PropagateUpdate", PropagateUpdateRight);
 				PropagateDeleteLeft = LanguageModifiers.GetBooleanModifier(Modifiers, "Left.PropagateDelete", PropagateDeleteLeft);
@@ -1770,8 +1770,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (Modifiers != null)
 			{
 				EnforcePredicate = LanguageModifiers.GetBooleanModifier(Modifiers, "EnforcePredicate", EnforcePredicate);
-				PropagateInsertLeft = Enum.Parse<PropagateAction>(LanguageModifiers.GetModifier(Modifiers, "Left.PropagateInsert", PropagateInsertLeft.ToString()), true);
-				PropagateInsertRight = Enum.Parse<PropagateAction>(LanguageModifiers.GetModifier(Modifiers, "Right.PropagateInsert", PropagateInsertRight.ToString()), true);
+				PropagateInsertLeft = LanguageModifiers.GetEnumModifier(Modifiers, "Left.PropagateInsert", PropagateInsertLeft);
+				PropagateInsertRight = LanguageModifiers.GetEnumModifier(Modifiers, "Right.PropagateInsert", PropagateInsertRight);
 				PropagateUpdateLeft = LanguageModifiers.GetBooleanModifier(Modifiers, "Left.PropagateUpdate", PropagateUpdateLeft);
 				PropagateUpdateRight = LanguageModifiers.GetBooleanModifier(Modifiers, "Right.PropagateUpdate", PropagateUpdateRight);
 				PropagateDeleteLeft = LanguageModifiers.GetBooleanModifier(Modifiers, "Left.PropagateDelete", PropagateDeleteLeft);

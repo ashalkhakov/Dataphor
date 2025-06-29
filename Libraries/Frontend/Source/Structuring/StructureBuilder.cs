@@ -450,7 +450,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 		
 		protected virtual Element BuildColumnElement(ElaboratedTableVarColumn column, string pageType, string titleSeed, bool readOnly)
 		{
-			ColumnElement columnElement = new ColumnElement(String.Format("{0}Column{1}", _derivationInfo.MainSourceName, column.ElaboratedName));
+			ColumnElement columnElement = new ColumnElement($"{_derivationInfo.MainSourceName}Column{column.ElaboratedName}");
 			columnElement.ElementType = DerivationUtility.GetTag(column.Column.MetaData, "ElementType", pageType, GetDefaultElementType(column.Column.DataType, pageType));
 			columnElement.Source = _derivationInfo.MainSourceName;
 			columnElement.ColumnName = Schema.Object.Qualify(column.Column.Name, column.ElaboratedTableVar.ElaboratedName);
@@ -475,14 +475,14 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 			// Prepare the quick lookup group
 			if (reference.IsEmbedded) 
 			{
-				string lookupGroupName = _derivationInfo.ElaboratedExpression.Groups.ResolveGroupName(String.Format("{0}{1}", reference.ElaboratedName, "Group"));
+				string lookupGroupName = _derivationInfo.ElaboratedExpression.Groups.ResolveGroupName(String.Concat(reference.ElaboratedName, "Group"));
 				EnsureGroups(lookupGroupName, titleSeed, pageType, readOnly);
 				GroupElement groupElement = _rootElement.FindElement(lookupGroupName) as GroupElement;
 
 				MetaData groupMetaData = DerivationUtility.ExtractTags(reference.Reference.MetaData, groupElement.ElementType, pageType, reference.ReferenceType.ToString());
 				PrepareElement(groupElement, groupMetaData, reference.Reference.MetaData, titleSeed, pageType, reference.ReferenceType.ToString(), readOnly);
 			}
-			LookupColumnElement lookupGroup = new LookupColumnElement(String.Format("{0}Column{1}_Lookup", _derivationInfo.MainSourceName, column.ElaboratedName));
+			LookupColumnElement lookupGroup = new LookupColumnElement($"{_derivationInfo.MainSourceName}Column{column.ElaboratedName}_Lookup");
 			lookupGroup.ElementType = DerivationUtility.GetTag(reference.Reference.MetaData, "ElementType", pageType, reference.ReferenceType.ToString(), "QuickLookup");
 			DerivationUtility.ExtractProperties(reference.Reference.MetaData, lookupGroup.ElementType, pageType, lookupGroup.Properties);
 			lookupGroup.Properties.SafeAdd(new Tag("Source", _derivationInfo.MainSourceName));
@@ -545,7 +545,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 		{
 			if (reference.IsEmbedded) 
 			{
-				string lookupGroupName = _derivationInfo.ElaboratedExpression.Groups.ResolveGroupName(String.Format("{0}{1}", reference.ElaboratedName, "Group"));
+				string lookupGroupName = _derivationInfo.ElaboratedExpression.Groups.ResolveGroupName(String.Concat(reference.ElaboratedName, "Group"));
 				LookupGroupElement lookupGroupElement = _rootElement.FindElement(lookupGroupName) as LookupGroupElement;
 				if (lookupGroupElement == null)
 				{
@@ -717,7 +717,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 
 		protected override Element BuildColumnElement(ElaboratedTableVarColumn column, string pageType, string titleSeed, bool readOnly)
 		{
-			GridColumnElement gridColumnElement = new GridColumnElement(String.Format("{0}GridColumn{1}", _derivationInfo.MainSourceName, column.ElaboratedName));
+			GridColumnElement gridColumnElement = new GridColumnElement($"{_derivationInfo.MainSourceName}GridColumn{column.ElaboratedName}");
 			if (column.ElaboratedReference == null)
 				gridColumnElement.ColumnName = column.ElaboratedName;
 			else
@@ -743,7 +743,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 		{
 			if (reference.IsEmbedded) 
 			{
-				string lookupGroupName = _derivationInfo.ElaboratedExpression.Groups.ResolveGroupName(String.Format("{0}{1}", reference.ElaboratedName, "Group"));
+				string lookupGroupName = _derivationInfo.ElaboratedExpression.Groups.ResolveGroupName($"{reference.ElaboratedName}Group");
 				EnsureGroups(lookupGroupName, titleSeed, pageType, readOnly);
 			}
 			BuildColumnElement(column, pageType, titleSeed, readOnly);
@@ -804,7 +804,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 
 		public override Element Build()
 		{
-			SearchElement search = new SearchElement(String.Format("{0}Search", _derivationInfo.MainSourceName));
+			SearchElement search = new SearchElement($"{_derivationInfo.MainSourceName}Search");
 			_rootElement = search;
 			search.ElementType = DerivationUtility.GetTag(_derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableVar.MetaData, "Search.ElementType", _derivationInfo.PageType, "Search");
 			search.Source = _derivationInfo.MainSourceName;
@@ -822,7 +822,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 							try
 							{
 								searchColumnNames.Add(orderColumnName);
-								searchColumn = new SearchColumnElement(String.Format("{0}SearchColumn{1}", _derivationInfo.MainSourceName, orderColumnName));
+								searchColumn = new SearchColumnElement($"{_derivationInfo.MainSourceName}SearchColumn{orderColumnName}");
 								searchColumn.ColumnName = orderColumnName;
 								searchColumn.ElementType =	DerivationUtility.GetTag(orderColumn.Column.MetaData, "Search.ElementType", _derivationInfo.PageType, "SearchColumn");
 								CreateSearchColumnElement(searchColumn, orderColumn.Column, _derivationInfo.ElaboratedExpression.Columns[orderColumnName].GetTitleSeed(), _derivationInfo.PageType, false);
@@ -844,7 +844,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 						try
 						{
 							searchColumnNames.Add(keyColumnName);
-							searchColumn = new SearchColumnElement(String.Format("{0}SearchColumn{1}", _derivationInfo.MainSourceName, keyColumnName));
+							searchColumn = new SearchColumnElement($"{_derivationInfo.MainSourceName}SearchColumn{keyColumnName}");
 							searchColumn.ColumnName = keyColumnName;
 							searchColumn.ElementType = DerivationUtility.GetTag(column.MetaData, "Search.ElementType", _derivationInfo.PageType, "SearchColumn");
 							CreateSearchColumnElement(searchColumn, column, _derivationInfo.ElaboratedExpression.Columns[keyColumnName].GetTitleSeed(), _derivationInfo.PageType, false);

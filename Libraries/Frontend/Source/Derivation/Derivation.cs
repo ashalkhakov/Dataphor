@@ -50,7 +50,7 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 		
 		public static string GetTag(MetaData metaData, string tagName, string defaultValue)
 		{
-			return MetaData.GetTag(metaData, String.Format("Frontend.{0}", tagName), defaultValue);
+			return MetaData.GetTag(metaData, String.Concat("Frontend.", tagName), defaultValue);
 		}
 		
 		public static bool IsSingularPageType(string pageType)
@@ -104,23 +104,23 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 				
 			if (pageType != String.Empty)
 			{
-				string locatagName = String.Format("Frontend.{0}.{1}", pageType, tagName);
-				Tag tag = metaData.Tags.GetTag(String.Format("Frontend.{0}.{1}", pageType, tagName));
+				string locatagName = String.Concat("Frontend.", pageType, ".", tagName);
+				Tag tag = metaData.Tags.GetTag(locatagName);
 				if (tag != Tag.None)
 					return tag.Value;
 					
-				tag = metaData.Tags.GetTag(String.Format("Frontend.{0}.{1}", GetPageTypeCardinality(pageType), tagName));
+				tag = metaData.Tags.GetTag(String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", tagName));
 				if (tag != Tag.None)
 					return tag.Value;
 					
-				tag = metaData.Tags.GetTag(String.Format("Frontend.{0}", tagName));
+				tag = metaData.Tags.GetTag(String.Concat("Frontend.", tagName));
 				if (tag != Tag.None)
 					return tag.Value;
 					
 				return defaultValue;
 			}
 
-			return MetaData.GetTag(metaData, String.Format("Frontend.{0}", tagName), defaultValue);
+			return MetaData.GetTag(metaData, String.Concat("Frontend.", tagName), defaultValue);
 		}
 
 		/// <remarks>
@@ -131,7 +131,7 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 		public static string GetExplicitPageTag(MetaData metaData, string tagName, string pageType, string defaultValue)
 		{
 			if (pageType != String.Empty)
-				return MetaData.GetTag(metaData, String.Format("Frontend.{0}.{1}", pageType, tagName), defaultValue);
+				return MetaData.GetTag(metaData, String.Concat("Frontend.", pageType, ".", tagName), defaultValue);
 			else
 				return defaultValue;
 		}
@@ -158,27 +158,27 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 				{
 					if (pageType != String.Empty)
 					{
-						Tag tag = metaData.Tags.GetTag(String.Format("Frontend.{0}.{1}.{2}", pageType, referenceType, tagName));
+						Tag tag = metaData.Tags.GetTag(String.Concat("Frontend.", pageType, ".", referenceType, ".", tagName));
 						if (tag != Tag.None)
 							return tag.Value;
 
-						tag = metaData.Tags.GetTag(String.Format("Frontend.{0}.{1}.{2}", GetPageTypeCardinality(pageType), referenceType, tagName));
+						tag = metaData.Tags.GetTag(String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", referenceType, ".", tagName));
 						if (tag != Tag.None)
 							return tag.Value;
 							
-						tag = metaData.Tags.GetTag(String.Format("Frontend.{0}.{1}", referenceType, tagName));
+						tag = metaData.Tags.GetTag(String.Concat("Frontend.", referenceType, ".", tagName));
 						if (tag != Tag.None)
 							return tag.Value;
 							
-						tag = metaData.Tags.GetTag(String.Format("Frontend.{0}.{1}", pageType, tagName));
+						tag = metaData.Tags.GetTag(String.Concat("Frontend.", pageType, ".", tagName));
 						if (tag != Tag.None)
 							return tag.Value;
 							
-						tag = metaData.Tags.GetTag(String.Format("Frontend.{0}.{1}", GetPageTypeCardinality(pageType), tagName));
+						tag = metaData.Tags.GetTag(String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", tagName));
 						if (tag != Tag.None)
 							return tag.Value;
 							
-						tag = metaData.Tags.GetTag(String.Format("Frontend.{0}", tagName));
+						tag = metaData.Tags.GetTag(String.Concat("Frontend.", tagName));
 						if (tag != Tag.None)
 							return tag.Value;
 							
@@ -186,11 +186,11 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 					}
 					else
 					{
-						Tag tag = metaData.Tags.GetTag(String.Format("Frontend.{0}.{1}", referenceType, tagName));
+						Tag tag = metaData.Tags.GetTag(String.Concat("Frontend.", referenceType, ".", tagName));
 						if (tag != Tag.None)
 							return tag.Value;
 						
-						tag = metaData.Tags.GetTag(String.Format("Frontend.{0}", tagName));
+						tag = metaData.Tags.GetTag(String.Concat("Frontend.", tagName));
 						if (tag != Tag.None)
 							return tag.Value;
 							
@@ -215,9 +215,9 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 			{
 				if (pageType != String.Empty)
 				{
-					Tag tag = metaData.Tags.GetTag(String.Format("Frontend.{0}.{1}.{2}", pageType, referenceType, tagName));
+					Tag tag = metaData.Tags.GetTag(String.Concat("Frontend.", pageType, ".", referenceType, ".", tagName));
 					if (tag == Tag.None)
-						tag = metaData.Tags.GetTag(String.Format("Frontend.{0}.{1}", pageType, tagName));
+						tag = metaData.Tags.GetTag(String.Concat("Frontend.", pageType, ".", tagName));
 						
 					if (tag != Tag.None)
 						return tag.Value;
@@ -236,9 +236,9 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 		public static MetaData ExtractTags(Tags tags, string qualifier, string pageType)
 		{
 			MetaData metaData = new MetaData();
-			string pageQualifier = String.Format("Frontend.{0}.{1}", pageType, qualifier);
-			string cardinalityQualifier = String.Format("Frontend.{0}.{1}", GetPageTypeCardinality(pageType), qualifier);
-			string localQualifier = String.Format("Frontend.{0}", qualifier);
+			string pageQualifier = String.Concat("Frontend.", pageType, ".", qualifier);
+			string cardinalityQualifier = String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", qualifier);
+			string localQualifier = String.Concat("Frontend.", qualifier);
 			#if USEHASHTABLEFORTAGS
 			foreach (Tag tag in ATags)
 			{
@@ -249,11 +249,11 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 				tag = tags[index];
 			#endif
 				if (tag.Name.IndexOf(pageQualifier) == 0)
-					metaData.Tags.AddOrUpdate(String.Format("Frontend.{0}{1}", pageType, tag.Name.Substring(pageQualifier.Length)), tag.Value);
+					metaData.Tags.AddOrUpdate(String.Concat("Frontend.", pageType, tag.Name.Substring(pageQualifier.Length)), tag.Value);
 				else if (tag.Name.IndexOf(cardinalityQualifier) == 0)
-					metaData.Tags.AddOrUpdate(String.Format("Frontend.{0}{1}", GetPageTypeCardinality(pageType), tag.Name.Substring(cardinalityQualifier.Length)), tag.Value);
+					metaData.Tags.AddOrUpdate(String.Concat("Frontend.", GetPageTypeCardinality(pageType), tag.Name.Substring(cardinalityQualifier.Length)), tag.Value);
 				else if (tag.Name.IndexOf(localQualifier) == 0)
-					metaData.Tags.AddOrUpdate(String.Format("Frontend{0}", tag.Name.Substring(localQualifier.Length)), tag.Value);
+					metaData.Tags.AddOrUpdate(String.Concat("Frontend", tag.Name.Substring(localQualifier.Length)), tag.Value);
 			}
 			return metaData;
 		}
@@ -263,12 +263,12 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 			MetaData metaData = new MetaData();
             if (givenMetaData != null && givenMetaData.HasTags())
             {
-			    string pageTypeReferenceTypeQualifier = String.Format("Frontend.{0}.{1}.{2}", pageType, referenceType, qualifier);
-			    string cardinalityReferenceTypeQualifier = String.Format("Frontend.{0}.{1}.{2}", GetPageTypeCardinality(pageType), referenceType, qualifier);
-			    string referenceTypeQualifier = String.Format("Frontend.{0}.{1}", referenceType, qualifier);
-			    string pageTypeQualifier = String.Format("Frontend.{0}.{1}", pageType, qualifier);
-			    string cardinalityQualifier = String.Format("Frontend.{0}.{1}", GetPageTypeCardinality(pageType), qualifier);
-			    string localQualifier = String.Format("Frontend.{0}", qualifier);
+			    string pageTypeReferenceTypeQualifier = String.Concat("Frontend.", pageType, ".", referenceType, ".", qualifier);
+			    string cardinalityReferenceTypeQualifier = String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", referenceType, ".", qualifier);
+			    string referenceTypeQualifier = String.Concat("Frontend.", referenceType, ".", qualifier);
+			    string pageTypeQualifier = String.Concat("Frontend.", pageType, ".", qualifier);
+			    string cardinalityQualifier = String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", qualifier);
+			    string localQualifier = String.Concat("Frontend.", qualifier);
 			    #if USEHASHTABLEFORTAGS
 			    foreach (Tag tag in tags)
 			    {
@@ -279,17 +279,17 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 				    tag = givenMetaData.Tags[index];
 			    #endif
 				    if (tag.Name.IndexOf(pageTypeReferenceTypeQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Format("Frontend.{0}.{1}{2}", pageType, referenceType, tag.Name.Substring(pageTypeReferenceTypeQualifier.Length)), tag.Value); 
+					    metaData.Tags.AddOrUpdate(String.Concat("Frontend.", pageType, ".", referenceType, tag.Name.Substring(pageTypeReferenceTypeQualifier.Length)), tag.Value); 
 				    else if (tag.Name.IndexOf(cardinalityReferenceTypeQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Format("Frontend.{0}.{1}{2}", GetPageTypeCardinality(pageType), referenceType, tag.Name.Substring(cardinalityReferenceTypeQualifier.Length)), tag.Value);
+					    metaData.Tags.AddOrUpdate(String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", referenceType, tag.Name.Substring(cardinalityReferenceTypeQualifier.Length)), tag.Value);
 				    else if (tag.Name.IndexOf(referenceTypeQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Format("Frontend.{0}{1}", referenceType, tag.Name.Substring(referenceTypeQualifier.Length)), tag.Value);
+					    metaData.Tags.AddOrUpdate(String.Concat("Frontend.", referenceType, tag.Name.Substring(referenceTypeQualifier.Length)), tag.Value);
 				    else if (tag.Name.IndexOf(pageTypeQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Format("Frontend.{0}{1}", pageType, tag.Name.Substring(pageTypeQualifier.Length)), tag.Value);
+					    metaData.Tags.AddOrUpdate(String.Concat("Frontend.", pageType, tag.Name.Substring(pageTypeQualifier.Length)), tag.Value);
 				    else if (tag.Name.IndexOf(cardinalityQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Format("Frontend.{0}{1}", GetPageTypeCardinality(pageType), tag.Name.Substring(cardinalityQualifier.Length)), tag.Value);
+					    metaData.Tags.AddOrUpdate(String.Concat("Frontend.", GetPageTypeCardinality(pageType), tag.Name.Substring(cardinalityQualifier.Length)), tag.Value);
 				    else if (tag.Name.IndexOf(localQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Format("Frontend{0}", tag.Name.Substring(localQualifier.Length)), tag.Value);
+					    metaData.Tags.AddOrUpdate(String.Concat("Frontend", tag.Name.Substring(localQualifier.Length)), tag.Value);
 			    }
             }
 			return metaData;
@@ -306,9 +306,9 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 		{
 			if (metaData != null)
 			{
-				string pageQualifier = String.Format("Frontend.{0}.{1}.", pageType, qualifier);
-				string cardinalityQualifier = String.Format("Frontend.{0}.{1}.", DerivationUtility.GetPageTypeCardinality(pageType), qualifier);
-				string elementQualifier = String.Format("Frontend.{0}.", qualifier);
+				string pageQualifier = String.Concat("Frontend.", pageType, ".", qualifier, ".");
+				string cardinalityQualifier = String.Concat("Frontend.", DerivationUtility.GetPageTypeCardinality(pageType), ".", qualifier, ".");
+				string elementQualifier = String.Concat("Frontend.", qualifier, ".");
 
 				#if USEHASHTABLEFORTAGS
 				foreach (Tag tag in AMetaData.Tags)
@@ -330,12 +330,12 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 		{
 			if (metaData != null)
 			{
-				string pageTypeReferenceTypeQualifier = String.Format("Frontend.{0}.{1}.{2}.", pageType, referenceType, qualifier);
-				string cardinalityReferenceTypeQualifier = String.Format("Frontend.{0}.{1}.{2}.", GetPageTypeCardinality(pageType), referenceType, qualifier);
-				string referenceTypeQualifier = String.Format("Frontend.{0}.{1}.", referenceType, qualifier);
-				string pageTypeQualifier = String.Format("Frontend.{0}.{1}.", pageType, qualifier);
-				string cardinalityQualifier = String.Format("Frontend.{0}.{1}.", GetPageTypeCardinality(pageType), qualifier);
-				string elementQualifier = String.Format("Frontend.{0}.", qualifier);
+				string pageTypeReferenceTypeQualifier = String.Concat("Frontend.", pageType, ".", referenceType, ".", qualifier, ".");
+				string cardinalityReferenceTypeQualifier = String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", referenceType, ".", qualifier, ".");
+				string referenceTypeQualifier = String.Concat("Frontend.", referenceType, ".", qualifier, ".");
+				string pageTypeQualifier = String.Concat("Frontend.", pageType, ".", qualifier, ".");
+				string cardinalityQualifier = String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", qualifier, ".");
+				string elementQualifier = String.Concat("Frontend.", qualifier, ".");
 
 				#if USEHASHTABLEFORTAGS
 				foreach (Tag tag in AMetaData.Tags)

@@ -168,6 +168,19 @@ namespace Alphora.Dataphor.DAE.Language
 			return defaultValue;
 		}
 
+		public static T GetEnumModifier<T>(LanguageModifiers modifiers, string modifierName, T defaultValue)
+			where T : struct, Enum
+		{
+			if (modifiers != null)
+			{
+				int modifierIndex = modifiers.IndexOf(modifierName);
+				if (modifierIndex >= 0)
+					return Enum.Parse<T>(modifiers[modifierIndex].Value, true);
+			}
+
+			return defaultValue;
+		}
+
 		public static bool GetBooleanModifier(LanguageModifiers modifiers, string modifierName, bool defaultValue)
 		{
 			var realValue = defaultValue ? "true" : "false";

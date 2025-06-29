@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -132,7 +132,7 @@ namespace Alphora.Dataphor.DAE.Connection
 		public override string GetDetails()
 		{
 			if (_statement != String.Empty)
-				return String.Format(@"Exceptions occurred while executing SQL command: ""{0}""", _statement);
+				return $@"Exceptions occurred while executing SQL command: ""{_statement}""";
 				
 			return base.GetDetails();
 		}

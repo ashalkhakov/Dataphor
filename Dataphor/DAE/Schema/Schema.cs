@@ -762,7 +762,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 			result.AppendLiteral("Object_");
 
-			var str = ((IFixedString)result).GetUnsafeFullSpan().Slice(7, 36);
+			Span<char> str = stackalloc char [36];
 			iD.TryFormat(str, out _);
 			for (var i = 0; i < str.Length; i++)
 			{
@@ -771,6 +771,7 @@ namespace Alphora.Dataphor.DAE.Schema
 					str[i] = '_';
 				}
 			}
+			result.AppendLiteral(str);
 
 			return result;
 		}

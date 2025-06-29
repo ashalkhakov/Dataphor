@@ -782,7 +782,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			identifier = localIdentifier.ToString();
 
 			if (D4.ReservedWords.Contains(identifier) || ((identifier.Length > 0) && Char.IsDigit(identifier[0])))
-				identifier = String.Format("_{0}", identifier);
+				identifier = String.Concat("_", identifier);
 			return identifier;
 		}
 		
@@ -874,7 +874,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			}
 			else
 			{
-				string parameterName = String.Format("P{0}", devicePlan.DevicePlanNode.PlanParameters.Count + 1);
+				string parameterName = $"P{devicePlan.DevicePlanNode.PlanParameters.Count + 1}";
 				SQLPlanParameter planParameter = 
 					new SQLPlanParameter
 					(

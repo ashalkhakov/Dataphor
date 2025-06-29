@@ -31,7 +31,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 		protected string GetUniqueName()
 		{
 			_nameCount++;
-			return String.Format("Element{0}", _nameCount.ToString());
+			return $"Element{_nameCount}";
 		}
 		
 		protected virtual XmlElement BuildInterface(XmlDocument document)
@@ -47,7 +47,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 					_derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableVar.MetaData, 
 					"Caption", 
 					_derivationInfo.PageType, 
-					String.Format("{0} {1}", _derivationInfo.PageType, _derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableTitle)
+					$"{_derivationInfo.PageType} {_derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableTitle}"
 				)
 			);
 			interfaceValue.SetAttribute("mainsource", _derivationInfo.MainSourceName);
@@ -157,7 +157,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 					
 					action = element.OwnerDocument.CreateElement("showformaction");
 					action.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, reference.ElaboratedName);
-					action.SetAttribute("text", String.Format("{0}...", reference.ReferenceTitle));
+					action.SetAttribute("text", $"{reference.ReferenceTitle}...");
 
 					string detailPageType = 
 						Boolean.Parse
@@ -268,7 +268,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 				{
 					// String.Format("<menu action='{0}' bop:name='{0}DetailsMenuItem'/>", LString);
 					menuItem = element.OwnerDocument.CreateElement("menu");
-					menuItem.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, String.Format("{0}DetailsMenuItem", stringValue));
+					menuItem.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, $"{stringValue}DetailsMenuItem");
 					menuItem.SetAttribute("action", stringValue);
 					menu.AppendChild(menuItem);
 				}
@@ -279,7 +279,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 			{
 				// Response.Write(String.Format("<exposed action='{0}' bop:name='{0}DetailsExposed' />", LString));
 				toolbarItem = element.OwnerDocument.CreateElement("exposed");
-				toolbarItem.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, String.Format("{0}DetailsExposed", stringValue));
+				toolbarItem.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, $"{stringValue}DetailsExposed");
 				toolbarItem.SetAttribute("action", stringValue);
 				element.AppendChild(toolbarItem);
 			}
@@ -312,7 +312,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 						
 						action = element.OwnerDocument.CreateElement("showformaction");
 						action.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, reference.ElaboratedName);
-						action.SetAttribute("text", String.Format("{0}...", reference.ReferenceTitle));
+						action.SetAttribute("text", $"{reference.ReferenceTitle}...");
 
 						bool elaborate =
 							Boolean.Parse
@@ -396,7 +396,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 				{
 					// Response.Write(String.Format("<menu action='{0}' bop:name='{0}ExtensionsMenuItem' />", LString));
 					menuItem = element.OwnerDocument.CreateElement("menu");
-					menuItem.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, String.Format("{0}ExtensionsMenuItem", stringValue));
+					menuItem.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, $"{stringValue}ExtensionsMenuItem");
 					menuItem.SetAttribute("action", stringValue);
 					menu.AppendChild(menuItem);
 				}
@@ -407,7 +407,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 			{
 				// Response.Write(String.Format("<exposed action='{0}' />", LString));
 				exposed = element.OwnerDocument.CreateElement("exposed");
-				exposed.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, String.Format("{0}ExtensionsExposed", stringValue));
+				exposed.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, $"{stringValue}ExtensionsExposed");
 				exposed.SetAttribute("action", stringValue);
 				element.AppendChild(exposed);
 			}
@@ -429,7 +429,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 					
 					action = element.OwnerDocument.CreateElement("showformaction");
 					action.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, reference.ElaboratedName);
-					action.SetAttribute("text", String.Format("{0}...", reference.ReferenceTitle));
+					action.SetAttribute("text", $"{reference.ReferenceTitle}...");
 
 					string pageType = DerivationUtility.View;
 						
@@ -525,7 +525,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 				{
 					// Response.Write(String.Format("<menu action='{0}' bop:name='{0}LookupMenuItem'/>", LString));
 					menuItem = element.OwnerDocument.CreateElement("menu");
-					menuItem.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, String.Format("{0}LookupMenuItem", stringValue));
+					menuItem.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, $"{stringValue}LookupMenuItem");
 					menuItem.SetAttribute("action", stringValue);
 					menu.AppendChild(menuItem);
 				}
@@ -536,7 +536,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 			{
 				// Response.Write(String.Format("<exposed action='{0}' bop:name='{0}LookupExposed'/>", LString));
 				exposed = element.OwnerDocument.CreateElement("exposed");
-				exposed.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, String.Format("{0}LookupExposed", stringValue));
+				exposed.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, $"{stringValue}LookupExposed");
 				exposed.SetAttribute("action", stringValue);
 				element.AppendChild(exposed);
 			}
@@ -586,7 +586,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 			string detailKeyNames = GetColumnNames(reference.Reference.SourceKey.Columns, DerivationUtility.MainElaboratedTableName);
 		
 			XmlElement notebookPage = element.OwnerDocument.CreateElement("notebookframepage");
-			notebookPage.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, String.Format("{0}Frame", reference.Reference.OriginatingReferenceName()));
+			notebookPage.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, $"{reference.Reference.OriginatingReferenceName()}Frame");
 
 			string detailPageType = 
 				Boolean.Parse
@@ -942,7 +942,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 				DerivationUtility.GetTag
 				(
 					_derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableVar.MetaData, 
-					String.Format("{0}.Document", DerivationUtility.Add),
+					$"{DerivationUtility.Add}.Document",
 					_derivationInfo.BuildDerivationExpression
 					(
 						DerivationUtility.Add,
@@ -980,7 +980,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 				DerivationUtility.GetTag
 				(
 					_derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableVar.MetaData,
-					String.Format("{0}.Document", DerivationUtility.Edit),
+					$"{DerivationUtility.Edit}.Document",
 					_derivationInfo.BuildDerivationExpression
 					(
 						DerivationUtility.Edit,
@@ -1018,7 +1018,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 				DerivationUtility.GetTag
 				(
 					_derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableVar.MetaData, 
-					String.Format("{0}.Document", DerivationUtility.Delete),
+					$"{DerivationUtility.Delete}.Document",
 					_derivationInfo.BuildDerivationExpression
 					(
 						DerivationUtility.Delete,
@@ -1052,7 +1052,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 				DerivationUtility.GetTag
 				(
 					_derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableVar.MetaData, 
-					String.Format("{0}.Document", DerivationUtility.View), 
+					$"{DerivationUtility.View}.Document", 
 					_derivationInfo.BuildDerivationExpression
 					(
 						DerivationUtility.View,
@@ -1080,7 +1080,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 
 			// Response.Write(String.Format("<menu bop:name='{0}Menu' text='{0}'>", TableTitle));
 			XmlElement menu = element.OwnerDocument.CreateElement("menu");
-			menu.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, String.Format("{0}Menu", _derivationInfo.Query));
+			menu.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, $"{_derivationInfo.Query}Menu");
 			menu.SetAttribute("text", _derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableTitle);
 			menu.AppendChild(action);
 			
@@ -1228,7 +1228,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 				}
 			}
 
-			return String.Format("by {0}", name.ToString());
+			return $"by {name}";
 		}
 		
 		protected bool IsColumnVisible(Schema.TableVarColumn column)
@@ -1309,7 +1309,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 			
 			XmlElement textArea = element.OwnerDocument.CreateElement("textarea");
 			textArea.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, "ReportName");
-			textArea.SetAttribute("text", String.Format("{0} Report", _derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableTitle));
+			textArea.SetAttribute("text", $"{_derivationInfo.ElaboratedExpression.MainElaboratedTableVar.TableTitle} Report");
 			textArea.SetAttribute("y", "0");
 			header.AppendChild(textArea);
 
@@ -1330,7 +1330,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 				{
 					width = Convert.ToInt32(DerivationUtility.GetTag(column.MetaData, "Width", _derivationInfo.PageType, "40"));
 					XmlElement textArea = element.OwnerDocument.CreateElement("textarea");
-					textArea.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, String.Format("{0}Column{1}Header", _derivationInfo.MainSourceName, column.Name));
+					textArea.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, $"{_derivationInfo.MainSourceName}Column{column.Name}Header");
 					textArea.SetAttribute("text", DerivationUtility.GetTag(column.MetaData, "Title", _derivationInfo.PageType, column.Name));
 					textArea.SetAttribute("x", currentOffset.ToString());
 					textArea.SetAttribute("y", "3");
@@ -1352,7 +1352,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 				{
 					width = Convert.ToInt32(DerivationUtility.GetTag(column.MetaData, "Width", _derivationInfo.PageType, "40"));
 					XmlElement field = element.OwnerDocument.CreateElement("field");
-					field.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, String.Format("{0}Column{1}", _derivationInfo.MainSourceName, column.Name));
+					field.SetAttribute("name", BOP.Serializer.BOPNamespaceURI, $"{_derivationInfo.MainSourceName}Column{column.Name}");
 					field.SetAttribute("source", _derivationInfo.MainSourceName);
 					field.SetAttribute("columnname", column.Name);
 					field.SetAttribute("x", currentOffset.ToString());
@@ -1361,7 +1361,8 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 
 					currentOffset += width * COffsetMultiplier;
 				}
-			}
+
+            }
 		}
 
 		protected virtual void BuildDataBand(XmlElement element)

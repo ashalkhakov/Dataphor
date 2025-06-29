@@ -234,7 +234,16 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				return tag.Value;
 			return defaultValue;
 		}
-		
+
+		public T GetTagValueEnum<T>(string name, T defaultValue)
+			where T : struct, Enum
+		{
+			Tag tag = GetTag(name);
+			if (tag != Tag.None)
+				return Enum.Parse<T>(tag.Value, true);
+			return defaultValue;
+		}
+
 		/// <summary>Returns the value of the specific tag, returning the value of the default tag if the tag does not exist, and ADefaultValue if the default tag does not exist.</summary>
 		public string GetTagValue(string name, string defaultName, string defaultValue)
 		{
@@ -1663,6 +1672,15 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				return defaultValue;
 			else
 				return metaData.Tags.GetTagValue(tagName, defaultValue);
+		}
+
+		public static T GetTagEnum<T>(MetaData metaData, string tagName, T defaultValue)
+			where T : struct, Enum
+		{
+			if (metaData == null || !metaData.HasTags())
+				return defaultValue;
+			else
+				return metaData.Tags.GetTagValueEnum(tagName, defaultValue);
 		}
 
 		public static string GetTag<T>(MetaData metaData, string tagName, T defaultValue)

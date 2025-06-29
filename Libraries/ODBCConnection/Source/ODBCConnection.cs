@@ -40,7 +40,7 @@ namespace Alphora.Dataphor.DAE.Connection.ODBC
 			{
 				parameter = Parameters[_parameterIndexes[index]];
 				OdbcParameter oDBCParameter = (OdbcParameter)_command.CreateParameter();
-				oDBCParameter.ParameterName = String.Format("@{0}", parameter.Name);
+				oDBCParameter.ParameterName = "@" + parameter.Name;
 				switch (parameter.Direction)
 				{
 					case SQLDirection.Out : oDBCParameter.Direction = System.Data.ParameterDirection.Output; break;

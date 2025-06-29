@@ -23,7 +23,7 @@ namespace Alphora.Dataphor.DAE.Connection.PGSQL
 			}
 			catch (Exception exception)
 			{
-                WrapException(exception, string.Format("connect ({0})", connectionString), true);
+                WrapException(exception, $"connect ({connectionString})", true);
 				throw;
 			}
 		}

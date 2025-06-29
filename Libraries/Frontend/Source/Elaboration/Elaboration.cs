@@ -127,7 +127,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		{
 			if (outerGroup != String.Empty)
 				if (innerGroup != String.Empty)
-					return String.Format("{0}\\{1}", outerGroup, innerGroup);
+					return String.Concat(outerGroup, "\\", innerGroup);
 				else
 					return outerGroup;
 			else
@@ -331,8 +331,8 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 				do
 				{
 					counter++;
-				} while (_tableNames.Contains(String.Format("{0}{1}", result, counter.ToString())));
-				result = String.Format("{0}{1}", result, counter.ToString());
+				} while (_tableNames.Contains($"{result}{counter}"));
+				result = $"{result}{counter}";
 			}
 			_tableNames.Add(result);
 			return result;
@@ -358,8 +358,8 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 				do
 				{
 					counter++;
-				} while (_referenceNames.Contains(String.Format("{0}{1}", result, counter.ToString())));
-				result = String.Format("{0}{1}", result, counter.ToString());
+				} while (_referenceNames.Contains($"{result}{counter}"));
+				result = $"{result}{counter}";
 			}
 			_referenceNames.Add(result);
 			return result;
@@ -397,13 +397,8 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 				group =
 					EnsureGroup
 					(
-						String.Format
-						(
-							"{0}{1}", 
-							qualifier, 
-							localUnqualifiedGroupName.ToString()
-						), 
-						localUnqualifiedGroupName.ToString(), 
+						$"{qualifier}{localUnqualifiedGroupName}",
+						localUnqualifiedGroupName.ToString(),
 						(index < (unqualifiedGroupNames.Length - 1)) ? String.Empty : groupTitle,	// only use title for innermost group
 						tableVar,
 						reference
@@ -859,7 +854,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 			{
 				if (reference.ReferenceType == ReferenceType.Lookup)
 				{
-					string lookupGroupName = String.Format("{0}{1}", reference.ElaboratedName, "Group");
+					string lookupGroupName = String.Concat(reference.ElaboratedName, "Group");
 
 					string referenceGroupName = null;
 
@@ -1210,7 +1205,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 			if (reference == null)
 				_elaboratedName = Schema.Object.Qualify(column.Name, _elaboratedTableVar.ElaboratedName);
 			else
-				_elaboratedName = String.Format("{0}_{1}.{2}", _elaboratedReference.Reference.OriginatingReferenceName(), _elaboratedTableVar.ElaboratedName, column.Name);
+				_elaboratedName = $"{_elaboratedReference.Reference.OriginatingReferenceName()}_{_elaboratedTableVar.ElaboratedName}.{column.Name}";
 			_groupName = groupName;
 		}
 		
@@ -1287,7 +1282,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 			while (reference != null)
 			{
 				if (Convert.ToBoolean(DerivationUtility.GetTag(reference.Reference.MetaData, "IncludeGroupTitle", "True")))
-					titleSeed.Insert(0, String.Format("{0} ", reference.GroupTitle));
+					titleSeed.Insert(0, $"{reference.GroupTitle} ");
 				else
 					break;
 

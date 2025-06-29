@@ -612,12 +612,12 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public override string GetCustomMessage(Transition transition)
 		{
-			string message = MetaData.GetTag(MetaData, String.Format("DAE.{0}.Message", transition.ToString()), MetaData.GetTag(MetaData, "DAE.Message", String.Empty));
+			string message = MetaData.GetTag(MetaData, $"DAE.{transition}.Message", MetaData.GetTag(MetaData, "DAE.Message", String.Empty));
 			if (message == String.Empty)
 			{
-				message = MetaData.GetTag(MetaData, String.Format("DAE.{0}.SimpleMessage", transition.ToString()), MetaData.GetTag(MetaData, "DAE.SimpleMessage", String.Empty));
+				message = MetaData.GetTag(MetaData, $"DAE.{transition}.SimpleMessage", MetaData.GetTag(MetaData, "DAE.SimpleMessage", String.Empty));
 				if (message != String.Empty)
-					message = String.Format("\"{0}\"", message);
+					message = $"\"{message}\"";
 			}
 			return message;
 		}
@@ -989,7 +989,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			}
 			catch (Exception exception)
 			{
-				return String.Format("Errors occurred attempting to generate custom error message for constraint \"{0}\": {1}", Name, exception.Message);
+				return $"Errors occurred attempting to generate custom error message for constraint \"{Name}\": {exception.Message}";
 			}
 		}
 		

@@ -20,7 +20,7 @@ namespace Alphora.Dataphor.DAE.Connection.PGSQL
             {
                 parameter = Parameters[_parameterIndexes[index]];
                 var npgsqlParameter = (NpgsqlParameter)_command.CreateParameter();
-                npgsqlParameter.ParameterName = String.Format(":{0}", parameter.Name);
+                npgsqlParameter.ParameterName = ":" + parameter.Name;
                 npgsqlParameter.IsNullable = true;
                 switch (parameter.Direction)
                 {

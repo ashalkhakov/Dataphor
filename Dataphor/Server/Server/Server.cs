@@ -183,7 +183,7 @@ namespace Alphora.Dataphor.DAE.Server
 		{
 			return
 				String.IsNullOrEmpty(_catalogStoreConnectionString)
-					? String.Format("Data Source={0};Password={1};Mode={2}", GetCatalogStoreDatabaseFileName(), String.Empty, "Read Write")
+					? $"Data Source={GetCatalogStoreDatabaseFileName()};Password=;Mode=Read Write"
 					: _catalogStoreConnectionString.Replace("%CatalogPath%", GetCatalogDirectory());
 		}
 

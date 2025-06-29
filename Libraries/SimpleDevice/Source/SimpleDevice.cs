@@ -156,7 +156,7 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 		
 		internal string GetTableVarFileName(Schema.TableVar tableVar)
 		{
-			return Path.Combine(_directoryName, String.Format("{0}.dat", tableVar.Name));
+			return Path.Combine(_directoryName, String.Concat(tableVar.Name, ".dat"));
 		}
 		
 		public void SaveTable(ServerProcess process, Schema.TableVar tableVar)

@@ -439,7 +439,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public bool IsNativeAccessorRepresentation(NativeAccessor nativeAccessor, bool explicitValue)
 		{
 			return 
-				(Name == MetaData.GetTag(MetaData, String.Format("DAE.{0}", nativeAccessor.Name), nativeAccessor.Name)) ||
+				(Name == MetaData.GetTag(MetaData, String.Concat("DAE.", nativeAccessor.Name), nativeAccessor.Name)) ||
 				(
 					!explicitValue &&
 					(Properties.Count == 1) && 
@@ -1469,7 +1469,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		private NativeRepresentation FindNativeRepresentation(NativeAccessor nativeAccessor)
 		{
-			string representationName = MetaData.GetTag(MetaData, String.Format("DAE.{0}", nativeAccessor.Name), String.Empty);
+			string representationName = MetaData.GetTag(MetaData, String.Concat("DAE.", nativeAccessor.Name), String.Empty);
 			int representationIndex = _representations.IndexOf(representationName);
 			if (representationIndex >= 0)
 				return new NativeRepresentation(_representations[representationIndex], true);

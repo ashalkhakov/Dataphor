@@ -1723,7 +1723,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 			if (Modifiers != null)
 			{
-				PropagateInsert = Enum.Parse<PropagateAction>(LanguageModifiers.GetModifier(Modifiers, "PropagateInsert", PropagateInsert.ToString()), true);
+				PropagateInsert = LanguageModifiers.GetEnumModifier(Modifiers, "PropagateInsert", PropagateInsert);
 				PropagateUpdate = LanguageModifiers.GetBooleanModifier(Modifiers, "PropagateUpdate", PropagateUpdate);
 				PropagateDelete = LanguageModifiers.GetBooleanModifier(Modifiers, "PropagateDelete", PropagateDelete);
 				PropagateDefault = LanguageModifiers.GetBooleanModifier(Modifiers, "PropagateDefault", PropagateDefault);
@@ -2317,7 +2317,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 			if (Modifiers != null)
 			{
-				PropagateInsert = Enum.Parse<PropagateAction>(LanguageModifiers.GetModifier(Modifiers, "PropagateInsert", PropagateInsert.ToString()), true);
+				PropagateInsert = LanguageModifiers.GetEnumModifier(Modifiers, "PropagateInsert", PropagateInsert);
 				PropagateUpdate = LanguageModifiers.GetBooleanModifier(Modifiers, "PropagateUpdate", PropagateUpdate);
 				PropagateDelete = LanguageModifiers.GetBooleanModifier(Modifiers, "PropagateDelete", PropagateDelete);
 				PropagateDefault = LanguageModifiers.GetBooleanModifier(Modifiers, "PropagateDefault", PropagateDefault);
@@ -2709,14 +2709,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 			if (Modifiers != null)
 			{
-				PropagateInsertLeft = Enum.Parse<PropagateAction>(LanguageModifiers.GetModifier(Modifiers, "Left.PropagateInsert", PropagateInsertLeft.ToString()), true);
+				PropagateInsertLeft = LanguageModifiers.GetEnumModifier(Modifiers, "Left.PropagateInsert", PropagateInsertLeft);
 				PropagateUpdateLeft = LanguageModifiers.GetBooleanModifier(Modifiers, "Left.PropagateUpdate", PropagateUpdateLeft);
 				PropagateDeleteLeft = LanguageModifiers.GetBooleanModifier(Modifiers, "Left.PropagateDelete", PropagateDeleteLeft);
 				PropagateDefaultLeft = LanguageModifiers.GetBooleanModifier(Modifiers, "Left.PropagateDefault", PropagateDefaultLeft);
 				PropagateValidateLeft = LanguageModifiers.GetBooleanModifier(Modifiers, "Left.PropagateValidate", PropagateValidateLeft);
 				PropagateChangeLeft = LanguageModifiers.GetBooleanModifier(Modifiers, "Left.PropagateChange", PropagateChangeLeft);
 				ShouldTranslateLeft = LanguageModifiers.GetBooleanModifier(Modifiers, "Left.ShouldTranslate", ShouldTranslateLeft);
-				PropagateInsertRight = Enum.Parse<PropagateAction>(LanguageModifiers.GetModifier(Modifiers, "Right.PropagateInsert", PropagateInsertRight.ToString()), true);
+				PropagateInsertRight = LanguageModifiers.GetEnumModifier(Modifiers, "Right.PropagateInsert", PropagateInsertRight);
 				PropagateUpdateRight = LanguageModifiers.GetBooleanModifier(Modifiers, "Right.PropagateUpdate", PropagateUpdateRight);
 				PropagateDeleteRight = LanguageModifiers.GetBooleanModifier(Modifiers, "Right.PropagateDelete", PropagateDeleteRight);
 				PropagateDefaultRight = LanguageModifiers.GetBooleanModifier(Modifiers, "Right.PropagateDefault", PropagateDefaultRight);

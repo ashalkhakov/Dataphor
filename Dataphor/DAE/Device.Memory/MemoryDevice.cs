@@ -412,7 +412,7 @@ namespace Alphora.Dataphor.DAE.Device.Memory
 		protected NativeTable EnsureNativeTable(Schema.TableVar tableVar)
 		{
 			if (!tableVar.IsSessionObject && !tableVar.IsATObject)
-				tableVar.Scope = Enum.Parse<Schema.TableVarScope>(MetaData.GetTag(tableVar.MetaData, "Storage.Scope", "Database"), false);
+				tableVar.Scope = MetaData.GetTagEnum(tableVar.MetaData, "Storage.Scope", Schema.TableVarScope.Database);
 
 			NativeTables tables = GetTables(tableVar.Scope);
 			lock (tables)
