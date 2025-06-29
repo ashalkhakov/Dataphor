@@ -13,6 +13,7 @@ using System.Collections.Generic;
 
 namespace Alphora.Dataphor.DAE.Runtime.Instructions
 {
+	using System.Threading.Tasks;
 	using Alphora.Dataphor.DAE.Compiling;
 	using Alphora.Dataphor.DAE.Debug;
 	using Alphora.Dataphor.DAE.Language;
@@ -1406,13 +1407,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator ExecuteAsync(const AProcessID : Integer, const AScript : String; const AInParams : row);
 	public class SystemExecuteAsyncNode : InstructionNode
 	{
-		private delegate void ExecuteDelegate(DataParams AParams);
-		
-		private void ExecuteResults(IAsyncResult result)
+		private void ExecuteResults(IServerScript script)
 		{
 			try
 			{
-				IServerScript script = (IServerScript)result.AsyncState;
 				IServerProcess process = script.Process;
 				if (process != null)
 				{
@@ -1439,7 +1437,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IServerScript localScript = process.PrepareScript(script);
 			((ServerScript)localScript).ShouldCleanupProcess = shouldCleanup;
 			DataParams paramsValue = SystemEvaluateNode.ParamsFromRows(program, inParams, null);
-			new ExecuteDelegate(localScript.Execute).BeginInvoke(paramsValue, new AsyncCallback(ExecuteResults), localScript);
+			var workTask = Task.Run(() => localScript.Execute(paramsValue));
+			var followUpTask = workTask.ContinueWith(_ => ExecuteResults(localScript));
 		}
 		
 		public override object InternalExecute(Program program, object[] arguments)
@@ -1474,12 +1473,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator ExecuteWithTimeout(const AProcessID : Integer, const AScript : String, const ATimeout : Integer; const AInParams : row; var AOutParams : row);
 	public class SystemExecuteWithTimeoutNode : InstructionNode
 	{
-		private delegate void ExecuteDelegate(DataParams AParams);
-		
 		private bool _done;
 		private IServerScript _script;
 		
-		private void ExecuteResults(IAsyncResult result)
+		private void ExecuteResults()
 		{
 			_done = true;
 		}
@@ -1491,7 +1488,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			_script = process.PrepareScript(script);
 			try
 			{
-				new ExecuteDelegate(_script.Execute).BeginInvoke(paramsValue, new AsyncCallback(ExecuteResults), null);
+				var workTask = Task.Run(() => _script.Execute(paramsValue));
+				var followUpTask = workTask.ContinueWith(_ => ExecuteResults());
+
 				System.Threading.Thread.Sleep(timeout);
 				if (!_done)	
 					throw new ServerException(ServerException.Codes.ExecutionTimeout);
@@ -1539,11 +1538,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		private delegate void ExecuteDelegate(DataParams AParams);
 		
-		private void ExecuteResults(IAsyncResult result)
+		private void ExecuteResults(int result)
 		{
 			lock (_doneList)
 			{
-				_doneList[(int)result.AsyncState] = true;
+				_doneList[result] = true;
 				for (int index = 0; index < _doneList.Length; index++)
 					if (!_doneList[index])
 						return;
@@ -1561,7 +1560,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IServerSession[] sessions = new IServerSession[number];
 			IServerProcess[] processes = new IServerProcess[number];
 			IServerStatementPlan[] plans = new IServerStatementPlan[number];
-			ExecuteDelegate[] delegates = new ExecuteDelegate[number];
+			Task[] delegates = new Task[number];
 			_doneList = new bool[number];
 			try
 			{
@@ -1571,13 +1570,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					sessions[index] = server.Connect(new SessionInfo(userID, password));
 					processes[index] = sessions[index].StartProcess(new ProcessInfo(sessions[index].SessionInfo));
 					plans[index] = processes[index].PrepareStatement(statement, null);
-					delegates[index] = new ExecuteDelegate(plans[index].Execute);
+					delegates[index] = new Task(() => plans[index].Execute(null));
 					_doneList[index] = false;
 				}
-				
+
 				for (int index = 0; index < number; index++)
-					delegates[index].BeginInvoke(null, new AsyncCallback(ExecuteResults), index);
-					
+				{
+					delegates[index].ContinueWith(_ => ExecuteResults(index));
+					delegates[index].Start();
+				}
+
 				while (!_done);
 
 				return null;
