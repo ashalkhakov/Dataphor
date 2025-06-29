@@ -1,26 +1,20 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 using System;
-using System.Collections;
-using System.Collections.Specialized;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
 using System.Collections.Generic;
 
 namespace Alphora.Dataphor
 {
-#if !SILVERLIGHT
-	[System.Security.SuppressUnmanagedCodeSecurity()]
-#endif
 	public sealed class TimingUtility
 	{
-#if SILVERLIGHT
 		public static bool QueryPerformanceCounter(out long lpPerformanceCount)
 		{
-			lpPerformanceCount = Environment.TickCount;
+			lpPerformanceCount = Environment.TickCount64;
 			return true;
 		}
 		
@@ -29,13 +23,7 @@ namespace Alphora.Dataphor
 			lpFrequency = 1000;
 			return true;
 		}
-#else
-		[DllImport("kernel32.dll", EntryPoint = "QueryPerformanceCounter", CharSet = CharSet.Auto, CallingConvention = CallingConvention.Winapi)]
-		public static extern bool QueryPerformanceCounter(out long lpPerformanceCount);
 
-		[DllImport("kernel32.dll", EntryPoint = "QueryPerformanceFrequency", CharSet = CharSet.Auto, CallingConvention = CallingConvention.Winapi)]
-		public static extern bool QueryPerformanceFrequency(out long lpFrequency);
-#endif
 		static TimingUtility()
 		{
 			QueryPerformanceFrequency(out _ticksPerSecond);

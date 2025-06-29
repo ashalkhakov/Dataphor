@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -644,14 +644,6 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			ICloneable cloneable = value as ICloneable;
 			if (cloneable != null)
 				return cloneable.Clone();
-				
-			#if SILVERLIGHT
-			
-			System.Array array = value as System.Array;
-			if (array != null)
-				return array.Clone();
-			
-			#endif
 				
 			if (value is StreamID)
 				return manager.StreamManager.Reference((StreamID)value);
