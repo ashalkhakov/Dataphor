@@ -47,21 +47,8 @@ namespace Alphora.Dataphor.DAE.Connection
 		public SQLDomain Domain { get { return _domain; } }
 	}
 	
-	#if USETYPEDLIST
-	public class SQLColumns : TypedList
-	{
-		public SQLColumns() : base(typeof(SQLColumn)){}
-		
-		public new SQLColumn this[int AIndex]
-		{
-			get { return (SQLColumn)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	
-	#else
 	public class SQLColumns : BaseList<SQLColumn>
 	{
-	#endif
 		public int IndexOf(string name)
 		{
 			for (int index = 0; index < Count; index++)
@@ -96,21 +83,8 @@ namespace Alphora.Dataphor.DAE.Connection
 		public bool Ascending { get { return _ascending; } }
 	}
 	
-	#if USETYPEDLIST
-	public class SQLIndexColumns : TypedList
-	{
-		public SQLIndexColumns() : base(typeof(SQLIndexColumn)){}
-		
-		public new SQLIndexColumn this[int AIndex]
-		{
-			get { return (SQLIndexColumn)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	
-	#else
 	public class SQLIndexColumns : BaseList<SQLIndexColumn>
 	{
-	#endif
 		public int IndexOf(string name)
 		{
 			for (int index = 0; index < Count; index++)
@@ -158,21 +132,8 @@ namespace Alphora.Dataphor.DAE.Connection
 		public SQLIndexColumns Columns { get { return _columns; } }
 	}
 	
-	#if USETYPEDLIST
-	public class SQLIndexes : TypedList
-	{
-		public SQLIndexes() : base(typeof(SQLIndex)){}
-		
-		public new SQLIndex this[int AIndex]
-		{
-			get { return (SQLIndex)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-		
-	#else
 	public class SQLIndexes : BaseList<SQLIndex>
 	{
-	#endif
 		public int IndexOf(string name)
 		{
 			for (int index = 0; index < Count; index++)

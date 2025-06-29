@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -810,13 +810,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	public abstract class RowProjectNodeBase : UnaryRowNode
 	{
 		// ColumnNames
-		#if USETYPEDLIST
-		protected TypedList FColumnNames = new TypedList(typeof(string), false);
-		public TypedList ColumnNames { get { return FColumnNames; } }
-		#else
 		protected BaseList<string> _columnNames = new BaseList<string>();
 		public BaseList<string> ColumnNames { get { return _columnNames; } }
-		#endif
 
 		protected override void InternalClone(PlanNode newNode)
 		{

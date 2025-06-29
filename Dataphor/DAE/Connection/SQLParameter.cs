@@ -101,21 +101,8 @@ namespace Alphora.Dataphor.DAE.Connection
 	}
 	
 	// Parameters are denoted by @<parameter name> in the Statement set on the command object, these will be replaced as necessary by each connection type
-	#if USETYPEDLIST
-	public class SQLParameters : TypedList
-	{
-		public SQLParameters() : base(typeof(SQLParameter)){}
-		
-		public new SQLParameter this[int AIndex]
-		{
-			get { return (SQLParameter)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-
-	#else
 	public class SQLParameters : BaseList<SQLParameter>
 	{
-	#endif
 		public int IndexOf(string name)
 		{
 			for (int index = 0; index < Count; index++)

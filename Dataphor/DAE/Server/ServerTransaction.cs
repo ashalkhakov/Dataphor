@@ -164,21 +164,8 @@ namespace Alphora.Dataphor.DAE.Server
 		}
 	}
 
-	#if USETYPEDLIST	
-	public class ServerTransactions : DisposableTypedList
-	{
-		public ServerTransactions() : base(typeof(ServerTransaction), true, false){}
-		
-		public new ServerTransaction this[int AIndex]
-		{
-			get { return (ServerTransaction)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-		
-	#else
 	public class ServerTransactions : DisposableList<ServerTransaction>
 	{
-	#endif
 		public ServerTransaction BeginTransaction(ServerProcess process, IsolationLevel isolationLevel)
 		{
 			return this[Add(new ServerTransaction(process, isolationLevel))];

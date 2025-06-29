@@ -141,24 +141,8 @@ namespace Alphora.Dataphor.DAE.Runtime
 		}
 	}
 
-	#if USETYPEDLIST
-    public class DataParams : TypedList
-    {
-		public DataParams() : base()
-		{
-			FItemType = typeof(DataParam);
-		}
-
-		public new DataParam this[int AIndex]
-		{
-			get { return (DataParam)(base[AIndex]); }
-			set { base[AIndex] = value; }
-		}
-	
-	#else
 	public class DataParams : BaseList<DataParam>
 	{
-	#endif	
 		public DataParam this[string index]
 		{
 			get
@@ -202,11 +186,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 			if (Count == 0)
 				throw new RuntimeException(RuntimeException.Codes.ParamsEmpty);
 			else
-				#if USETYPEDLIST
-				return (DataParam)RemoveItemAt(0);
-				#else
 				return RemoveAt(0);
-				#endif
 		}
 		
 		public DataParam Peek()

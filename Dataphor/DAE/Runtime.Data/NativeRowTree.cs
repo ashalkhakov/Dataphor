@@ -21,21 +21,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	/// </remarks>
 	public delegate void NativeRowTreeRowDeletedHandler(NativeRowTree ATree, NativeRowTreeNode ANode, int AEntryNumber);
 	
-	#if USETYPEDLIST
-	public class NativeRowTreeList : TypedList
-	{
-		public NativeRowTreeList() : base(typeof(NativeRowTree)) {}
-		
-		public new NativeRowTree this[int AIndex]
-		{
-			get { return (NativeRowTree)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-
-	#else
 	public class NativeRowTreeList : BaseList<NativeRowTree>
 	{
-	#endif
 		public int IndexOf(Schema.Order key)
 		{
 			for (int index = 0; index < Count; index++)
@@ -56,34 +43,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	/// Provides a storage structure for the search path followed by the find key in terms of index nodes.
 	/// See the description of the FindKey method for the Index class for more information.
 	/// </remarks>
-	#if USETYPEDLIST
-	public class RowTreeSearchPath : DisposableTypedList
-	{
-		public RowTreeSearchPath() : base(typeof(RowTreeNode), true, false){}
-		
-		public new RowTreeNode this[int AIndex]
-		{
-			get { return (RowTreeNode)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	
-	#else
 	public class RowTreeSearchPath : DisposableList<RowTreeNode>
 	{
-	#endif
 		public RowTreeNode DataNode { get { return this[Count - 1]; } }
-		
-		#if USETYPEDLIST
-		public new RowTreeNode RemoveAt(int AIndex)
-		{
-			return (RowTreeNode)base.RemoveItemAt(AIndex);
-		}
-		
-		public new RowTreeNode DisownAt(int AIndex)
-		{
-			return (RowTreeNode)base.DisownAt(AIndex);
-		}
-		#endif
 	}
 	
 	public class RowTreeNode : Disposable

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -130,21 +130,8 @@ namespace Alphora.Dataphor.DAE.Language
 		}
 	}
 
-	#if USETYPEDLIST
-	public class ParserMessages : TypedList
-	{
-		public ParserMessages() : base(typeof(Exception)) {}
-		
-		public new Exception this[int AIndex]
-		{
-			get { return (Exception)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	
-	#else
 	public class ParserMessages : BaseList<Exception>
 	{
-	#endif
 		/// <summary>Returns true if there are any errors.</summary>		
 		public bool HasErrors()
 		{

@@ -1954,21 +1954,9 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 		
 		public abstract void Dispose(IValueManager manager);
 	}
-	
-	#if USETYPEDLIST
-	public class Operations : TypedList
-	{
-		public Operations() : base(typeof(Operation)){}
-		
-		public new Operation this[int AIndex]
-		{
-			get { return (Operation)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	#else
+
 	public class Operations : BaseList<Operation>
 	{
-	#endif
 	}
 	
 	public class InsertOperation : Operation
@@ -2179,21 +2167,8 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 		}
 	}
 	
-	#if USETYPEDLIST
-	public class ApplicationTransactionDeviceTransactions : TypedList
-	{
-		public ApplicationTransactionDeviceTransactions() : base(typeof(ApplicationTransactionDeviceTransaction)){}
-		
-		public new ApplicationTransactionDeviceTransaction this[int AIndex]
-		{
-			get { return (ApplicationTransactionDeviceTransaction)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-
-	#else
 	public class ApplicationTransactionDeviceTransactions : BaseList<ApplicationTransactionDeviceTransaction>
 	{
-	#endif
 		public void BeginTransaction(IsolationLevel isolationLevel)
 		{
 			Add(new ApplicationTransactionDeviceTransaction(isolationLevel));

@@ -788,20 +788,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		}
 	}
 	
-	#if USETYPEDLIST
-	public class ScalarConversionPathList : TypedList
-	{
-		public ScalarConversionPathList() : base(typeof(ScalarConversionPath)) {}
-
-		public new ScalarConversionPath this[int AIndex]
-		{
-			get { return (ScalarConversionPath)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	}
-	#else
 	public class ScalarConversionPathList : ValidatingBaseList<ScalarConversionPath> { }
-	#endif
 	
 	public class ScalarConversionPaths : ScalarConversionPathList
 	{
@@ -843,14 +830,8 @@ namespace Alphora.Dataphor.DAE.Schema
 						_bestPath = path;
 		}
 		
-		#if USETYPEDLIST
-		protected override void Adding(object AValue, int AIndex)
-		{
-			ScalarConversionPath LConversionPath = (ScalarConversionPath)AValue;
-		#else
 		protected override void Adding(ScalarConversionPath LConversionPath, int index)
 		{
-		#endif
 			if (LConversionPath.NarrowingScore > BestNarrowingScore)
 			{
 				_bestNarrowingScore = LConversionPath.NarrowingScore;

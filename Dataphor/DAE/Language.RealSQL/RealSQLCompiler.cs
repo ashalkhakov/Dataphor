@@ -231,21 +231,8 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 			}
 		}
 		
-		#if USETYPEDLIST
-		protected class NamedExpressions : TypedList
-		{
-			public NamedExpressions() : base(typeof(NamedExpression)){}
-			
-			public new NamedExpression this[int AIndex]
-			{ 
-				get { return (NamedExpression)base[AIndex]; } 
-				set { base[AIndex] = value; } 
-			}
-			
-		#else
 		protected class NamedExpressions : BaseList<NamedExpression>
 		{
-		#endif
 			public NamedExpression this[string name]
 			{
 				get

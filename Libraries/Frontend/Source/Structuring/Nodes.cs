@@ -25,17 +25,10 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 		public LayoutNodes Children { get { return _children; } }
 	}
 	
-	#if USETYPEDLIST
-	public class LayoutNodes : TypedList
-	{
-		public LayoutNodes(LayoutNode AContainer) : base(typeof(LayoutNode))
-		{
-	#else
 	public class LayoutNodes : ValidatingBaseList<LayoutNode>
 	{
 		public LayoutNodes(LayoutNode container) : base()
 		{
-	#endif
 			_container = container;
 		}
 		
@@ -47,22 +40,6 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 			set { base[index] = value; }
 		}
 		
-		#if USETYPEDLIST
-		protected override void Adding(object AItem, int AIndex)
-		{
-			base.Adding(AItem, AIndex);
-			LayoutNode LItem = (LayoutNode)AItem;
-			if (LItem.Parent != null)
-				LItem.Parent.Children.Remove(AItem);
-			LItem.FParent = FContainer;
-		}
-		
-		protected override void Removing(object AItem, int AIndex)
-		{
-			((LayoutNode)AItem).FParent = null;
-			base.Removing(AItem, AIndex);
-		}
-		#else
 		protected override void Adding(LayoutNode tempValue, int index)
 		{
 			//base.Adding(AValue, AIndex);
@@ -76,7 +53,6 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 			tempValue._parent = null;
 			//base.Removing(AItem, AIndex);
 		}
-		#endif
 	}
 	
 	public class RowNode : LayoutNode {}

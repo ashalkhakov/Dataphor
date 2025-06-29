@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -78,24 +78,6 @@ namespace Alphora.Dataphor.DAE.Schema
 		}
 	}
 
-	#if USETYPEDLIST
-	public class LibraryReferences : TypedList
-	{
-		public LibraryReferences() : base(typeof(LibraryReference)) {}
-		
-		public new LibraryReference this[int AIndex]
-		{
-			get { return (LibraryReference)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-		
-		protected override void Validate(object AValue)
-		{
-			base.Validate(AValue);
-			if (Contains(((LibraryReference)AValue).Name))
-				throw new SchemaException(SchemaException.Codes.DuplicateObjectName, ((LibraryReference)AValue).Name);
-		}
-	#else
 	public class LibraryReferences : ValidatingBaseList<LibraryReference>
 	{
 		protected override void  Validate(LibraryReference tempValue)
@@ -104,7 +86,6 @@ namespace Alphora.Dataphor.DAE.Schema
  			 if (Contains(tempValue.Name))
  				throw new SchemaException(SchemaException.Codes.DuplicateObjectName, tempValue.Name);
 		}
-	#endif
 	
 		public LibraryReference this[string name]
 		{
@@ -189,24 +170,6 @@ namespace Alphora.Dataphor.DAE.Schema
 		}
 	}
 	
-	#if USETYPEDLIST
-	public class FileReferences : TypedList
-	{
-		public FileReferences() : base(typeof(FileReference)) {}
-		
-		public new FileReference this[int AIndex]
-		{
-			get { return (FileReference)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-		
-		protected override void Validate(object AValue)
-		{
-			base.Validate(AValue);
-			if (Contains(((FileReference)AValue).FileName))
-				throw new SchemaException(SchemaException.Codes.DuplicateObjectName, ((FileReference)AValue).FileName);
-		}
-	#else
 	public class FileReferences : ValidatingBaseList<FileReference>
 	{
 		protected override void Validate(FileReference tempValue)
@@ -215,7 +178,6 @@ namespace Alphora.Dataphor.DAE.Schema
 			if (Contains(tempValue.FileName))
 				throw new SchemaException(SchemaException.Codes.DuplicateObjectName, tempValue.FileName);
 		}
-	#endif
 		
 		public int IndexOf(string fileName)
 		{

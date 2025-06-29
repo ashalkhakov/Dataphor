@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -46,20 +46,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		protected abstract void DisposeValues();
 	}
 
-	#if USETYPEDLIST
-	public class RowTreeList : DisposableTypedList
-	{
-		public RowTreeList() : base(typeof(RowTree), true, false){}
-		
-		public new RowTree this[int AIndex]
-		{
-			get { return (RowTree)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	}
-	#else
 	public class RowTreeList : DisposableList<RowTree> { }
-	#endif
 	
 	public class RowTree : System.Object
 	{

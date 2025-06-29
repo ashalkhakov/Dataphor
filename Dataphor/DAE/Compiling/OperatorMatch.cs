@@ -103,25 +103,6 @@ namespace Alphora.Dataphor.DAE.Compiling
 		}
     }
 
-	#if USETYPEDLIST    
-    public class OperatorMatchList : TypedList
-    {
-		public OperatorMatchList() : base(typeof(OperatorMatch)) {}
-		
-		public new OperatorMatch this[int AIndex]
-		{
-			get { return (OperatorMatch)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-		
-		protected override void Validate(object AValue)
-		{
-			base.Validate(AValue);
-			OperatorMatch LMatch = (OperatorMatch)AValue;
-			if (IndexOf(LMatch) >= 0)
-				throw new SchemaException(SchemaException.Codes.DuplicateOperatorMatch, LMatch.Signature.Operator.Name);
-		}
-	#else
 	public class OperatorMatchList : NonNullList<OperatorMatch>
 	{
 		protected override void Validate(OperatorMatch tempValue)
@@ -130,7 +111,6 @@ namespace Alphora.Dataphor.DAE.Compiling
 			if (IndexOf(tempValue) >= 0)
 				throw new SchemaException(SchemaException.Codes.DuplicateOperatorMatch, tempValue.Signature.Operator.Name);
 		}
-	#endif
 	
 		public int IndexOf(Operator operatorValue)
 		{
@@ -168,22 +148,10 @@ namespace Alphora.Dataphor.DAE.Compiling
 			return Contains(signature.Operator);
 		}
 		
-		#if USETYPEDLIST
-		public int IndexOf(OperatorMatch AMatch)
-		{
-			return IndexOf(AMatch.Signature.Operator);
-		}
-		
-		public bool Contains(OperatorMatch AMatch)
-		{
-			return Contains(AMatch.Signature.Operator);
-		}
-		#else
 		public override int IndexOf(OperatorMatch match)
 		{
 			return IndexOf(match.Signature.Operator);
 		}
-		#endif
     }
     
     public class OperatorMatches : OperatorMatchList
@@ -357,14 +325,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 				}
 		}
 		
-		#if USETYPEDLIST
-		protected override void Adding(object AValue, int AIndex)
-		{
-			OperatorMatch LMatch = (OperatorMatch)AValue;
-		#else
 		protected override void Adding(OperatorMatch LMatch, int index)
 		{
-		#endif
 			if (LMatch.IsMatch)
 			{
 				if (LMatch.NarrowingScore > _bestNarrowingScore)
@@ -404,11 +366,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			_isMatchComputed = false;
 		}
 		
-		#if USETYPEDLIST
-		protected override void Removing(object AValue, int AIndex)
-		#else
 		protected override void Removing(OperatorMatch tempValue, int index)
-		#endif
 		{
 			if (!_isClearing)
 			{

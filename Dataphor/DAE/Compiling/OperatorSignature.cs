@@ -21,22 +21,13 @@ namespace Alphora.Dataphor.DAE.Compiling
 			_operator = operatorValue;
 			_signatures = new OperatorSignatures(this);
 			#if USEVIRTUAL
-			#if USETYPEDLIST
-			FParentSignatures = new TypedList(typeof(OperatorSignature), false);
-			#else
 			FParentSignatures = new BaseList<OperatorSignature>();
-			#endif
 			#endif
 		}
 
 		#if USEVIRTUAL
-		#if USETYPEDLIST
-		private TypedList FParentSignatures;
-		public TypedList ParentSignatures { get { return FParentSignatures; } }
-		#else
 		private BaseList<OperatorSignature> FParentSiagntures;
 		public BaseList<OperatorSignature> ParentSignatures { get { return FParentSignatures; } }
-		#endif
 		#endif
 		
 		private OperatorSignatures _signatures;

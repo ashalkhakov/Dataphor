@@ -30,20 +30,8 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		public PlanNode PlanNode { get { return _planNode; } }
 	}
 
-	#if USETYPEDLIST
-	public class CatalogPlanParameters : TypedList
-	{
-		public CatalogPlanParameters() : base(typeof(CatalogPlanParameter)){}
-		
-		public new CatalogPlanParameter this[int AIndex]
-		{
-			get { return (CatalogPlanParameter)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	#else
 	public class CatalogPlanParameters : BaseList<CatalogPlanParameter>
 	{
-	#endif
 	}
 	
 	public class CatalogDevicePlanNode : DevicePlanNode

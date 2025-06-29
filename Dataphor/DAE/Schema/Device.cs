@@ -1431,20 +1431,8 @@ namespace Alphora.Dataphor.DAE.Schema
 		}
 	}
 	
-	#if USETYPEDLIST
-	public class DeviceSettings : TypedList
-	{
-		public DeviceSettings() : base(typeof(DeviceSetting)) { }
-		
-		public new DeviceSetting this[int AIndex]
-		{
-			get { return (DeviceSetting)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	#else
 	public class DeviceSettings : BaseList<DeviceSetting>
 	{
-	#endif
 		public DeviceSettings GetSettingsForDevice(string deviceName)
 		{
 			DeviceSettings result = new DeviceSettings();
@@ -1520,21 +1508,8 @@ namespace Alphora.Dataphor.DAE.Schema
 		public IsolationLevel IsolationLevel { get { return _isolationLevel; } }
 	}
 	
-	#if USETYPEDLIST
-	public class DeviceTransactions : TypedList
-	{
-		public DeviceTransactions() : base(typeof(DeviceTransaction)){}
-		
-		public new DeviceTransaction this[int AIndex]
-		{
-			get { return (DeviceTransaction)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-		
-	#else
 	public class DeviceTransactions : BaseList<DeviceTransaction>
 	{
-	#endif
 		public void BeginTransaction(IsolationLevel isolationLevel)
 		{
 			Add(new DeviceTransaction(isolationLevel));
@@ -1545,21 +1520,13 @@ namespace Alphora.Dataphor.DAE.Schema
 			// If we successfully committed a nested transaction, append it's log to the current transaction so that a subsequent rollback will undo it's affects as well.
 			if ((success) && (Count > 1))
 			{
-				#if USETYPEDLIST
-				DeviceTransaction transaction = (DeviceTransaction)RemoveItemAt(Count - 1);
-				#else
 				DeviceTransaction transaction = RemoveAt(Count - 1);
-				#endif
 				CurrentTransaction().Operations.AddRange(transaction.Operations);
 				transaction.Operations.Clear();
 				transaction.Dispose();
 			}
 			else
-				#if USETYPEDLIST
-				((DeviceTransaction)RemoveItemAt(Count - 1)).Dispose();
-				#else
 				RemoveAt(Count - 1).Dispose();
-				#endif
 		}
 		
 		public DeviceTransaction CurrentTransaction()
@@ -1918,32 +1885,10 @@ namespace Alphora.Dataphor.DAE.Schema
         }
     }
 
-	#if USETYPEDLIST    
-	public class DeviceSessions : DisposableTypedList
-    {
-		public DeviceSessions() : base()
-		{
-			FItemsOwned = true;
-			FItemType = typeof(DeviceSession);
-		}
-		
-		public DeviceSessions(bool AItemsOwned) : base()
-		{
-			FItemsOwned = AItemsOwned;
-			FItemType = typeof(DeviceSession);
-		}
-		
-		public new DeviceSession this[int AIndex]
-		{
-			get { return (DeviceSession)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	#else
 	public class DeviceSessions : DisposableList<DeviceSession>
 	{
 		public DeviceSessions() : base() { }
 		public DeviceSessions(bool itemsOwned) : base(itemsOwned) { }
-	#endif
 
 		public int IndexOf(Device device)
 		{
@@ -2093,21 +2038,8 @@ namespace Alphora.Dataphor.DAE.Schema
 		}
     }
 
-	#if USETYPEDLIST
-	public class TranslationMessages : TypedList
-	{
-		public TranslationMessages() : base(typeof(TranslationMessage)) {}
-		
-		public new TranslationMessage this[int AIndex]
-		{
-			get { return (TranslationMessage)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-
-	#else
 	public class TranslationMessages : BaseList<TranslationMessage>
 	{
-	#endif
 		public override string ToString()
 		{
 			StringBuilder builder = new StringBuilder();

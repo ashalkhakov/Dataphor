@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -30,20 +30,7 @@ using System.Collections.Generic;
 		public TableVar TableVar { get { return _tableVar; } }
 	}
 
-	#if USETYPEDLIST	
-	public class Operations : TypedList
-	{
-		public Operations() : base(typeof(Operation)){}
-		
-		public new Operation this[int AIndex]
-		{
-			get { return (Operation)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	}
-	#else
 	public class Operations : BaseList<Operation> { }
-	#endif
 	
 	public class InsertOperation : Operation
 	{

@@ -560,21 +560,8 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		public Tags Properties { get { return _properties; } }
 	}
 
-	#if USETYPEDLIST
-	public class ElaboratedGroups : TypedList
-	{
-		public ElaboratedGroups() : base(typeof(ElaboratedGroup)){}
-		
-		public new ElaboratedGroup this[int AIndex] 
-		{ 
-			get { return (ElaboratedGroup)base[AIndex]; } 
-			set { base[AIndex] = value; } 
-		}
-	
-	#else
 	public class ElaboratedGroups : BaseList<ElaboratedGroup>
 	{
-	#endif
 		public ElaboratedGroup this[string name] { get { return this[IndexOf(name)]; } }
 		
 		public int IndexOf(string name)
@@ -1295,21 +1282,8 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		}
 	}
 	
-	#if USETYPEDLIST
-	public class ElaboratedTableVarColumns : TypedList
-	{
-		public ElaboratedTableVarColumns() : base(typeof(ElaboratedTableVarColumn)){}
-		
-		public new ElaboratedTableVarColumn this[int AIndex]
-		{
-			get { return (ElaboratedTableVarColumn)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-		
-	#else
 	public class ElaboratedTableVarColumns : BaseList<ElaboratedTableVarColumn>
 	{
-	#endif
 		public ElaboratedTableVarColumn this[string columnName] 
 		{ 
 			get 

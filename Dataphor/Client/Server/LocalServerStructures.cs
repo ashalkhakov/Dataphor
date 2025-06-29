@@ -66,21 +66,8 @@ namespace Alphora.Dataphor.DAE.Server
 		public Guid Bookmark { get { return _bookmark; } }
     }
 
-	#if USETYPEDLIST
-    public class LocalRows : DisposableTypedList
-    {
-		public LocalRows() : base(typeof(LocalRow), true, false){}
-
-		public new LocalRow this[int AIndex]
-		{
-			get { return (LocalRow)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-		
-	#else
 	public class LocalRows : DisposableList<LocalRow>
 	{
-	#endif
 		public BufferDirection BufferDirection;
     }
     

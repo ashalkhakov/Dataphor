@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -840,21 +840,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 		}
 	}
 	
-	#if USETYPEDLIST
-	public class CompilerMessages : TypedList
-	{
-		public CompilerMessages() : base(typeof(Exception)) {}
-		
-		public new Exception this[int AIndex]
-		{
-			get { return (Exception)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	
-	#else
 	public class CompilerMessages : ValidatingBaseList<Exception>
 	{
-	#endif
 		// Indicates the stored error flags are out-of-date.
 		private bool _flagsReset;
 				
@@ -899,11 +886,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 		}
 
-		#if USETYPEDLIST
-		protected override void Adding(object AValue, int AIndex)
-		#else
 		protected override void Adding(Exception tempValue, int index)
-		#endif
 		{
 			if (tempValue is CompilerException)
 			{
@@ -923,11 +906,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			//base.Adding(AValue, AIndex);
 		}
 
-		#if USETYPEDLIST
-		protected override void Removing(object AValue, int AIndex)
-		#else
 		protected override void Removing(Exception tempValue, int index)
-		#endif
 		{
 			_flagsReset = true;
 			//base.Removing(AValue, AIndex);

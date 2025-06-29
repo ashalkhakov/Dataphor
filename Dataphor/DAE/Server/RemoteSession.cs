@@ -60,25 +60,8 @@ namespace Alphora.Dataphor.DAE.Server
 		public abstract Schema.TableVar PrepareTableVar(Plan plan, string expression, DataParams paramsValue);
     }
 
-	#if USETYPEDLIST    
-	public class RemoteSessions : DisposableTypedList
-	{
-		public RemoteSessions() : base()
-		{
-			FItemType = typeof(RemoteSession);
-			FItemsOwned = true;
-		}
-		
-		public new RemoteSession this[int AIndex]
-		{
-			get { return (RemoteSession)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-
-	#else
 	public class RemoteSessions : DisposableList<RemoteSession>
 	{
-	#endif
 		public int IndexOf(Schema.ServerLink link)
 		{
 			for (int index = 0; index < Count; index++)

@@ -1358,19 +1358,8 @@ namespace Alphora.Dataphor.DAE.Schema
         }
     }
 
-	#if USETYPEDLIST
-	public class Orders : TypedList
-    {
-		public Orders() : base(typeof(Order)) { }
-		
-		public Orders(TableVar ATableVar) : base(typeof(Order)) 
-		{
-			FTableVar = ATableVar;
-		}
-	#else
 	public class Orders : ValidatingBaseList<Order>
 	{
-	#endif
 		public Orders() : base() { }
 		public Orders(TableVar tableVar) : base()
 		{
@@ -1381,25 +1370,6 @@ namespace Alphora.Dataphor.DAE.Schema
 		private TableVar _tableVar;
 		public TableVar TableVar { get { return _tableVar; } }
 		
-		#if USETYPEDLIST
-		protected override void Adding(object AItem, int AIndex)
-		{
-			base.Adding(AItem, AIndex);
-			((Order)AItem).FTableVar = FTableVar;
-		}
-		
-		protected override void Removing(object AItem, int AIndex)
-		{
-			((Order)AItem).FTableVar = null;
-			base.Removing(AItem, AIndex);
-		}
-
-        public new Order this[int AIndex]
-        {
-            get { return (Order)(base[AIndex]); }
-            set { base[AIndex] = value; }
-        }
-        #else
         protected override void Adding(Order tempValue, int index)
 		{
  			 //base.Adding(AValue, AIndex);
@@ -1411,7 +1381,6 @@ namespace Alphora.Dataphor.DAE.Schema
  			 tempValue._tableVar = null;
  			 //base.Removing(AValue, AIndex);
 		}
-        #endif
         
         // ToString
         public override string ToString()
@@ -1738,16 +1707,6 @@ namespace Alphora.Dataphor.DAE.Schema
 		}        
     }
     
-    #if USETYPEDLIST
-	public class Keys : TypedList
-    {        
-		public Keys() : base(typeof(Key)) { }
-		
-		public Keys(TableVar ATableVar) : base(typeof(Key))
-		{
-			FTableVar = ATableVar;
-		}
-	#else
 	public class Keys : ValidatingBaseList<Key>
 	{
 		public Keys() : base() { }
@@ -1755,31 +1714,11 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			_tableVar = tableVar;
 		}
-	#endif
 		
 		[Reference]
 		private TableVar _tableVar;
 		public TableVar TableVar { get { return _tableVar; } }
 		
-		#if USETYPEDLIST
-		protected override void Adding(object AItem, int AIndex)
-		{
-			base.Adding(AItem, AIndex);
-			((Key)AItem).FTableVar = FTableVar;
-		}
-		
-		protected override void Removing(object AItem, int AIndex)
-		{
-			((Key)AItem).FTableVar = null;
-			base.Removing(AItem, AIndex);
-		}
-
-        public new Key this[int AIndex]
-        {
-            get { return (Key)(base[AIndex]); }
-            set { base[AIndex] = value; }
-        }
-		#else
         protected override void Adding(Key tempValue, int index)
 		{
  			 //base.Adding(AValue, AIndex);
@@ -1791,7 +1730,6 @@ namespace Alphora.Dataphor.DAE.Schema
  			 tempValue._tableVar = null;
  			 //base.Removing(AValue, AIndex);
 		}
-		#endif
 
         public bool IsKeyColumnName(string columnName)
         {

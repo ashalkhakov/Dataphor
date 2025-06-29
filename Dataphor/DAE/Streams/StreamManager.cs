@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -116,20 +116,7 @@ namespace Alphora.Dataphor.DAE.Streams
 		#endif
 	}
 	
-	#if USETYPEDLIST
-	public class StreamIDList : TypedList
-	{
-		public StreamIDList() : base(typeof(StreamID)){}
-		
-		public new StreamID this[int AIndex]
-		{
-			get { return (StreamID)base[AIndex]; }
-			set { base[AIndex] = value; }
-		}
-	}
-	#else
 	public class StreamIDList : BaseList<StreamID> { }
-	#endif
 	
 	public interface IStreamManager
 	{
