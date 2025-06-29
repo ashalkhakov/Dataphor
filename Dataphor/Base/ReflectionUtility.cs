@@ -246,7 +246,6 @@ namespace Alphora.Dataphor
 		private static Dictionary<string, Assembly> _assemblyByName;
 
 		/// <summary> Ensures that the internal dictionary is populated with the set of initially loaded assemblies. </summary>
-		/// <remarks> Under Silverlight, this call must be made on the main thread. </remarks>
 		public static void EnsureAssemblyByName()
 		{
 			if (_assemblyByName == null)
