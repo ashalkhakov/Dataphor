@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -58,9 +58,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				plan.Messages.Add(new CompilerException(CompilerException.Codes.InvalidRowExtractorExpression, CompilerErrorLevel.Warning, plan.CurrentStatement()));
 			_dataType = sourceNode.TableVar.DataType.RowType;
 		}
-		
-		public override Schema.IDataType DataType { get { return base.DataType; } set { base.DataType = value; } }
-		
+				
 		public override void DetermineCharacteristics(Plan plan)
 		{
 			IsLiteral = true;

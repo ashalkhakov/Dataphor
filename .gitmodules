@@ -1,0 +1,3 @@
+[submodule "External/Sigil"]
+	path = External/Sigil
+	url = https://github.com/ashalkhakov/Sigil.git

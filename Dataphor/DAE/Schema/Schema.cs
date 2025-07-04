@@ -1319,7 +1319,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				{
 					return _items[index];
 				}
-				catch
+				catch (IndexOutOfRangeException)
 				{
 					throw new SchemaException(SchemaException.Codes.IndexOutOfRange, index);
 				}

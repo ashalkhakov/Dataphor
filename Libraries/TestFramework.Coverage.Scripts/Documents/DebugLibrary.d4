@@ -8,17 +8,23 @@
 	Debug Unit Tests
 */
 
+Diagnostics.LogMessage('Start');
+
 // Start a debugger
 Debug.Start();
 
 if not exists (GetDebuggers() where Session_ID = SessionID()) then
 	raise Error("Start debugger failed"); 
 	
+Diagnostics.LogMessage('Break on exception');
+
 Debug.SetBreakOnException(true);
 
 if not((GetDebuggers() where Session_ID = SessionID())[].BreakOnException) then
 	raise Error("SetBreakOnException failed");
-	
+
+Diagnostics.LogMessage('Attach to Process');
+
 begin
 	var LProcessID := StartProcess();
 	try
@@ -34,6 +40,8 @@ begin
 	end;
 end;
 
+Diagnostics.LogMessage('Detach from Disposed Process');
+
 begin
 	var LProcessID := StartProcess();
 	try
@@ -44,6 +52,8 @@ begin
 	if exists (GetProcesses() where Process_ID = LProcessID) then
 		raise Error("Disposed process did not detach");
 end;
+
+Diagnostics.LogMessage('Cannot attach to Session');
 
 // Cannot attach to debugger session.
 begin
@@ -73,6 +83,8 @@ end;
 
 Debug.DetachSession(SessionID());
 */
+
+Diagnostics.LogMessage('Stop failing process');
 
 // Stop a process that is broken in debug
 begin

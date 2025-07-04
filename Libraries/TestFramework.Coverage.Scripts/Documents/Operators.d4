@@ -4,6 +4,8 @@
 
 // D4 Data Definition Language Coverage Script
 
+Diagnostics.LogMessage('Create, alter and drop operators');
+
 // Operators
 // create operator
 create operator TestOperator(Num : Integer): Integer
@@ -23,6 +25,46 @@ drop operator TestOperator2();
 
 drop operator TestOperator(Integer);
 
+Diagnostics.LogMessage('Result from operator');
+
+create operator TestOperator(): Integer
+begin
+	result := 10;	
+end;
+begin
+	if not(TestOperator() = 10) then
+		raise Error("Scalar parameter return failed");
+end;
+
+drop operator TestOperator();
+
+Diagnostics.LogMessage('Result from operator with parameter');
+
+create operator TestOperator(AValue : Integer): Integer
+begin
+	result := 10;	
+end;
+begin
+	if not(TestOperator(5) = 10) then
+		raise Error("Scalar parameter return failed");
+end;
+
+drop operator TestOperator(Integer);
+
+Diagnostics.LogMessage('Result from operator with by-reference parameter');
+
+create operator TestOperator(var AReference : Integer): Integer
+begin
+	result := 10;	
+end;
+begin
+	var R : Integer := 5;
+
+	if not(TestOperator(var R) = 10) then
+		raise Error("Scalar parameter return failed");
+end;
+
+drop operator TestOperator(var Integer);
 
 // Alphora Dataphor
 //  Copyright 2001,2002 Alphora
@@ -30,6 +72,8 @@ drop operator TestOperator(Integer);
 
 // TODO: Test user-defined host-implemented operators
 // TODO: Test operator characteristics inference
+
+Diagnostics.LogMessage('TestScalarParameters');
 
 // Parameter Passing and Results with Scalar, Row and Table Variables
 create operator TestScalarParameters(AValue : Integer, var AReference : Integer)
@@ -51,6 +95,8 @@ end;
 
 drop operator TestScalarParameters(Integer, var Integer);
 
+Diagnostics.LogMessage('TestRowParameters');
+
 create operator TestRowParameters(AValue : row{id : Integer}, var AReference : row{id : Integer})
 begin
   AValue := row{5 id};
@@ -71,7 +117,8 @@ end;
 
 drop operator TestRowParameters(row { id : Integer }, var row { id : Integer });
 
-/*
+Diagnostics.LogMessage('TestTableParameters');
+
 // TODO: Table-valued parameters can no longer be passed by reference, update this coverage when they can again (probably 3.*)
 create operator TestTableParameters(AValue : table{id : Integer}, var AReference : table{id : Integer})
 begin
@@ -90,7 +137,8 @@ begin
    if (id from row from LReference) <> 5 then
      raise Error("Table parameter passing by reference failed");
 end;
-*/
+
+Diagnostics.LogMessage('TestListParameters');
 
 create operator TestListParameters(AValue : list(Integer), var AReference : list(Integer))
 begin
@@ -112,6 +160,8 @@ end;
 
 drop operator TestListParameters(list(Integer), var list(Integer));
 
+Diagnostics.LogMessage('TestByVarParameters');
+
 //* Verify that an in parameter functions correctly
 // Test case for defect #31453
 create operator TestByVarParameters(var AValue : Integer)
@@ -131,6 +181,8 @@ if LValue = 10 then
 
 drop operator TestByValueParameters(Integer);
 drop operator TestByVarParameters(var Integer);
+
+Diagnostics.LogMessage('TestInParameterMarkedAsConst');
 
 //* Verify that an in parameter marked as const by the compiler functions correctly
 // Test case for defect #31448

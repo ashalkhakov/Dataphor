@@ -12,20 +12,20 @@ using System.Text;
 
 namespace Alphora.Dataphor.DAE.Runtime
 {
-	using Alphora.Dataphor.DAE.Language;
-	using Alphora.Dataphor.DAE.Language.D4;
-	using Alphora.Dataphor.DAE.Compiling;
-	using Alphora.Dataphor.DAE.Debug;
-	using Alphora.Dataphor.DAE.Device.Catalog;
-	using Alphora.Dataphor.DAE.Server;
-	using Alphora.Dataphor.DAE.Streams;
-	using Alphora.Dataphor.DAE.Runtime.Data;
-	using Alphora.Dataphor.DAE.Runtime.Instructions;
+    using Alphora.Dataphor.DAE.Language;
+    using Alphora.Dataphor.DAE.Language.D4;
+    using Alphora.Dataphor.DAE.Compiling;
+    using Alphora.Dataphor.DAE.Debug;
+    using Alphora.Dataphor.DAE.Device.Catalog;
+    using Alphora.Dataphor.DAE.Server;
+    using Alphora.Dataphor.DAE.Streams;
+    using Alphora.Dataphor.DAE.Runtime.Data;
+    using Alphora.Dataphor.DAE.Runtime.Instructions;
 
-	/// <summary>
-	/// Represents the run-time aspects of a compiled D4 program.
-	/// </summary>
-	public class Program
+    /// <summary>
+    /// Represents the run-time aspects of a compiled D4 program.
+    /// </summary>
+    public class Program
 	{
 		public Program(ServerProcess process) : this(process, Guid.NewGuid()) { }
 		public Program(ServerProcess process, Guid iD)
@@ -430,7 +430,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 				return 
 					new DebugLocator
 					(
-						((RuntimeStackWindow)_stack.CurrentStackWindow).Locator, 
+						_stack.CurrentStackWindow is RuntimeStackWindow ? ((RuntimeStackWindow)_stack.CurrentStackWindow).Locator : new DebugLocator("<unknown>", planNode.Line, planNode.LinePos),
 						planNode == null ? -1 : (afterNode && planNode.EndLine >= 0 ? planNode.EndLine : planNode.Line), 
 						planNode == null ? -1 : ((afterNode && planNode.Line != planNode.EndLine && planNode.EndLinePos >= 0) ? planNode.EndLinePos : planNode.LinePos)
 					);

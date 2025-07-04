@@ -6,6 +6,8 @@
 // VersionNumber coverage
 begin
 	var LVersionNumber : VersionNumber;
+
+	Diagnostics.LogMessage('Specials');
 	
 	// VersionNumber specials
 	LVersionNumber := VersionNumberUndefined();
@@ -17,7 +19,12 @@ begin
 		
 	if not IsUndefined(LVersionNumber) then
 		raise Error("VersionNumber IsUndefined operator failed.");
-	
+end;
+begin
+	var LVersionNumber : VersionNumber;
+
+	Diagnostics.LogMessage('Selectors');
+
 	// VersionNumber selectors
 	LVersionNumber := VersionNumber(1);
 	if LVersionNumber <> VersionNumber(1) then
@@ -34,7 +41,12 @@ begin
 	LVersionNumber := VersionNumber(1, 1, 1, 1);
 	if LVersionNumber <> VersionNumber(1, 1, 1, 1) then
 		raise Error("VersionNumber revision selector failed.");
-		
+end;
+begin
+	var LVersionNumber : VersionNumber;
+
+	Diagnostics.LogMessage('Accessors');
+
 	// VersionNumber accessors
 	if (LVersionNumber.Major <> 1) then
 		raise Error("VersionNumber major read accessor failed.");
@@ -63,7 +75,12 @@ begin
 	LVersionNumber.Build := 2;
 	if (LVersionNumber.Build <> 2) then
 		raise Error("VersionNumber Build write accessor failed.");
-		
+end;
+begin
+	var LVersionNumber : VersionNumber;
+
+	Diagnostics.LogMessage('Conversions');
+
 	// VersionNumber conversions
 	if (LVersionNumber.ToString() <> "2.2.2.2") then
 		raise Error("VersionNumber ToString conversion failed.");
@@ -83,10 +100,20 @@ begin
 	LVersionNumber := VersionNumber(1, 1, 1);
 	if (LVersionNumber.ToString() <> "1.1.1.*") then
 		raise Error("VersionNumber ToString conversion failed.");
+end;
+begin
+	var LVersionNumber : VersionNumber;
+
+	Diagnostics.LogMessage('Comparisons');
 
 	// VersionNumber comparisons
 	if (LVersionNumber <> VersionNumber(1, 1, 1)) then
 		raise Error("VersionNumber comparison failed.");
+end;
+begin
+	var LVersionNumber : VersionNumber;
+
+	Diagnostics.LogMessage('Compatible');
 		
 	// VersionNumber compatible
 	LVersionNumber := VersionNumber(1);
@@ -104,6 +131,11 @@ begin
 	LVersionNumber := VersionNumber(1, 1, 1, 1);
 	if not Compatible(LVersionNumber, VersionNumber(1, 1, 1, 1)) then
 		raise Error("VersionNumber compatible failed.");
+end;
+begin
+	var LVersionNumber : VersionNumber;
+
+	Diagnostics.LogMessage('Min/Max');
 		
 	// VersionNumber Min/Max
 	if Min(Version from (table { row { VersionNumber(1, 0) Version }, row { VersionNumber(2, 0) } })) <> VersionNumber(1, 0) then

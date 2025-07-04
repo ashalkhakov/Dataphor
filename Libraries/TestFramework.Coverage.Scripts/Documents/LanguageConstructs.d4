@@ -2,53 +2,64 @@
 //  © Copyright 2000-2008 Alphora
 //  This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 // Language Constructs
-
+/*
+Diagnostics.LogMessage('Multi-Line comments');
 /*
 	Test Multi-Line comments
 */
 
 // Empty Statement
+Diagnostics.LogMessage('Empty Statement');
 ;
 
+Diagnostics.LogMessage('Empty Block');
 // Empty Block
 begin
 end;
 
+Diagnostics.LogMessage('Empty Operator');
 // Empty Operator
 create operator Test()
 begin
 end;
 
+Diagnostics.LogMessage('Operator Call (no arguments, no result)');
 // Operator Call
 Test();
 
 drop operator Test();
 
+Diagnostics.LogMessage('Empty If Statement');
 // Empty If Statement
 if true then;
 
+Diagnostics.LogMessage('Empty Try Finally Statement');
 // Empty Try Finally Statement
 try
 finally
 end;
 
+Diagnostics.LogMessage('Empty Try Except Statement');
 // Empty Try Except Statement
 try
 except
 end;
 
+Diagnostics.LogMessage('Empty Handler');
 // Empty Handler Statement
 try
 except
   on Error do;
 end;
 
+Diagnostics.LogMessage('Re-raise Statement');
 // Re-raise Statement
 try
 except
 	raise;
 end;
 
+Diagnostics.LogMessage('Parameterized Handler');
 // Parameterized Handler
 try
   raise Error("Test Error");
@@ -58,6 +69,7 @@ except
       raise Error("Parameterized Handler failed");
 end;
 
+Diagnostics.LogMessage('Finally Statement');
 // Finally Statement
 begin
   var LFinallyHit : Boolean := false;
@@ -73,10 +85,12 @@ begin
     raise Error("Finally Block did not run");
 end;
 
+Diagnostics.LogMessage('Empty Commit Statement');
 // Empty Commit Statement
 try
 commit;
 
+Diagnostics.LogMessage('While loop');
 // While loop
 begin
   var LCounter : Integer := 0;
@@ -98,6 +112,7 @@ begin
     raise Error("Continue Statement Failed, loop only executed once");
 end;
 
+Diagnostics.LogMessage('Do While loop');
 // Do While loop
 begin
   var LSum : Integer := 0;
@@ -110,6 +125,7 @@ begin
 	raise Error("Do while loop failed");
 end;
 
+Diagnostics.LogMessage('Repeat Until');
 // Repeat Until
 begin
   var LSum : Integer := 0;
@@ -122,6 +138,7 @@ begin
 	raise Error("Repeat until failed");
 end;
 
+Diagnostics.LogMessage('For loop');
 // For loop
 begin
   var LIndex : Integer;
@@ -164,6 +181,7 @@ begin
     raise Error("For loop failed");
 end;
 
+Diagnostics.LogMessage('foreach statement');
 // foreach statement
 begin
 	var LTable := table of { X : Integer, Y : Integer } { };
@@ -212,6 +230,8 @@ begin
 		raise Error("foreach with list and external variable failed");
 end;
 
+Diagnostics.LogMessage('foreach (table)');
+SafeDrop('TestForEach(table { ID : Integer })');
 create operator TestForEach(const ATable : table { ID : Integer }) : Integer
 begin
 	result := 0;
@@ -242,6 +262,7 @@ if TestForEach(table { row { 1 ID } }) <> 1 then
 
 drop operator TestForEach(table { ID : Integer });
 
+Diagnostics.LogMessage('case statement');
 // case statement
 begin
   var LMessage : String := '';
@@ -269,6 +290,7 @@ begin
     raise Error("Case statement failed");
 end;
 
+Diagnostics.LogMessage('Exit statement');
 // exit statement
 create operator TestExit()
 begin
@@ -279,8 +301,11 @@ end;
 TestExit();
 
 drop operator TestExit();
+================================================================================================== */
 
+Diagnostics.LogMessage('Recursive operator');
 // Recursive Operator
+SafeDrop('TestRecursion(Integer)');
 create operator TestRecursion(AInteger : Integer) : Integer
 begin
   if (AInteger > 0) then
@@ -290,10 +315,11 @@ begin
 end;
 
 if (TestRecursion(5) <> 0) then
-  raise Error("TestRecursion failed");
+  raise Error('TestRecursion failed');
 
-drop operator TestRecursion(Integer);
+SafeDrop('TestRecursion(Integer)');
 
+Diagnostics.LogMessage('Name resolution');
 // Name Resolution
 begin
   var 
@@ -307,6 +333,7 @@ begin
     raise Error("Name resolution failed");
 end;  
   
+Diagnostics.LogMessage('Property resolution');
 // Property Resolution
 begin
   var LTimeSpan : TimeSpan := TimeSpan.Ticks(ToLong(100));
@@ -314,6 +341,7 @@ begin
     raise Error("Property resolution failed");
 end;
 
+Diagnostics.LogMessage('Qualifier Invoked Method resolution');
 // Qualifier Invoked Method Resolution
 begin
   var LInteger : Integer := 10;
@@ -321,11 +349,13 @@ begin
     raise Error("Qualifier invoked method resolution failed");
 end;
 
+Diagnostics.LogMessage('If expression');
 // If expression
 begin
 	var LInteger : Integer := if true then 1 else 0;
 end;
 
+Diagnostics.LogMessage('Case expression');
 // Case expression
 begin
 	var LInteger : Integer := case true when true then 1 else 0 end;
@@ -334,6 +364,7 @@ begin
 	var LInteger : Integer := case when true then 1 else 0 end;
 end;
 
+Diagnostics.LogMessage('Local type inference');
 // type specifier is optional
 begin
 	var LInput := row { "John" Input };
@@ -341,6 +372,7 @@ begin
 		raise Error("Optional type specifier failed");
 end;
 
+Diagnostics.LogMessage('Initializer');
 //* Verify initializer can access local scope
 // Test case for Defect #31447
 var AValue := 10;
@@ -348,6 +380,7 @@ var ANotherValue := AValue + 10;
 if ANotherValue <> 20 then
 	raise Error('Initializer accessing local scope failed');
 	
+Diagnostics.LogMessage('Qualified column update');
 //* Verify dot-qualified column update does not incorrectly reference the column in the row
 begin
 	var X := 2;

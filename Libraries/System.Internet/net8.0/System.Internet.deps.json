@@ -45,12 +45,21 @@
       "Alphora.Dataphor.DAE/1.0.0": {
         "dependencies": {
           "Alphora.Dataphor": "1.0.0",
-          "FixedStrings": "1.1.0"
+          "FixedStrings": "1.1.0",
+          "Sigil": "1.0.0"
         },
         "runtime": {
           "Alphora.Dataphor.DAE.dll": {
             "assemblyVersion": "1.0.0",
             "fileVersion": ""
+          }
+        }
+      },
+      "Sigil/1.0.0": {
+        "runtime": {
+          "Sigil.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "5.0.0.5"
           }
         }
       },
@@ -98,6 +107,11 @@
       "sha512": ""
     },
     "Alphora.Dataphor.DAE/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Sigil/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

@@ -5,6 +5,9 @@
 // D4 Data Definition Language Coverage Script
 
 // References
+
+Diagnostics.LogMessage('Basic');
+
 create table TestTable2 { ID : Integer };
 
 create table TestTable5 { ID : Integer, order {ID} };
@@ -29,6 +32,8 @@ drop view TestView4;
 drop table TestTable6;
 drop table TestTable5;
 drop table TestTable2;
+
+Diagnostics.LogMessage('Special Value');
 
 create type ID like Integer { special Unknown -1 };
 
@@ -95,6 +100,8 @@ drop reference Test_TestType;
 delete Test;
 delete TestType;
 
+Diagnostics.LogMessage('Reference with cascade');
+
 create reference Test_TestType Test { Type_ID } references TestType { ID } update cascade delete cascade;
 
 insert table { row { 1 ID, '1' Description } } into TestType;
@@ -116,6 +123,8 @@ drop reference Test_TestType;
 
 delete Test;
 delete TestType;
+
+Diagnostics.LogMessage('Reference with clear');
 
 create reference Test_TestType Test { Type_ID } references TestType { ID } update clear delete clear;
 
@@ -140,6 +149,8 @@ drop reference Test_TestType;
 
 delete Test;
 delete TestType;
+
+Diagnostics.LogMessage('Reference with set');
 
 create reference Test_TestType Test { Type_ID } references TestType { ID } update set { IDUnknown() } delete set { IDUnknown() };
 
@@ -167,11 +178,15 @@ drop table TestType;
 
 drop type ID;
 
+Diagnostics.LogMessage('Reference drop');
+
 // Must be able to drop a table with source references attached
 create table Test { ID : Integer };
 create table TestTest { Test_ID : Integer, reference TestTest_Test { Test_ID } references Test { ID } };
 drop table TestTest;
 drop table Test;
+
+Diagnostics.LogMessage('Reference set to clear');
 
 // verify that set can be used to clear the value of a column
 create table TestType { ID : Integer, Description : String, key { ID } };
@@ -185,7 +200,7 @@ update TestType set { ID := 2 } where ID = 1;
 
 if not(Test[1].Type_ID.IsNil()) then
 	raise Error('Update set nil failed');
-	
+
 update Test set { Type_ID := 2 } where ID = 1;
 
 delete TestType where ID = 2;
@@ -195,6 +210,8 @@ if not(Test[1].Type_ID.IsNil()) then
 
 drop table Test;
 drop table TestType;
+
+Diagnostics.LogMessage('Reference update/delete to clear');
 
 create table TestType { ID : Integer, Description : String, key { ID } };
 create table Test { ID : Integer, Type_ID : Integer nil, key { ID } };

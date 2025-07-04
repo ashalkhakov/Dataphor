@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -887,7 +887,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			{
 				if (index > 0)
 					result.Append(", ");
-				result.Append(GetValue(index).ToString());
+				result.Append(GetValue(index));
 			}
 			if (DataType.Columns.Count > 0)
 				result.Append(" ");
