@@ -26,7 +26,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator SetDefaultDeviceName(ALibraryName : Name, ADeviceName : Name);</remarks>
     public class SystemSetDefaultDeviceNameNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length == 2)
 				SystemSetLibraryDescriptorNode.SetLibraryDefaultDeviceName(program, (string)arguments[0], (string)arguments[1], true);
@@ -40,7 +40,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.Diagnostics.ShowLog(const ALogIndex : Integer) : String
 	public class SystemShowLogNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return ((Server)program.ServerProcess.ServerSession.Server).ShowLog(arguments.Length == 0 ? 0 : (int)arguments[0]);
 		}
@@ -111,7 +111,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.SetMaxConcurrentProcesses(const AMaxConcurrentProcesses : System.Integer);
 	public class SystemSetMaxConcurrentProcessesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			program.ServerProcess.ServerSession.Server.MaxConcurrentProcesses = (int)arguments[0];
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SaveServerSettings(program.ServerProcess.ServerSession.Server);
@@ -122,7 +122,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.SetProcessWaitTimeout(const AProcessWaitTimeout : System.TimeSpan);
 	public class SystemSetProcessWaitTimeoutNode: InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			program.ServerProcess.ServerSession.Server.ProcessWaitTimeout = ((TimeSpan)arguments[0]);
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SaveServerSettings(program.ServerProcess.ServerSession.Server);
@@ -133,7 +133,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator MachineName() : String;</remarks>
 	public class SystemMachineNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return System.Environment.MachineName;
 		}
@@ -142,7 +142,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator HostName() : String;</remarks>
 	public class SystemHostNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return program.ServerProcess.ServerSession.SessionInfo.HostName;
 		}

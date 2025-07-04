@@ -22,6 +22,7 @@ using Schema = Alphora.Dataphor.DAE.Schema;
 using System.Linq;
 using System.Collections.Generic;
 using Sigil;
+using System.Buffers;
 
 namespace Alphora.Dataphor.DAE.Runtime.Instructions
 {
@@ -784,44 +785,54 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
     public abstract class InstructionNode : InstructionNodeBase
 	{
-		public abstract object InternalExecute(Program program, object[] arguments);
+		public abstract object InternalExecute(Program program, Span<object> arguments);
 
 		public override object InternalExecute(Program program)
 		{
-			object[] arguments = new object[NodeCount];
-			for (int index = 0; index < arguments.Length; index++)
-				arguments[index] = Nodes[index].Execute(program);
+			var pool = ArrayPool<object>.Shared;
+			object[] pooledArray = pool.Rent(NodeCount);
+			var arguments = pooledArray.AsMemory().Slice(0, NodeCount);
 			try
 			{
-				if (IsBreakable)
+				for (int index = 0; index < arguments.Length; index++)
+					arguments.Span[index] = Nodes[index].Execute(program);
+
+				try
 				{
-				    program.Stack.PushWindow(0, this, Operator.Locator);
-				    try
-				    {
-				        return InternalExecute(program, arguments);
-				    }
-				    finally
-				    {
-				        program.Stack.PopWindow();
-				    }
+					if (IsBreakable)
+					{
+						program.Stack.PushWindow(0, this, Operator.Locator);
+						try
+						{
+							return InternalExecute(program, arguments.Span);
+						}
+						finally
+						{
+							program.Stack.PopWindow();
+						}
+					}
+					else
+					{
+						return InternalExecute(program, arguments.Span);
+					}
 				}
-				else
+				finally
 				{
-					return InternalExecute(program, arguments);
+					// TODO: Compile the dispose calls and var argument assignment calls
+					if (Operator != null)
+						for (int index = 0; index < Operator.Operands.Count; index++)
+							CleanupOperand(program, Operator.Signature[index], Nodes[index], arguments.Span[index]);
+
+#if USECLEANUPNODES
+				if (FCleanupNodes != null)
+					for (int index = 0; index < FCleanupNodes.Count; index++)
+						FCleanupNodes[index].Execute(AProgram);
+#endif
 				}
 			}
 			finally
 			{
-				// TODO: Compile the dispose calls and var argument assignment calls
-				if (Operator != null)
-					for (int index = 0; index < Operator.Operands.Count; index++)
-						CleanupOperand(program, Operator.Signature[index], Nodes[index], arguments[index]);
-
-				#if USECLEANUPNODES
-				if (FCleanupNodes != null)
-					for (int index = 0; index < FCleanupNodes.Count; index++)
-						FCleanupNodes[index].Execute(AProgram);
-				#endif
+				pool.Return(pooledArray, clearArray: false);
 			}
 		}
 

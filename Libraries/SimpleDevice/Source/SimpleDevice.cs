@@ -26,7 +26,7 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 {
 	public class SaveTableNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as SimpleDevice;
 			if (device == null)
@@ -41,7 +41,7 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 	
 	public class LoadTableNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as SimpleDevice;
 			if (device == null)
@@ -56,7 +56,7 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 	
 	public class TruncateTableNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as SimpleDevice;
 			if (device == null)
@@ -71,7 +71,7 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 	
 	public class BeginUpdateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as SimpleDevice;
 			if (device == null)
@@ -86,7 +86,7 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 	
 	public class EndUpdateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as SimpleDevice;
 			if (device == null)

@@ -31,7 +31,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			_classType = plan.CreateType(new ClassDefinition(ClassName));
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			var result = Activator.CreateInstance(_classType);
 			var row = arguments[0] as IRow;
@@ -107,7 +107,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator ReadAsString<T>(AInstance : T) : String
     public class ObjectAsStringReadAccessorNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)

@@ -144,7 +144,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// similar to ObjectDescriptionNode
 	public class ObjectMetaDataNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Schema.Object objectValue = null;
 
@@ -212,7 +212,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.LibraryName(const AObjectID : System.Integer) : System.Name	
 	public class SystemLibraryNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length == 1)
 			{
@@ -278,7 +278,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator Script(const ASpecifier : String, const AIncludeDependents : Boolean, const AIncludeObject : Boolean) : String
     public class SystemScriptNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			D4TextEmitter emitter = new D4TextEmitter();
 
@@ -312,7 +312,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator ScriptExpression(const AExpression : String) : String
     public class SystemScriptExpressionNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			D4TextEmitter emitter = new D4TextEmitter();
 		
@@ -432,7 +432,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return selector;
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			D4TextEmitter emitter = new D4TextEmitter();
 		
@@ -471,7 +471,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator ScriptLibrary(ALibraryName : System.Name) : System.String;</remarks>
     public class SystemScriptLibraryNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return program.ServerProcess.ServerSession.Server.ScriptLibrary(program.CatalogDeviceSession, (string)arguments[0]);
 		}
@@ -480,7 +480,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator ScriptCatalog() : System.String;</remarks>
 	public class SystemScriptCatalogNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return program.ServerProcess.ServerSession.Server.ScriptCatalog(program.CatalogDeviceSession);
 		}
@@ -489,7 +489,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ScriptServerState() : System.String;</remarks>
 	public class SystemScriptServerStateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return ((Server)program.ServerProcess.ServerSession.Server).ScriptServerState(program.ServerProcess);
 		}
@@ -501,7 +501,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator ScriptDrop(const ASpecifier : String, const AIncludeDependents : Boolean, const AIncludeObject : Boolean) : String
     public class SystemScriptDropNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			D4TextEmitter emitter = new D4TextEmitter();
 			
@@ -523,7 +523,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator ScriptDropLibrary(AName : System.Name) : System.String;</remarks>
     public class SystemScriptDropLibraryNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return program.ServerProcess.ServerSession.Server.ScriptDropLibrary(program.CatalogDeviceSession, (string)arguments[0]);
 		}
@@ -532,7 +532,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator ScriptDropCatalog() : System.String;</remarks>
     public class SystemScriptDropCatalogNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return program.ServerProcess.ServerSession.Server.ScriptDropCatalog(program.CatalogDeviceSession);
 		}
@@ -541,7 +541,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ScriptLibraryChanges(const AOldCatalogDirectory : String, const ALibraryName : Name) : String;</remarks>
 	public class SystemScriptLibraryChangesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return null;
 			//return AProgram.ServerProcess.ServerSession.Server.ScriptLibraryChanges((string)AArguments[0], (string)AArguments[1]);
@@ -551,7 +551,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Diagnostics.IsCatalogObjectLoaded(const AObjectID : Integer) : Boolean;
 	public class SystemIsCatalogObjectLoadedNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (AArguments[0] == null)
@@ -574,7 +574,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator ClearCatalogObject(const AObjectName : Name);
     public class SystemClearCatalogObjectNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (program.ServerProcess.ServerSession.User.ID != program.ServerProcess.ServerSession.Server.AdminUser.ID)
 				throw new ServerException(ServerException.Codes.UnauthorizedUser, ErrorSeverity.Environment, program.ServerProcess.ServerSession.User.ID);
@@ -594,7 +594,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator ClearLibrary(string ALibraryName);
     public class SystemClearLibraryNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (program.ServerProcess.ServerSession.User.ID != program.ServerProcess.ServerSession.Server.AdminUser.ID)
 				throw new ServerException(ServerException.Codes.UnauthorizedUser, ErrorSeverity.Environment, program.ServerProcess.ServerSession.User.ID);
@@ -616,7 +616,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator ClearCatalog();
     public class SystemClearCatalogNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			throw new NotSupportedException();
 			// This hasn't worked for a long time anyway, so rather than try to expose SetUser safely, just commenting it out.
@@ -1006,7 +1006,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class SystemClearStoreCountersNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).ClearStoreCounters();
 			return null;

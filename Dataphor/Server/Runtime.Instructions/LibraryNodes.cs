@@ -107,7 +107,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			CreateLibrary(program, (Schema.Library)arguments[0], true, true);
 			return null;
@@ -117,7 +117,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator DropLibrary(const ALibraryName : Name);
 	public class SystemDropLibraryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			LibraryUtility.DropLibrary(program, (string)arguments[0], true);
 			return null;
@@ -207,7 +207,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			RenameLibrary(program, (string)arguments[0], (string)arguments[1], true);
 			return null;
@@ -217,7 +217,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator RefreshLibraries(const ALibraryName : Name);
 	public class SystemRefreshLibrariesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			LibraryUtility.RefreshLibraries(program);
 			return null;
@@ -228,7 +228,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// Attaches all libraries found in the given directory
 	public class SystemAttachLibrariesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string libraryDirectory = (string)arguments[0];
 			
@@ -250,7 +250,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator AttachLibrary(string ALibraryName, string ALibraryDirectory)
 	public class SystemAttachLibraryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string libraryName = (string)arguments[0];
 			string libraryDirectory = (string)arguments[1];
@@ -264,7 +264,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator DetachLibrary(string ALibraryName)
 	public class SystemDetachLibraryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string libraryName = (string)arguments[0];
 
@@ -277,7 +277,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator GetLibraryDescriptor(const ALibraryName : Name) : LibraryDescriptor;
 	public class SystemGetLibraryDescriptorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			lock (program.Catalog.Libraries)
 			{
@@ -763,7 +763,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			SetLibraryDescriptor(program, (string)arguments[0], (Schema.Library)arguments[1], true);
 			return null;
@@ -809,7 +809,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return tag == Tag.None ? null : tag.Value;
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -823,7 +823,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator RegisterLibrary(const ALibraryName : Name, const AWithReconciliation : Boolean);
 	public class SystemRegisterLibraryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string libraryName = (string)arguments[0];
 			bool withReconciliation = arguments.Length > 1 ? (bool)arguments[1] : true;
@@ -839,7 +839,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator EnsureLibraryRegistered(const ALibraryName : Name);
 	public class SystemEnsureLibraryRegisteredNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			LibraryUtility.EnsureLibraryRegistered(program, (string)arguments[0], true);
 			return null;
@@ -850,7 +850,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator UnregisterLibrary(const ALibraryName : Name, const AWithReconciliation : Boolean);
 	public class SystemUnregisterLibraryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			LibraryUtility.UnregisterLibrary(program, (string)arguments[0], arguments.Length > 1 ? (bool)arguments[1] : true);
 			return null;
@@ -860,7 +860,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LoadLibrary(const ALibraryName : Name);
 	public class SystemLoadLibraryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			throw new ServerException(ServerException.Codes.ServerError, "LoadLibrary is obsolete. Use RegisterLibrary instead.");
 		}
@@ -1126,7 +1126,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			UpgradeLibraries(program, libraryArray);
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string libraryName = (string)arguments[0];
 			Schema.LoadedLibrary library = program.CatalogDeviceSession.ResolveLoadedLibrary(libraryName);
@@ -1143,7 +1143,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator UpgradeLibraries();	
 	public class SystemUpgradeLibrariesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			SystemUpgradeLibraryNode.UpgradeLibraries(program);
 			return null;
@@ -1153,7 +1153,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator UnloadLibrary(const ALibraryName : Name);
 	public class SystemUnloadLibraryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			throw new ServerException(ServerException.Codes.ServerError, "UnloadLibrary is obsolete. Use UnregisterLibrary instead.");
 		}
@@ -1161,7 +1161,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemSaveLibraryCatalogNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			throw new ServerException(ServerException.Codes.ServerError, "SaveLibraryCatalog is obsolete. Use ScriptCatalog instead.");
 		}
@@ -1464,7 +1464,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return 
 				LoadUpgrade
@@ -1496,7 +1496,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments[1] == null)
 				InjectUpgradeNode.InjectUpgrade(program, program.Catalog.Libraries[(string)arguments[0]], (string)arguments[2]);
@@ -1516,7 +1516,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			File.Delete(fileName);
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			DeleteUpgrade(program, program.Catalog.Libraries[(string)arguments[0]], (VersionNumber)arguments[1]);
 			return null;
@@ -1546,7 +1546,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return InjectUpgrade(program, program.Catalog.Libraries[(string)arguments[0]], (string)arguments[1]);
 		}

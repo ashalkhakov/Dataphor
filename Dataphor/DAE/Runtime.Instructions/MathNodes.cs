@@ -91,7 +91,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public const int DefaultDigits = 2;
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || ((arguments.Length > 1) && arguments[1] == null))
@@ -355,7 +355,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length == 0)
 				StaticExecute();

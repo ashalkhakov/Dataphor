@@ -429,7 +429,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	///	</remarks>
 	public class BeginApplicationTransactionNode : ApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length > 0)
 				return program.ServerProcess.BeginApplicationTransaction((bool)arguments[0], (bool)arguments[1]);
@@ -444,7 +444,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	///	</remarks>
 	public class JoinApplicationTransactionNode : ApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Guid applicationTransactionID = (Guid)arguments[0];
 			bool isInsert = (bool)arguments[1];
@@ -459,7 +459,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	///	</remarks>
 	public class LeaveApplicationTransactionNode : ApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			program.ServerProcess.LeaveApplicationTransaction();
 			return null;
@@ -468,7 +468,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 
 	public class PrepareApplicationTransactionNode : ApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			program.ServerProcess.PrepareApplicationTransaction((Guid)arguments[0]);
 			return null;
@@ -484,7 +484,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	/// </remarks>
 	public class CommitApplicationTransactionNode : CompleteApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Guid applicationTransactionID = (Guid)arguments[0];
 			program.ServerProcess.CommitApplicationTransaction(applicationTransactionID);
@@ -499,7 +499,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	///	</remarks>
 	public class RollbackApplicationTransactionNode : CompleteApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Guid applicationTransactionID = (Guid)arguments[0];
 			program.ServerProcess.RollbackApplicationTransaction(applicationTransactionID);

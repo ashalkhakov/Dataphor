@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -306,7 +306,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected TableNode LeftTableNode { get { return (TableNode)Nodes[0]; } }
 		protected TableNode RightTableNode { get { return (TableNode)Nodes[1]; } }
 		protected PlanNode RowEqualNode { get { return _rowEqualNode; } }
-		public override object InternalExecute(Program program, object[] arguments) { return null; }
+		public override object InternalExecute(Program program, Span<object> arguments) { return null; }
 	}
 	
 	// Table comparison operators

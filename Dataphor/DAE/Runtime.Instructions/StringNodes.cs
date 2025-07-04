@@ -165,7 +165,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator PadLeft(AString : System.String, ATotalLength : System.Integer, APadChar : System.String)
 	public class StringPadLeftNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || ((arguments.Length == 3) && (arguments[2] == null)))
@@ -194,7 +194,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator PadRight(AString : System.String, ATotalLength : System.Integer, APadChar : System.String)
 	public class StringPadRightNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || ((arguments.Length == 3) && (arguments[2] == null)))
@@ -280,7 +280,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = Operator.Operands.Count == 2 && (Operator.Operands[1].DataType is Schema.ListType);   
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || ((arguments.Length > 1) && (arguments[1] == null)))
@@ -375,7 +375,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true; // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 #if NILPROPOGATION
 			if (arguments[0] == null || ((arguments.Length > 1) && (arguments[1] == null)))
@@ -415,7 +415,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Replace(AString : System.String, AOldString : System.String, ANewString : System.String, ACaseSensitive : System.Boolean) : System.String
 	public class StringReplaceNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null) || (arguments[1] == null) || (arguments[2] == null) || ((arguments.Length == 4) && (arguments[3] == null)))
@@ -607,7 +607,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IndexOf(const AString : String, const ASubString : String, const AStartIndex : Integer) : Integer
 	public class StringIndexOfStartNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 #if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || arguments[2] == null)
@@ -637,7 +637,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IndexOf(const AString : String, const ASubString : String, const AStartIndex : Integer, const ALength : Integer) : Integer
 	public class StringIndexOfStartLengthNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 #if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || arguments[2] == null || arguments[3] == null)
@@ -734,7 +734,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true;   // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 #if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || ((arguments.Length > 2) && (arguments[2] == null)) || ((arguments.Length > 3) && (arguments[3] == null)))
@@ -874,7 +874,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LastIndexOf(const AString : String, const ASubString : String, const AStartIndex : Integer, const ALength : Integer) : Integer
 	public class StringLastIndexOfStartLengthNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 #if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || arguments[2] == null || arguments[3] == null)
@@ -930,7 +930,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true;   // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 #if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || ((arguments.Length > 2) && (arguments[2] == null)) || ((arguments.Length > 3) && (arguments[3] == null)))
@@ -1609,7 +1609,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsUpper(const AValue : String, const AIndex : Integer) : Boolean;
 	public class StringIsUpperNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length == 1)
 			{
@@ -1655,7 +1655,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsLower(const AValue : String, const AIndex : Integer) : Boolean;
 	public class StringIsLowerNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length == 1)
 			{
@@ -1702,7 +1702,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsLetter(const AValue : String, const AIndex : Integer) : Boolean;
 	public class StringIsLetterNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length == 1)
 			{
@@ -1747,7 +1747,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsDigit(const AValue : String, const AIndex : Integer) : Boolean;
 	public class StringIsDigitNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length == 1)
 			{
@@ -1793,7 +1793,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsLetterOrDigit(const AValue : String, const AIndex : Integer) : Boolean;
 	public class StringIsLetterOrDigitNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length == 1)
 			{

@@ -173,7 +173,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = _comparisonNode.IsNilable;
 		}
 
-		public override object InternalExecute(Program program, object[] arguments) { return null; }
+		public override object InternalExecute(Program program, Span<object> arguments) { return null; }
 		public override object InternalExecute(Program program)
 		{
 			object leftValue = Nodes[0].Execute(program);
@@ -355,7 +355,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments) { return null; }
+		public override object InternalExecute(Program program, Span<object> arguments) { return null; }
 		public override object InternalExecute(Program program)
 		{
 			object leftVar = Nodes[0].Execute(program);

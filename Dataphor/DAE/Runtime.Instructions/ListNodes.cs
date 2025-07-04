@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -287,7 +287,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IndexOf(const AList : list, const AValue : generic);
 	public class ListIndexOfNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
@@ -302,7 +302,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IndexOf(const AList : list, const AValue : generic, const AStartIndex : Integer);
 	public class ListIndexOfStartNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || arguments[2] == null)
@@ -317,7 +317,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IndexOf(const AList : list, const AValue : generic, const AStartIndex : Integer, const ALength : Integer);
 	public class ListIndexOfStartLengthNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || arguments[2] == null || arguments[3] == null)
@@ -331,7 +331,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LastIndexOf(const AList : list, const AValue : generic);
 	public class ListLastIndexOfNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
@@ -346,7 +346,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LastIndexOf(const AList : list, const AValue : generic, const AStartIndex : Integer);
 	public class ListLastIndexOfStartNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || arguments[2] == null)
@@ -361,7 +361,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LastIndexOf(const AList : list, const AValue : generic, const AStartIndex : Integer, const ALength : Integer);
 	public class ListLastIndexOfStartLengthNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || arguments[2] == null || arguments[3] == null)

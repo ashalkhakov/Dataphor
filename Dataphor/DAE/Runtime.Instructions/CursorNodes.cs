@@ -217,7 +217,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Close(ACursor : cursor);
 	public class CursorCloseNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			program.CursorManager.CloseCursor(((CursorValue)arguments[0]).ID);
 			return null;
@@ -227,7 +227,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator First(ACursor : cursor);
     public class CursorFirstNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -246,7 +246,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Last(ACursor : cursor);
 	public class CursorLastNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -265,7 +265,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Next(Cursor) : boolean;
 	public class CursorNextNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -283,7 +283,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Prior(Cursor) : boolean;
 	public class CursorPriorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -301,7 +301,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator BOF(Cursor) : boolean;
 	public class CursorBOFNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -319,7 +319,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator EOF(Cursor) : boolean;
 	public class CursorEOFNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -343,7 +343,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			_dataType = ((Schema.CursorType)Nodes[0].DataType).TableType.RowType;
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -364,7 +364,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Insert(Cursor, row{})
 	public class CursorInsertNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -384,7 +384,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Update(Cursor, row{})
 	public class CursorUpdateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -404,7 +404,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Delete(Cursor)
 	public class CursorDeleteNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -425,7 +425,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Default(const ACursor : cursor, var ARow : row, const AColumnName : String) : Boolean;
 	public class CursorDefaultNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -447,7 +447,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Change(const ACursor : cursor, const AOldRow : row, var ANewRow : row, const AColumnName : String) : Boolean
 	public class CursorChangeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -470,7 +470,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Validate(const ACursor : cursor, const AOldRow : row, var ANewRow : row, const AColumnName : String) : Boolean;	
 	public class CursorValidateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -499,7 +499,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			// TODO: This is wrong, the capabilities and order of a cursor should be part of the cursor type specifier
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -517,7 +517,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FindKey(cursor, row) : boolean
 	public class CursorFindKeyNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -535,7 +535,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FindNearest(cursor, row);
 	public class CursorFindNearestNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -555,7 +555,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Refresh(cursor, row);
 	public class CursorRefreshNode: InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -577,7 +577,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Reset(cursor);
 	public class CursorResetNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -596,7 +596,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator GetBookmark(cursor) : row;
 	public class CursorGetBookmarkNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -614,7 +614,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator GotoBookmark(cursor, row) : boolean;
 	public class CursorGotoBookmarkNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);
@@ -632,7 +632,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator CompareBookmarks(cursor, row, row) : integer;
 	public class CursorCompareBookmarksNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
 			cursor.SwitchContext(program);

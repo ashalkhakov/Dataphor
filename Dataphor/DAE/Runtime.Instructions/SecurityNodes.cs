@@ -25,7 +25,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	///  <para>Note: Decrypt is deterministic and repeatable because it always yields the same result.</para> </remarks>
 	public class SystemDecryptStringNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -40,7 +40,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	///  <para>Note: Encrypt is not deterministic or repeatable because it includes a random SALT in the result.</para> </remarks>
 	public class SystemEncryptStringNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)

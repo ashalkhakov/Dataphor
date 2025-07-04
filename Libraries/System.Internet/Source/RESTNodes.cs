@@ -171,7 +171,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			DataType = tableVar.DataType.CreateRowType();
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
 			var identifyingKey = RESTUtilities.FindIdentifyingKey(program, tableVar);
@@ -204,7 +204,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			DataType = tableVar.DataType;
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
 			var expression = String.Format("select {0}", tableVar.Name);
@@ -216,7 +216,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator Post(const ATableName : Name, const ARow : row)
 	public class PostNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
 
@@ -235,7 +235,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator Put(const ATableName : Name, const AKey : String, const ARow : row)
 	public class PutNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
 			var identifyingKey = RESTUtilities.FindIdentifyingKey(program, tableVar);
@@ -265,7 +265,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator Patch(const ATableName : Name, const AKey : String, const ARow : row)
 	public class PatchNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
 			var identifyingKey = RESTUtilities.FindIdentifyingKey(program, tableVar);
@@ -295,7 +295,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator Delete(const ATableName : Name, const AKey : row)
 	public class DeleteNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
 			var identifyingKey = RESTUtilities.FindIdentifyingKey(program, tableVar);

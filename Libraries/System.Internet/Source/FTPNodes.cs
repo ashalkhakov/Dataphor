@@ -22,7 +22,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPDownloadBinary(AURL : String, AUser : String, APassword : String) : Binary
 	public class FTPDownloadBinaryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0]);
 			if (arguments.Length > 1)
@@ -53,7 +53,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPDownloadText(AURL : String, AUser : String, APassword : String) : String
 	public class FTPDownloadTextNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0]);
 			if (arguments.Length > 1)
@@ -80,7 +80,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPUploadText(AURL : String, AData : String, AUser : String, APassword : String)
 	public class FTPUploadNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0]);
 			if (arguments.Length > 2)
@@ -221,7 +221,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPRename(AURL : String, ANewName : String, AUser : String, APassword : String)
 	public class FTPRenameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0]);
 			if (arguments.Length > 2)
@@ -239,7 +239,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPDeleteFile(AURL : String, AUser : String, APassword : String)
 	public class FTPDeleteFileNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length > 1)
 				FTPHelper.CallSimpleFTP((string)arguments[0], WebRequestMethods.Ftp.DeleteFile, (string)arguments[1], (string)arguments[2]);
@@ -253,7 +253,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPMakeDirectory(AURL : String, AUser : String, APassword : String)
 	public class FTPMakeDirectoryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length > 1)
 				FTPHelper.CallSimpleFTP((string)arguments[0], WebRequestMethods.Ftp.MakeDirectory, (string)arguments[1], (string)arguments[2]);
@@ -267,7 +267,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPRemoveDirectory(AURL : String, AUser : String, APassword : String)
 	public class FTPRemoveDirectoryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length > 1)
 				FTPHelper.CallSimpleFTP((string)arguments[0], WebRequestMethods.Ftp.RemoveDirectory, (string)arguments[1], (string)arguments[2]);

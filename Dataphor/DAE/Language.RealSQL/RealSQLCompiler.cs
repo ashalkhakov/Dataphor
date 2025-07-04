@@ -1004,7 +1004,7 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 	// operator RealSQLToD4(ARealSQlocalStatement : string) : string;
 	public class RealSQLToD4Node : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return 
 				new D4.D4TextEmitter().Emit

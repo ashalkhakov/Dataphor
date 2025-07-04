@@ -30,7 +30,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Frontend.Create(const ALibraryName : Name, const AName : Name, const ADocumentType : String);
 	public class CreateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice device = FrontendDevice.GetFrontendDevice(program);
 			device.CreateDocument(program, (string)arguments[0], (string)arguments[1], (string)arguments[2], true);
@@ -41,7 +41,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Frontend.Delete(const ALibraryName : Name, const AName : Name);
 	public class DeleteNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice device = FrontendDevice.GetFrontendDevice(program);
 			device.DeleteDocument(program, (string)arguments[0], (string)arguments[1], true);
@@ -52,7 +52,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Frontend.Rename(const AOldLibraryName : Name, const AOldName : Name, const ANewLibraryName : Name, const ANewName : Name);
 	public class RenameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice device = FrontendDevice.GetFrontendDevice(program);
 			device.RenameDocument
@@ -71,7 +71,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Frontend.Exists(const AOldLibraryName : Name, const AOldName : Name, const ANewLibraryName : Name, const ANewName : Name);
 	public class ExistsNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice device = FrontendDevice.GetFrontendDevice(program);
 			return device.HasDocument(program, (string)arguments[0], (string)arguments[1]);
@@ -81,7 +81,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Frontend.Load(const ALibraryName : Name, const AName : Name) : String;
 	public class LoadNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return 
 				FrontendDevice.GetFrontendDevice(program).LoadDocument
@@ -96,7 +96,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator LoadAndProcess(const ALibraryName : Name, const AName : Name) : String
 	public class LoadAndProcessNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return 
 				FrontendDevice.GetFrontendDevice(program).LoadAndProcessDocument
@@ -111,7 +111,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// create operator Merge(const AForm : String, const ADelta : String) : String
 	public class MergeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return 
 				FrontendDevice.GetFrontendDevice(program).Merge
@@ -125,7 +125,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Difference(const AForm : String, const ADelta : String) : String
 	public class DifferenceNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return 
 				FrontendDevice.GetFrontendDevice(program).Difference
@@ -139,7 +139,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator LoadCustomization(const ADilxDocument : String) : String
 	public class LoadCustomizationNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return 
 				FrontendDevice.GetFrontendDevice(program).LoadCustomization
@@ -155,7 +155,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	{
 		public const int NativeSizeThreshold = 4096;
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice frontendDevice = FrontendDevice.GetFrontendDevice(program);
 			MemoryStream data = frontendDevice.LoadBinary(program, (string)arguments[0], (string)arguments[1]);
@@ -170,7 +170,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Frontend.Image(const ALibraryName : Name, const AName : Name) : Graphic;
 	public class ImageNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice frontendDevice = FrontendDevice.GetFrontendDevice(program);
 			MemoryStream data = frontendDevice.LoadBinary(program, (string)arguments[0], (string)arguments[1]);
@@ -185,7 +185,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Frontend.Save(const ALibraryName : Name, const AName : Name, const ADocument : Scalar);
 	public class SaveNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice device = FrontendDevice.GetFrontendDevice(program);
 			if (arguments[2] is string)
@@ -214,7 +214,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator GetDocumentType(const ALibraryName : Name, const AName : Name) : String
 	public class GetDocumentTypeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice device = FrontendDevice.GetFrontendDevice(program);
 			return device.GetDocumentType(program, (string)arguments[0], (string)arguments[1]);
@@ -227,7 +227,7 @@ namespace Alphora.Dataphor.Frontend.Server
 		public const string DefaultPageType = "Browse";
 		public const bool DefaultElaborate = true;
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string query = (string)arguments[0];
 			string pageType = DefaultPageType;
@@ -288,7 +288,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator ExecuteScript(const ALibraryName : Name, const ADocumentName : Name);
 	public class ExecuteScriptNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string libraryName;
 			string documentName;
@@ -341,7 +341,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Refresh(const ALibraryName : Name);
 	public class RefreshNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice.GetFrontendDevice(program).RefreshDocuments(program, (string)arguments[0]);
 			return null;
@@ -351,7 +351,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Copy(const ASourceLibrary : Name, const ASourceDocument : Name, const ATargetLibrary : Name, const ATargetDocument : Name);
 	public class CopyNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice device = FrontendDevice.GetFrontendDevice(program);
 			device.CopyDocument
@@ -369,7 +369,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator Move(const ASourceLibrary : Name, const ASourceDocument : Name, const ATargetLibrary : Name, const ATargetDocument : Name);
 	public class MoveNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendDevice device = FrontendDevice.GetFrontendDevice(program);
 			device.MoveDocument
@@ -387,7 +387,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator ClearDerivationCache();
 	public class ClearDerivationCacheNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			FrontendServer.GetFrontendServer(program.ServerProcess.ServerSession.Server).GetFrontendSession(program.ServerProcess.ServerSession).ClearDerivationCache();
 			return null;
@@ -397,7 +397,7 @@ namespace Alphora.Dataphor.Frontend.Server
 	// operator GetCRC32(AValue : generic) : Integer
 	public class GetCRC32Node : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			IDataValue tempValue = arguments[0] as IDataValue;
 			if (tempValue == null)

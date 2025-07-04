@@ -1629,7 +1629,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			for (int index = 0; index < Operator.Operands.Count; index++)
 				program.Stack.Push(arguments[index]);

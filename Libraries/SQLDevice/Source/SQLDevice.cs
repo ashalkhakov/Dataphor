@@ -4959,7 +4959,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
     // operator D4ToSQL(ADeviceName : System.Name, AQuery : System.String) : System.String;
     public class D4ToSQLNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string statementString;
 			Schema.Device device = null;
@@ -5188,7 +5188,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				}
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			long startTicks = TimingUtility.CurrentTicks;
 			try
@@ -5777,7 +5777,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
     // operator DeviceReconciliationScript(const ADeviceName : Name, const ATableName : Name, const AOptions : list(String)) : String;
     public class DeviceReconciliationScriptNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			SQLDevice sQLDevice = SQLDeviceUtility.ResolveSQLDevice(program.Plan, (string)arguments[0]);
 			string tableName = String.Empty;

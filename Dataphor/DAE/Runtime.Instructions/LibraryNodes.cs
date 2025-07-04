@@ -26,7 +26,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReference(const AName : Name, const AIsAssembly : Boolean, const AEnvironments : list(String)) : FileReference
 	public class FileReferenceNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null || (arguments.Length >= 3 && arguments[2] == null)) 
@@ -42,7 +42,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceReadName(const AValue : FileReference) : String
 	public class FileReferenceReadNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -55,7 +55,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceWriteName(const AValue : FileReference, const AName : String) : FileReference
 	public class FileReferenceWriteNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
@@ -70,7 +70,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceReadIsAssembly(const AValue : FileReference) : Boolean
 	public class FileReferenceReadIsAssemblyNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -83,7 +83,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceWriteIsAssembly(const AValue : FileReference, const AIsAssembly : Boolean) : FileReference
 	public class FileReferenceWriteIsAssemblyNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
@@ -98,7 +98,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceReadEnvironments(const AValue : FileReference) : Boolean
 	public class FileReferenceReadEnvironmentsNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -111,7 +111,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceWriteEnvironments(const AValue : FileReference, list(String) AEnvironments : Boolean) : FileReference
 	public class FileReferenceWriteEnvironmentsNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
@@ -127,7 +127,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator .iEqual(const ALeftValue : FileReference, const ARightValue : FileReference) : Boolean
 	public class FileReferenceEqualNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null) || (arguments[1] == null))
@@ -140,7 +140,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryReference(const AName : Name, const AVersion : VersionNumber) : LibraryReference
 	public class LibraryReferenceNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
@@ -153,7 +153,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryReferenceReadName(const AValue : LibraryReference) : Name
 	public class LibraryReferenceReadNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -166,7 +166,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryReferenceWriteName(const AValue : LibraryReference, const AName : Name) : LibraryReference
 	public class LibraryReferenceWriteNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
@@ -181,7 +181,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryReferenceReadVersion(const AValue : LibraryReference) : VersionNumber
 	public class LibraryReferenceReadVersionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -195,7 +195,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryReferenceWriteVersion(const AValue : LibraryReference, const AVersion : VersionNumber) : LibraryReference
 	public class LibraryReferenceWriteVersionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
@@ -210,7 +210,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator iCompare(const ALeftValue : LibraryReference, const ARightValue : LibraryReference)
 	public class LibraryReferenceCompareNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null) || (arguments[1] == null))
@@ -227,7 +227,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptor(const AName : Name, const AVersion : VersionNumber, const ADefaultDeviceName : String, const AFiles : list(FileReference), const ARequisites : list(LibraryReference), const ADirectory : String);
 	public class SystemLibraryDescriptorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -286,7 +286,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadName(const AValue : LibraryDescriptor) : Name;
 	public class SystemLibraryDescriptorReadNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -299,7 +299,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorWriteName(const AValue : LibraryDescriptor, const AName : Name) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null) || arguments[1] == null)
@@ -314,7 +314,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadDirectory(const AValue : LibraryDescriptor) : String;
 	public class SystemLibraryDescriptorReadDirectoryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -327,7 +327,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorWriteDirectory(const AValue : LibraryDescriptor, const ADirectory : String) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteDirectoryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null) || arguments[1] == null)
@@ -345,7 +345,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadDefaultDeviceName(const AValue : LibraryDescriptor) : DefaultDeviceName;
 	public class SystemLibraryDescriptorReadDefaultDeviceNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null))
@@ -358,7 +358,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorWriteDefaultDeviceName(const AValue : LibraryDescriptor, const ADefaultDeviceName : DefaultDeviceName) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteDefaultDeviceNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null) || arguments[1] == null)
@@ -373,7 +373,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadVersion(const AValue : LibraryDescriptor) : VersionNumber;
 	public class SystemLibraryDescriptorReadVersionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null)
@@ -386,7 +386,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorWriteVersion(const AValue : LibraryDescriptor, const AVersion : VersionNumber) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteVersionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
@@ -401,7 +401,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadFiles(const AValue : LibraryDescriptor) : list(FileReference);
 	public class SystemLibraryDescriptorReadFilesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null))
@@ -418,7 +418,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorWriteFiles(const AValue : LibraryDescriptor, const AFiles : list(FileReference)) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteFilesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null) || arguments[1] == null)
@@ -436,7 +436,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadRequisites(const AValue : LibraryDescriptor) : list(LibraryReference);
 	public class SystemLibraryDescriptorReadRequisitesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null))
@@ -453,7 +453,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorWriteRequisites(const AValue : LibraryDescriptor, const ARequisites : list(String)) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteRequisitesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null) || arguments[1] == null)
@@ -471,7 +471,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator iEqual(const ALeftValue : LibraryDescriptor, const ARightValue : LibraryDescriptor) : Boolean;
     public class SystemLibraryDescriptorEqualNode : InstructionNode
     {
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			#if NILPROPOGATION
 			if ((arguments[0] == null) || (arguments[1] == null))

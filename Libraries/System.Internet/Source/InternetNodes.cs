@@ -27,7 +27,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
     // operator System.Internet.SendEmail(const ASmtpServer: System.String, const AFromEmailAddress: System.String, const AToEmailAddress: System.String, const ASubject: System.String, const AMessage: System.String, const AHtmlAlternateView : String);
     public class SendEmailNode : InstructionNode
 	{
-        public override object InternalExecute(Program program, object[] arguments)
+        public override object InternalExecute(Program program, Span<object> arguments)
         {       
             //MailMessage constructor does not support semi-colon seperated list of "To" addresses
             MailMessage mailMessage = new MailMessage();       
@@ -55,7 +55,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator HTMLAttributeEncode(const AValue : String) : String
 	public class HTMLAttributeEncodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			// I would have thought that the framework implementation of HtmlAttributeEncode would,
 			// well, encode html attributes. However, it does not seem to replace carriage-returns
@@ -76,7 +76,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator HTMLEncode(const AValue : String) : String
 	public class HTMLEncodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{			
 			return HttpUtility.HtmlEncode((string)arguments[0]);
 		}
@@ -85,7 +85,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator HTMLDecode(const AValue : String) : String
 	public class HTMLDecodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{			
 			return HttpUtility.HtmlDecode((string)arguments[0]);
 		}
@@ -94,7 +94,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator URLEncode(const AValue : String) : String
 	public class URLEncodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{			
 			return HttpUtility.UrlEncode((string)arguments[0]);
 		}
@@ -103,7 +103,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator URLDecode(const AValue : String) : String
 	public class URLDecodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{			
 			return HttpUtility.UrlDecode((string)arguments[0]);
 		}
@@ -112,7 +112,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator Base64Encode(const AValue : String) : String
 	public class Base64EncodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return Convert.ToBase64String(Encoding.UTF8.GetBytes(((string)arguments[0])));
 		}
@@ -121,7 +121,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator Base64Decode(const AValue : String) : String
 	public class Base64DecodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			return Encoding.UTF8.GetString(Convert.FromBase64String((string)arguments[0]));
 		}
@@ -130,7 +130,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator HTTP(const AVerb : String, const AURL : String, const AHeaders : table { Header : String, Value : String }, const ABody : String) : String
 	public class HTTPNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string result;
 			
@@ -188,7 +188,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator PostHTTP(const AURL : String, AFields : table { FieldName : String, Value : String }) : String
 	public class PostHTTPNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{			
 			string result;
 			
@@ -353,7 +353,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			);
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{	
 			XmlTextReader reader = new XmlTextReader(new StringReader((string)arguments[0]));
 			reader.WhitespaceHandling = WhitespaceHandling.None;
@@ -505,7 +505,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			writer.WriteEndElement();
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{			
 			StringWriter text = new StringWriter();
 			XmlTextWriter writer = new XmlTextWriter(text);

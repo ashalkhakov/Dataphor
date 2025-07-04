@@ -66,7 +66,7 @@ namespace Alphora.Dataphor.DAE.Diagnostics
 	// operator System.Diagnostics.TestCatalog();
 	public class TestCatalogNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			Schema.Objects objects = new Schema.Objects();
 			for (int index = 0; index < 100; index++)
@@ -164,7 +164,7 @@ namespace Alphora.Dataphor.DAE.Diagnostics
 	// operator System.Diagnostics.TestStreams();
 	public class TestStreamsNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			// Test the DeferredWriteStream
 			Stream stream = new MemoryStream();
@@ -1376,7 +1376,7 @@ drop table Testing;
 			}
 		}
 		
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			// Create and populate a test data set
 			PrepareTestData(program.ServerProcess);
@@ -1982,7 +1982,7 @@ drop table Testing;
 			}
 		}
 
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string AExpression = (string)arguments[0];
 			string AExpectedExpression = (string)arguments[1];
@@ -2234,7 +2234,7 @@ drop table Testing;
 	// operator TestParserEmitter(AScript : String);
 	public class TestParserEmitterNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, object[] arguments)
+		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			string source = (string)arguments[0];
 			Parser parser = new Parser();
