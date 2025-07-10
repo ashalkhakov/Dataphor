@@ -426,7 +426,7 @@ select O.Name, D.Name Device_Name, S.Name Operator_Name
 			if (type != null)
 			{
 				string parameterName = "P" + (devicePlanNode.PlanParameters.Count + 1);
-				devicePlanNode.PlanParameters.Add(new CatalogPlanParameter(new SQLParameter(parameterName, type, null), planNode));
+				devicePlanNode.PlanParameters.Add(new CatalogPlanParameter(new SQLParameter(parameterName, type, new PrimitiveValue()), planNode));
 				devicePlanNode.WhereCondition.AppendFormat("@{0}", parameterName);
 			}
 			else

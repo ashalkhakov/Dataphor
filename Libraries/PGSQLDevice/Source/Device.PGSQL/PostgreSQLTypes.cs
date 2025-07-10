@@ -33,15 +33,15 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 			return String.Format("cast({0} as {1})", (bool)AValue ? "1" : "0", DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
-			if (AValue is bool)
+			if (AValue.ValueTag == PrimitiveValue.Tag.Bool)
 				return (bool)AValue;
 			else
 				return (int)AValue == 0 ? false : true;
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (bool)AValue;
 		}
@@ -68,14 +68,14 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		{
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			// According to the docs for the SQLOLEDB provider this is supposed to come back as a byte, but
 			// it is coming back as a short, I don't know why, maybe interop?
 			return Convert.ToByte(AValue);
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (byte)AValue;
 		}
@@ -102,12 +102,12 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		{
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			return Convert.ToDecimal(AValue);
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (decimal)AValue;
 		}
@@ -148,12 +148,12 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 			return String.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(DateTimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 	   
-	    public override object ToScalar(IValueManager AManager, object AValue)
+	    public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			return (DateTime)AValue;
 		}
 		
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (DateTime)AValue;
 		}
@@ -195,12 +195,12 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 			return String.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(DateFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			return (DateTime)AValue;
 		}
 		
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (DateTime)AValue;
 		}
@@ -242,13 +242,13 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 			return String.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(TimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			DateTime LDateTime = (DateTime)AValue;
 			return new DateTime(1, 1, 1, LDateTime.Hour, LDateTime.Minute, LDateTime.Second, LDateTime.Millisecond);
 		}
 		
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (DateTime)AValue;
 		}
@@ -281,15 +281,15 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 			return String.Format("cast('{0}' as {1})", (Guid)AValue, DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
-			if (AValue is string)
+			if (AValue.ValueTag == PrimitiveValue.Tag.String)
 				return new Guid((string)AValue);
 			else
 				return (Guid)AValue;
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (Guid)AValue;
 		}
@@ -372,12 +372,12 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 			return String.Format("cast('{0}' as {1})", Convert.ToBase64String((byte[])AValue), DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			return (byte[])AValue;
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (byte[])AValue;
 		}

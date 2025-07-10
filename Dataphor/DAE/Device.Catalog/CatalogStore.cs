@@ -15,7 +15,6 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 
 using Alphora.Dataphor;
-using Alphora.Dataphor.DAE;
 using Alphora.Dataphor.DAE.Streams;
 using Alphora.Dataphor.DAE.Language;
 using Alphora.Dataphor.DAE.Language.D4;
@@ -812,7 +811,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			return cursor;
 		}
 		
-		public SQLStoreCursor OpenRangedCursor(string indexName, bool isUpdatable, object[] startValues, object[] endValues)
+		public SQLStoreCursor OpenRangedCursor(string indexName, bool isUpdatable, PrimitiveValue[] startValues, PrimitiveValue[] endValues)
 		{
 			SQLStoreCursor cursor = OpenCursor(indexName, isUpdatable);
 			try
@@ -827,7 +826,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			}
 		}
 		
-		public SQLStoreCursor OpenMatchedCursor(string indexName, bool isUpdatable, params object[] matchValues)
+		public SQLStoreCursor OpenMatchedCursor(string indexName, bool isUpdatable, params PrimitiveValue[] matchValues)
 		{
 			SQLStoreCursor cursor = OpenCursor(indexName, isUpdatable);
 			try
@@ -842,7 +841,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			}
 		}
 		
-		public void InsertRow(string tableName, params object[] rowValues)
+		public void InsertRow(string tableName, params PrimitiveValue[] rowValues)
 		{
 			if (_store.InsertThroughCursor)
 			{
@@ -864,7 +863,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			}
 		}
 		
-		public void DeleteRows(string indexName, params object[] keyValues)
+		public void DeleteRows(string indexName, params PrimitiveValue[] keyValues)
 		{
 			if (_store.DeleteThroughCursor)
 			{
@@ -885,14 +884,14 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				StoreTableHeader tableHeader = Store.GetTableHeader(indexHeader.TableName);
 				if (indexHeader.IsUnique && (keyValues.Length >= indexHeader.Columns.Count))
 				{
-					object[] row = new object[tableHeader.Columns.Count];
+					PrimitiveValue[] row = new PrimitiveValue[tableHeader.Columns.Count];
 					for (int index = 0; index < keyValues.Length; index++)
 						row[tableHeader.Columns.IndexOf(indexHeader.Columns[index])] = keyValues[index];
 					_connection.PerformDelete(indexHeader.TableName, tableHeader.Columns, indexHeader.Columns, row);
 				}
 				else
 				{
-					List<object[]> rows = new List<object[]>();
+					List<PrimitiveValue[]> rows = new List<PrimitiveValue[]>();
 					SQLStoreCursor cursor = OpenMatchedCursor(indexName, true, keyValues);
 					try
 					{
@@ -1058,7 +1057,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		private void DeleteObjectDependencies(Schema.Object objectValue)
 		{
 			DeleteRows("PK_DAEObjectDependencies", objectValue.ID);
-			List<object> objectList = new List<object>();
+			List<PrimitiveValue> objectList = new List<PrimitiveValue>();
 			SQLStoreCursor objects = OpenMatchedCursor("IDX_DAEObjects_Catalog_Object_ID", false, objectValue.ID);
 			try
 			{
@@ -1112,19 +1111,17 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				}
 				else
 				{
-					cursor.Insert
-					(
-						new object[]
-						{
-							"ID",
-							server.Name,
-							GetType().Assembly.GetName().Version.ToString(),
-							server.MaxConcurrentProcesses,
-							(int)server.ProcessWaitTimeout.TotalMilliseconds,
-							(int)server.ProcessTerminationTimeout.TotalMilliseconds,
-							server.PlanCacheSize
-						}
-					);
+					PrimitiveValueTuple7 tempRow = new();
+
+					tempRow[0] = "ID";
+					tempRow[1] = server.Name;
+					tempRow[2] = GetType().Assembly.GetName().Version.ToString();
+					tempRow[3] = server.MaxConcurrentProcesses;
+					tempRow[4] = (int)server.ProcessWaitTimeout.TotalMilliseconds;
+					tempRow[5] = (int)server.ProcessTerminationTimeout.TotalMilliseconds;
+					tempRow[6] = server.PlanCacheSize;
+
+					cursor.Insert(tempRow);
 				}
 			}
 			finally
@@ -1243,7 +1240,14 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					cursor.Update();
 				}
 				else
-					cursor.Insert(new object[] { roleID, rightName, granted });
+				{
+					PrimitiveValueTuple3 tempRow = new();
+
+					tempRow[0] = roleID;
+					tempRow[1] = rightName;
+					tempRow[2] = granted;
+					cursor.Insert(tempRow);
+				}
 			}
 			finally
 			{
@@ -1267,7 +1271,13 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					cursor.Update();
 				}
 				else
-					cursor.Insert(new object[] { userID, rightName, granted });
+				{
+					PrimitiveValueTuple3 tempRow = new();
+					tempRow[0] = userID;
+					tempRow[1] = rightName;
+					tempRow[2] = granted;
+					cursor.Insert(tempRow);
+				}
 			}
 			finally
 			{
@@ -1363,12 +1373,12 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		public Schema.CatalogObjectHeaders SelectUserOperators(string userID)
 		{
 			Schema.CatalogObjectHeaders headers = new Schema.CatalogObjectHeaders();
-			List<object[]> objectList = new List<object[]>();
+			List<PrimitiveValue[]> objectList = new List<PrimitiveValue[]>();
 			SQLStoreCursor catalogObjects = OpenMatchedCursor("IDX_DAECatalogObjects_Owner_User_ID", false, userID);
 			try
 			{
 				while (catalogObjects.Next())
-					objectList.Add(new object[] { catalogObjects[0], catalogObjects[1], catalogObjects[2], catalogObjects[3] });
+					objectList.Add(new PrimitiveValue[] { catalogObjects[0], catalogObjects[1], catalogObjects[2], catalogObjects[3] });
 			}
 			finally
 			{
@@ -1378,10 +1388,15 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			SQLStoreCursor operators = OpenCursor("PK_DAEOperators", false);
 			try
 			{
-				for (int index = 0; index < objectList.Count; index++)
-					if (operators.FindKey(new object[] { objectList[index][0] }))
-						headers.Add(new Schema.CatalogObjectHeader((int)objectList[index][0], (string)objectList[index][1], (string)objectList[index][2], (string)objectList[index][3]));
+				PrimitiveValueCell key;
 
+				for (int index = 0; index < objectList.Count; index++)
+				{
+					key[0] = objectList[index][0];
+
+					if (operators.FindKey(key))
+						headers.Add(new Schema.CatalogObjectHeader((int)objectList[index][0], (string)objectList[index][1], (string)objectList[index][2], (string)objectList[index][3]));
+				}
 				return headers;
 			}
 			finally
@@ -1432,7 +1447,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			}
 			
 			bool granted = false;
-			List<object> roleNames = new List<object>();
+			List<PrimitiveValue> roleNames = new List<PrimitiveValue>();
 			SQLStoreCursor roles = OpenMatchedCursor("PK_DAEUserRoles", false, userID);
 			try
 			{
@@ -1564,12 +1579,12 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		/// </remarks>
 		public void SnapshotBase()
 		{
-			List<object[]> objectList = new List<object[]>();
+			List<PrimitiveValue[]> objectList = new List<PrimitiveValue[]>();
 			SQLStoreCursor objects = OpenCursor("PK_DAECatalogObjects", false);
 			try
 			{
 				while (objects.Next())
-					objectList.Add(new object[] { objects[0] });
+					objectList.Add(new PrimitiveValue[] { objects[0] });
 			}
 			finally
 			{
@@ -1599,12 +1614,12 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		/// <summary>Returns a list of catalog headers for the base system objects.</summary>
 		public Schema.CatalogObjectHeaders SelectBaseCatalogObjects()
 		{
-			List<object[]> objectList = new List<object[]>();
+			List<PrimitiveValue[]> objectList = new List<PrimitiveValue[]>();
 			SQLStoreCursor baseObjects = OpenCursor("PK_DAEBaseCatalogObjects", false);
 			try
 			{
 				while (baseObjects.Next())
-					objectList.Add(new object[] { baseObjects[0] });
+					objectList.Add(new PrimitiveValue[] { baseObjects[0] });
 			}
 			finally
 			{
@@ -1648,13 +1663,13 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 
 		public Schema.CatalogObjectHeaders SelectGeneratedObjects(int objectID)
 		{
-			List<object[]> objectList = new List<object[]>();
+			List<PrimitiveValue[]> objectList = new List<PrimitiveValue[]>();
 			
 			SQLStoreCursor objects = OpenMatchedCursor("IDX_DAEObjects_Generator_Object_ID", false, objectID);
 			try
 			{
 				while (objects.Next())
-					objectList.Add(new object[] { objects[0] });
+					objectList.Add(new PrimitiveValue[] { objects[0] });
 			}
 			finally
 			{
@@ -1749,7 +1764,13 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					cursor.Update();
 				}
 				else
-					cursor.Insert(new object[] { libraryName, libraryDirectory });
+				{
+					PrimitiveValueTuple2 tempRow = new();
+
+					tempRow[0] = libraryName;
+					tempRow[1] = libraryDirectory;
+					cursor.Insert(tempRow);
+				}
 			}
 			finally
 			{
@@ -1952,16 +1973,16 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			
 			for (int index = GetMaxCatalogObjectNamesIndexDepth() - Schema.Object.GetQualifierCount(name); index >= 0; index--)
 			{
-				List<object[]> names = new List<object[]>();
+				List<PrimitiveValue[]> names = new List<PrimitiveValue[]>();
 
 				SQLStoreCursor cursor = OpenMatchedCursor("PK_DAECatalogObjectNames", false, index, name);
 				try
 				{
 					while (cursor.Next())
 						#if REQUIRECASEMATCHONRESOLVE
-						names.Add(new object[] { cursor[1], cursor[2] });
+						names.Add(new PrimitiveValue[] { cursor[1], cursor[2] });
 						#else
-						names.Add(new object[] { cursor[2] });
+						names.Add(new PrimitiveValue[] { cursor[2] });
 						#endif
 				}
 				finally
@@ -1974,13 +1995,19 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					SQLStoreCursor objects = OpenCursor("PK_DAECatalogObjects", false);
 					try
 					{
+						PrimitiveValueCell key;
+
 						for (int nameIndex = 0; nameIndex < names.Count; nameIndex++)
-							#if REQUIRECASEMATCHONRESOLVE
-							if ((name == (string)names[nameIndex][0]) && objects.FindKey(new object[] { names[nameIndex][1] }))
-							#else
+						{
+							key[0] = names[nameIndex][1];
+
+#if REQUIRECASEMATCHONRESOLVE
+							if ((name == (string)names[nameIndex][0]) && objects.FindKey(key))
+#else
 							if (objects.FindKey(names[nameIndex]))
-							#endif
+#endif
 								headers.Add(new Schema.CatalogObjectHeader((int)objects[0], (string)objects[1], (string)objects[2], (string)objects[3]));
+						}
 					}
 					finally
 					{
@@ -2016,16 +2043,16 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			if (Schema.Object.IsRooted(name))
 			{
 				name = Schema.Object.EnsureUnrooted(name);
-				List<object[]> nameList = new List<object[]>();
+				List<PrimitiveValue[]> nameList = new List<PrimitiveValue[]>();
 				
 				SQLStoreCursor cursor = OpenMatchedCursor("IDX_DAEOperators_OperatorName", false, name);
 				try
 				{
 					while (cursor.Next())
 						#if REQUIRECASEMATCHONRESOLVE
-						nameList.Add(new object[] { cursor[1], cursor[0] });
+						nameList.Add(new PrimitiveValue[] { cursor[1], cursor[0] });
 						#else
-						nameList.Add(new object[] { cursor[0] });
+						nameList.Add(new PrimitiveValue[] { cursor[0] });
 						#endif
 				}
 				finally
@@ -2038,13 +2065,19 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					SQLStoreCursor objects = OpenCursor("PK_DAECatalogObjects", false);
 					try
 					{
+						PrimitiveValueCell key;
+
 						for (int nameIndex = 0; nameIndex < nameList.Count; nameIndex++)
-							#if REQUIRECASEMATCHONRESOLVE
-							if ((name == (string)nameList[nameIndex][0]) && objects.FindKey(new object[] { nameList[nameIndex][1] }))
-							#else
+						{
+							key[0] = nameList[nameIndex][1];
+
+#if REQUIRECASEMATCHONRESOLVE
+							if ((name == (string)nameList[nameIndex][0]) && objects.FindKey(key))
+#else
 							if (objects.FindKey(nameList[nameIndex]))
-							#endif
+#endif
 								headers.Add(new Schema.CatalogObjectHeader((int)objects[0], (string)objects[1], (string)objects[2], (string)objects[3]));
+						}
 					}
 					finally
 					{
@@ -2057,19 +2090,19 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			
 			for (int index = GetMaxOperatorNameNamesIndexDepth() - Schema.Object.GetQualifierCount(name); index >= 0; index--)
 			{
-				List<object[]> operatorNameList = new List<object[]>();
+				List<PrimitiveValue[]> operatorNameList = new List<PrimitiveValue[]>();
 				SQLStoreCursor cursor = OpenMatchedCursor("PK_DAEOperatorNameNames", false, index, name);
 				try
 				{
 					while (cursor.Next())
-						operatorNameList.Add(new object[] { cursor[1], cursor[2] });
+						operatorNameList.Add(new PrimitiveValue[] { cursor[1], cursor[2] });
 				}
 				finally
 				{
 					CloseCursor(cursor);
 				}
 				
-				List<object> operatorList = new List<object>();
+				List<PrimitiveValue> operatorList = new List<PrimitiveValue>();
 				for (int operatorNameIndex = 0; operatorNameIndex < operatorNameList.Count; operatorNameIndex++)
 				{
 					#if REQUIRECASEMATCHONRESOLVE
@@ -2096,9 +2129,15 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					SQLStoreCursor objects = OpenCursor("PK_DAECatalogObjects", false);
 					try
 					{
+						PrimitiveValueCell key;
+
 						for (int operatorIndex = 0; operatorIndex < operatorList.Count; operatorIndex++)
-							if (objects.FindKey(new object[] { operatorList[operatorIndex] }))
+						{
+							key[0] = operatorList[operatorIndex];
+
+							if (objects.FindKey(key))
 								headers.Add(new Schema.CatalogObjectHeader((int)objects[0], (string)objects[1], (string)objects[2], (string)objects[3]));
+						}
 					}
 					finally
 					{
@@ -2158,7 +2197,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		
 		public Schema.FullCatalogObjectHeader SelectCatalogObject(int objectID)
 		{
-			object[] objectValue = null;
+			PrimitiveValue[] objectValue = null;
 			SQLStoreCursor objects = OpenMatchedCursor("PK_DAEObjects", false, objectID);
 			try
 			{
@@ -2175,7 +2214,11 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				SQLStoreCursor catalogObjects = OpenCursor("PK_DAECatalogObjects", false);
 				try
 				{
-					if (catalogObjects.FindKey(new object[] { objectValue[0] }))
+					PrimitiveValueCell key;
+
+					key[0] = objectValue[0];
+
+					if (catalogObjects.FindKey(key))
 						return
 							new Schema.FullCatalogObjectHeader
 							(
@@ -2239,9 +2282,15 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				{
 					string name = catalogObject.Name;
 					int depth = Schema.Object.GetQualifierCount(name);
+					PrimitiveValueTuple3 tempRow = new();
+
 					for (int index = 0; index <= depth; index++)
 					{
-						catalogObjectNames.Insert(new object[] { index, name, catalogObject.ID });
+						tempRow[0] = index;
+						tempRow[1] = name;
+						tempRow[2] = catalogObject.ID;
+
+						catalogObjectNames.Insert(tempRow);
 						name = Schema.Object.Dequalify(name);
 					}
 				
@@ -2260,7 +2309,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				if (scalarType != null)
 				{
 					// Insert the DAEScalarTypes row
-					InsertRow("DAEScalarTypes", new object[] { scalarType.ID, scalarType.UniqueSortID, scalarType.SortID });
+					InsertRow("DAEScalarTypes", new PrimitiveValue[] { scalarType.ID, scalarType.UniqueSortID, scalarType.SortID });
 				}
 				
 				Schema.Operator operatorValue = objectValue as Schema.Operator;
@@ -2273,7 +2322,9 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					{
 						if (!operatorNames.Next())
 						{
-							operatorNames.Insert(new object[] { operatorValue.OperatorName });
+							PrimitiveValueCell cell;
+							cell[0] = operatorValue.OperatorName;
+							operatorNames.Insert(cell);
 							didInsert = true;
 						}
 					}
@@ -2289,9 +2340,15 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 						{
 							string name = operatorValue.OperatorName;
 							int depth = Schema.Object.GetQualifierCount(name);
+
+							PrimitiveValueTuple3 tempRow = new();
+
 							for (int index = 0; index <= depth; index++)
 							{
-								operatorNameNames.Insert(new object[] { index, name, operatorValue.OperatorName });
+								tempRow[0] = index;
+								tempRow[1] = name;
+								tempRow[2] = operatorValue.OperatorName;
+								operatorNameNames.Insert(tempRow);
 								name = Schema.Object.Dequalify(name);
 							}
 						}
@@ -2443,7 +2500,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				
 			// Delete the DAERoleRightAssignments rows
 			// Delete the DAEUserRightAssignments rows
-			List<object> rightList = new List<object>();
+			List<PrimitiveValue> rightList = new List<PrimitiveValue>();
 			SQLStoreCursor rights = OpenMatchedCursor("IDX_DAERights_Catalog_Object_ID", false, objectValue.ID);
 			try
 			{
@@ -2680,12 +2737,16 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			return headers;
 		}
 		
-		private object[] SelectObjectRow(int objectID)
+		private PrimitiveValue[] SelectObjectRow(int objectID)
 		{
 			SQLStoreCursor objects = OpenCursor("PK_DAEObjects", false);
 			try
 			{
-				if (objects.FindKey(new object[] { objectID }))
+				PrimitiveValueCell key;
+
+				key[0] = objectID;
+
+				if (objects.FindKey(key))
 					return objects.Select();
 				return null;
 			}
@@ -2712,7 +2773,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			
 			for (int dependencyIndex = 0; dependencyIndex < dependencyList.Count; dependencyIndex++)
 			{
-				object[] objectValue = SelectObjectRow(dependencyList[dependencyIndex]);
+				PrimitiveValue[] objectValue = SelectObjectRow(dependencyList[dependencyIndex]);
 				if (objectValue != null)
 				{
 				    var iD = (int)objectValue[0];
@@ -2776,7 +2837,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			
 			for (int dependencyIndex = 0; dependencyIndex < dependencyList.Count; dependencyIndex++)
 			{
-				object[] objectValue = SelectObjectRow(dependencyList[dependencyIndex]);
+				PrimitiveValue[] objectValue = SelectObjectRow(dependencyList[dependencyIndex]);
 				if (objectValue != null)
 				{
 					headers.Add

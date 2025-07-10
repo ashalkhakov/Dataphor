@@ -882,7 +882,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						(
 							parameterName, 
 							scalarType.GetSQLParameterType(), 
-							null, 
+							new PrimitiveValue(), 
 							SQLDirection.In, 
 							GetParameterMarker(scalarType)
 						), 
@@ -2438,7 +2438,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						string columnTitle = (string)cursor[5];
 						string nativeDomainName = (string)cursor[6];
 						string domainName = (string)cursor[7];
-						int length = Convert.ToInt32(cursor[8]);
+						int length = (int)cursor[8];
 						
 						int existingColumnIndex = ColumnIndexFromNativeColumnName(existingTableVar, nativeColumnName);
 						if (existingColumnIndex >= 0)
@@ -2473,10 +2473,10 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 								
 							column.MetaData.Tags.AddOrUpdate("Frontend.Title", columnTitle);
 								
-							if (Convert.ToInt32(cursor[9]) != 0)
+							if ((int)(cursor[9]) != 0)
 								column.IsNilable = true;
 
-							if (Convert.ToInt32(cursor[10]) != 0)
+							if ((int)(cursor[10]) != 0)
 								column.MetaData.Tags.AddOrUpdate("Storage.Deferred", "true");
 								
 							columns.Add(column);
@@ -2550,7 +2550,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 							indexName = (string)cursor[2];
 							D4.MetaData metaData = new D4.MetaData();
 							metaData.Tags.Add(new D4.Tag("Storage.Name", indexName, false, true));
-							if (Convert.ToInt32(cursor[5]) != 0)
+							if ((int)(cursor[5]) != 0)
 								key = new Key(metaData);
 							else
 								order = new Order(metaData);
@@ -2570,7 +2570,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 							indexName = (string)cursor[2];
 							D4.MetaData metaData = new D4.MetaData();
 							metaData.Tags.Add(new D4.Tag("Storage.Name", indexName, false, true));
-							if (Convert.ToInt32(cursor[5]) != 0)
+							if ((int)(cursor[5]) != 0)
 								key = new Key(metaData);
 							else
 								order = new Order(metaData);
@@ -2593,7 +2593,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 							columnIndex = ColumnIndexFromNativeColumnName(localTableVar, (string)cursor[3]);
 							if (columnIndex >= 0)
 							{
-								orderColumn = new OrderColumn(localTableVar.Columns[columnIndex], Convert.ToInt32(cursor[6]) == 0);
+								orderColumn = new OrderColumn(localTableVar.Columns[columnIndex], (int)(cursor[6]) == 0);
 								orderColumn.Sort = Compiler.GetSort(plan, orderColumn.Column.DataType);
 								orderColumn.IsDefaultSort = true;
 								if (!order.Columns.Contains(orderColumn)) // TODO: Log this as a warning at least
@@ -3846,9 +3846,9 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			return new SQLTable(this, program, node, selectStatement, parameters, isAggregate);
 		}
 		
-        protected void SetParameterValueLength(object nativeParamValue, SQLPlanParameter planParameter)
+        protected void SetParameterValueLength(PrimitiveValue nativeParamValue, SQLPlanParameter planParameter)
         {
-            string stringParamValue = nativeParamValue as String;
+            string stringParamValue = nativeParamValue.ValueTag == PrimitiveValue.Tag.String ? nativeParamValue.AsString() : null;
             SQLStringType parameterType = planParameter.SQLParameter.Type as SQLStringType;
             if ((parameterType != null) && (stringParamValue != null) && (parameterType.Length != stringParamValue.Length))
                 parameterType.Length = stringParamValue.Length <= 20 ? 20 : stringParamValue.Length;
@@ -3857,12 +3857,12 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		protected void PrepareSQLParameters(Program program, SQLDevicePlanNode devicePlanNode, bool isCursor, SQLParameters parameters)
 		{
 			object paramValue;
-			object nativeParamValue;
+			PrimitiveValue nativeParamValue;
 			foreach (SQLPlanParameter planParameter in devicePlanNode.PlanParameters)
 			{
 				paramValue = planParameter.PlanNode.Execute(program);
-                nativeParamValue = (paramValue == null) ? null : planParameter.ScalarType.ParameterFromScalar(program.ValueManager, paramValue);
-                if (nativeParamValue != null)
+                nativeParamValue = (paramValue == null) ? new PrimitiveValue() : planParameter.ScalarType.ParameterFromScalar(program.ValueManager, paramValue);
+                if (!nativeParamValue.IsNull)
                     SetParameterValueLength(nativeParamValue, planParameter);
 
 				parameters.Add
@@ -4062,7 +4062,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 								(
 									parameterName,
 									scalarType.GetSQLParameterType(column),
-									row.HasValue(index) ? scalarType.ParameterFromScalar(program.ValueManager, row[index]) : null,
+									row.HasValue(index) ? scalarType.ParameterFromScalar(program.ValueManager, row[index]) : new PrimitiveValue(),
 									SQLDirection.In, 
 									Device.GetParameterMarker(scalarType, column)
 								)
@@ -4099,7 +4099,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 								(
 									parameterName,
 									scalarType.GetSQLParameterType(column),
-									row.HasValue(index) ? scalarType.ParameterFromScalar(program.ValueManager, row[index]) : null,
+									row.HasValue(index) ? scalarType.ParameterFromScalar(program.ValueManager, row[index]) : new PrimitiveValue(),
 									SQLDirection.In,
 									Device.GetParameterMarker(scalarType, column)
 								)
@@ -4158,7 +4158,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 								(
 									parameterName, 
 									scalarType.GetSQLParameterType(column), 
-									newRow.HasValue(index) ? scalarType.ParameterFromScalar(program.ValueManager, newRow[index]) : null, 
+									newRow.HasValue(index) ? scalarType.ParameterFromScalar(program.ValueManager, newRow[index]) : new PrimitiveValue(), 
 									SQLDirection.In, 
 									Device.GetParameterMarker(scalarType, column)
 								)
@@ -4187,7 +4187,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 									(
 										parameterName, 
 										scalarType.GetSQLParameterType(column), 
-										oldRow.HasValue(rowIndex) ? scalarType.ParameterFromScalar(program.ValueManager, oldRow[rowIndex]) : null, 
+										oldRow.HasValue(rowIndex) ? scalarType.ParameterFromScalar(program.ValueManager, oldRow[rowIndex]) : new PrimitiveValue(), 
 										SQLDirection.In, 
 										Device.GetParameterMarker(scalarType, column)
 									)
@@ -4260,7 +4260,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 								(
 									parameterName, 
 									scalarType.GetSQLParameterType(column), 
-									row.HasValue(rowIndex) ? scalarType.ParameterFromScalar(program.ValueManager, row[rowIndex]) : null, 
+									row.HasValue(rowIndex) ? scalarType.ParameterFromScalar(program.ValueManager, row[rowIndex]) : new PrimitiveValue(), 
 									SQLDirection.In, 
 									Device.GetParameterMarker(scalarType, column)
 								)
@@ -4720,7 +4720,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					(
 						selectExpression.SelectClause.Columns[keyIndexes[index]].ColumnAlias, 
 						keyTypes[index].GetSQLParameterType(keyColumn),
-						null,
+						new PrimitiveValue(),
 						SQLDirection.In,
 						DeviceSession.Device.GetParameterMarker(keyTypes[index], keyColumn)
 					)
@@ -4781,7 +4781,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						scalarType.GetSQLParameterType(tableVarColumn), 
 						key.HasValue(index) ? 
 							scalarType.ParameterFromScalar(Manager, key[index]) : 
-							null,
+							new PrimitiveValue(),
 						SQLDirection.In,
 						DeviceSession.Device.GetParameterMarker(scalarType, tableVarColumn),
 						DeviceSession.Device.UseParametersForCursors ? null : scalarType.ToLiteral(Manager, key[index])
@@ -5073,7 +5073,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				if (scalarType == null)
 					throw new SchemaException(SchemaException.Codes.DeviceScalarTypeNotFound, valueType.Name);
 
-				paramsValue.Add(new SQLParameter(parameterName, scalarType.GetSQLParameterType(), null, ((inIndex >= 0) && (outIndex >= 0)) ? SQLDirection.InOut : inIndex >= 0 ? SQLDirection.In : SQLDirection.Out, device.GetParameterMarker(scalarType)));
+				paramsValue.Add(new SQLParameter(parameterName, scalarType.GetSQLParameterType(), new PrimitiveValue(), ((inIndex >= 0) && (outIndex >= 0)) ? SQLDirection.InOut : inIndex >= 0 ? SQLDirection.In : SQLDirection.Out, device.GetParameterMarker(scalarType)));
 				return true;  // return true if the parameter was handled
 			}
 			return false; // return false since the parameter was not handled
@@ -5161,7 +5161,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 							}
                         }
                         else
-                            parameters[index].Value = null;
+                            parameters[index].Value = new PrimitiveValue();
 					break;
 				}
 			}
@@ -5180,7 +5180,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						if (scalarType == null)
 							throw new SchemaException(SchemaException.Codes.DeviceScalarTypeNotFound, valueType.Name);
 
-						if (parameters[index].Value != null)
+						if (!parameters[index].Value.IsNull)
 							outValues[outIndex] = scalarType.ParameterToScalar(program.ValueManager, parameters[index].Value);
 						else
 							outValues.ClearValue(outIndex);

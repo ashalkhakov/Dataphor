@@ -105,26 +105,26 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			}
 		}
 		
-		private object GetSQLValue(Schema.IDataType dataType, object tempValue)
+		private PrimitiveValue GetSQLValue(Schema.IDataType dataType, object tempValue)
 		{
 			if (tempValue == null)
-				return null;
+				return new PrimitiveValue();
 			
 			if (dataType.Is(Session.Catalog.DataTypes.SystemBoolean))
 				return (bool)tempValue ? 1 : 0;
 				
-			return tempValue;
+			return PrimitiveValue.FromObject(tempValue);
 		}
 		
-		private object GetNativeValue(object tempValue)
+		private object GetNativeValue(PrimitiveValue tempValue)
 		{
 			// If this is a byte, then it must be translated as a bool
-			if (tempValue is byte)
+			if (tempValue.ValueTag == PrimitiveValue.Tag.Byte)
 				return (byte)tempValue == 1;
 			// If this is a DBNull, then it must be translated as a null
-			if (tempValue is DBNull)
+			if (tempValue.IsNull)
 				return null;
-			return tempValue;
+			return tempValue.Box;
 		}
 
 		protected override void InternalSelect(IRow row)

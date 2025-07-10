@@ -17,6 +17,8 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 
 using Alphora.Dataphor.DAE.Connection;
+using System.Runtime.InteropServices;
+using System.Buffers;
 
 namespace Alphora.Dataphor.DAE.Store
 {
@@ -93,10 +95,10 @@ namespace Alphora.Dataphor.DAE.Store
 		private List<String> _columns;
 		private List<String> _key;
 		private List<int> _keyIndexes;
-		private object[] _currentRow;
-		private object[] _editingRow;
-		private object[] _startValues;
-		private object[] _endValues;
+		private PrimitiveValue[] _currentRow;
+		private PrimitiveValue[] _editingRow;
+		private PrimitiveValue[] _startValues;
+		private PrimitiveValue[] _endValues;
 		private bool _isOnRow;
 		private bool _isOnSimulatedCrack;
 		
@@ -115,10 +117,10 @@ namespace Alphora.Dataphor.DAE.Store
 			}
 		}
 		
-		private void CreateReader(object[] origin, bool forward, bool inclusive)
+		private void CreateReader(Span<PrimitiveValue> origin, bool forward, bool inclusive)
 		{
 			_reader = InternalCreateReader(origin, forward, inclusive);
-			_origin = origin;
+			_origin = origin.ToArray();
 			_forward = forward;
 			_inclusive = inclusive;
 			if (_columns == null)
@@ -132,15 +134,15 @@ namespace Alphora.Dataphor.DAE.Store
 			}
 		}
 		
-		protected virtual SQLCursor InternalCreateReader(object[] origin, bool forward, bool inclusive)
+		protected virtual SQLCursor InternalCreateReader(Span<PrimitiveValue> origin, bool forward, bool inclusive)
 		{
 			return _connection.ExecuteReader(GetReaderStatement(_tableName, _index.Columns, origin, forward, inclusive), out _readerCommand);
 		}
 		
-		private object[] _origin;
+		private PrimitiveValue[] _origin;
 		private bool _forward;
 		private bool _inclusive;
-		private List<object[]> _buffer;
+		private List<PrimitiveValue[]> _buffer;
 		private bool _bufferForward;
 		private int _bufferIndex;
 		
@@ -150,7 +152,7 @@ namespace Alphora.Dataphor.DAE.Store
 				EnsureReader(null, true, true);
 		}
 		
-		protected virtual void EnsureReader(object[] origin, bool forward, bool inclusive)
+		protected virtual void EnsureReader(Span<PrimitiveValue> origin, bool forward, bool inclusive)
 		{
 			if (((_origin == null) != (origin == null)) || (CompareKeys(_origin, origin) != 0) || (_forward != forward) || (_inclusive != inclusive))
 				DisposeReader();
@@ -189,7 +191,7 @@ namespace Alphora.Dataphor.DAE.Store
 						[and] current order column is not null
 		*/
 		
-		protected virtual string GetReaderStatement(string tableName, SQLIndexColumns indexColumns, object[] origin, bool forward, bool inclusive)
+		protected virtual string GetReaderStatement(string tableName, SQLIndexColumns indexColumns, Span<PrimitiveValue> origin, bool forward, bool inclusive)
 		{
 			StringBuilder statement = new StringBuilder();
 
@@ -255,7 +257,7 @@ namespace Alphora.Dataphor.DAE.Store
 			if (!_index.IsUnique)
 			{
 				if (_buffer == null)
-					_buffer = new List<object[]>();
+					_buffer = new List<PrimitiveValue[]>();
 				else
 					_buffer.Clear();
 				_bufferForward = true;
@@ -265,7 +267,7 @@ namespace Alphora.Dataphor.DAE.Store
 		
 		#endregion
 		
-		public void SetRange(object[] startValues, object[] endValues)
+		public void SetRange(PrimitiveValue[] startValues, PrimitiveValue[] endValues)
 		{
 			_currentRow = null;
 			_startValues = startValues;
@@ -293,23 +295,44 @@ namespace Alphora.Dataphor.DAE.Store
 				
 			return false;
 		}
-		
-		private int CompareKeyValues(object leftValue, object rightValue)
+
+		private int CompareKeyValues(PrimitiveValue leftValue, PrimitiveValue rightValue)
 		{
-			if (leftValue is string)
-				return String.Compare((string)leftValue, (string)rightValue, true);
+			switch (leftValue.ValueTag)
+			{
+				case PrimitiveValue.Tag.Bool:
+					return leftValue.AsBool().CompareTo(rightValue.AsBool());
+				case PrimitiveValue.Tag.Byte:
+					return leftValue.AsByte().CompareTo(rightValue.AsByte());
+				case PrimitiveValue.Tag.Short:
+					return leftValue.AsShort().CompareTo(rightValue.AsShort());
+				case PrimitiveValue.Tag.Int:
+					return leftValue.AsInt().CompareTo(rightValue.AsInt());
+				case PrimitiveValue.Tag.Long:
+					return leftValue.AsLong().CompareTo(rightValue.AsLong());
+				case PrimitiveValue.Tag.Decimal:
+					return leftValue.AsDecimal().CompareTo(rightValue.AsDecimal());
+				case PrimitiveValue.Tag.TimeSpan:
+					return leftValue.AsTimeSpan().CompareTo(rightValue.AsTimeSpan());
+				case PrimitiveValue.Tag.DateTime:
+					return leftValue.AsDateTime().CompareTo(rightValue.AsDateTime());
+				case PrimitiveValue.Tag.Guid:
+					return leftValue.AsGuid().CompareTo(rightValue.AsGuid());
+				case PrimitiveValue.Tag.String:
+					return String.Compare((string)leftValue, (string)rightValue, true);
+				case PrimitiveValue.Tag.ByteArray:
+				default:
+					break;
+			}
 				
-			if (leftValue is IComparable)
-				return ((IComparable)leftValue).CompareTo(rightValue);
-				
-			Error.Fail("Storage keys not comaparable");
+			Error.Fail("Storage keys not comparable");
 
 			return 0;
 		}
 		
 		/// <summary>Returns -1 if ALeftKey is less than ARightKey, 1 if ALeftKey is greater than ARightKey, and 0 if ALeftKey is equal to ARightKey.</summary>
 		/// <remarks>The values of ALeftKey and ARightKey are expected to be native, not store, values.</remarks>
-		private int CompareKeys(object[] leftKey, object[] rightKey)
+		private int CompareKeys(Span<PrimitiveValue> leftKey, Span<PrimitiveValue> rightKey)
 		{
 			if ((leftKey == null) && (rightKey == null))
 				return 0;
@@ -323,9 +346,9 @@ namespace Alphora.Dataphor.DAE.Store
 			int result = 0;
 			for (int index = 0; index < (leftKey.Length >= rightKey.Length ? leftKey.Length : rightKey.Length); index++)
 			{
-				if ((index >= leftKey.Length) || (leftKey[index] == null))
+				if ((index >= leftKey.Length) || (leftKey[index].IsNull))
 					return -1;
-				else if ((index >= rightKey.Length) || (rightKey[index] == null))
+				else if ((index >= rightKey.Length) || (rightKey[index].IsNull))
 					return 1;
 				else
 				{
@@ -339,7 +362,7 @@ namespace Alphora.Dataphor.DAE.Store
 		
 		/// <summary>Returns -1 if the key values for the current row are less than ACompareKey, 1 if the key values for the current row are greater than ACompareKey, and 0 is the key values for the current row are equal to ACompareKey.</summary>
 		/// <remarks>The values of ACompareKey are expected to be native, not store, values.</remarks>
-		private int CompareKeys(object[] compareKey)
+		private int CompareKeys(Span<PrimitiveValue> compareKey)
 		{
 			if (!_isOnRow && (compareKey == null))
 				return 0;
@@ -351,13 +374,13 @@ namespace Alphora.Dataphor.DAE.Store
 				return 1;
 				
 			int result = 0;
-			object indexValue;
+			PrimitiveValue indexValue;
 			for (int index = 0; index < compareKey.Length; index++)
 			{
 				indexValue = InternalGetValue(_keyIndexes[index]);
-				if (indexValue == null)
+				if (indexValue.IsNull)
 					return -1;
-				else if ((index >= compareKey.Length) || (compareKey[index] == null))
+				else if ((index >= compareKey.Length) || (compareKey[index].IsNull))
 					return 1;
 				else
 				{
@@ -369,21 +392,32 @@ namespace Alphora.Dataphor.DAE.Store
 			return result;
 		}
 		
-		private object[] RowToKey(object[] row)
+		private void RowToKey(Span<PrimitiveValue> row, Span<PrimitiveValue> key)
 		{
-			object[] key = new object[_key.Count];
 			for (int index = 0; index < _key.Count; index++)
 				key[index] = row[_keyIndexes[index]];
-			return key;
 		}
 		
 		/// <summary>
 		/// Returns -1 if the key values of the left row are less than the key values of the right row, 1 if they are greater, and 0 if they are equal.
 		/// </summary>
 		/// <remarks>The values of ALeftRow and ARightRow are expected to be native, not store, values.</remarks>
-		private int CompareRows(object[] leftRow, object[] rightRow)
+		private int CompareRows(Span<PrimitiveValue> leftRow, Span<PrimitiveValue> rightRow)
 		{
-			return CompareKeys(RowToKey(leftRow), RowToKey(rightRow));
+			var leftRowKeyRent = ArrayPool<PrimitiveValue>.Shared.Rent(_key.Count);
+			var leftRowKey = leftRowKeyRent.AsSpan().Slice(_key.Count);
+			RowToKey(leftRow, leftRowKey);
+
+			var rightRowKeyRent = ArrayPool<PrimitiveValue>.Shared.Rent(_key.Count);
+			var rightRowKey = rightRowKeyRent.AsSpan().Slice(_key.Count);
+			RowToKey(rightRow, rightRowKey);
+
+			int result = CompareKeys(leftRowKey, rightRowKey);
+
+			ArrayPool<PrimitiveValue>.Shared.Return(leftRowKeyRent);
+			ArrayPool<PrimitiveValue>.Shared.Return(rightRowKeyRent);
+
+			return result;
 		}
 		
 		private void CheckIsOnRow()
@@ -392,7 +426,7 @@ namespace Alphora.Dataphor.DAE.Store
 				throw new StoreException(StoreException.Codes.CursorHasNoCurrentRow, ErrorSeverity.System);
 		}
 		
-		protected virtual object InternalGetValue(int index)
+		protected virtual PrimitiveValue InternalGetValue(int index)
 		{
 			if (_editingRow != null)
 				return _editingRow[index];					
@@ -403,7 +437,7 @@ namespace Alphora.Dataphor.DAE.Store
 			return StoreToNativeValue(_reader[index]);
 		}
 		
-		protected virtual void InternalSetValue(int index, object tempValue)
+		protected virtual void InternalSetValue(int index, PrimitiveValue tempValue)
 		{
 			if (_editingRow == null)
 				_editingRow = InternalSelect();
@@ -411,7 +445,7 @@ namespace Alphora.Dataphor.DAE.Store
 			_editingRow[index] = tempValue;
 		}
 		
-		public object this[int index]
+		public PrimitiveValue this[int index]
 		{
 			get 
 			{
@@ -453,16 +487,16 @@ namespace Alphora.Dataphor.DAE.Store
 			}
 		}
 		
-		protected virtual object[] InternalSelect()
+		protected virtual PrimitiveValue[] InternalSelect()
 		{
-			object[] row = new object[_columns.Count];
+			PrimitiveValue[] row = new PrimitiveValue[_columns.Count];
 			for (int index = 0; index < row.Length; index++)
 				row[index] = InternalGetValue(index);
 
 			return row;
 		}
 		
-		public object[] Select()
+		public PrimitiveValue[] Select()
 		{
 			CheckIsOnRow();
 			#if SQLSTORETIMING
@@ -482,21 +516,21 @@ namespace Alphora.Dataphor.DAE.Store
 			#endif
 		}
 		
-		public object[] SelectKey()
+		public PrimitiveValue[] SelectKey()
 		{
 			if (!_isOnRow)
 				return null;
 				
-			object[] key = new object[_key.Count];
+			PrimitiveValue[] key = new PrimitiveValue[_key.Count];
 			for (int index = 0; index < key.Length; index++)
 				key[index] = InternalGetValue(_keyIndexes[index]);
 				
 			return key;
 		}
 		
-		protected virtual object[] InternalReadRow()
+		protected virtual PrimitiveValue[] InternalReadRow()
 		{
-			object[] row = new object[_reader.ColumnCount];
+			PrimitiveValue[] row = new PrimitiveValue[_reader.ColumnCount];
 			for (int index = 0; index < _reader.ColumnCount; index++)
 				row[index] = StoreToNativeValue(_reader[index]);
 				
@@ -521,7 +555,7 @@ namespace Alphora.Dataphor.DAE.Store
 			
 			if ((_buffer == null) && !_index.IsUnique)
 			{
-				_buffer = new List<object[]>();
+				_buffer = new List<PrimitiveValue[]>();
 				_bufferForward = true;
 				_bufferIndex = -1;
 			}
@@ -530,7 +564,7 @@ namespace Alphora.Dataphor.DAE.Store
 			{
 				if (!_index.IsUnique)
 				{
-					object[] row = InternalReadRow();
+					PrimitiveValue[] row = InternalReadRow();
 					if ((_buffer != null) && (_bufferIndex >= 0) && (_bufferIndex < _buffer.Count))
 						if (CompareRows(_buffer[_bufferIndex], row) != 0)
 						{
@@ -591,7 +625,7 @@ namespace Alphora.Dataphor.DAE.Store
 			if (!_index.IsUnique)
 			{
 				if (_buffer == null)
-					_buffer = new List<object[]>();
+					_buffer = new List<PrimitiveValue[]>();
 				else
 					_buffer.Clear();
 				_bufferForward = false;
@@ -638,7 +672,7 @@ namespace Alphora.Dataphor.DAE.Store
 			
 			if (!_index.IsUnique && (_buffer == null))
 			{
-				_buffer = new List<object[]>();
+				_buffer = new List<PrimitiveValue[]>();
 				_bufferForward = false;
 				_bufferIndex = _buffer.Count;
 			}
@@ -647,7 +681,7 @@ namespace Alphora.Dataphor.DAE.Store
 			{
 				if (!_index.IsUnique)
 				{
-					object[] row = InternalReadRow();
+					PrimitiveValue[] row = InternalReadRow();
 					if ((_buffer != null) && (_bufferIndex >= 0) && (_bufferIndex < _buffer.Count))
 						if (CompareRows(_buffer[_bufferIndex], row) != 0)
 						{
@@ -729,19 +763,17 @@ namespace Alphora.Dataphor.DAE.Store
 			_isOnRow = false;
 		}
 		
-		public virtual object NativeToStoreValue(object tempValue)
+		public virtual PrimitiveValue NativeToStoreValue(PrimitiveValue tempValue)
 		{			
 			return tempValue;
 		}
 
-		public virtual object StoreToNativeValue(object tempValue)
-		{			
-			if (tempValue is DBNull)
-				return null;
+		public virtual PrimitiveValue StoreToNativeValue(PrimitiveValue tempValue)
+		{
 			return tempValue;
 		}
 		
-		protected virtual bool InternalInsert(object[] row)
+		protected virtual bool InternalInsert(Span<PrimitiveValue> row)
 		{
 			DisposeReader();
 			Connection.PerformInsert(_tableName, _columns, _key, row);
@@ -750,7 +782,7 @@ namespace Alphora.Dataphor.DAE.Store
 			return false;
 		}
 		
-		public void Insert(object[] row)
+		public void Insert(Span<PrimitiveValue> row)
 		{
 			//EnsureReader();
 
@@ -787,7 +819,7 @@ namespace Alphora.Dataphor.DAE.Store
 		{
 			CheckIsOnRow();
 			
-			object[] newRow = null;
+			PrimitiveValue[] newRow = null;
 			if (_connection.TransactionCount > 1)
 			{
 				if (_currentRow == null)
@@ -853,7 +885,7 @@ namespace Alphora.Dataphor.DAE.Store
 			_editingRow = null;
 		}
 		
-		protected virtual bool InternalSeek(object[] key)
+		protected virtual bool InternalSeek(Span<PrimitiveValue> key)
 		{
 			#if SQLSTORETIMING
 			long startTicks = TimingUtility.CurrentTicks;
@@ -863,9 +895,6 @@ namespace Alphora.Dataphor.DAE.Store
 				_editingRow = null;
 				ClearBuffer();
 				
-				object[] localKey = new object[key.Length];
-				for (int index = 0; index < localKey.Length; index++)
-					localKey[index] = NativeToStoreValue(key[index]);
 				EnsureReader(key, true, true);
 				return false;
 			#if SQLSTORETIMING
@@ -877,7 +906,7 @@ namespace Alphora.Dataphor.DAE.Store
 			#endif
 		}
 		
-		public bool FindKey(object[] key)
+		public bool FindKey(Span<PrimitiveValue> key)
 		{
 			_currentRow = null;
 			_isOnSimulatedCrack = false;
@@ -895,7 +924,7 @@ namespace Alphora.Dataphor.DAE.Store
 			return _isOnRow && (CompareKeys(key) == 0);
 		}
 		
-		public void FindNearest(object[] key)
+		public void FindNearest(Span<PrimitiveValue> key)
 		{
 			_currentRow = null;
 			_isOnSimulatedCrack = false;

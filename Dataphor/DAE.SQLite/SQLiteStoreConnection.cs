@@ -34,7 +34,7 @@ namespace Alphora.Dataphor.DAE.Store.SQLite
 			var statement = "select count(*) from SQLITE_MASTER where type = 'table' and name = '{0}'"
 				.Replace("{0}", tableName);
 
-			return Convert.ToInt32(this.ExecuteScalar(statement)) != 0;
+			return (long)this.ExecuteScalar(statement) != 0;
         }
 
 		protected override SQLStoreCursor InternalOpenCursor(string tableName, System.Collections.Generic.List<string> columns, SQLIndex index, bool isUpdatable)

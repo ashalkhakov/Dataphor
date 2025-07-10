@@ -21,11 +21,11 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 	{
 		public SQLRow(int columnCount) : base()
 		{
-			_data = new object[columnCount];
+			_data = new PrimitiveValue[columnCount];
 		}
 		
-		private object[] _data;
-		public object this[int index]
+		private PrimitiveValue[] _data;
+		public PrimitiveValue this[int index]
 		{
 			get { return _data[index]; }
 			set { _data[index] = value; }
@@ -524,7 +524,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						_keyParameters[index].Value = _buffer[_buffer.Count - 1][_keyIndexes[index]];
 					else
 					{
-						object tempValue = _buffer[_buffer.Count - 1][_keyIndexes[index]];
+						PrimitiveValue tempValue = _buffer[_buffer.Count - 1][_keyIndexes[index]];
 						object scalar;
 						if (IsNull(tempValue))
 							scalar = null;
@@ -634,11 +634,11 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		}
 		
 		// Data 
-		public object this[int index] { get { return _buffer[_bufferIndex][index]; } }
+		public PrimitiveValue this[int index] { get { return _buffer[_bufferIndex][index]; } }
 		
-		protected bool IsNull(object tempValue)
+		protected bool IsNull(PrimitiveValue tempValue)
 		{
-			return (tempValue == null) || (tempValue == System.DBNull.Value);
+			return (tempValue.IsNull); // || (tempValue == System.DBNull.Value);
 		}
 		
 		// IsNull

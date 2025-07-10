@@ -122,9 +122,13 @@ namespace Alphora.Dataphor.DAE.Connection
 			return _cursor.Read();
 		}
 		
-		protected override object InternalGetColumnValue(int index)
+		protected override PrimitiveValue InternalGetColumnValue(int index)
 		{
-			return _record.GetValue(index);
+			var boxed = _record.GetValue(index);
+			if (boxed == DBNull.Value)
+				return new PrimitiveValue();
+
+			return PrimitiveValue.FromObject(boxed);
 		}
 		
 		protected override bool InternalIsNull(int index)

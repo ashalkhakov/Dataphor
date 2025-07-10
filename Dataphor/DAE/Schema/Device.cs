@@ -234,10 +234,10 @@ namespace Alphora.Dataphor.DAE.Schema
         }
         
 		/// <summary>Override this method to provide transformation services to the device for a particular data type.</summary>
-		public abstract object ToScalar(IValueManager manager, object tempValue);
+		public abstract object ToScalar(IValueManager manager, PrimitiveValue tempValue);
 		
 		/// <summary>Override this method to provide transformation services to the device for a particular data type.</summary>
-		public abstract object FromScalar(IValueManager manager, object tempValue);
+		public abstract PrimitiveValue FromScalar(IValueManager manager, object tempValue);
 		
 		/// <summary>Override this method to provide transformation services to the device for stream access data types.</summary>
 		public virtual Stream GetStreamAdapter(IValueManager manager, Stream stream)

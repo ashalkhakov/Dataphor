@@ -238,7 +238,7 @@ if not exists (select * from sysdatabases where name = '{0}')
                         string version = String.Empty;
                         if (cursor.Next())
                         {
-                            version = Convert.ToString(cursor[0]);
+                            version = (string)cursor[0];
                             if (version.Length > 0)
                                 _majorVersion = Convert.ToInt32(version.Substring(0, version.IndexOf('.')));
                         }

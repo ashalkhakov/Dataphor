@@ -11,6 +11,7 @@ using System.IO;
 using System.Text;
 using System.Collections.Generic;
 
+
 #if USESQLCONNECTION
 using Alphora.Dataphor.DAE.Connection;
 using Alphora.Dataphor.DAE.Connection.PGSQL;
@@ -23,7 +24,7 @@ using System.Data.SqlClient;
 
 namespace Alphora.Dataphor.DAE.Store.PGSQL
 {
-    public class PostgreSQLStoreConnection : SQLStoreConnection
+	public class PostgreSQLStoreConnection : SQLStoreConnection
     {
         public PostgreSQLStoreConnection(PostgreSQLStore store) : base(store) { }
 
@@ -47,9 +48,9 @@ namespace Alphora.Dataphor.DAE.Store.PGSQL
             return tableExists;           
         }
 
-		public override object NativeToLiteralValue(object tempValue)
+		public override object NativeToLiteralValue(PrimitiveValue tempValue)
 		{
-			if (tempValue is bool)
+			if (tempValue.ValueTag == PrimitiveValue.Tag.Bool)
 				return ((bool)tempValue ? "'true'" : "'false'");			
 			return base.NativeToLiteralValue(tempValue);
 		}

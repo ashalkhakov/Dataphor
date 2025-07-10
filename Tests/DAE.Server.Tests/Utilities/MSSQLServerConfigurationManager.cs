@@ -25,7 +25,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
 			var LResult = base.GetTestConfiguration(AInstanceName);
 			
 			LResult.CatalogStoreClassName = "Alphora.Dataphor.DAE.Store.MSSQL.MSSQLStore,Alphora.Dataphor.DAE.MSSQL";
-			LResult.CatalogStoreConnectionString = "Data Source=localhost;Initial Catalog=DAECatalog;Integrated Security=True;";
+			LResult.CatalogStoreConnectionString = "Data Source=localhost;Initial Catalog=DAECatalog;Integrated Security=True;TrustServerCertificate=True;";
 
 			return LResult;
 		}
@@ -83,7 +83,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
 						LCommand.CommandText = String.Format(
 							@"if exists (select * from sysdatabases where name = '{0}') 
 							begin
-								--alter database {0} set single_user with rollback immediate
+								alter database {0} set single_user with rollback immediate;
 								drop database {0}
 							end", 
 							LDatabaseName

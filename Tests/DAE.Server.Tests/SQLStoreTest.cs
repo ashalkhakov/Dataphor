@@ -15,12 +15,13 @@ using NUnit.Framework;
 
 namespace Alphora.Dataphor.DAE.Server.Tests
 {
-	using Alphora.Dataphor.DAE.Connection;
-	using Alphora.Dataphor.DAE.Store;
+    using Alphora.Dataphor.DAE;
+    using Alphora.Dataphor.DAE.Connection;
+    using Alphora.Dataphor.DAE.Store;
 #if !NET
 	using Alphora.Dataphor.DAE.Store.MSSQL;
 #endif
-	using Alphora.Dataphor.DAE.Store.SQLite;
+    using Alphora.Dataphor.DAE.Store.SQLite;
     using System.Data;
     using System.Data.SQLite;
 
@@ -44,8 +45,8 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 				{
 					using (SQLStoreCursor LCursor = LConnection.OpenCursor("Test", LColumns, LIndex, true))
 					{
-						LCursor.Insert(new object[] { 1, "Joe" });
-						LCursor.Insert(new object[] { 2, "Martha" });
+						LCursor.Insert(new PrimitiveValue[] { 1, "Joe" });
+						LCursor.Insert(new PrimitiveValue[] { 2, "Martha" });
 						//LCursor.Insert(new object[] { 3, "Clair" });
 					}
 					LConnection.CommitTransaction();
@@ -128,12 +129,12 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 #endif
 
             SQLStoreCursor LCursor = LConnection.OpenCursor(ATableName, AColumns, AIndex, true);
-            var LRow = new object[] { 1, "Hi" };
+            var LRow = new PrimitiveValue[] { 1, "Hi" };
             LCursor.Insert(LRow);
             LCursor.Dispose();
 
             LCursor = LConnection.OpenCursor(ATableName, AColumns, AIndex, true);
-            LRow = new object[] { 2, "Bye" };
+            LRow = new PrimitiveValue[] { 2, "Bye" };
             LCursor.Insert(LRow);
             LCursor.Dispose();
 

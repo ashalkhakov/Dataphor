@@ -87,15 +87,15 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			return String.Format("cast({0} as {1})", (bool)AValue ? "1" : "0", DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
-			if (AValue is bool)
+			if (AValue.ValueTag == PrimitiveValue.Tag.Bool)
 				return (bool)AValue;
 			else
 				return (int)AValue == 0 ? false : true;
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (bool)AValue;
 		}
@@ -122,14 +122,14 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 		{
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			// According to the docs for the SQLOLEDB provider this is supposed to come back as a byte, but
 			// it is coming back as a short, I don't know why, maybe interop?
 			return Convert.ToByte(AValue);
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (byte)AValue;
 		}
@@ -156,12 +156,12 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 		{
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
-			return Convert.ToDecimal(AValue);
+			return AValue.AsDecimal();
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (decimal)AValue;
 		}
@@ -214,7 +214,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			return String.Format("cast('{0}' as {1})", LValue.ToString(DateTimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			var LDateTime = (DateTime)AValue;
 			// If the value is equal to the device's zero date, set it to Dataphor's zero date
@@ -224,7 +224,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			return new DateTime(LTicks - (LTicks % TimeSpan.TicksPerSecond));
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			DateTime LValue = (DateTime)AValue;
 			// If the value is equal to Dataphor's zero date, set it to the Device's zero date
@@ -280,7 +280,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			return String.Format("cast('{0}' as {1})", LValue.ToString(DateFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			var LDateTime = (DateTime)AValue;
 			// If the value is equal to the Device's zero date, set it to Dataphor's zero date
@@ -290,7 +290,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			return new DateTime(LTicks - (LTicks % TimeSpan.TicksPerDay));
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			DateTime LValue = (DateTime)AValue;
 			// If the value is equal to Dataphor's zero date (Jan, 1, 0001), set it to the device's zero date
@@ -347,12 +347,12 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			return String.Format("cast('{0}' as {1})", LValue.ToString(TimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			return new DateTime(((DateTime)AValue).Ticks % TimeSpan.TicksPerDay);
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			// Added 1899 years, so that a time can actually be stored. 
 			// Adding 1899 years puts it at the year 1900
@@ -392,15 +392,15 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			return String.Format("cast('{0}' as {1})", (Guid)AValue, DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
-			if (AValue is string)
+			if (AValue.ValueTag == PrimitiveValue.Tag.String)
 				return new Guid((string)AValue);
 			else
 				return (Guid)AValue;
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (Guid)AValue;
 		}
@@ -483,12 +483,12 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			return String.Format("cast('{0}' as {1})", Convert.ToBase64String((byte[])AValue), DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, object AValue)
+		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			return (byte[])AValue;
 		}
 
-		public override object FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
 		{
 			return (byte[])AValue;
 		}

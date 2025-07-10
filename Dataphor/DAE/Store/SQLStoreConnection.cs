@@ -147,7 +147,7 @@ namespace Alphora.Dataphor.DAE.Store
 			#endif
 		}
 		
-		public object ExecuteScalar(string statement)
+		public PrimitiveValue ExecuteScalar(string statement)
 		{
 			ExecuteCommand.CommandType = SQLCommandType.Statement;
 			ExecuteCommand.Statement = statement;
@@ -318,24 +318,24 @@ namespace Alphora.Dataphor.DAE.Store
 			}
 		}
 
-		public virtual object NativeToLiteralValue(object tempValue)
+		public virtual object NativeToLiteralValue(PrimitiveValue tempValue)
 		{
-			if (tempValue is bool)
+			if (tempValue.ValueTag == PrimitiveValue.Tag.Bool)
 				return ((bool)tempValue ? 1 : 0).ToString();
-			if (tempValue is string)
+			if (tempValue.ValueTag == PrimitiveValue.Tag.String)
 				return $"'{((string)tempValue).Replace("'", "''")}'";
-			if (tempValue == null)
+			if (tempValue.IsNull)
 				return "null";
 			return tempValue.ToString();
 		}
 		
 		// TODO: Statement parameterization?
-		internal void PerformInsert(string tableName, List<string> columns, List<string> key, object[] row)
+		internal void PerformInsert(string tableName, List<string> columns, List<string> key, Span<PrimitiveValue> row)
 		{
 			ExecuteStatement(GenerateInsertStatement(tableName, columns, key, row));
 		}
 
-		internal void LogInsert(string tableName, List<string> columns, List<string> key, object[] row)
+		internal void LogInsert(string tableName, List<string> columns, List<string> key, Span<PrimitiveValue> row)
 		{
 			#if SQLSTORETIMING
 			long startTicks = TimingUtility.CurrentTicks;
@@ -348,7 +348,7 @@ namespace Alphora.Dataphor.DAE.Store
 			#endif
 		}
 
-		protected virtual string GenerateInsertStatement(string tableName, List<string> columns, List<string> key, object[] row)
+		protected virtual string GenerateInsertStatement(string tableName, List<string> columns, List<string> key, Span<PrimitiveValue> row)
 		{
 			StringBuilder statement = new StringBuilder();
 			statement.Append("insert into ");
@@ -358,18 +358,18 @@ namespace Alphora.Dataphor.DAE.Store
 			{
 				if (index > 0)
 					statement.Append(", ");
-				statement.Append(NativeToLiteralValue(index >= row.Length ? null : row[index]));
+				statement.Append(NativeToLiteralValue(index >= row.Length ? PrimitiveValue.Null : row[index]));
 			}
 			statement.Append(")");
 			return statement.ToString();
 		}
 
-		internal void PerformUpdate(string tableName, List<string> columns, List<string> key, object[] oldRow, object[] newRow)
+		internal void PerformUpdate(string tableName, List<string> columns, List<string> key, PrimitiveValue[] oldRow, PrimitiveValue[] newRow)
 		{
 			ExecuteStatement(GenerateUpdateStatement(tableName, columns, key, oldRow, newRow));
 		}
 
-		internal void LogUpdate(string tableName, List<string> columns, List<string> key, object[] oldRow, object[] newRow)
+		internal void LogUpdate(string tableName, List<string> columns, List<string> key, PrimitiveValue[] oldRow, PrimitiveValue[] newRow)
 		{
 			#if SQLSTORETIMING
 			long startTicks = TimingUtility.CurrentTicks;
@@ -382,7 +382,7 @@ namespace Alphora.Dataphor.DAE.Store
 			#endif
 		}
 
-		protected virtual string GenerateUpdateStatement(string tableName, List<string> columns, List<string> key, object[] oldRow, object[] newRow)
+		protected virtual string GenerateUpdateStatement(string tableName, List<string> columns, List<string> key, PrimitiveValue[] oldRow, PrimitiveValue[] newRow)
 		{
 			StringBuilder statement = new StringBuilder();
 			statement.Append("update ");
@@ -404,12 +404,12 @@ namespace Alphora.Dataphor.DAE.Store
 			return statement.ToString();
 		}
 		
-		internal void PerformDelete(string tableName, List<string> columns, List<string> key, object[] row)
+		internal void PerformDelete(string tableName, List<string> columns, List<string> key, PrimitiveValue[] row)
 		{
 			ExecuteStatement(GenerateDeleteStatement(tableName, columns, key, row));
 		}
 
-		internal void LogDelete(string tableName, List<string> columns, List<string> key, object[] row)
+		internal void LogDelete(string tableName, List<string> columns, List<string> key, PrimitiveValue[] row)
 		{
 			#if SQLSTORETIMING
 			long startTicks = TimingUtility.CurrentTicks;
@@ -422,7 +422,7 @@ namespace Alphora.Dataphor.DAE.Store
 			#endif
 		}
 
-		protected virtual string GenerateDeleteStatement(string tableName, List<string> columns, List<string> key, object[] row)
+		protected virtual string GenerateDeleteStatement(string tableName, List<string> columns, List<string> key, Span<PrimitiveValue> row)
 		{
 			StringBuilder statement = new StringBuilder();
 			statement.Append("delete from ");

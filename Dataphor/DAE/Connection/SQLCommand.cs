@@ -175,14 +175,14 @@ namespace Alphora.Dataphor.DAE.Connection
 			}
 		}
 		
-		public object Evaluate()
+		public PrimitiveValue Evaluate()
 		{
 			SQLCursor cursor = Open(SQLCursorType.Dynamic, SQLIsolationLevel.Serializable);
 			try
 			{
 				if (cursor.Next())
 					return cursor[0];
-				return null;
+				return new PrimitiveValue();
 			}
 			finally
 			{

@@ -122,9 +122,9 @@ namespace Alphora.Dataphor.DAE.Connection
 			}
 		}
 		
-		protected abstract object InternalGetColumnValue(int index);
-		public object this[int index] 
-		{ 
+		protected abstract PrimitiveValue InternalGetColumnValue(int index);
+		public PrimitiveValue this[int index] 
+		{
 			get
 			{
 				try

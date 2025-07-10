@@ -23,14 +23,14 @@ namespace Alphora.Dataphor.DAE.Connection
 			_type = type;
 		}
 		
-		public SQLParameter(string name, SQLType type, object tempValue) : base()
+		public SQLParameter(string name, SQLType type, PrimitiveValue tempValue) : base()
 		{
 			_name = name;
 			_type = type;
 			_value = tempValue;
 		}
 		
-		public SQLParameter(string name, SQLType type, object tempValue, SQLDirection direction) : base()
+		public SQLParameter(string name, SQLType type, PrimitiveValue tempValue, SQLDirection direction) : base()
 		{
 			_name = name;
 			_type = type;
@@ -38,7 +38,7 @@ namespace Alphora.Dataphor.DAE.Connection
 			_direction = direction;
 		}
 		
-		public SQLParameter(string name, SQLType type, object tempValue, SQLDirection direction, string marker) : base()
+		public SQLParameter(string name, SQLType type, PrimitiveValue tempValue, SQLDirection direction, string marker) : base()
 		{
 			_name = name;
 			_type = type;
@@ -47,7 +47,7 @@ namespace Alphora.Dataphor.DAE.Connection
 			_marker = marker;
 		}
 		
-		public SQLParameter(string name, SQLType type, object tempValue, SQLDirection direction, string marker, string literal) : base()
+		public SQLParameter(string name, SQLType type, PrimitiveValue tempValue, SQLDirection direction, string marker, string literal) : base()
 		{
 			_name = name;
 			_type = type;
@@ -78,8 +78,8 @@ namespace Alphora.Dataphor.DAE.Connection
 			set { _direction = value; }
 		}
 		
-		private object _value;
-		public object Value
+		private PrimitiveValue _value;
+		public PrimitiveValue Value
 		{
 			get { return _value; }
 			set { _value = value; }

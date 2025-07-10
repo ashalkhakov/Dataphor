@@ -81,15 +81,15 @@ namespace Alphora.Dataphor.DAE.Connection
 				{
 					parameter = Parameters[_parameterIndexes[index]];
 					if ((parameter.Direction == SQLDirection.In) || (parameter.Direction == SQLDirection.InOut))
-						if (parameter.Value == null)
+						if (parameter.Value.IsNull)
 							ParameterByIndex(index).Value = DBNull.Value;
 						else
 						{
 							// TODO: Better story for the length of string parameters.  This usage prevents the use of prepared commands in general
 							IDbDataParameter dataParameter = (IDbDataParameter)ParameterByIndex(index);
-							if ((parameter.Value is string) && (dataParameter.Size < ((string)parameter.Value).Length))
+							if ((parameter.Value.ValueTag == PrimitiveValue.Tag.String) && (dataParameter.Size < ((string)parameter.Value).Length))
 								dataParameter.Size = ((string)parameter.Value).Length;
-							dataParameter.Value = parameter.Value;
+							dataParameter.Value = parameter.Value.Box;
 						}
 				}
 			}
@@ -106,9 +106,9 @@ namespace Alphora.Dataphor.DAE.Connection
 					if ((parameter.Direction == SQLDirection.InOut) || (parameter.Direction == SQLDirection.Out) || (parameter.Direction == SQLDirection.Result))
 					{
 						if (ParameterByIndex(index).Value == DBNull.Value)
-							parameter.Value = null;
+							parameter.Value = new PrimitiveValue();
 						else
-							parameter.Value = ParameterByIndex(index).Value;
+							parameter.Value = PrimitiveValue.FromObject(ParameterByIndex(index).Value);
 					}
 				}
 			}

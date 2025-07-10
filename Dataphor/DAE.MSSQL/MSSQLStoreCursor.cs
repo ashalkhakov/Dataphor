@@ -1,6 +1,6 @@
-/*
+﻿/*
 	Alphora Dataphor
-	� Copyright 2000-2008 Alphora
+	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 
@@ -8,13 +8,11 @@
 
 using System;
 using System.Collections.Generic;
-
-
 using Alphora.Dataphor.DAE.Connection;
 
 namespace Alphora.Dataphor.DAE.Store.MSSQL
 {
-    public class MSSQLStoreCursor : SQLStoreCursor
+	public class MSSQLStoreCursor : SQLStoreCursor
     {
         public MSSQLStoreCursor(MSSQLStoreConnection connection, string tableName, SQLIndex index, bool isUpdatable) 
             : base(connection, tableName, index, isUpdatable)
@@ -28,16 +26,16 @@ namespace Alphora.Dataphor.DAE.Store.MSSQL
 			
         }
 
-		public override object NativeToStoreValue(object tempValue)
+		public override PrimitiveValue NativeToStoreValue(PrimitiveValue tempValue)
 		{
-			if (tempValue is bool)
+			if (tempValue.ValueTag == PrimitiveValue.Tag.Bool)
 				return (byte)((bool)tempValue ? 1 : 0);
 			return base.NativeToStoreValue(tempValue);
 		}
 
-		public override object StoreToNativeValue(object tempValue)
+		public override PrimitiveValue StoreToNativeValue(PrimitiveValue tempValue)
 		{
-			if (tempValue is byte)
+			if (tempValue.ValueTag == PrimitiveValue.Tag.Byte)
 				return ((byte)tempValue) == 1;
 			return base.StoreToNativeValue(tempValue);
 		}
