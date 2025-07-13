@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -14,6 +14,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	using Schema = Alphora.Dataphor.DAE.Schema;
 	using System.Collections.Generic;
 	using System.Text;
+	using Cysharp.Text;
 
 	public class TableValue : DataValue
 	{
@@ -94,13 +95,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				int rowSize;
 				Streams.IConveyor int32Conveyor = Manager.GetConveyor(Manager.DataTypes.SystemInteger);
 				
-				int32Conveyor.Write(_rowList.Count, buffer, offset);
+				int32Conveyor.WriteInt(_rowList.Count, buffer, offset);
 				offset += sizeof(int);
 				
 				for (int index = 0; index < _rowList.Count; index++)
 				{
 					rowSize = (int)_sizeList[index];
-					int32Conveyor.Write(rowSize, buffer, offset);
+					int32Conveyor.WriteInt(rowSize, buffer, offset);
 					offset += sizeof(int);
 					IRow row = _rowList[index];
 					row.WriteToPhysical(buffer, offset, expandStreams);
@@ -122,11 +123,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				offset++;
 				
 				int rowSize;
-				int count = (int)int32Conveyor.Read(buffer, offset);
+				int count = int32Conveyor.ReadInt(buffer, offset);
 				
 				for (int index = 0; index < count; index++)
 				{
-					rowSize = (int)int32Conveyor.Read(buffer, offset);
+					rowSize = int32Conveyor.ReadInt(buffer, offset);
 					offset += sizeof(int);
 					using (IRow row = (IRow)DataValue.FromPhysical(Manager, _table.RowType, buffer, offset))
 					{
@@ -163,7 +164,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public override string ToString()
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			result.Append("table { ");
 
 			using (Scan scan = new Scan(Manager, _table, _table.ClusteredIndex, ScanDirection.Forward, null, null))

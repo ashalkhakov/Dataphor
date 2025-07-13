@@ -24,6 +24,7 @@ using Alphora.Dataphor.DAE.Runtime.Instructions;
 using Alphora.Dataphor.DAE.Device;
 using Alphora.Dataphor.DAE.Device.Catalog;
 using D4 = Alphora.Dataphor.DAE.Language.D4;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -2042,7 +2043,7 @@ namespace Alphora.Dataphor.DAE.Schema
 	{
 		public override string ToString()
 		{
-			StringBuilder builder = new StringBuilder();
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 			foreach (TranslationMessage message in this)
 				ExceptionUtility.AppendMessage(builder, 1, message.ToString());
 			return builder.ToString();

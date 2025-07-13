@@ -16,9 +16,10 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 	using Alphora.Dataphor.DAE.Runtime.Data;
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
 	using Schema = Alphora.Dataphor.DAE.Schema;
+    using Cysharp.Text;
 
-	// operator Insert(ASource : table, ATarget : table) : String
-	public class InsertNode : InstructionNodeBase
+    // operator Insert(ASource : table, ATarget : table) : String
+    public class InsertNode : InstructionNodeBase
 	{
 		public InsertNode()
 		{
@@ -130,7 +131,7 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 				);
 			Schema.Key displaySourceKey = program.FindClusteringKey(sourceTable.TableVar);
 
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			long succeededUpdateCount = 0;
 			long failedUpdateCount = 0;
 			bool maxResultLengthMessageWritten = false;
@@ -346,14 +347,16 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 
 		private static string KeyValuesToString(Schema.Key key, Row row)
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
+			result.Append("{ ");
 			foreach (Schema.TableVarColumn column in key.Columns)
 			{
 				if (result.Length > 0)
 					result.Append(", ");
 				result.Append(column.Column.Name + " := " + (row.HasValue(column.Column.Name) ? (string)row[column.Column.Name] : "<nil>"));
 			}
-			return "{ " + result.ToString() + " }";
+			result.Append(" }");
+			return result.ToString();
 		}
 	}
 	

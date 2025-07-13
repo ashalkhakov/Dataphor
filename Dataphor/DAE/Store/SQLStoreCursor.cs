@@ -19,6 +19,7 @@ using System.Collections.Specialized;
 using Alphora.Dataphor.DAE.Connection;
 using System.Runtime.InteropServices;
 using System.Buffers;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Store
 {
@@ -193,7 +194,7 @@ namespace Alphora.Dataphor.DAE.Store
 		
 		protected virtual string GetReaderStatement(string tableName, SQLIndexColumns indexColumns, Span<PrimitiveValue> origin, bool forward, bool inclusive)
 		{
-			StringBuilder statement = new StringBuilder();
+			using Utf16ValueStringBuilder statement = ZString.CreateStringBuilder();
 
 			statement.Append("select * from ");
 			statement.Append(tableName);
@@ -203,7 +204,7 @@ namespace Alphora.Dataphor.DAE.Store
 				if ((origin != null) && (index < origin.Length))
 				{
 					if (index == origin.Length - 1)
-						statement.AppendFormat(" where ");
+						statement.Append(" where ");
 					else
 						statement.Append(" or ");
 					
@@ -234,7 +235,7 @@ namespace Alphora.Dataphor.DAE.Store
 				}
 			}
 			
-			statement.AppendFormat(" order by ");
+			statement.Append(" order by ");
 			
 			for (int index = 0; index < indexColumns.Count; index++)
 			{

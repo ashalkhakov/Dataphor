@@ -10,6 +10,7 @@
 using System;
 using System.Text;
 using System.Collections.Generic;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Language.D4
 {
@@ -2080,7 +2081,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		*/        
 		protected string QualifiedIdentifier(bool throwIfReserved)
 		{
-			StringBuilder identifier = new StringBuilder();
+			using Utf16ValueStringBuilder identifier = ZString.CreateStringBuilder();
 			if (_lexer.PeekTokenSymbol(1) == Keywords.Qualifier)
 				identifier.Append(_lexer.NextToken().AsSymbol);
 

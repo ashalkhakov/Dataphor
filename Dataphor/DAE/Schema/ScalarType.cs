@@ -26,6 +26,7 @@ namespace Alphora.Dataphor.DAE.Schema
 	//using Alphora.Dataphor.DAE.Runtime;
 	using Alphora.Dataphor.DAE.Runtime.Data; // Need to move NativeRepresentation resolution to the ValueManager
 	using Alphora.Dataphor.DAE.Runtime.Instructions; // PlanNode
+	using Cysharp.Text;
 
 	public class Property : Object
 	{
@@ -768,12 +769,12 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public override string ToString()
 		{
-			StringBuilder builder = new StringBuilder();
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 			foreach (Conversion conversion in this)
 			{
 				if (builder.Length > 0)
 					builder.Append(", ");
-				builder.AppendFormat(conversion.Name);
+				builder.Append(conversion.Name);
 			}
 			return builder.ToString();
 		}

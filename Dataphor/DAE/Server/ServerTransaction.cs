@@ -19,6 +19,7 @@ namespace Alphora.Dataphor.DAE.Server
 	using Alphora.Dataphor.DAE.Runtime.Data;
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
 	using Alphora.Dataphor.DAE.Device.ApplicationTransaction;
+	using Cysharp.Text;
 
 	public class ServerTransaction : Disposable
 	{
@@ -392,7 +393,7 @@ namespace Alphora.Dataphor.DAE.Server
 				};
 			*/
 
-			StringBuilder builder = new StringBuilder();
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 			builder.AppendFormat("{0} {1} {2} {3} {4} {5} {{ ", Keywords.Create, Keywords.Session, Keywords.Table, _checkTableName, Keywords.In, Process.ServerSession.Server.TempDevice.Name);
 			bool hasColumns = false;
 			Schema.Key key = _checkKey;

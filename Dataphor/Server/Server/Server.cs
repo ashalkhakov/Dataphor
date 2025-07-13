@@ -30,6 +30,7 @@ namespace Alphora.Dataphor.DAE.Server
 	using Schema = Alphora.Dataphor.DAE.Schema;
 	using Alphora.Dataphor.Windows;
 	using Alphora.Dataphor.BOP;
+	using Cysharp.Text;
 
 	public class Server : Engine
 	{
@@ -219,7 +220,7 @@ namespace Alphora.Dataphor.DAE.Server
 
 				string[] directories = _libraryDirectory.Split(';');
 
-				StringBuilder libraryDirectory = new StringBuilder();
+				using Utf16ValueStringBuilder libraryDirectory = ZString.CreateStringBuilder();
 				for (int index = 0; index < directories.Length; index++)
 				{
 					if (!Path.IsPathRooted(directories[index]))
@@ -273,7 +274,7 @@ namespace Alphora.Dataphor.DAE.Server
 
 		private string SaveServerSettings()
 		{
-			StringBuilder updateStatement = new StringBuilder();
+			using Utf16ValueStringBuilder updateStatement = ZString.CreateStringBuilder();
 
 			if (MaxConcurrentProcesses != DefaultMaxConcurrentProcesses)
 			{
@@ -370,7 +371,7 @@ namespace Alphora.Dataphor.DAE.Server
 
 		private string SaveSecurity(ServerProcess process)
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			IServerProcess localProcess = (IServerProcess)process;
 			IServerCursor cursor;
 
@@ -484,7 +485,7 @@ namespace Alphora.Dataphor.DAE.Server
 		/// <summary>Returns a script to recreate the server state.</summary>
 		public string ScriptServerState(ServerProcess process)
 		{
-			StringBuilder builder = new StringBuilder();
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 			builder.Append("// Server Settings\r\n");
 			builder.Append(SaveServerSettings());
 

@@ -10,6 +10,7 @@ using System.Collections.Generic;
 
 using Alphora.Dataphor.DAE.Language;
 using Alphora.Dataphor.DAE.Debug;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Compiling
 {
@@ -940,11 +941,18 @@ namespace Alphora.Dataphor.DAE.Compiling
 		
 		public string ToString(CompilerErrorLevel level)
 		{
-			StringBuilder builder = new StringBuilder();
-			foreach (Exception exception in this)
-				if (!(exception is CompilerException) || (((CompilerException)exception).ErrorLevel <= level))
-					ExceptionUtility.AppendMessage(builder, 0, exception);
-			return builder.ToString();
+			Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
+			try
+			{
+				foreach (Exception exception in this)
+					if (!(exception is CompilerException) || (((CompilerException)exception).ErrorLevel <= level))
+						ExceptionUtility.AppendMessage(ref builder, 0, exception);
+				return builder.ToString();
+			}
+			finally
+			{
+				builder.Dispose();
+			}
 		}
 		
 		public override string ToString()

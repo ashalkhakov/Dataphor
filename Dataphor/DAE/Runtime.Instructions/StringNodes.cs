@@ -21,6 +21,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	using Alphora.Dataphor.DAE.Compiling;
 	using System.Collections.Generic;
 	using System.Linq;
+	using Cysharp.Text;
 
 	// operator iIndexer(const AString : string, const AIndex : integer) : string
 	public class StringIndexerNode : BinaryInstructionNode
@@ -394,7 +395,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public static string StaticExecute(ListValue strings, string delimiter)
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			for (int index = 0; index < strings.Count(); index++)
 			{
 				#if NILPROPOGATION
@@ -1116,7 +1117,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected static string TransformString(string input)
 		{
 			IList regexChars = (IList)new char[]{'.', '$', '{', '[', '(', '|', ')', '*', '+', '?'};
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			int index = 0;
 			bool isRegexChar = false;
 			while (index < input.Length)
@@ -1903,14 +1904,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (String.IsNullOrEmpty(searchFor))
 				return stringValue;
 
-			StringBuilder sb = null;
+			using Utf16ValueStringBuilder sb = ZString.CreateStringBuilder();
 
 			int startIndex = 0;
 			int foundIndex = stringValue.IndexOf(searchFor, comparison);
 			while (foundIndex != -1)
 			{
-				if (sb == null)
-					sb = new StringBuilder(stringValue.Length + (replaceWith != null ? Math.Max(0, 5 * (replaceWith.Length - searchFor.Length)) : 0));
+				if (sb.Length == 0)
+					sb.Grow(stringValue.Length + (replaceWith != null ? Math.Max(0, 5 * (replaceWith.Length - searchFor.Length)) : 0));
 				sb.Append(stringValue, startIndex, foundIndex - startIndex);
 				sb.Append(replaceWith);
 

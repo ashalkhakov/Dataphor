@@ -10,6 +10,7 @@ using System.Resources;
 using Alphora.Dataphor.DAE;
 using System.Collections.Generic;
 using Alphora.Dataphor.DAE.Debug;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Language
 {
@@ -145,10 +146,17 @@ namespace Alphora.Dataphor.DAE.Language
 		
 		public override string ToString()
 		{
-			StringBuilder builder = new StringBuilder();
-			foreach (Exception exception in this)
-				ExceptionUtility.AppendMessage(builder, 0, exception);
-			return builder.ToString();
+			Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
+			try
+			{
+				foreach (Exception exception in this)
+					ExceptionUtility.AppendMessage(ref builder, 0, exception);
+				return builder.ToString();
+			}
+			finally
+			{
+				builder.Dispose();
+			}
 		}
 
 		/// <summary> Sets the locator and increments the offsets for all locator exceptions that don't have one. </summary>

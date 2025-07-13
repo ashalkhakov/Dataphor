@@ -12,6 +12,7 @@ using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.Frontend.Server.Derivation;
 using Alphora.Dataphor.Frontend.Server.Elaboration;
 using Alphora.Dataphor.Frontend.Server.Structuring;
+using Cysharp.Text;
 using Schema = Alphora.Dataphor.DAE.Schema;
 
 namespace Alphora.Dataphor.Frontend.Server.Production
@@ -114,7 +115,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 		
 		protected static string GetColumnNames(Schema.TableVarColumnsBase columns, string qualifier)
 		{
-			StringBuilder columnNames = new StringBuilder();
+			using Utf16ValueStringBuilder columnNames = ZString.CreateStringBuilder();
 			for (int index = 0; index < columns.Count; index++)
 			{
 				if (index > 0)
@@ -1215,7 +1216,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 		
 		protected virtual string GetDefaultOrderTitle(Schema.Order order)
 		{
-			StringBuilder name = new StringBuilder();
+			using Utf16ValueStringBuilder name = ZString.CreateStringBuilder();
 			foreach (Schema.OrderColumn column in order.Columns)
 			{
 				if (IsColumnVisible(column.Column))
@@ -1254,7 +1255,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 					orders.Add(orderForKey);
 			}
 				
-			StringBuilder expression = new StringBuilder();
+			using Utf16ValueStringBuilder expression = ZString.CreateStringBuilder();
 			foreach (Schema.Order order in orders)
 				if (IsOrderVisible(order))
 					expression.AppendFormat

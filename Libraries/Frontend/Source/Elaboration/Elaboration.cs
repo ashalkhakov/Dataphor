@@ -15,6 +15,7 @@ using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Server;
 using Alphora.Dataphor.Frontend.Server.Derivation;
+using Cysharp.Text;
 using Schema = Alphora.Dataphor.DAE.Schema;
 
 namespace Alphora.Dataphor.Frontend.Server.Elaboration
@@ -387,8 +388,8 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 				
 			string[] unqualifiedGroupNames = unqualifiedGroupName.Split('\\');
 			
-			StringBuilder localUnqualifiedGroupName = new StringBuilder();
-			ElaboratedGroup group = null;
+            using Utf16ValueStringBuilder localUnqualifiedGroupName = ZString.CreateStringBuilder();
+            ElaboratedGroup group = null;
 			for (int index = 0; index < unqualifiedGroupNames.Length; index++)
 			{
 				if (localUnqualifiedGroupName.Length > 0)
@@ -475,7 +476,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		
 		protected string InternalCurrentGroupName()
 		{
-			StringBuilder groupName = new StringBuilder();
+			using Utf16ValueStringBuilder groupName = ZString.CreateStringBuilder();
 			foreach (ElaboratedGroup group in _groupStack)
 			{
 				if (groupName.Length > 0)
@@ -614,7 +615,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		/// <remarks> Don't try to parse an expression with normalized white space, line comments and embedded quotes can invalidate the query. </remarks>
 		private string NormalizeWhiteSpace(string stringValue)
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			bool inWhiteSpace = false;
 			for (int index = 0; index < stringValue.Length; index++)
 			{
@@ -1264,7 +1265,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		// TitleSeed
 		public string GetTitleSeed()
 		{
-			StringBuilder titleSeed = new StringBuilder();
+			Utf16ValueStringBuilder titleSeed = ZString.CreateStringBuilder();
 			ElaboratedReference reference = _elaboratedTableVar.ElaboratedReference;
 			while (reference != null)
 			{
@@ -1380,7 +1381,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 					);
 			}
 				
-			StringBuilder name = new StringBuilder();
+			using Utf16ValueStringBuilder name = ZString.CreateStringBuilder();
 			if ((_referenceType == ReferenceType.Lookup) || (_referenceType == ReferenceType.Parent))
 			{
 				for (int index = 0; index < _reference.SourceKey.Columns.Count; index++)

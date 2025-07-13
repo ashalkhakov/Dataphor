@@ -20,6 +20,7 @@ using Alphora.Dataphor.Frontend.Server.Elaboration;
 using Alphora.Dataphor.Frontend.Server.Production;
 using Schema = Alphora.Dataphor.DAE.Schema;
 using Alphora.Dataphor.DAE.Runtime;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.Frontend.Server.Derivation
 {
@@ -98,8 +99,8 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 
 		protected string GetKeyNames(Schema.TableVar tableVar)
 		{
-			StringBuilder keyNames = new StringBuilder();
-			Schema.Key clusteringKey = _program.FindClusteringKey(tableVar);
+            using Utf16ValueStringBuilder keyNames = ZString.CreateStringBuilder();
+            Schema.Key clusteringKey = _program.FindClusteringKey(tableVar);
 			for (int index = 0; index < clusteringKey.Columns.Count; index++)
 			{
 				if (index > 0)

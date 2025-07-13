@@ -11,6 +11,7 @@ using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Server;
 using Alphora.Dataphor.Frontend.Server.Derivation;
 using Alphora.Dataphor.Frontend.Server.Elaboration;
+using Cysharp.Text;
 using Schema = Alphora.Dataphor.DAE.Schema;
 
 namespace Alphora.Dataphor.Frontend.Server.Structuring
@@ -111,7 +112,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 		protected void EnsureGroups(string groupName, string titleSeed, string pageType, bool isReadOnly)
 		{
 			string[] groupNames = groupName.Split('\\');
-			StringBuilder localGroupName = new StringBuilder();
+			using Utf16ValueStringBuilder localGroupName = ZString.CreateStringBuilder();
 			for (int index = 0; index < groupNames.Length; index++)
 			{
 				if (localGroupName.Length > 0)
@@ -184,7 +185,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 		
 		protected string StringArrayToNames(string[] array)
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			for (int index = 0; index < array.Length; index++)
 			{
 				if (index > 0)

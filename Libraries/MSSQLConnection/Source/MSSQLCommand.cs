@@ -8,6 +8,7 @@ using System;
 using System.Text;
 using System.Data;
 using System.Data.SqlClient;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Connection.MSSQL
 {
@@ -249,7 +250,7 @@ namespace Alphora.Dataphor.DAE.Connection.MSSQL
 		/// <summary> Sets the parameter specifying the names and types of the non-internal parameters. </summary>
 		private void SetParameterDefinition()
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			for (int index = 0; index < _parameterIndexes.Length; index++)
 			{
 				SQLParameter parameter = Parameters[_parameterIndexes[index]];

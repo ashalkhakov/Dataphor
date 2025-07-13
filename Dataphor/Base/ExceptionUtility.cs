@@ -7,7 +7,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor
 {
@@ -63,10 +65,10 @@ namespace Alphora.Dataphor
 	/// <summary> Sundry exception related utilitary routines. </summary>
 	public sealed class ExceptionUtility
 	{
-		private static void InternalBriefDescription(StringBuilder builder, Exception exception)
+		private static void InternalBriefDescription(ref Utf16ValueStringBuilder builder, Exception exception)
 		{
 			if (exception.InnerException != null)
-				InternalBriefDescription(builder, exception.InnerException);
+				InternalBriefDescription(ref builder, exception.InnerException);
 				
 			if (builder.Length > 0)
 				builder.Append("\r\n----\r\n");
@@ -77,9 +79,16 @@ namespace Alphora.Dataphor
 		public static string BriefDescription(Exception exception)
 		{
 			#if INVERTEXCEPTIONDESCRIPTIONS
-			StringBuilder builder = new StringBuilder();
-			InternalBriefDescription(builder, exception);
-			return builder.ToString();
+			Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
+			try
+			{
+				InternalBriefDescription(ref builder, exception);
+				return builder.ToString();
+			}
+			finally
+			{
+				builder.Dispose();
+			}
 			#else
 			Exception current = exception;
 			while (current != null)
@@ -93,10 +102,10 @@ namespace Alphora.Dataphor
 			#endif
 		}
 		
-		private static void InternalDetailedDescription(StringBuilder builder, Exception exception)
+		private static void InternalDetailedDescription(ref Utf16ValueStringBuilder builder, Exception exception)
 		{
 			if (exception.InnerException != null)
-				InternalDetailedDescription(builder, exception.InnerException);
+				InternalDetailedDescription(ref builder, exception.InnerException);
 				
 			if (builder.Length > 0)
 				builder.Append("\r\n");
@@ -104,7 +113,7 @@ namespace Alphora.Dataphor
 			DataphorException dataphorException = exception as DataphorException;
 			if (dataphorException != null)
 			{
-				builder.AppendFormat("{0}:{1} --->\r\n{2}", dataphorException.Severity.ToString(), dataphorException.Code.ToString(), dataphorException.Message);
+				builder.AppendFormat("{0}:{1} --->\r\n{2}", dataphorException.Severity, dataphorException.Code, dataphorException.Message);
 				string details = dataphorException.GetDetails();
 				if (details != String.Empty)
 					builder.AppendFormat("\r\n---- Details ----\r\n{0}", details);
@@ -124,9 +133,16 @@ namespace Alphora.Dataphor
 		public static string DetailedDescription(Exception exception)
 		{
 			#if INVERTEXCEPTIONDESCRIPTIONS
-			StringBuilder builder = new StringBuilder();
-			InternalDetailedDescription(builder, exception);
-			return builder.ToString();
+			Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
+			try
+			{
+				InternalDetailedDescription(ref builder, exception);
+				return builder.ToString();
+			}
+			finally
+			{
+				builder.Dispose();
+			}
 			#else
 			try
 			{
@@ -141,7 +157,7 @@ namespace Alphora.Dataphor
 		
 		public static string StringsToCommaList(List<string> strings)
 		{
-			StringBuilder builder = new StringBuilder();
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 			for (int index = 0; index < strings.Count; index++)
 			{
 				if (index > 0)
@@ -153,7 +169,7 @@ namespace Alphora.Dataphor
 		
 		public static string StringsToCommaList(string[] strings)
 		{
-			StringBuilder builder = new StringBuilder();
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 			for (int index = 0; index < strings.Length; index++)
 			{
 				if (index > 0)
@@ -167,7 +183,7 @@ namespace Alphora.Dataphor
 		
 		public static string StringsToList(List<string> strings)
 		{
-			StringBuilder builder = new StringBuilder();
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 			for (int index = 0; index < strings.Count; index++)
 				builder.Append(strings[index]);
 			return builder.ToString();
@@ -175,13 +191,13 @@ namespace Alphora.Dataphor
 		
 		public static string StringsToList(string[] strings)
 		{
-			StringBuilder builder = new StringBuilder();
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 			for (int index = 0; index < strings.Length; index++)
 				builder.Append(strings[index]);
 			return builder.ToString();
 		}
 		
-		public static void AppendMessage(StringBuilder builder, int indent, Exception exception)
+		public static void AppendMessage(ref Utf16ValueStringBuilder builder, int indent, Exception exception)
 		{
 			for (int index = 0; index < indent; index++)
 				builder.Append("\t");
@@ -192,10 +208,10 @@ namespace Alphora.Dataphor
 			builder.AppendLine(exception.Message);
 			#endif
 			if (exception.InnerException != null)
-				AppendMessage(builder, indent + 1, exception.InnerException);
+				AppendMessage(ref builder, indent + 1, exception.InnerException);
 		}
 		
-		public static void AppendMessage(StringBuilder builder, int indent, string message)
+		public static void AppendMessage(Utf16ValueStringBuilder builder, int indent, string message)
 		{
 			for (int index = 0; index < indent; index++)
 				builder.Append("\t");

@@ -28,6 +28,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
 	using Alphora.Dataphor.DAE.Server;
 	using Alphora.Dataphor.DAE.Streams;
+	using Cysharp.Text;
 	using D4 = Alphora.Dataphor.DAE.Language.D4;
 	using RealSQL = Alphora.Dataphor.DAE.Language.RealSQL;
 	using Schema = Alphora.Dataphor.DAE.Schema;
@@ -2981,7 +2982,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					VariableStatement variableStatement = new VariableStatement();
 					variableStatement.VariableName = new IdentifierExpression(Schema.Object.NameFromGuid(Guid.NewGuid()).ToString());
 					List<int> updateColumnIndexes = new List<int>();
-					StringBuilder updateColumnNames = new StringBuilder();
+					using Utf16ValueStringBuilder updateColumnNames = ZString.CreateStringBuilder();
 
 					SpecifyExpression specifyExpression = new SpecifyExpression();
 					specifyExpression.Expression = localStatement.Condition == null ? localStatement.Target : new RestrictExpression(localStatement.Target, localStatement.Condition);
@@ -3828,7 +3829,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		
 		public static string GetCustomMessageForKey(Plan plan, Schema.TableVar tableVar, Schema.TableVarColumnsBase columns)
 		{
-			StringBuilder message = new StringBuilder();
+			using Utf16ValueStringBuilder message = ZString.CreateStringBuilder();
 			message.AppendFormat("'The table {0} already has a row with ", MetaData.GetTag(tableVar.MetaData, "Frontend.Singular.Title", "Frontend.Title", Schema.Object.Unqualify(tableVar.DisplayName)));
 			Schema.ScalarType scalarType;
 			Schema.Representation representation;
@@ -3843,9 +3844,9 @@ namespace Alphora.Dataphor.DAE.Compiling
 				representation = scalarType.FindRepresentation(NativeAccessors.AsDisplayString);
 				bool isString = scalarType.NativeType == NativeAccessors.AsDisplayString.NativeType;
 				if (isString)
-					message.AppendFormat(@"""' + (if IsNil({0}{1}{2}) then ""<no value>"" else {0}{1}{2}{3}{4}) + '""", new object[]{ Keywords.New, Keywords.Qualifier, columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name });
+					message.AppendFormat(@"""' + (if IsNil({0}{1}{2}) then ""<no value>"" else {0}{1}{2}{3}{4}) + '""", Keywords.New, Keywords.Qualifier, columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name);
 				else
-					message.AppendFormat(@"(' + (if IsNil({0}{1}{2}) then ""<no value>"" else {0}{1}{2}{3}{4}) + ')", new object[]{ Keywords.New, Keywords.Qualifier, columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name });
+					message.AppendFormat(@"(' + (if IsNil({0}{1}{2}) then ""<no value>"" else {0}{1}{2}{3}{4}) + ')", Keywords.New, Keywords.Qualifier, columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name);
 			}
 			
 			message.Append(".'");
@@ -7465,7 +7466,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		// tags { DAE.Message = "'The table {0} does not have a row with <target column names> ' + <new.column names>.AsString + '." };
 		public static string GetCustomMessageForSourceReference(Plan plan, Schema.Reference reference)
 		{
-			StringBuilder message = new StringBuilder();
+			using Utf16ValueStringBuilder message = ZString.CreateStringBuilder();
 			message.AppendFormat("'The table {0} does not have a row with ", MetaData.GetTag(reference.TargetTable.MetaData, "Frontend.Singular.Title", "Frontend.Title", Schema.Object.Unqualify(reference.TargetTable.DisplayName)));
 			Schema.ScalarType scalarType;
 			Schema.Representation representation;
@@ -7480,9 +7481,9 @@ namespace Alphora.Dataphor.DAE.Compiling
 				representation = scalarType.FindRepresentation(NativeAccessors.AsDisplayString);
 				bool isString = scalarType.NativeType == NativeAccessors.AsDisplayString.NativeType;
 				if (isString)
-					message.AppendFormat(@"""' + {0}{1}{2}{3}{4} + '""", new object[]{Keywords.New, Keywords.Qualifier, reference.SourceKey.Columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name});
+					message.AppendFormat(@"""' + {0}{1}{2}{3}{4} + '""", Keywords.New, Keywords.Qualifier, reference.SourceKey.Columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name);
 				else
-					message.AppendFormat(@"(' + {0}{1}{2}{3}{4} + ')", new object[]{Keywords.New, Keywords.Qualifier, reference.SourceKey.Columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name});
+					message.AppendFormat(@"(' + {0}{1}{2}{3}{4} + ')", Keywords.New, Keywords.Qualifier, reference.SourceKey.Columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name);
 			}
 
 			message.Append(".'");
@@ -7492,7 +7493,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		// tags { DAE.Message = "'The table {0} has rows with <source column names> ' + <old.column names>.AsString + '." };
 		public static string GetCustomMessageForTargetReference(Plan plan, Schema.Reference reference)
 		{
-			StringBuilder message = new StringBuilder();
+			using Utf16ValueStringBuilder message = ZString.CreateStringBuilder();
 			message.AppendFormat("'The table {0} has rows with ", MetaData.GetTag(reference.SourceTable.MetaData, "Frontend.Singular.Title", "Frontend.Title", Schema.Object.Unqualify(reference.SourceTable.DisplayName)));
 			Schema.ScalarType scalarType;
 			Schema.Representation representation;
@@ -7507,9 +7508,9 @@ namespace Alphora.Dataphor.DAE.Compiling
 				representation = scalarType.FindRepresentation(NativeAccessors.AsDisplayString);
 				bool isString = scalarType.NativeType == NativeAccessors.AsDisplayString.NativeType;
 				if (isString)
-					message.AppendFormat(@"""' + {0}{1}{2}{3}{4} + '""", new object[]{Keywords.Old, Keywords.Qualifier, reference.TargetKey.Columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name});
+					message.AppendFormat(@"""' + {0}{1}{2}{3}{4} + '""", Keywords.Old, Keywords.Qualifier, reference.TargetKey.Columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name);
 				else
-					message.AppendFormat(@"(' + {0}{1}{2}{3}{4} + ')", new object[]{Keywords.Old, Keywords.Qualifier, reference.TargetKey.Columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name});
+					message.AppendFormat(@"(' + {0}{1}{2}{3}{4} + ')", Keywords.Old, Keywords.Qualifier, reference.TargetKey.Columns[index].Name, Keywords.Qualifier, representation.Properties[0].Name);
 			}
 
 			message.Append(".'");
@@ -9641,7 +9642,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					
 				if (context.Matches.IsAmbiguous)
 				{
-					StringBuilder builder = new StringBuilder();
+					using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 					bool first = true;
 					for (int index = 0; index < context.Matches.BestMatches.Count; index++)
 					{

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -16,6 +16,7 @@ using Alphora.Dataphor.DAE;
 using Alphora.Dataphor.DAE.Language;
 using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Device.Catalog;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -42,7 +43,8 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			get 
 			{ 
-				StringBuilder builder = new StringBuilder(Keywords.Cursor);
+				using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
+				builder.Append(Keywords.Cursor);
 				if (!IsGeneric)
 				{
 					builder.Append(Keywords.BeginGroup);

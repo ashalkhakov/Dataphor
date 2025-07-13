@@ -25,8 +25,9 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 	using Alphora.Dataphor.DAE.Server;
 	using Alphora.Dataphor.DAE.Device.Memory;
 	using Schema = Alphora.Dataphor.DAE.Schema;
-	
-	public class DocumentType : System.Object
+    using Cysharp.Text;
+
+    public class DocumentType : System.Object
 	{
 		public DocumentType() : base() {}
 		public DocumentType(string iD, string description, string dataType) : base() 
@@ -63,7 +64,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 		
 		private string DesignersToString()
 		{
-			StringBuilder builder = new StringBuilder();
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 			for (int index = 0; index < _designers.Count; index++)
 			{
 				if (index > 0)

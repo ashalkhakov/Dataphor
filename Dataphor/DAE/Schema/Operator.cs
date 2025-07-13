@@ -22,6 +22,7 @@ namespace Alphora.Dataphor.DAE.Schema
 	using Alphora.Dataphor.DAE.Debug;
 	using Alphora.Dataphor.DAE.Compiling;
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
+	using Cysharp.Text;
 
 	public class Operand : System.Object
     {
@@ -215,7 +216,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public static string EnsureValidIdentifier(string stringValue)
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			for (int index = 0; index < stringValue.Length; index++)
 				if (Char.IsLetterOrDigit(stringValue[index]) || (stringValue[index] == '_'))
 					result.Append(stringValue[index]);

@@ -27,11 +27,23 @@ namespace Alphora.Dataphor.DAE.Streams
 		/// Returns the physical representation of the value stored in the buffer given by buffer, beginning at the given offset.
 		/// </summary>
 		object Read(byte[] buffer, int offset);
-		
+
+		int ReadInt(byte[] buffer, int offset);
+
+		long ReadLong(byte[] buffer, int offset);
+
+		string ReadString(byte[] buffer, int offset);
+
 		/// <summary>
 		/// Writes the physical representation of tempValue into the buffer given by buffer beginning at the given offset.
 		/// </summary>		
 		void Write(object tempValue, byte[] buffer, int offset);
+
+		void WriteInt(int tempValue, byte[] buffer, int offset);
+
+		void WriteLong(long tempValue, byte[] buffer, int offset);
+
+		void WriteString(string tempValue, byte[] buffer, int offset);
 
 		/// <summary>
 		/// Returns the physical representation of the value stored in the given stream.

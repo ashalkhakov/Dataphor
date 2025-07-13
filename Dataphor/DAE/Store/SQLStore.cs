@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Alphora Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 
 using Alphora.Dataphor.DAE.Connection;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Store
 {
@@ -74,13 +75,13 @@ namespace Alphora.Dataphor.DAE.Store
 			List<String> batches = new List<String>();
 			
 			string[] lines = script.Split(new string[] {"\r\n", "\r", "\n"}, StringSplitOptions.None);
-			StringBuilder batch = new StringBuilder();
+			using Utf16ValueStringBuilder batch = ZString.CreateStringBuilder();
 			for (int index = 0; index < lines.Length; index++)
 			{
 				if (lines[index].IndexOf("go", StringComparison.InvariantCultureIgnoreCase) == 0)
 				{
 					batches.Add(batch.ToString());
-					batch = new StringBuilder();
+					batch.Clear();
 				}
 				else
 				{

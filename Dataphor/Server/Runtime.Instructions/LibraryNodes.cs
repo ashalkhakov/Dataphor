@@ -24,6 +24,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	using Alphora.Dataphor.Windows;
 	using Alphora.Dataphor.DAE.Schema;
 	using Alphora.Dataphor.DAE.Device.Catalog;
+	using Cysharp.Text;
 
 	// operator CreateLibrary(const ALibraryDescriptor : LibraryDescriptor);
 	public class SystemCreateLibraryNode : InstructionNode
@@ -794,7 +795,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				}
 				else if (containingLibraries.Count > 1)
 				{
-					StringBuilder builder = new StringBuilder();
+					using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 					foreach (string libraryName in containingLibraries)
 					{
 						if (builder.Length > 0)

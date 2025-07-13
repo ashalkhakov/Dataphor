@@ -149,7 +149,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.DetermineAccessPath(plan);
 			if (!DeviceSupported)
 			{
-				_differenceAlgorithm = typeof(SearchedDifferenceTable);
+				_differenceAlgorithm = DifferenceAlgorithmKind.SearchedDifferenceTable;
 				// ensure that the right side is a searchable node
 				Schema.Key searchKey = new Schema.Key();
 				foreach (Schema.TableVarColumn column in RightTableVar.Columns)
@@ -203,12 +203,25 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			expression.Modifiers = Modifiers;
 			return expression;
 		}
+
+		public enum DifferenceAlgorithmKind
+		{
+			SearchedDifferenceTable
+		}
 		
-		protected Type _differenceAlgorithm;
+		protected DifferenceAlgorithmKind _differenceAlgorithm;
 		
 		public override object InternalExecute(Program program)
 		{
-			DifferenceTable table = (DifferenceTable)Activator.CreateInstance(_differenceAlgorithm, new object[]{this, program});
+			DifferenceTable table;
+			switch (_differenceAlgorithm)
+			{
+				case DifferenceAlgorithmKind.SearchedDifferenceTable:
+					table = new SearchedDifferenceTable(this, program);
+					break;
+				default:
+					throw new ArgumentOutOfRangeException();
+			}
 			try
 			{
 				table.Open();

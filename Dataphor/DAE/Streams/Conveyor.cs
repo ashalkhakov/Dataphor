@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -40,9 +40,39 @@ namespace Alphora.Dataphor.DAE.Streams
 		{
 			throw new NotSupportedException();
 		}
+
+		public virtual int ReadInt(byte[] buffer, int offset)
+		{
+			throw new NotSupportedException();
+		}
+
+		public virtual long ReadLong(byte[] buffer, int offset)
+		{
+			throw new NotSupportedException();
+		}
+
+		public virtual string ReadString(byte[] buffer, int offset)
+		{
+			throw new NotSupportedException();
+		}
 		
 		/// <summary>Writes the physical representation of AValue into the buffer given by ABuffer beginning at the offset given by offset</summary>		
 		public virtual void Write(object tempValue, byte[] buffer, int offset)
+		{
+			throw new NotSupportedException();
+		}
+
+		public virtual void WriteInt(int tempValue, byte[] buffer, int offset)
+		{
+			throw new NotSupportedException();
+		}
+
+		public virtual void WriteLong(long tempValue, byte[] buffer, int offset)
+		{
+			throw new NotSupportedException();
+		}
+
+		public virtual void WriteString(string tempValue, byte[] buffer, int offset)
 		{
 			throw new NotSupportedException();
 		}
@@ -181,7 +211,16 @@ namespace Alphora.Dataphor.DAE.Streams
 			ByteArrayUtility.WriteInt32(buffer, offset, (int)tempValue);
 		}
 
-		#endif
+		public override int ReadInt(byte[] buffer, int offset)
+		{
+			return ByteArrayUtility.ReadInt32(buffer, offset);
+		}
+
+		public override void WriteInt(int tempValue, byte[] buffer, int offset)
+		{
+			ByteArrayUtility.WriteInt32(buffer, offset, (int)tempValue);
+		}
+#endif
 	}
     	
     public class Int64Conveyor : Conveyor
@@ -223,7 +262,17 @@ namespace Alphora.Dataphor.DAE.Streams
 			ByteArrayUtility.WriteInt64(buffer, offset, (long)tempValue);
 		}
 
-		#endif
+		public override long ReadLong(byte[] buffer, int offset)
+		{
+			return ByteArrayUtility.ReadInt64(buffer, offset);
+		}
+
+		public override void WriteLong(long tempValue, byte[] buffer, int offset)
+		{
+			ByteArrayUtility.WriteInt64(buffer, offset, tempValue);
+		}
+
+#endif
 	}
     
     public class DecimalConveyor : Conveyor
@@ -331,9 +380,19 @@ namespace Alphora.Dataphor.DAE.Streams
 		{
 			ByteArrayUtility.WriteString(buffer, offset, (String)tempValue);
 		}
-		
-		#endif
-    }
+
+		public override string ReadString(byte[] buffer, int offset)
+		{
+			return ByteArrayUtility.ReadString(buffer, offset);
+		}
+
+		public override void WriteString(string tempValue, byte[] buffer, int offset)
+		{
+			ByteArrayUtility.WriteString(buffer, offset, (String)tempValue);
+		}
+
+#endif
+	}
     
     public class DateTimeConveyor : Conveyor
     {

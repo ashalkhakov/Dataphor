@@ -23,6 +23,7 @@ using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Runtime.Data;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
 using D4 = Alphora.Dataphor.DAE.Language.D4;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -338,7 +339,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		private string ListToString(List list)
 		{
-			StringBuilder stringValue = new StringBuilder();
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
 			for (int index = 0; index < list.Count; index++)
 			{
 				if (index > 0)
@@ -404,7 +405,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				if (MetaData == null)
 					return String.Empty;
 					
-				StringBuilder result = new StringBuilder();
+				using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 				#if USEHASHTABLEFORTAGS
 				foreach (Tag tag in MetaData.Tags)
 				{

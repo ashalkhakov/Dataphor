@@ -16,6 +16,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 	using Alphora.Dataphor.DAE.Language;
 	using Alphora.Dataphor.DAE.Compiling;
 	using Alphora.Dataphor.DAE.Server;
+	using Cysharp.Text;
 
 	/// <summary>
 	/// Provides a utility class for translating values to and from 
@@ -131,7 +132,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 			RowType rowType = dataType as RowType;
 			if (rowType != null)
 			{
-				var sb = new StringBuilder();
+				using Utf16ValueStringBuilder sb = ZString.CreateStringBuilder();
 				sb.Append("row{");
 				bool first = true;
 				foreach (Column column in rowType.Columns)
@@ -153,7 +154,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 			TableType tableType = dataType as TableType;
 			if (tableType != null)
 			{
-				var sb = new StringBuilder();
+				using Utf16ValueStringBuilder sb = ZString.CreateStringBuilder();
 				sb.Append("table{");
 				bool first = true;
 				foreach (Column column in tableType.Columns)

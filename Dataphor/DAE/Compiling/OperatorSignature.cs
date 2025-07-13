@@ -13,7 +13,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 {
 	using Alphora.Dataphor.DAE.Schema;
 	using Alphora.Dataphor.DAE.Language;
-	
+	using Cysharp.Text;
+
 	public class OperatorSignature : System.Object
     {
 		public OperatorSignature(Operator operatorValue)
@@ -73,7 +74,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		
 		public string ShowSignature(int depth)
 		{
-			StringBuilder stringValue = new StringBuilder();
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
 			stringValue.Append(new String('\t', depth));
 			stringValue.Append(Signature.ToString());
 			stringValue.Append("\n");
@@ -316,7 +317,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 
 		public string ShowSignatures(int depth)
 		{
-			StringBuilder stringValue = new StringBuilder();
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
 			foreach (KeyValuePair<Signature, OperatorSignature> entry in _signatures)
 				stringValue.Append(entry.Value.ShowSignature(depth));
 			return stringValue.ToString();

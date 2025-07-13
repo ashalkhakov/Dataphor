@@ -21,6 +21,7 @@ using Alphora.Dataphor.DAE.Compiling.Visitors;
 using Alphora.Dataphor.DAE.Server;
 using Alphora.Dataphor.DAE.Runtime.Data;
 using System.Linq;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Runtime.Instructions
 {
@@ -177,7 +178,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         
 		public static string CharacteristicsToString(PlanNode node)
 		{
-			StringBuilder stringValue = new StringBuilder();
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
 			stringValue.Append(node.IsLiteral ? Strings.Get("Characteristics.Literal") : Strings.Get("Characteristics.NonLiteral"));
 			stringValue.Append(", ");
 			stringValue.Append(node.IsFunctional ? Strings.Get("Characteristics.Functional") : Strings.Get("Characteristics.NonFunctional"));
@@ -541,7 +542,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (removeLineBreaks)
 			{
 				bool inWhiteSpace = false;
-				StringBuilder builder = new StringBuilder();
+				using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 				for (int index = 0; index < statement.Length; index++)
 				{
 					if (Char.IsWhiteSpace(statement, index))

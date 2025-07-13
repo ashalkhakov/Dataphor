@@ -25,8 +25,9 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 	using Alphora.Dataphor.DAE.Streams;
 	using D4 = Alphora.Dataphor.DAE.Language.D4;
 	using Alphora.Dataphor.DAE.Compiling.Visitors;
-	
-	/*
+    using Cysharp.Text;
+
+    /*
 		Meta Data tags controlling SQL translation and reconciliation ->
 		
 			Storage.Name -> indicates that the object on which it appears should be identified by the value of the tag when referenced within the device
@@ -173,8 +174,8 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			These expressions are requested by the default implementation of GetDeviceCatalog.  This behavior can be overridden
 			as necessary by descendent devices to provide support for database specific catalog features.
 	*/
-	
-	public abstract class SQLDevice : Device
+
+    public abstract class SQLDevice : Device
 	{
 		public const string SQLDateTimeScalarType = "SQLDevice.SQLDateTime";
 		public const string SQLTimeScalarType = "SQLDevice.SQLTime";
@@ -773,7 +774,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 
 		public virtual string FromSQLIdentifier(string identifier)
 		{
-			StringBuilder localIdentifier = new StringBuilder();
+			using Utf16ValueStringBuilder localIdentifier = ZString.CreateStringBuilder();
 			for (int index = 0; index < identifier.Length; index++)
 				if (!Char.IsLetterOrDigit(identifier[index]) && (identifier[index] != '_'))
 					localIdentifier.Append(ConvertNonIdentifierCharacter(identifier[index]));
@@ -1362,7 +1363,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				return key.MetaData.Tags["Storage.Name"].Value;
 			else
 			{
-				StringBuilder indexName = new StringBuilder();
+				using Utf16ValueStringBuilder indexName = ZString.CreateStringBuilder();
 				indexName.Append("UIDX_");
 				indexName.Append(tableName);
 				foreach (TableVarColumn column in key.Columns)
@@ -1380,7 +1381,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				return order.MetaData.Tags["Storage.Name"].Value;
 			else
 			{
-				StringBuilder indexName = new StringBuilder();
+				using Utf16ValueStringBuilder indexName = ZString.CreateStringBuilder();
 				indexName.Append("IDX_");
 				indexName.Append(tableName);
 				foreach (OrderColumn column in order.Columns)
@@ -2314,7 +2315,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		
 		protected virtual string GetTitleFromName(string objectName)
 		{
-			StringBuilder columnTitle = new StringBuilder();
+			using Utf16ValueStringBuilder columnTitle = ZString.CreateStringBuilder();
 			bool firstChar = true;
 			for (int index = 0; index < objectName.Length; index++)
 				if (Char.IsLetterOrDigit(objectName, index))
@@ -2773,7 +2774,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		
 		public static string TagsToString(Language.D4.Tags tags)
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			#if USEHASHTABLEFORTAGS
 			foreach (D4.Tag tag in ATags)
 			{
@@ -4943,7 +4944,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 
 		public static ReconcileOptions ResolveReconcileOptions(ListValue list)
 		{
-			StringBuilder localList = new StringBuilder();
+			using Utf16ValueStringBuilder localList = ZString.CreateStringBuilder();
 			for (int index = 0; index < list.Count(); index++)
 			{
 				if (index > 0)

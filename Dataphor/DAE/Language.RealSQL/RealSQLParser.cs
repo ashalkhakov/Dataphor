@@ -9,6 +9,7 @@ using System.IO;
 
 using Alphora.Dataphor.DAE.Language;
 using Alphora.Dataphor.DAE.Language.SQL;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Language.RealSQL
 {
@@ -1097,7 +1098,7 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
         */        
         protected string QualifiedIdentifier(Lexer lexer)
         {
-			StringBuilder identifier = new StringBuilder();
+			using Utf16ValueStringBuilder identifier = ZString.CreateStringBuilder();
 			if (lexer.PeekTokenSymbol(1) == Keywords.Qualifier)
 				identifier.Append(lexer.NextToken().Token);
 

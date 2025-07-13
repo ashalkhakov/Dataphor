@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Alphora.Dataphor.DAE.Runtime;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Streams
 {
@@ -173,7 +174,7 @@ namespace Alphora.Dataphor.DAE.Streams
 		
 		public override string ToString()
 		{
-			StringBuilder results = new StringBuilder();
+			using Utf16ValueStringBuilder results = ZString.CreateStringBuilder();
 			for (int index = 0; index < Count; index++)
 			{
 				results.Append(this[index].ToString());
@@ -224,9 +225,9 @@ namespace Alphora.Dataphor.DAE.Streams
 		
 		public string StreamOpensAsString()
 		{
-			StringBuilder builder = new StringBuilder();
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 			foreach (String stringValue in _streamOpens)
-				builder.AppendFormat("{0}\r\n", stringValue);
+				builder.AppendLine(stringValue);
 			return builder.ToString();
 		}
 		

@@ -19,7 +19,8 @@ namespace Alphora.Dataphor.DAE.Diagnostics
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
 	using Alphora.Dataphor.DAE.Server;
 	using Alphora.Dataphor.DAE.Streams;
-	using Schema = Alphora.Dataphor.DAE.Schema;
+    using Cysharp.Text;
+    using Schema = Alphora.Dataphor.DAE.Schema;
 
 	[Serializable]
 	public class TestException : System.Exception
@@ -36,7 +37,7 @@ namespace Alphora.Dataphor.DAE.Diagnostics
 		
 		public static string RandomName()
 		{
-			StringBuilder name = new StringBuilder();
+			using Utf16ValueStringBuilder name = ZString.CreateStringBuilder();
 			name.Append(Convert.ToChar(_random.Next(26) + 65));
 			for (int index = 0; index < _random.Next(7, 15); index++)
 				name.Append(Convert.ToChar(_random.Next(26) + 97));
@@ -49,7 +50,7 @@ namespace Alphora.Dataphor.DAE.Diagnostics
 		
 		public static string RandomPhone()
 		{
-			StringBuilder phone = new StringBuilder();
+			using Utf16ValueStringBuilder phone = ZString.CreateStringBuilder();
 			phone.Append("(");
 			for (int index = 0; index < 3; index++)
 				phone.Append(Convert.ToString(_random.Next(10)));

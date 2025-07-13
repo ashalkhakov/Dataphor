@@ -27,6 +27,7 @@ using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Runtime.Data;
 using Alphora.Dataphor.DAE.Device.ApplicationTransaction;
 using Schema = Alphora.Dataphor.DAE.Schema;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Runtime.Instructions
 {
@@ -409,7 +410,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         
         protected string DeriveSourceReferenceName(Schema.ReferenceBase reference, int referenceID, Schema.JoinKey sourceKey)
         {
-			StringBuilder name = new StringBuilder(reference.OriginatingReferenceName());
+			using Utf16ValueStringBuilder name = ZString.CreateStringBuilder();
+			name.Append(reference.OriginatingReferenceName());
 			name.Append("_");
 			name.Append(Keywords.Source);
 			for (int index = 0; index < sourceKey.Columns.Count; index++)
@@ -429,7 +431,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         
         protected string DeriveTargetReferenceName(Schema.ReferenceBase reference, int referenceID, Schema.JoinKey targetKey)
         {
-			StringBuilder name = new StringBuilder(reference.OriginatingReferenceName());
+			using Utf16ValueStringBuilder name = ZString.CreateStringBuilder();
+			name.Append(reference.OriginatingReferenceName());
 			name.Append("_");
 			name.Append(Keywords.Target);
 			for (int index = 0; index < targetKey.Columns.Count; index++)
@@ -642,7 +645,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         
         public static string CursorCapabilitiesToString(CursorCapability cursorCapabilities)
         {
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			bool first = true;
 			CursorCapability capability;
 			for (int index = 0; index < 7; index++)
@@ -3394,7 +3397,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		protected static string EmitColumnList(Schema.TableVarColumnsBase columns)
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			result.Append("{ ");
 			for (int index = 0; index < columns.Count; index++)
 			{

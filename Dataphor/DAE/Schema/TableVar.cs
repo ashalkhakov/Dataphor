@@ -14,6 +14,7 @@ namespace Alphora.Dataphor.DAE.Schema
 	using Alphora.Dataphor.DAE.Language.D4;
 	using Alphora.Dataphor.DAE.Device.Catalog;
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
+	using Cysharp.Text;
 
 	public enum TableVarColumnType { Stored, Virtual, RowExists, Level, Sequence, InternalID }
 	
@@ -453,7 +454,8 @@ namespace Alphora.Dataphor.DAE.Schema
         // ToString
         public override string ToString()
         {
-			StringBuilder builder = new StringBuilder(Name);
+			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
+			builder.Append(Name);
 			if (DataType != null)
 			{
 				builder.Append(Keywords.TypeSpecifier);
@@ -731,7 +733,7 @@ namespace Alphora.Dataphor.DAE.Schema
         // ToString
         public override string ToString()
         {
-			StringBuilder stringValue = new StringBuilder();
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
 			foreach (TableVarColumn column in this)
 			{
 				if (stringValue.Length != 0)
@@ -878,7 +880,8 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public override string ToString()
 		{
-			StringBuilder stringValue = new StringBuilder(_column.Name);
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
+			stringValue.Append(_column.Name);
 			stringValue.Append(" ");
 			if (!IsDefaultSort)
 			{
@@ -1026,7 +1029,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public override string ToString()
 		{
-			StringBuilder stringValue = new StringBuilder();
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
 			for (int index = 0; index < Count; index++)
 			{
 				if (stringValue.Length != 0)
@@ -1186,7 +1189,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		/// <remarks>The Name property, in contrast, returns the full name limited to the max object name length of 200 characters.</remarks>
 		private string GetFullName()
 		{
-			StringBuilder name = new StringBuilder();
+			using Utf16ValueStringBuilder name = ZString.CreateStringBuilder();
 			name.Append(Keywords.Order);
 			name.Append(" ");
 			name.Append(Keywords.BeginList);
@@ -1385,7 +1388,7 @@ namespace Alphora.Dataphor.DAE.Schema
         // ToString
         public override string ToString()
         {
-			StringBuilder stringValue = new StringBuilder();
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
 			foreach (Order order in this)
 			{
 				if (stringValue.Length != 0)
@@ -1470,7 +1473,7 @@ namespace Alphora.Dataphor.DAE.Schema
         {
 			if (!_nameCurrent)
 			{
-				StringBuilder name = new StringBuilder();
+				using Utf16ValueStringBuilder name = ZString.CreateStringBuilder();
 				name.Append(Keywords.Key);
 				name.Append(" ");
 				name.Append(Keywords.BeginList);
@@ -1685,7 +1688,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public override string ToString()
 		{
-			StringBuilder name = new StringBuilder();
+			using Utf16ValueStringBuilder name = ZString.CreateStringBuilder();
 			name.Append(Keywords.Join);
 			name.Append(" ");
 			name.Append(Keywords.Key);
@@ -1830,7 +1833,7 @@ namespace Alphora.Dataphor.DAE.Schema
         // ToString
         public override string ToString()
         {
-			StringBuilder stringValue = new StringBuilder();
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
 			foreach (Key key in this)
 			{
 				if (stringValue.Length != 0)

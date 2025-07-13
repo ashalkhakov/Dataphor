@@ -21,6 +21,7 @@ using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Runtime.Data;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
 using D4 = Alphora.Dataphor.DAE.Language.D4;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -175,7 +176,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public override string ToString()
 		{
-			StringBuilder stringValue = new StringBuilder();
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
 			stringValue.Append(Keywords.BeginGroup);
 			for (int index = 0; index < Count; index++)
 			{

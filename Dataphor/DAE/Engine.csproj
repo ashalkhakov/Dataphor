@@ -169,5 +169,6 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FixedStrings" Version="1.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Primitives" Version="8.0.0" />
   </ItemGroup>
 </Project>

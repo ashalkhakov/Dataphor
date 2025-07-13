@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 
 using Alphora.Dataphor.DAE.Connection;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Store
 {
@@ -350,7 +351,7 @@ namespace Alphora.Dataphor.DAE.Store
 
 		protected virtual string GenerateInsertStatement(string tableName, List<string> columns, List<string> key, Span<PrimitiveValue> row)
 		{
-			StringBuilder statement = new StringBuilder();
+			using Utf16ValueStringBuilder statement = ZString.CreateStringBuilder();
 			statement.Append("insert into ");
 			statement.Append(tableName);
 			statement.Append(" values (");
@@ -384,7 +385,7 @@ namespace Alphora.Dataphor.DAE.Store
 
 		protected virtual string GenerateUpdateStatement(string tableName, List<string> columns, List<string> key, PrimitiveValue[] oldRow, PrimitiveValue[] newRow)
 		{
-			StringBuilder statement = new StringBuilder();
+			using Utf16ValueStringBuilder statement = ZString.CreateStringBuilder();
 			statement.Append("update ");
 			statement.Append(tableName);
 			statement.Append(" set");
@@ -394,7 +395,7 @@ namespace Alphora.Dataphor.DAE.Store
 					statement.Append(",");
 				statement.AppendFormat(" {0} = {1}", columns[index], NativeToLiteralValue(newRow[index]));
 			}
-			statement.AppendFormat(" where");
+			statement.Append(" where");
 			for (int index = 0; index < key.Count; index++)
 			{
 				if (index > 0)
@@ -424,7 +425,7 @@ namespace Alphora.Dataphor.DAE.Store
 
 		protected virtual string GenerateDeleteStatement(string tableName, List<string> columns, List<string> key, Span<PrimitiveValue> row)
 		{
-			StringBuilder statement = new StringBuilder();
+			using Utf16ValueStringBuilder statement = ZString.CreateStringBuilder();
 			statement.Append("delete from ");
 			statement.Append(tableName);
 			statement.Append(" where");

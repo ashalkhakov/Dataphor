@@ -19,6 +19,7 @@ using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Runtime.Data;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
 using Schema = Alphora.Dataphor.DAE.Schema;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.Libraries.System.Internet
 {
@@ -61,7 +62,8 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			// well, encode html attributes. However, it does not seem to replace carriage-returns
 			// or line feeds, so I'm doing that here.
 			string encodedString = HttpUtility.HtmlAttributeEncode((string)arguments[0]);
-			StringBuilder result = new StringBuilder(encodedString.Length);
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
+			result.Grow(encodedString.Length);
 			for (int index = 0; index < encodedString.Length; index++)
 				switch (encodedString[index])
 				{
@@ -197,7 +199,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			ITable fields = fieldsTable.OpenCursor();
 
 			// Build the URL encoding for the body
-			StringBuilder body = new StringBuilder();
+			using Utf16ValueStringBuilder body = ZString.CreateStringBuilder();
 			using (Row row = new Row(program.ValueManager, fields.DataType.RowType))
 			{
 				while (fields.Next())

@@ -28,6 +28,7 @@ namespace Alphora.Dataphor.DAE.Server
 	using Alphora.Dataphor.DAE.Runtime.Data;
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
 	using Alphora.Dataphor.DAE.Streams;
+	using Cysharp.Text;
 
 	// ServerProcess
 	public class ServerProcess : ServerChildObject, IServerProcess
@@ -778,7 +779,7 @@ namespace Alphora.Dataphor.DAE.Server
         
 		private int GetContextHashCode(DataParams paramsValue)
 		{
-			StringBuilder contextName = new StringBuilder();
+			using Utf16ValueStringBuilder contextName = ZString.CreateStringBuilder();
 			for (int index = 0; index < ProcessLocals.Count; index++)
 				contextName.Append(ProcessLocals[index].DataType.Name);
 			if (paramsValue != null)

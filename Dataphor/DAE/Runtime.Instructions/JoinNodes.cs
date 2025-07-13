@@ -1148,16 +1148,42 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				else
 					_cardinality = JoinCardinality.ManyToMany;
 		}
-		
-		protected Type _joinAlgorithm;
-		public Type JoinAlgorithm { get { return _joinAlgorithm; } }
+
+		public enum JoinAlgorithmKind
+		{
+			None,
+			TimesTable,
+			UniqueMergeJoinTable,
+			LeftUniqueMergeJoinTable,
+			RightUniqueMergeJoinTable,
+			LeftUniqueSearchedJoinTable,
+			NonUniqueLeftSearchedJoinTable,
+			RightUniqueSearchedJoinTable,
+			NonUniqueRightSearchedJoinTable,
+			LeftUniqueNestedLoopJoinTable,
+			RightUniqueNestedLoopJoinTable,
+			NonUniqueNestedLoopJoinTable,
+			MergeLeftJoinTable,
+			RightUniqueSearchedLeftJoinTable,
+			NonUniqueSearchedLeftJoinTable,
+			RightUniqueNestedLoopLeftJoinTable,
+			NonUniqueNestedLoopLeftJoinTable,
+			MergeRightJoinTable,
+			LeftUniqueSearchedRightJoinTable,
+			NonUniqueSearchedRightJoinTable,
+			LeftUniqueNestedLoopRightJoinTable,
+			NonUniqueNestedLoopRightJoinTable
+		}
+
+		protected JoinAlgorithmKind _joinAlgorithm;
+		public JoinAlgorithmKind JoinAlgorithm { get { return _joinAlgorithm; } }
 		
 		protected override void WritePlanAttributes(System.Xml.XmlWriter writer)
 		{
 			base.WritePlanAttributes(writer);
 			writer.WriteAttributeString("Cardinality", _cardinality.ToString());
-			if (_joinAlgorithm != null)
-				writer.WriteAttributeString("Algorithm", _joinAlgorithm.ToString());
+			if (_joinAlgorithm != JoinAlgorithmKind.None)
+				writer.WriteAttributeString("Algorithm", Enum.GetName(_joinAlgorithm));
 			writer.WriteAttributeString("Condition", Nodes[2].SafeEmitStatementAsString());
 		}
 		
@@ -1172,7 +1198,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected virtual void DetermineJoinAlgorithm(Plan plan)
 		{
 			if (_expression == null)
-				_joinAlgorithm = typeof(TimesTable);
+				_joinAlgorithm = JoinAlgorithmKind.TimesTable;
 			else
 			{
 				_joinOrder = Compiler.OrderFromKey(plan, _leftKey.Columns);
@@ -1205,17 +1231,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						// use a merge join algorithm
 					if (_leftKey.IsUnique && _rightKey.IsUnique)
 					{
-						_joinAlgorithm = typeof(UniqueMergeJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.UniqueMergeJoinTable;
 						Order = CopyOrder(LeftNode.Order);
 					}
 					else if (_leftKey.IsUnique)
 					{
-						_joinAlgorithm = typeof(LeftUniqueMergeJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.LeftUniqueMergeJoinTable;
 						Order = CopyOrder(RightNode.Order);
 					}
 					else
 					{
-						_joinAlgorithm = typeof(RightUniqueMergeJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.RightUniqueMergeJoinTable;
 						Order = CopyOrder(LeftNode.Order);
 					}
 				}
@@ -1224,9 +1250,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					// else if one input is ordered by join keys
 						// use a searched join algorithm
 					if (_leftKey.IsUnique)
-						_joinAlgorithm = typeof(LeftUniqueSearchedJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.LeftUniqueSearchedJoinTable;
 					else
-						_joinAlgorithm = typeof(NonUniqueLeftSearchedJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.NonUniqueLeftSearchedJoinTable;
 
 					if (RightNode.Order != null)
 						Order = CopyOrder(RightNode.Order);
@@ -1234,9 +1260,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				else if (IsJoinOrder(plan, _rightKey, RightNode))
 				{
 					if (_rightKey.IsUnique)
-						_joinAlgorithm = typeof(RightUniqueSearchedJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.RightUniqueSearchedJoinTable;
 					else
-						_joinAlgorithm = typeof(NonUniqueRightSearchedJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.NonUniqueRightSearchedJoinTable;
 						
 					if (LeftNode.Order != null)
 						Order = CopyOrder(LeftNode.Order);
@@ -1247,11 +1273,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					// use a nested loop join
 					// note that if both left and right sides are unique this selection is arbitrary (possible cost based optimization)
 					if (_leftKey.IsUnique)
-						_joinAlgorithm = typeof(LeftUniqueNestedLoopJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.LeftUniqueNestedLoopJoinTable;
 					else if (_rightKey.IsUnique)
-						_joinAlgorithm = typeof(RightUniqueNestedLoopJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.RightUniqueNestedLoopJoinTable;
 					else
-						_joinAlgorithm = typeof(NonUniqueNestedLoopJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.NonUniqueNestedLoopJoinTable;
 				}
 			}
 		}
@@ -2386,7 +2412,77 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
-			JoinTable table = (JoinTable)Activator.CreateInstance(_joinAlgorithm, System.Reflection.BindingFlags.Default, null, new object[]{this, program}, System.Globalization.CultureInfo.CurrentCulture);
+			JoinTable table;
+
+			switch (_joinAlgorithm)
+			{
+				case JoinAlgorithmKind.TimesTable:
+					table = new TimesTable(this, program);
+					break;
+				case JoinAlgorithmKind.UniqueMergeJoinTable:
+					table = new UniqueMergeJoinTable(this, program);
+					break;
+				case JoinAlgorithmKind.LeftUniqueMergeJoinTable:
+					table = new LeftUniqueMergeJoinTable(this, program);
+					break;
+				case JoinAlgorithmKind.RightUniqueMergeJoinTable:
+					table = new RightUniqueMergeJoinTable(this, program);
+					break;
+				case JoinAlgorithmKind.LeftUniqueSearchedJoinTable:
+					table = new LeftUniqueSearchedJoinTable(this, program);
+					break;
+				case JoinAlgorithmKind.NonUniqueLeftSearchedJoinTable:
+					table = new NonUniqueLeftSearchedJoinTable(this, program);
+					break;
+				case JoinAlgorithmKind.RightUniqueSearchedJoinTable:
+					table = new RightUniqueSearchedJoinTable(this, program);
+					break;
+				case JoinAlgorithmKind.NonUniqueRightSearchedJoinTable:
+					table = new NonUniqueRightSearchedJoinTable(this, program);
+					break;
+				case JoinAlgorithmKind.LeftUniqueNestedLoopJoinTable:
+					table = new LeftUniqueNestedLoopJoinTable(this, program);
+					break;
+				case JoinAlgorithmKind.RightUniqueNestedLoopJoinTable:
+					table = new RightUniqueNestedLoopJoinTable(this, program);
+					break;
+				case JoinAlgorithmKind.NonUniqueNestedLoopJoinTable:
+					table = new NonUniqueNestedLoopJoinTable(this, program);
+					break;
+				case JoinAlgorithmKind.MergeLeftJoinTable:
+					table = new MergeLeftJoinTable((LeftOuterJoinNode)this, program);
+					break;
+				case JoinAlgorithmKind.RightUniqueSearchedLeftJoinTable:
+					table = new RightUniqueSearchedLeftJoinTable((LeftOuterJoinNode)this, program);
+					break;
+				case JoinAlgorithmKind.NonUniqueSearchedLeftJoinTable:
+					table = new NonUniqueSearchedLeftJoinTable((LeftOuterJoinNode)this, program);
+					break;
+				case JoinAlgorithmKind.RightUniqueNestedLoopLeftJoinTable:
+					table = new RightUniqueNestedLoopLeftJoinTable((LeftOuterJoinNode)this, program);
+					break;
+				case JoinAlgorithmKind.NonUniqueNestedLoopLeftJoinTable:
+					table = new NonUniqueNestedLoopLeftJoinTable((LeftOuterJoinNode)this, program);
+					break;
+				case JoinAlgorithmKind.MergeRightJoinTable:
+					table = new MergeRightJoinTable((RightOuterJoinNode)this, program);
+					break;
+				case JoinAlgorithmKind.LeftUniqueSearchedRightJoinTable:
+					table = new LeftUniqueSearchedRightJoinTable((RightOuterJoinNode)this, program);
+					break;
+				case JoinAlgorithmKind.NonUniqueSearchedRightJoinTable:
+					table = new NonUniqueSearchedRightJoinTable((RightOuterJoinNode)this, program);
+					break;
+				case JoinAlgorithmKind.LeftUniqueNestedLoopRightJoinTable:
+					table = new LeftUniqueNestedLoopRightJoinTable((RightOuterJoinNode)this, program);
+					break;
+				case JoinAlgorithmKind.NonUniqueNestedLoopRightJoinTable:
+					table = new NonUniqueNestedLoopRightJoinTable((RightOuterJoinNode)this, program);
+					break;
+				default:
+					throw new ArgumentOutOfRangeException();
+			}
+
 			try
 			{
 				table.Open();
@@ -3365,7 +3461,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected override void DetermineJoinAlgorithm(Plan plan)
 		{
 			if (_expression == null)
-				_joinAlgorithm = typeof(TimesTable);
+				_joinAlgorithm = JoinAlgorithmKind.TimesTable;
 			else
 			{
 				_joinOrder = Compiler.OrderFromKey(plan, _leftKey.Columns);
@@ -3386,7 +3482,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				{
 					// if both inputs are ordered by join keys and one or both join keys are unique
 						// use a merge join algorithm
-					_joinAlgorithm = typeof(MergeLeftJoinTable);
+					_joinAlgorithm = JoinAlgorithmKind.MergeLeftJoinTable;
 					
 					Order = CopyOrder(LeftNode.Order);
 				}
@@ -3395,9 +3491,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					// else if the right input is ordered by join keys
 						// use a searched join algorithm
 					if (_rightKey.IsUnique)
-						_joinAlgorithm = typeof(RightUniqueSearchedLeftJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.RightUniqueSearchedLeftJoinTable;
 					else
-						_joinAlgorithm = typeof(NonUniqueSearchedLeftJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.NonUniqueSearchedLeftJoinTable;
 						
 					if (LeftNode.Order != null)
 						Order = CopyOrder(LeftNode.Order);
@@ -3407,9 +3503,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					// use a nested loop join
 					// NOTE: this code will not be hit because of the join accelerator step above
 					if (_rightKey.IsUnique)
-						_joinAlgorithm = typeof(RightUniqueNestedLoopLeftJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.RightUniqueNestedLoopLeftJoinTable;
 					else
-						_joinAlgorithm = typeof(NonUniqueNestedLoopLeftJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.NonUniqueNestedLoopLeftJoinTable;
 				}
 			}
 		}
@@ -4191,7 +4287,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected override void DetermineJoinAlgorithm(Plan plan)
 		{
 			if (_expression == null)
-				_joinAlgorithm = typeof(TimesTable);
+				_joinAlgorithm = JoinAlgorithmKind.TimesTable;
 			else
 			{
 				_joinOrder = Compiler.OrderFromKey(plan, _leftKey.Columns);
@@ -4212,7 +4308,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (IsJoinOrder(plan, _leftKey, LeftNode) && IsJoinOrder(plan, _rightKey, RightNode) && JoinOrdersAscendingCompatible(LeftNode.Order, RightNode.Order) && (_leftKey.IsUnique || _rightKey.IsUnique))
 				{
 					// use a merge join algorithm
-					_joinAlgorithm = typeof(MergeRightJoinTable);
+					_joinAlgorithm = JoinAlgorithmKind.MergeRightJoinTable;
 					
 					Order = CopyOrder(RightNode.Order);
 				}
@@ -4221,9 +4317,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				else if (IsJoinOrder(plan, _leftKey, LeftNode))
 				{
 					if (_leftKey.IsUnique)
-						_joinAlgorithm = typeof(LeftUniqueSearchedRightJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.LeftUniqueSearchedRightJoinTable;
 					else
-						_joinAlgorithm = typeof(NonUniqueSearchedRightJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.NonUniqueSearchedRightJoinTable;
 						
 					if (RightNode.Order != null)
 						Order = CopyOrder(RightNode.Order);
@@ -4233,9 +4329,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					// use a nested loop join
 					// NOTE: this code will not be hit because of the join accelerator step above
 					if (_leftKey.IsUnique)
-						_joinAlgorithm = typeof(LeftUniqueNestedLoopRightJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.LeftUniqueNestedLoopRightJoinTable;
 					else
-						_joinAlgorithm = typeof(NonUniqueNestedLoopRightJoinTable);
+						_joinAlgorithm = JoinAlgorithmKind.NonUniqueNestedLoopRightJoinTable;
 				}
 			}
 		}

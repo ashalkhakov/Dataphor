@@ -19,6 +19,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	#endif
 	using Alphora.Dataphor.DAE.Server;
 	using Alphora.Dataphor.DAE.Streams;
+	using Cysharp.Text;
 
 	/*
 		Row ->
@@ -30,7 +31,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			only the StreamID of the data.  Otherwise, the value is considered
 			a native value and is stored in its host representation.
 	*/
-	
+
 	public class NativeRow : System.Object
 	{
 		public NativeRow(int columnCount) : base()
@@ -301,7 +302,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 										if (stringConveyor == null)
 											stringConveyor = Manager.GetConveyor(Manager.DataTypes.SystemString);
 										elementSize = stringConveyor.GetSize(_row.DataTypes[index].Name);
-										stringConveyor.Write(_row.DataTypes[index].Name, buffer, offset); // Write the name of the data type of the value
+										stringConveyor.WriteString(_row.DataTypes[index].Name, buffer, offset); // Write the name of the data type of the value
 										offset += elementSize;
 									}
 									#endif
@@ -309,7 +310,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									if (expandStreams)
 									{
 										stream = (Stream)_writeList[index];
-										int32Conveyor.Write(Convert.ToInt32(stream.Length), buffer, offset);
+										int32Conveyor.WriteInt(Convert.ToInt32(stream.Length), buffer, offset);
 										offset += sizeof(int);
 										stream.Read(buffer, offset, (int)stream.Length);
 										offset += (int)stream.Length;
@@ -317,7 +318,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									}
 									else
 									{
-										int64Conveyor.Write((long)streamID.Value, buffer, offset);
+										int64Conveyor.WriteLong((long)streamID.Value, buffer, offset);
 										offset += sizeof(long);
 									}
 								}
@@ -339,7 +340,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									if (stringConveyor == null)
 										stringConveyor = Manager.GetConveyor(Manager.DataTypes.SystemString);
 									elementSize = stringConveyor.GetSize(_row.DataTypes[index].Name);
-									stringConveyor.Write(_row.DataTypes[index].Name, buffer, offset); // Write the name of the data type of the value
+									stringConveyor.WriteString(_row.DataTypes[index].Name, buffer, offset); // Write the name of the data type of the value
 									offset += elementSize;
 								}
 								#endif
@@ -348,7 +349,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 								if (conveyor.IsStreaming)
 								{
 									stream = (Stream)_writeList[index];
-									int32Conveyor.Write(Convert.ToInt32(stream.Length), buffer, offset); // Write the length of the value
+									int32Conveyor.WriteInt(Convert.ToInt32(stream.Length), buffer, offset); // Write the length of the value
 									offset += sizeof(int);
 									stream.Read(buffer, offset, (int)stream.Length); // Write the value of this scalar
 									offset += (int)stream.Length;
@@ -356,7 +357,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 								else
 								{
 									elementSize = (int)_writeList[index]; // Write the length of the value
-									int32Conveyor.Write(elementSize, buffer, offset);
+									int32Conveyor.WriteInt(elementSize, buffer, offset);
 									offset += sizeof(int);
 									conveyor.Write(_row.Values[index], buffer, offset); // Write the value of this scalar
 									offset += elementSize;
@@ -380,14 +381,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 								if (stringConveyor == null)
 									stringConveyor = Manager.GetConveyor(Manager.DataTypes.SystemString);
 								elementSize = stringConveyor.GetSize(_row.DataTypes[index].Name);
-								stringConveyor.Write(_row.DataTypes[index].Name, buffer, offset); // Write the name of the data type of the value
+								stringConveyor.WriteString(_row.DataTypes[index].Name, buffer, offset); // Write the name of the data type of the value
 								offset += elementSize;
 							}
 							#endif
 
 							element = _elementWriteList[index];
 							elementSize = (int)_writeList[index];
-							int32Conveyor.Write(elementSize, buffer, offset);
+							int32Conveyor.WriteInt(elementSize, buffer, offset);
 							offset += sizeof(int);
 							element.WriteToPhysical(buffer, offset, expandStreams); // Write the physical representation of the value;
 							offset += elementSize;
@@ -455,7 +456,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 								conveyor = Manager.GetConveyor(scalarType);
 								if (conveyor.IsStreaming)
 								{
-									elementSize = (int)int32Conveyor.Read(buffer, offset);
+									elementSize = int32Conveyor.ReadInt(buffer, offset);
 									offset += sizeof(int);
 									stream = new MemoryStream(buffer, offset, elementSize, false, true);
 									#if USEDATATYPESINNATIVEROW
@@ -466,7 +467,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 								}
 								else
 								{
-									elementSize = (int)int32Conveyor.Read(buffer, offset);
+									elementSize = int32Conveyor.ReadInt(buffer, offset);
 									offset += sizeof(int);
 									#if USEDATATYPESINNATIVEROW
 									_row.DataTypes[index] = DataType.Columns[index].DataType;
@@ -477,7 +478,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							}
 							else
 							{
-								elementSize = (int)int32Conveyor.Read(buffer, offset);
+								elementSize = int32Conveyor.ReadInt(buffer, offset);
 								offset += sizeof(int);
 								#if USEDATATYPESINNATIVEROW
 								_row.DataTypes[index] = DataType.Columns[index].DataType;
@@ -497,7 +498,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							{
 								if (expandStreams)
 								{
-									elementSize = (int)int32Conveyor.Read(buffer, offset);
+									elementSize = int32Conveyor.ReadInt(buffer, offset);
 									offset += sizeof(int);
 									streamID = Manager.StreamManager.Allocate();
 									stream = Manager.StreamManager.Open(streamID, LockMode.Exclusive);
@@ -514,7 +515,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									#if USEDATATYPESINNATIVEROW
 									_row.DataTypes[index] = scalarType;
 									#endif
-									_row.Values[index] = new StreamID(Convert.ToUInt64(int64Conveyor.Read(buffer, offset)));
+									_row.Values[index] = new StreamID(Convert.ToUInt64(int64Conveyor.ReadLong(buffer, offset)));
 									offset += sizeof(long);
 								}
 							}
@@ -526,7 +527,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						
 						case 4 : // native specialized value
 							#if USEDATATYPESINNATIVEROW
-							dataTypeName = (string)stringConveyor.Read(buffer, offset);
+							dataTypeName = stringConveyor.ReadString(buffer, offset);
 							dataType = Manager.CompileTypeSpecifier(dataTypeName);
 							offset += stringConveyor.GetSize(dataTypeName);
 							scalarType = dataType as Schema.IScalarType;
@@ -535,7 +536,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 								conveyor = Manager.GetConveyor(scalarType);
 								if (conveyor.IsStreaming)
 								{
-									elementSize = (int)int32Conveyor.Read(buffer, offset);
+									elementSize = int32Conveyor.ReadInt(buffer, offset);
 									offset += sizeof(int);
 									stream = new MemoryStream(buffer, offset, elementSize, false, true);
 									_row.DataTypes[index] = scalarType;
@@ -544,7 +545,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 								}
 								else
 								{
-									elementSize = (int)int32Conveyor.Read(buffer, offset);
+									elementSize = int32Conveyor.ReadInt(buffer, offset);
 									offset += sizeof(int);
 									_row.DataTypes[index] = scalarType;
 									_row.Values[index] = conveyor.Read(buffer, offset);
@@ -553,7 +554,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							}
 							else
 							{
-								elementSize = (int)int32Conveyor.Read(buffer, offset);
+								elementSize = int32Conveyor.ReadInt(buffer, offset);
 								offset += sizeof(int);
 								_row.DataTypes[index] = dataType;
 								using (IDataValue tempValue = DataValue.FromPhysical(Manager, dataType, buffer, offset))
@@ -570,7 +571,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						
 						case 5 : // non-native specialized value
 							#if USEDATATYPESINNATIVEROW
-							dataTypeName = (string)stringConveyor.Read(buffer, offset);
+							dataTypeName = stringConveyor.ReadString(buffer, offset);
 							dataType = Manager.CompileTypeSpecifier(dataTypeName);
 							offset += stringConveyor.GetSize(dataTypeName);
 							scalarType = dataType as Schema.IScalarType;
@@ -578,7 +579,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							{
 								if (expandStreams)
 								{
-									elementSize = (int)int32Conveyor.Read(buffer, offset);
+									elementSize = int32Conveyor.ReadInt(buffer, offset);
 									offset += sizeof(int);
 									streamID = Manager.StreamManager.Allocate();
 									stream = Manager.StreamManager.Open(streamID, LockMode.Exclusive);
@@ -591,7 +592,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 								else
 								{
 									_row.DataTypes[index] = scalarType;
-									_row.Values[index] = new StreamID(Convert.ToUInt64(int64Conveyor.Read(buffer, offset)));
+									_row.Values[index] = new StreamID(Convert.ToUInt64(int64Conveyor.ReadLong(buffer, offset)));
 									offset += sizeof(long);
 								}
 							}
@@ -881,7 +882,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public override string ToString()
 		{
-			StringBuilder result = new StringBuilder();
+			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			result.Append("row { ");
 			for (int index = 0; index < DataType.Columns.Count; index++)
 			{

@@ -11,7 +11,8 @@ using System.Text;
 namespace Alphora.Dataphor.DAE.Compiling
 {
 	using Alphora.Dataphor.DAE.Schema;
-	
+	using Cysharp.Text;
+
 	public class OperatorMap : Schema.Object
     {
 		public OperatorMap(string name) : base(name)
@@ -58,7 +59,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 		
 		public string ShowMap()
 		{
-			StringBuilder stringValue = new StringBuilder(Name);
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
+			stringValue.Append(Name);
 			stringValue.Append(":\n");
 			stringValue.Append(_signatures.ShowSignatures(1));
 			return stringValue.ToString();
@@ -220,7 +222,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		
 		public string ShowMaps()
 		{
-			StringBuilder stringValue = new StringBuilder();
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
 			foreach (OperatorMap map in this)
 			{
 				stringValue.Append(map.ShowMap());

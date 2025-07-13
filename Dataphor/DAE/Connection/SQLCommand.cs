@@ -11,6 +11,7 @@ using System.Collections;
 using System.Collections.Generic;
 
 using Alphora.Dataphor;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Connection
 {
@@ -253,54 +254,64 @@ namespace Alphora.Dataphor.DAE.Connection
 		protected virtual string PrepareStatement(string statement)
 		{
 			List<int> parameterIndexes = new List<int>();
-			StringBuilder result = new StringBuilder(statement.Length + 10);
-			StringBuilder parameterName = null;
-			bool inParameter = false;
-			bool inString = false;
-			for (int index = 0; index < statement.Length; index++)
+			Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
+			Utf16ValueStringBuilder parameterName = ZString.CreateStringBuilder();
+			try
 			{
-				if (inParameter && !IsValidIdentifierCharacter(statement[index]))
-					FinishParameter(parameterIndexes, result, parameterName, ref inParameter);
-					
-				switch (statement[index])
+				result.Grow(statement.Length + 10);
+				bool inParameter = false;
+				bool inString = false;
+				for (int index = 0; index < statement.Length; index++)
 				{
-					case '@' :
-						if (!inString)
-						{
-							parameterName = new StringBuilder();
-							inParameter = true;
-						}
-						break;
-					
-					case '\'' :
-						inString = !inString;
-						break;
+					if (inParameter && !IsValidIdentifierCharacter(statement[index]))
+						FinishParameter(parameterIndexes, ref result, ref parameterName, ref inParameter);
+
+					switch (statement[index])
+					{
+						case '@':
+							if (!inString)
+							{
+								parameterName.Clear();
+								inParameter = true;
+							}
+							break;
+
+						case '\'':
+							inString = !inString;
+							break;
+					}
+
+					if (!inParameter)
+						result.Append((Char.IsWhiteSpace(statement[index]) && !inString && _shouldNormalizeWhitespace) ? ' ' : statement[index]);
+					else
+						parameterName.Append(statement[index]);
 				}
-					
-				if (!inParameter)
-					result.Append((Char.IsWhiteSpace(statement[index]) && !inString && _shouldNormalizeWhitespace) ? ' ' : statement[index]);
+
+				if (inParameter)
+					FinishParameter(parameterIndexes, ref result, ref parameterName, ref inParameter);
+
+				if (_useParameters)
+				{
+					_parameterIndexes = new int[parameterIndexes.Count];
+					for (int index = 0; index < parameterIndexes.Count; index++)
+						_parameterIndexes[index] = (int)parameterIndexes[index];
+				}
 				else
-					parameterName.Append(statement[index]);
-			}
-			
-			if (inParameter)
-				FinishParameter(parameterIndexes, result, parameterName, ref inParameter);
+					_parameterIndexes = new int[0];
 
-			if (_useParameters)
+				return result.ToString();
+			}
+			finally
 			{
-				_parameterIndexes = new int[parameterIndexes.Count];
-				for (int index = 0; index < parameterIndexes.Count; index++)
-					_parameterIndexes[index] = (int)parameterIndexes[index];
+				result.Dispose();
+				parameterName.Dispose();
 			}
-			else
-				_parameterIndexes = new int[0];
-
-			return result.ToString();
 		}
 
-		private void FinishParameter(List<int> LParameterIndexes, StringBuilder LResult, StringBuilder LParameterName, ref bool LInParameter)
+		private void FinishParameter(List<int> LParameterIndexes, ref Utf16ValueStringBuilder LResult, ref Utf16ValueStringBuilder LParameterName, ref bool LInParameter)
 		{
-			string parameterNameString = LParameterName.ToString().Substring(1);
+			string fullParameterNameString = LParameterName.ToString();
+			string parameterNameString = fullParameterNameString.Substring(1);
 			int parameterIndex = Parameters.IndexOf(parameterNameString);
 			if (parameterIndex >= 0)
 			{
@@ -321,7 +332,7 @@ namespace Alphora.Dataphor.DAE.Connection
 					LResult.Append(parameter.Literal);
 			}
 			else
-				LResult.Append(LParameterName.ToString());
+				LResult.Append(fullParameterNameString);
 			LInParameter = false;
 		}
 

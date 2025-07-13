@@ -1379,7 +1379,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 				node = node.ExtractNode<JoinNode>();
 
-				return ((JoinNode)node).JoinAlgorithm.Name;
+				return Enum.GetName(((JoinNode)node).JoinAlgorithm);
 			}
 			finally
 			{

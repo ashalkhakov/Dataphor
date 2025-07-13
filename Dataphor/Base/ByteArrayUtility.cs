@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor
 {
@@ -120,7 +121,8 @@ namespace Alphora.Dataphor
 			if (length > 0)
 			{
 				offset += sizeof(int);
-				StringBuilder builder = new StringBuilder(length, length);
+				using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
+				builder.Grow(length);
 				for (int i = 0; i < length; i++)
 					builder.Append((char)((ushort)ReadInt16(buffer, offset + i * 2)));
 				return builder.ToString();
