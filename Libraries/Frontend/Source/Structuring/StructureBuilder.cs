@@ -44,7 +44,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 
 		public string BuildImageExpression(string imageName)
 		{
-			return String.Format
+			return ZString.Format
 			(
 				"Image('Frontend', 'Image.{0}')",
 				imageName
@@ -75,7 +75,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 		/// <returns> The document expression to use. </returns>
 		public string BuildDerivationExpression(DerivationSeed seed)
 		{
-			return String.Format
+			return ZString.Format
 			(
 				".Frontend.Derive('{0}', '{1}', '{2}', '{3}', {4})",
 				seed.Query.Replace("'", "''"),

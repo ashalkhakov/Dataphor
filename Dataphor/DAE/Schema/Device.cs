@@ -114,7 +114,7 @@ namespace Alphora.Dataphor.DAE.Schema
     {		
 		public DeviceOperator(int iD, string name) : base(iD, name){}
 
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.DeviceOperator"), _operator.OperatorName, _operator.Signature.ToString(), Device.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.DeviceOperator"), _operator.OperatorName, _operator.Signature, Device.DisplayName); } }
 
 		// Operator		
 		[Reference]
@@ -207,7 +207,7 @@ namespace Alphora.Dataphor.DAE.Schema
     {
 		public DeviceScalarType(int iD, string name) : base(iD, name) {}
 
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.DeviceScalarType"), _scalarType.DisplayName, Device.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.DeviceScalarType"), _scalarType.DisplayName, Device.DisplayName); } }
 
 		// ScalarType
 		[Reference]
@@ -637,7 +637,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			_requiresAuthentication = true;
 		}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Device"), DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.Device"), DisplayName); } }
 
         // ClassDefinition
         private ClassDefinition _classDefinition;

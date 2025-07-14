@@ -22,6 +22,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 	using Alphora.Dataphor.DAE.Store.MSSQL;
 #endif
     using Alphora.Dataphor.DAE.Store.SQLite;
+    using Cysharp.Text;
     using System.Data;
     using System.Data.SQLite;
 
@@ -76,7 +77,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 							throw new Exception("Expected row");
 						
 						if ((string)LCursor[1] != "Joes")
-							throw new Exception(String.Format("Expected Joes row, found '{0}'.", (string)LCursor[1]));
+							throw new Exception(ZString.Format("Expected Joes row, found '{0}'.", (string)LCursor[1]));
 							
 						LCursor[1] = "Joe";
 						LCursor.Update();

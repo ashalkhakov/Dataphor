@@ -12420,7 +12420,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 						planNodes[index] = CompileExpression(plan, callExpression.Expressions[index]);
 						if (planNodes[index].DataType is Schema.ITableType)
 						{
-							string[] columnNames = new string[]{};
+							string[] columnNames = Array.Empty<string>();
 							Schema.Signature callSignature = AggregateSignatureFromArguments(planNodes[index], columnNames, false);
 							if (callSignature != null)
 							{

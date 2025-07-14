@@ -17,6 +17,7 @@ using System.Threading;
 using NUnit.Framework;
 
 using Alphora.Dataphor;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.Common.Tests
 {
@@ -1075,7 +1076,7 @@ namespace Alphora.Dataphor.Common.Tests
 
 		private static string FromTemplate(string AValue, string ATemplate)
 		{
-			return String.Format(ATemplate, AValue);
+			return ZString.Format(ATemplate, AValue);
 		}
 
 		private const string CKeyTemplate = "Key{0}";

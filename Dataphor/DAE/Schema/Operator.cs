@@ -191,7 +191,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public override string DisplayName { get { return String.Concat(_operatorName, _signature.ToString()); } }
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Operator"), OperatorName, Signature.ToString()); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.Operator"), OperatorName, Signature); } }
 
 		private void OperandsChanged(NotifyingBaseList<Operand> sender, bool isAdded, Operand item, int index)
 		{
@@ -610,7 +610,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			Finalization.ClassDefinition = finalization;
 		}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.AggregateOperator"), OperatorName, Signature.ToString()); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.AggregateOperator"), OperatorName, Signature); } }
 
 		// Initialization
         private OperatorBlock _initialization = new OperatorBlock();

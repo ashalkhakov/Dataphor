@@ -37,7 +37,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			_dataType = dataType;
 		}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Property"), DisplayName, _representation.DisplayName, _representation.ScalarType.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.Property"), DisplayName, _representation.DisplayName, _representation.ScalarType.DisplayName); } }
 
 		public override int CatalogObjectID { get { return _representation == null ? -1 : _representation.CatalogObjectID; } }
 
@@ -266,7 +266,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			_properties = new Properties(this);
 		}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Representation"), DisplayName, _scalarType.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.Representation"), DisplayName, _scalarType.DisplayName); } }
 
 		public override int CatalogObjectID { get { return _scalarType == null ? -1 : _scalarType.ID; } }
 
@@ -580,7 +580,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				return DataType.Name;
 		}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Sort"), DisplayName, GetDataTypeDisplayName()); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.Sort"), DisplayName, GetDataTypeDisplayName()); } }
 		
 		public SortDefinition EmitDefinition(EmitMode mode)
 		{
@@ -657,7 +657,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			_isNarrowing = isNarrowing;
 		}
 
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Conversion"), IsNarrowing ? Strings.Get("SchemaObjectDescription.Narrowing") : Strings.Get("SchemaObjectDescription.Widening"), _sourceScalarType.DisplayName, _targetScalarType.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.Conversion"), IsNarrowing ? Strings.Get("SchemaObjectDescription.Narrowing") : Strings.Get("SchemaObjectDescription.Widening"), _sourceScalarType.DisplayName, _targetScalarType.DisplayName); } }
 		
 		[Reference]
 		private ScalarType _sourceScalarType;
@@ -971,7 +971,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			_valueNode = valueNode;
 		}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Special"), DisplayName, _scalarType.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.Special"), DisplayName, _scalarType.DisplayName); } }
 		
 		/// <summary>Specials are always persistent.</summary>
 		public override bool IsPersistent { get { return true; } }
@@ -1224,7 +1224,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			};
 		}
 
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.ScalarType"), DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.ScalarType"), DisplayName); } }
 
 		// IsGeneric
 		// Indicates whether this data type is a generic data type (i.e. table, not table{})

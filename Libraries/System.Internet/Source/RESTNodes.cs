@@ -14,6 +14,7 @@ using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Runtime.Data;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
+using Cysharp.Text;
 using Schema = Alphora.Dataphor.DAE.Schema;
 
 namespace Alphora.Dataphor.Libraries.System.Internet
@@ -207,7 +208,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
-			var expression = String.Format("select {0}", tableVar.Name);
+			var expression = ZString.Format("select {0}", tableVar.Name);
 
 			return RESTUtilities.Evaluate(program, expression, tableVar, null);
 		}

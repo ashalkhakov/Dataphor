@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Xml;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.BOP
 {
@@ -69,7 +70,7 @@ namespace Alphora.Dataphor.BOP
 
 					// Strip out the dilx namespace due to embedding of document withing outer document
 					// TODO: Refactor this to actually parse the arguments
-					string defaultNamespace = String.Format("xmlns=\"{0}\"", DilxNamespace);
+					string defaultNamespace = ZString.Format("xmlns=\"{0}\"", DilxNamespace);
 					int contentIndex = _content.IndexOf(defaultNamespace);
 					if (contentIndex >= 0)
 						_content = _content.Remove(contentIndex, defaultNamespace.Length);

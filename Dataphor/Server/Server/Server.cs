@@ -595,13 +595,13 @@ namespace Alphora.Dataphor.DAE.Server
 					{
 						_log.Write
 						(
-							String.Format
+							ZString.Format
 							(
 								"{0} {1}{2}\r\n",
 								DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss.ffff"),
 								(entryType == LogEntryType.Information) ?
 									String.Empty :
-									String.Format("{0}: ", entryType.ToString()),
+									ZString.Format("{0}: ", entryType),
 								description
 							)
 						);

@@ -1358,7 +1358,7 @@ namespace Alphora.Dataphor.DAE.Server
 
 		public string ScriptDropLibrary(CatalogDeviceSession session, string libraryName)
 		{
-			return new D4TextEmitter().Emit(_catalog.EmitDropStatement(session, new string[] { }, libraryName, false, false, true, true));
+			return new D4TextEmitter().Emit(_catalog.EmitDropStatement(session, Array.Empty<string>(), libraryName, false, false, true, true));
 		}
 
 		#endregion

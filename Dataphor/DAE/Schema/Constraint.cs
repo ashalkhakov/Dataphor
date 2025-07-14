@@ -22,8 +22,9 @@ namespace Alphora.Dataphor.DAE.Schema
 	using Alphora.Dataphor.DAE.Runtime; // Program
 	using Alphora.Dataphor.DAE.Runtime.Data; // DataValue
 	using Alphora.Dataphor.DAE.Runtime.Instructions; // PlanNode
+	using Cysharp.Text;
 
-    public enum ConstraintType 
+	public enum ConstraintType 
     { 
 		/// <summary>A scalar type constraint is a truth valued expression which limits the set of values in a scalar type.</summary>
 		ScalarType, 
@@ -163,7 +164,7 @@ namespace Alphora.Dataphor.DAE.Schema
     {
 		public ScalarTypeConstraint(int iD, string name) : base(iD, name) {}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.ScalarTypeConstraint"), DisplayName, _scalarType.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.ScalarTypeConstraint"), DisplayName, _scalarType.DisplayName); } }
 
 		public override bool IsPersistent { get { return true; } }
 
@@ -261,7 +262,7 @@ namespace Alphora.Dataphor.DAE.Schema
     {
 		public TableVarColumnConstraint(int iD, string name) : base(iD, name) {}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.TableVarColumnConstraint"), DisplayName, _tableVarColumn.DisplayName, _tableVarColumn.TableVar.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.TableVarColumnConstraint"), DisplayName, _tableVarColumn.DisplayName, _tableVarColumn.TableVar.DisplayName); } }
 
 		[Reference]
 		internal TableVarColumn _tableVarColumn;
@@ -412,7 +413,7 @@ namespace Alphora.Dataphor.DAE.Schema
     {
 		public RowConstraint(int iD, string name) : base(iD, name) {}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.RowConstraint"), DisplayName, TableVar.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.RowConstraint"), DisplayName, TableVar.DisplayName); } }
 
 		// Node
 		private PlanNode _node;
@@ -509,7 +510,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public TransitionConstraint(string name) : base(name) {}
 		public TransitionConstraint(int iD, string name) : base(iD, name) {}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.TransitionConstraint"), DisplayName, TableVar.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.TransitionConstraint"), DisplayName, TableVar.DisplayName); } }
 
 		// OnInsertNode
 		private PlanNode _onInsertNode;
@@ -862,7 +863,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			_node = node;
 		}
 
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.CatalogConstraint"), DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.CatalogConstraint"), DisplayName); } }
 
 		// Expression
 		private PlanNode _node;

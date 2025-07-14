@@ -299,7 +299,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				SetIsChangeRemotable();
 		}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.TableVarColumn"), DisplayName, TableVar.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.TableVarColumn"), DisplayName, TableVar.DisplayName); } }
 
 		public override int CatalogObjectID { get { return _tableVar == null ? -1 : _tableVar.ID; } }
 
@@ -1179,7 +1179,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				_columns.Add(new OrderColumn(key.Columns[index], true, true));
 		}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Order"), DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.Order"), DisplayName); } }
 
 		public override int CatalogObjectID { get { return _tableVar == null ? -1 : _tableVar.ID; } }
 
@@ -1451,7 +1451,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				UpdateKeyName();
         }
 
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Key"), DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.Key"), DisplayName); } }
 
 		public override int CatalogObjectID { get { return _tableVar == null ? -1 : _tableVar.ID; } }
 
@@ -2814,7 +2814,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			Device = device;
 		}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.BaseTableVar"), DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.BaseTableVar"), DisplayName); } }
 
 		// Device
 		[Reference]
@@ -2925,7 +2925,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			DataType = tableType;
 		}
 
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.DerivedTableVar"), DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.DerivedTableVar"), DisplayName); } }
 		
 		// ShouldReinferReferences - True if the references for this view should be reinferred when it is next referenced
 		public bool ShouldReinferReferences 

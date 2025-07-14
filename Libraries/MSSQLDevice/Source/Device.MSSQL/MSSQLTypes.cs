@@ -15,6 +15,7 @@ using Alphora.Dataphor.DAE.Connection;
 using Alphora.Dataphor.DAE.Device.SQL;
 using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Runtime;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Device.MSSQL
 {
@@ -82,9 +83,9 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 
-			return String.Format("cast({0} as {1})", (bool)AValue ? "1" : "0", DomainName());
+			return ZString.Format("cast({0} as {1})", (bool)AValue ? "1" : "0", DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -203,7 +204,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 
 			DateTime LValue = (DateTime)AValue;
 			if (LValue == DateTime.MinValue)
@@ -211,7 +212,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			if (LValue < MinValue)
 				throw new SQLException(SQLException.Codes.ValueOutOfRange, ScalarType.Name, LValue.ToString());
 
-			return String.Format("cast('{0}' as {1})", LValue.ToString(DateTimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
+			return ZString.Format("cast('{0}' as {1})", LValue.ToString(DateTimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -268,7 +269,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 
 			DateTime LValue = (DateTime)AValue;
 			// If the value is equal to Dataphor's zero date (Jan, 1, 0001), set it to the device's zero date
@@ -277,7 +278,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			if (LValue < MSSQLDateTime.MinValue)
 				throw new SQLException(SQLException.Codes.ValueOutOfRange, ScalarType.Name, LValue.ToString());
 
-			return String.Format("cast('{0}' as {1})", LValue.ToString(DateFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
+			return ZString.Format("cast('{0}' as {1})", LValue.ToString(DateFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -334,7 +335,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 
 			// Added 1899 years, so that a time can actually be stored. 
 			// Adding 1899 years puts it at the year 1900
@@ -344,7 +345,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 			if (LValue < MSSQLDateTime.MinValue)
 				throw new SQLException(SQLException.Codes.ValueOutOfRange, ScalarType.Name, LValue.ToString());
 
-			return String.Format("cast('{0}' as {1})", LValue.ToString(TimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
+			return ZString.Format("cast('{0}' as {1})", LValue.ToString(TimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -387,9 +388,9 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 
-			return String.Format("cast('{0}' as {1})", (Guid)AValue, DomainName());
+			return ZString.Format("cast('{0}' as {1})", (Guid)AValue, DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -478,9 +479,9 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 
-			return String.Format("cast('{0}' as {1})", Convert.ToBase64String((byte[])AValue), DomainName());
+			return ZString.Format("cast('{0}' as {1})", Convert.ToBase64String((byte[])AValue), DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -505,7 +506,7 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 
 		protected override string InternalNativeDomainName(MetaData AMetaData)
 		{
-			return String.Format("binary({0})", GetLength(AMetaData)); // todo: what about varbiniary?
+			return ZString.Format("binary({0})", GetLength(AMetaData)); // todo: what about varbiniary?
 		}
 	}
 }

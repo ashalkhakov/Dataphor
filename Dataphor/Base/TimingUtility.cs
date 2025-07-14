@@ -7,6 +7,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
 using System.Collections.Generic;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor
 {
@@ -58,7 +59,7 @@ namespace Alphora.Dataphor
 			timing._prior = _currentTiming;
 			_currentTiming = timing;
 			timing._description = description;
-			Debug.WriteLine(String.Format("Timer: '{0}' -- started", description));
+			Debug.WriteLine(ZString.Format("Timer: '{0}' -- started", description));
 			QueryPerformanceCounter(out timing._start);
 		}
 
@@ -69,14 +70,14 @@ namespace Alphora.Dataphor
 			QueryPerformanceCounter(out endTime);
 			// TODO: account for overhead
 			long elapsed = endTime - _currentTiming._start;
-			Debug.WriteLine(String.Format("Timer: '{0}' -- ticks: {1}  secs: {2}", _currentTiming._description, elapsed, (decimal)elapsed / (decimal)_ticksPerSecond));
+			Debug.WriteLine(ZString.Format("Timer: '{0}' -- ticks: {1}  secs: {2}", _currentTiming._description, elapsed, (decimal)elapsed / (decimal)_ticksPerSecond));
 			if (_currentTiming._accumulations != null)
 			{
 				foreach (KeyValuePair<string, long> item in _currentTiming._accumulations)
 				{
 					System.Diagnostics.Debug.WriteLine
 					(
-						String.Format
+						ZString.Format
 						(
 							"  Accumulator: '{0}' -- ticks: {1}  secs: {2}   timerdiff: {3}", 
 							item.Key,

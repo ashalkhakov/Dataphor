@@ -12,11 +12,6 @@ namespace Alphora.Dataphor.Frontend.Server
 	{
 		public const string BaseName = "Alphora.Dataphor.Frontend.Server.Strings";
 
-		public static string Get(string resourceName, params object[] args)
-		{
-			return String.Format(Get(resourceName), args);
-		}
-
 		private static ResourceManager _manager = new ResourceManager(BaseName, typeof(Strings).Assembly);
 
 		public static string Get(string resourceName)

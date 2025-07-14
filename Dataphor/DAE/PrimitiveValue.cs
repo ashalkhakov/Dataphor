@@ -8,6 +8,7 @@ namespace Alphora.Dataphor.DAE
 	/// A flat, unboxed representation of a value. This is meant to replace all of the boxing/unboxing conversions.
 	/// </summary>
 	public readonly struct PrimitiveValue
+		: ISpanFormattable
 	{
 		public enum Tag
 		{
@@ -157,7 +158,72 @@ namespace Alphora.Dataphor.DAE
 			_ => null
 		};
 
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format = default, IFormatProvider provider = default)
+		{
+			charsWritten = 0;
+
+			if (_tag == Tag.Null)
+			{
+				"<none>".CopyTo(destination);
+				charsWritten = "<none>".Length;
+				return true;
+			}
+
+			switch (_tag)
+			{
+				case Tag.Bool:
+					return _union.Bool.TryFormat(destination, out charsWritten);
+				case Tag.Byte:
+					return _union.Byte.TryFormat(destination, out charsWritten, format, provider);
+				case Tag.Short:
+					return _union.Short.TryFormat(destination, out charsWritten, format, provider);
+				case Tag.Int:
+					return _union.Int.TryFormat(destination, out charsWritten, format, provider);
+				case Tag.Long:
+					return _union.Long.TryFormat(destination, out charsWritten, format, provider);
+				case Tag.Decimal:
+					return _union.Decimal.TryFormat(destination, out charsWritten, format, provider);
+				case Tag.TimeSpan:
+					return new TimeSpan(_union.TimeSpanTicks).TryFormat(destination, out charsWritten, format, provider);
+				case Tag.DateTime:
+					return new DateTime(_union.DateTimeTicks).TryFormat(destination, out charsWritten, format, provider);
+				case Tag.Guid:
+					return _union.Guid.TryFormat(destination, out charsWritten);
+				case Tag.String:
+					string s = (string)_ref;
+					if (s.Length > destination.Length)
+						return false;
+					s.CopyTo(destination);
+					charsWritten += s.Length;
+					return true;
+				case Tag.ByteArray:
+					byte[] arr = (byte[])_ref;
+
+					if (arr.Length * 2 > destination.Length)
+						return false;
+					for (int i = 0; i < arr.Length; i++)
+					{
+						if (!arr[i].TryFormat(destination.Slice(charsWritten), out int currentWritten, "X2", provider))
+							return false;
+						charsWritten += currentWritten;
+					}
+					return true;
+				default:
+					return false;
+			};
+		}
+
+		public string ToString(string format = default, IFormatProvider provider = default)
+		{
+			return ToStringInternal();
+		}
+
 		public override string ToString()
+		{
+			return ToStringInternal();
+		}
+
+		private string ToStringInternal()
 		{
 			if (_tag == Tag.Null) return "<none>";
 			return _tag switch

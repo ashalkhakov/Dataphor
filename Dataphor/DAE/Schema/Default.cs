@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -21,6 +21,7 @@ using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Runtime.Data;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
 using D4 = Alphora.Dataphor.DAE.Language.D4;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -65,7 +66,7 @@ namespace Alphora.Dataphor.DAE.Schema
     {
 		public ScalarTypeDefault(int iD, string name) : base(iD, name) {}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.ScalarTypeDefault"), _scalarType.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.ScalarTypeDefault"), _scalarType.DisplayName); } }
 
 		public override int CatalogObjectID { get { return _scalarType == null ? -1 : _scalarType.ID; } }
 
@@ -106,7 +107,7 @@ namespace Alphora.Dataphor.DAE.Schema
     {
 		public TableVarColumnDefault(int iD, string name) : base(iD, name) {}
 		
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.TableVarColumnDefault"), _tableVarColumn.DisplayName, _tableVarColumn.TableVar.DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.TableVarColumnDefault"), _tableVarColumn.DisplayName, _tableVarColumn.TableVar.DisplayName); } }
 
 		public override int CatalogObjectID { get { return _tableVarColumn == null ? -1 : _tableVarColumn.CatalogObjectID; } }
 

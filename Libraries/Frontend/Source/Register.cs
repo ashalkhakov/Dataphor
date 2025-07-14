@@ -14,8 +14,9 @@ namespace Alphora.Dataphor.Frontend.Server
 	using Alphora.Dataphor.DAE.Streams;
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
 	using Schema = Alphora.Dataphor.DAE.Schema;
+    using Cysharp.Text;
 
-	class DAERegister
+    class DAERegister
 	{
 		public const string D4ClassDefinitionNameSpace = "Frontend";
 
@@ -29,23 +30,23 @@ namespace Alphora.Dataphor.Frontend.Server
 			{
 				// Nodes
 				if (type.IsSubclassOf(typeof(PlanNode)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
+					classes.Add(new SettingsItem(ZString.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
 				
 				// Devices
 				if (type.IsSubclassOf(typeof(Schema.Device)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
+					classes.Add(new SettingsItem(ZString.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
 				
 				// Conveyors
 				if (type.IsSubclassOf(typeof(Conveyor)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
+					classes.Add(new SettingsItem(ZString.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
 				
 				// DeviceOperator
 				if (type.IsSubclassOf(typeof(Schema.DeviceOperator)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
+					classes.Add(new SettingsItem(ZString.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
 					
 				// DeviceScalarType
 				if (type.IsSubclassOf(typeof(Schema.DeviceScalarType)))
-					classes.Add(new SettingsItem(String.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
+					classes.Add(new SettingsItem(ZString.Format("{0}.{1}", D4ClassDefinitionNameSpace, Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
 			}
 			
 			return classes;

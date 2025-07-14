@@ -72,13 +72,13 @@ namespace Alphora.Dataphor.DAE.Diagnostics
 			Schema.Objects objects = new Schema.Objects();
 			for (int index = 0; index < 100; index++)
 			{
-				objects.Add(new Schema.ScalarType(Schema.Object.GetNextObjectID(), String.Format("Object_{0}", index.ToString())));
+				objects.Add(new Schema.ScalarType(Schema.Object.GetNextObjectID(), ZString.Format("Object_{0}", index)));
 			}
 			
 			// Verify lookup by name and id
 			for (int index = 0; index < 100; index++)
 			{
-				string name = String.Format("Object_{0}", index.ToString());
+				string name = ZString.Format("Object_{0}", index);
 				Schema.Object objectValue = objects[name];
 				if (objectValue.Name != name)
 					throw new TestException("Name lookup failed for object {0}", name);
@@ -87,14 +87,14 @@ namespace Alphora.Dataphor.DAE.Diagnostics
 			// Remove every other object between 25 and 75
 			for (int index = 25; index < 75; index++)
 				if (index % 2 == 0)
-					objects.RemoveAt(objects.IndexOf(String.Format("Object_{0}", index.ToString())));
+					objects.RemoveAt(objects.IndexOf(ZString.Format("Object_{0}", index)));
 					
 			// Verify lookup by name and id
 			for (int index = 0; index < 100; index++)
 			{
 				if ((index < 25) || (index >= 75) || (index % 2 != 0))
 				{
-					string name = String.Format("Object_{0}", index.ToString());
+					string name = ZString.Format("Object_{0}", index);
 					Schema.Object objectValue = objects[name];
 					if (objectValue.Name != name)
 						throw new TestException("Name lookup failed for object {0}", name);

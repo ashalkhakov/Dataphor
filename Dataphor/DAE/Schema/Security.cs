@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -22,6 +22,7 @@ using Alphora.Dataphor.DAE.Runtime.Data;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
 using D4 = Alphora.Dataphor.DAE.Language.D4;
 using System.Collections.Generic;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -385,7 +386,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public Role(string name) : base(name) {}
 		public Role(int iD, string name) : base(iD, name) {}
 
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.Role"), DisplayName); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.Role"), DisplayName); } }
 
 		public override string[] GetRights()
 		{

@@ -17,8 +17,9 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
 	using Alphora.Dataphor.DAE.Language.D4;
 	using Alphora.Dataphor.DAE.Server;
 	using Alphora.Dataphor.Windows;
+    using Cysharp.Text;
 
-	class MSSQLServerConfigurationManager: ServerConfigurationManager
+    class MSSQLServerConfigurationManager: ServerConfigurationManager
 	{
 		public override ServerConfiguration GetTestConfiguration(string AInstanceName)
 		{
@@ -46,7 +47,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
 				using (SqlCommand LCommand = LConnection.CreateCommand())
 				{
 					LCommand.CommandType = CommandType.Text;
-					LCommand.CommandText = String.Format("if exists (select * from sysdatabases where name = '{0}') drop database {0}", ADatabaseName);
+					LCommand.CommandText = ZString.Format("if exists (select * from sysdatabases where name = '{0}') drop database {0}", ADatabaseName);
 					LCommand.ExecuteNonQuery();
 				}
 			}
@@ -80,7 +81,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
 					using (SqlCommand LCommand = LConnection.CreateCommand())
 					{
 						LCommand.CommandType = CommandType.Text;
-						LCommand.CommandText = String.Format(
+						LCommand.CommandText = ZString.Format(
 							@"if exists (select * from sysdatabases where name = '{0}') 
 							begin
 								alter database {0} set single_user with rollback immediate;

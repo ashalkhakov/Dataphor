@@ -16,6 +16,7 @@ using Alphora.Dataphor.DAE.Server;
 using Alphora.Dataphor.DAE.Device.Catalog;
 using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Runtime.Data;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -511,7 +512,7 @@ namespace Alphora.Dataphor.DAE.Schema
 													program.ServerProcess, 
 													reader.ReadToEnd(), 
 													libraryName, 
-													new DAE.Debug.DebugLocator(String.Format(RegisterDocumentLocator, libraryName), 1, 1)
+													new DAE.Debug.DebugLocator(ZString.Format(RegisterDocumentLocator, libraryName), 1, 1)
 												);
 											}
 										}

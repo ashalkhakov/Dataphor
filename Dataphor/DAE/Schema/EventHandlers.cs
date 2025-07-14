@@ -10,6 +10,7 @@ using Alphora.Dataphor.DAE.Device.Catalog;
 using Alphora.Dataphor.DAE.Language;
 using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -183,7 +184,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			get
 			{
 				// Operator "{0}" attached to event "{1}" of scalar type "{2}"
-				return String.Format(Strings.Get("SchemaObjectDescription.ScalarTypeEventHandler", Operator.OperatorName, EventType.ToString(), _scalarType.DisplayName));
+				return ZString.Format(Strings.Get("SchemaObjectDescription.ScalarTypeEventHandler"), Operator.OperatorName, EventType, _scalarType.DisplayName);
 			}
 		}
 
@@ -248,7 +249,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			get
 			{
 				// Operator "{0}" attached to event "{1}" of column "{2}" in table "{3}"
-				return String.Format(Strings.Get("SchemaObjectDescription.TableVarColumnEventHandler", Operator.OperatorName, EventType.ToString(), _tableVarColumn.DisplayName, _tableVarColumn.TableVar.DisplayName));
+				return ZString.Format(Strings.Get("SchemaObjectDescription.TableVarColumnEventHandler"), Operator.OperatorName, EventType, _tableVarColumn.DisplayName, _tableVarColumn.TableVar.DisplayName);
 			}
 		}
 
@@ -314,7 +315,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			get
 			{
 				// Operator "{0}" attached to event "{1}" of table "{2}"
-				return String.Format(Strings.Get("SchemaObjectDescription.TableVarEventHandler", Operator.OperatorName, EventType.ToString(), _tableVar.DisplayName));
+				return ZString.Format(Strings.Get("SchemaObjectDescription.TableVarEventHandler"), Operator.OperatorName, EventType, _tableVar.DisplayName);
 			}
 		}
 

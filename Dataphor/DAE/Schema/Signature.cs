@@ -89,7 +89,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			switch (FModifier)
 			{
 				case Modifier.Var: return String.Concat(Keywords.Var, " ", FDataType.Name); 
-				//case Modifier.Const: return String.Format("{0} {1}", Keywords.Const, FDataType.Name); 
+				//case Modifier.Const: return ZString.Format("{0} {1}", Keywords.Const, FDataType.Name); 
 				default: return FDataType.Name; 
 			}
 		}

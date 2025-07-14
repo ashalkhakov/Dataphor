@@ -19,6 +19,7 @@ using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Streams;
 using Alphora.Dataphor.DAE.Contracts;
 using Alphora.Dataphor.DAE.Device.Catalog;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Server
 {
@@ -401,9 +402,9 @@ namespace Alphora.Dataphor.DAE.Server
 				{
 					#if LOGFILECACHEEVENTS
 					if (!File.Exists(LFullFileName))
-						_internalServer.LogMessage(String.Format(@"Downloading file ""{0}"" from server because it does not exist on the client.", LFullFileName));
+						_internalServer.LogMessage(ZString.Format(@"Downloading file ""{0}"" from server because it does not exist on the client.", LFullFileName));
 					else
-						_internalServer.LogMessage(String.Format(@"Downloading newer version of file ""{0}"" from server. Client write time: ""{1}"". Server write time: ""{2}"".", LFullFileName, File.GetLastWriteTimeUtc(LFullFileName), AFileDate.ToString()));
+						_internalServer.LogMessage(ZString.Format(@"Downloading newer version of file ""{0}"" from server. Client write time: ""{1}"". Server write time: ""{2}"".", LFullFileName, File.GetLastWriteTimeUtc(LFullFileName), AFileDate));
 					#endif
 					using (Stream LSourceStream = new RemoteStreamWrapper(AProcess.RemoteProcess.GetFile(ALibraryName, AFileName)))
 					{

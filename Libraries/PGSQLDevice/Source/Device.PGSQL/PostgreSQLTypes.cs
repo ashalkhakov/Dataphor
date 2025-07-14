@@ -5,6 +5,7 @@ using Alphora.Dataphor.DAE.Connection;
 using Alphora.Dataphor.DAE.Device.SQL;
 using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Runtime;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Device.PGSQL
 {
@@ -28,9 +29,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 
-			return String.Format("cast({0} as {1})", (bool)AValue ? "1" : "0", DomainName());
+			return ZString.Format("cast({0} as {1})", (bool)AValue ? "1" : "0", DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -143,9 +144,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 			
-			return String.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(DateTimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
+			return ZString.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(DateTimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 	   
 	    public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -190,9 +191,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 			
-			return String.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(DateFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
+			return ZString.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(DateFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -237,9 +238,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 			
-			return String.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(TimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
+			return ZString.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(TimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -276,9 +277,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 
-			return String.Format("cast('{0}' as {1})", (Guid)AValue, DomainName());
+			return ZString.Format("cast('{0}' as {1})", (Guid)AValue, DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -367,9 +368,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		public override string ToLiteral(IValueManager AManager, object AValue)
 		{
 			if (AValue == null)
-				return String.Format("cast(null as {0})", DomainName());
+				return ZString.Format("cast(null as {0})", DomainName());
 
-			return String.Format("cast('{0}' as {1})", Convert.ToBase64String((byte[])AValue), DomainName());
+			return ZString.Format("cast('{0}' as {1})", Convert.ToBase64String((byte[])AValue), DomainName());
 		}
 
 		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
@@ -404,7 +405,7 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 
 		protected override string InternalNativeDomainName(MetaData metaData)
 		{
-			return String.Format("character varying({0})", GetLength(metaData).ToString());
+			return ZString.Format("character varying({0})", GetLength(metaData));
 		}
 	}
 }

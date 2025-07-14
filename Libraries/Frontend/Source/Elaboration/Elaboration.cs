@@ -424,7 +424,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 			{
 				if (tableVar.TableVar.MetaData != null)
 				{
-					MetaData groupMetaData = DerivationUtility.ExtractTags(tableVar.TableVar.MetaData.Tags, String.Format("Group.{0}", unqualifiedGroupName.Replace("\\", ".")), tableVar.PageType);
+					MetaData groupMetaData = DerivationUtility.ExtractTags(tableVar.TableVar.MetaData.Tags, ZString.Format("Group.{0}", unqualifiedGroupName.Replace("\\", ".")), tableVar.PageType);
 					group.Properties.AddOrUpdateRange(groupMetaData.Tags);
 				}
 
@@ -794,7 +794,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 					new Tag
 					(
 						"Frontend.Title",
-						String.Format
+						ZString.Format
 						(
 							Strings.Get("HasColumnTitle"), 
 							(_elaboratedReference.ReferenceTitle != null ? _elaboratedReference.ReferenceTitle : _elaboratedReference.SourceElaboratedTableVar.TableTitle)

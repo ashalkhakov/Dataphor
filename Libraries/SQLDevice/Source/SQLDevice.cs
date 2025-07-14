@@ -937,7 +937,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 
 				if (rangeVarColumn == null)
 				{
-					devicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the reference to column ""{0}"" is out of context.", node.Identifier), node));
+					devicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the reference to column ""{0}"" is out of context.", node.Identifier), node));
 					devicePlan.IsSupported = false;
 				}
 				else
@@ -977,7 +977,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 
 					if (rangeVarColumn == null)
 					{
-						devicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the reference to column ""{0}"" is out of context.", node.Identifier), node));
+						devicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the reference to column ""{0}"" is out of context.", node.Identifier), node));
 						devicePlan.IsSupported = false;
 					}
 					else
@@ -1036,7 +1036,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			foreach (Schema.Column column in ((Schema.IRowType)node.DataType).Columns)
 				if (!SupportsEqual(devicePlan.Plan, column.DataType))
 				{
-					devicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not support equality comparison for values of type ""{0}"" for column ""{1}"".", column.DataType.Name, column.Name), node));
+					devicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not support equality comparison for values of type ""{0}"" for column ""{1}"".", column.DataType.Name, column.Name), node));
 					devicePlan.IsSupported = false;
 					return new CallExpression();
 				}
@@ -1651,7 +1651,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					
 					if (!localDevicePlan.Device.SupportsComparison(devicePlan.Plan, column.Column.DataType))
 					{
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not support comparison of values of type ""{0}"" for column ""{1}"".", column.Column.DataType.Name, column.Column.Name), node));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not support comparison of values of type ""{0}"" for column ""{1}"".", column.Column.DataType.Name, column.Column.Name), node));
 						localDevicePlan.IsSupported = false;
 						break;
 					}
@@ -1823,7 +1823,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						else
 						{
 							localDevicePlan.IsSupported = false;
-							localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not contain an operator map for operator ""{0}"" with signature ""{1}"".", instructionNode.Operator.OperatorName, instructionNode.Operator.Signature.ToString()), planNode));
+							localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not contain an operator map for operator ""{0}"" with signature ""{1}"".", instructionNode.Operator.OperatorName, instructionNode.Operator.Signature.ToString()), planNode));
 						}
 					}
 					else
@@ -1844,7 +1844,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					AggregateCallNode aggregateCallNode = (AggregateCallNode)planNode;
 					bool supportsOperator = SupportsOperator(devicePlan.Plan, aggregateCallNode.Operator);
 					if (!supportsOperator)
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not have an operator map for the operator ""{0}"" with signature ""{1}"".", aggregateCallNode.Operator.OperatorName, aggregateCallNode.Operator.Signature.ToString()), planNode));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not have an operator map for the operator ""{0}"" with signature ""{1}"".", aggregateCallNode.Operator.OperatorName, aggregateCallNode.Operator.Signature.ToString()), planNode));
 					localDevicePlan.IsSupported = localDevicePlan.IsSupported && supportsOperator;
 					if (localDevicePlan.IsSupported)
 					{
@@ -1860,7 +1860,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				{
 					bool supportsDataType = (planNode.DataType is Schema.ScalarType) && (ResolveDeviceScalarType(devicePlan.Plan, (Schema.ScalarType)planNode.DataType) != null);
 					if (!supportsDataType)
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"" of variable reference ""{1}"".", planNode.DataType.Name, ((StackReferenceNode)planNode).Identifier), planNode));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"" of variable reference ""{1}"".", planNode.DataType.Name, ((StackReferenceNode)planNode).Identifier), planNode));
 					localDevicePlan.IsSupported = localDevicePlan.IsSupported && supportsDataType;
 					if (localDevicePlan.IsSupported)
 						return TranslateStackReference((SQLDevicePlan)localDevicePlan, (StackReferenceNode)planNode);
@@ -1870,7 +1870,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				{
 					bool supportsDataType = (planNode.DataType is Schema.ScalarType) && (ResolveDeviceScalarType(devicePlan.Plan, (Schema.ScalarType)planNode.DataType) != null);
 					if (!supportsDataType)
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"" of column reference ""{1}"".", planNode.DataType.Name, ((StackColumnReferenceNode)planNode).Identifier), planNode));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"" of column reference ""{1}"".", planNode.DataType.Name, ((StackColumnReferenceNode)planNode).Identifier), planNode));
 					localDevicePlan.IsSupported = localDevicePlan.IsSupported && supportsDataType;
 					if (localDevicePlan.IsSupported)
 						return TranslateStackColumnReference((SQLDevicePlan)localDevicePlan, (StackColumnReferenceNode)planNode);
@@ -1880,7 +1880,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				{
 					bool supportsDataType = (planNode.DataType is Schema.ScalarType) && (ResolveDeviceScalarType(devicePlan.Plan, (Schema.ScalarType)planNode.DataType) != null);
 					if (!supportsDataType)
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"" of column reference ""{1}"".", planNode.DataType.Name, ((ExtractColumnNode)planNode).Identifier), planNode));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"" of column reference ""{1}"".", planNode.DataType.Name, ((ExtractColumnNode)planNode).Identifier), planNode));
 					localDevicePlan.IsSupported = localDevicePlan.IsSupported && supportsDataType;
 					if (localDevicePlan.IsSupported)
 						return TranslateExtractColumnNode((SQLDevicePlan)localDevicePlan, (ExtractColumnNode)planNode);
@@ -1894,7 +1894,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				{
 					bool supportsDataType = ((planNode.DataType is Schema.ScalarType) && (ResolveDeviceScalarType(devicePlan.Plan, (Schema.ScalarType)planNode.DataType) != null)) || (planNode.DataType is Schema.GenericType);
 					if (!supportsDataType)
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"".", planNode.DataType.Name), planNode));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"".", planNode.DataType.Name), planNode));
 					localDevicePlan.IsSupported = localDevicePlan.IsSupported && supportsDataType;
 					if (localDevicePlan.IsSupported)
 						return TranslateValueNode(localDevicePlan, (ValueNode)planNode);
@@ -1904,7 +1904,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				{
 					bool supportsDataType = (planNode.DataType is Schema.ScalarType) && (ResolveDeviceScalarType(devicePlan.Plan, (Schema.ScalarType)planNode.DataType) != null);
 					if (!supportsDataType)
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"".", planNode.DataType.Name), planNode));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"".", planNode.DataType.Name), planNode));
 					localDevicePlan.IsSupported = localDevicePlan.IsSupported && supportsDataType;
 					if (localDevicePlan.IsSupported)
 						return TranslateAsNode(localDevicePlan, (AsNode)planNode);
@@ -1914,7 +1914,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				{
 					bool supportsDataType = (planNode.DataType is Schema.ScalarType) && (ResolveDeviceScalarType(devicePlan.Plan, (Schema.ScalarType)planNode.DataType) != null);
 					if (!supportsDataType)
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"".", planNode.DataType.Name), planNode));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"".", planNode.DataType.Name), planNode));
 					localDevicePlan.IsSupported = localDevicePlan.IsSupported && supportsDataType;
 					if (localDevicePlan.IsSupported)
 						if (localDevicePlan.IsBooleanContext() && planNode.DataType.Is(devicePlan.Plan.Catalog.DataTypes.SystemBoolean))
@@ -1927,7 +1927,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				{
 					bool supportsDataType = (planNode.DataType is Schema.ScalarType) && (ResolveDeviceScalarType(devicePlan.Plan, (Schema.ScalarType)planNode.DataType) != null);
 					if (!supportsDataType)
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"".", planNode.DataType.Name), planNode));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"".", planNode.DataType.Name), planNode));
 					localDevicePlan.IsSupported = localDevicePlan.IsSupported && supportsDataType;
 					if (localDevicePlan.IsSupported)
 						if (localDevicePlan.IsBooleanContext() && planNode.DataType.Is(devicePlan.Plan.Catalog.DataTypes.SystemBoolean))
@@ -1940,7 +1940,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				{
 					bool supportsDataType = (planNode.DataType is Schema.ScalarType) && (ResolveDeviceScalarType(devicePlan.Plan, (Schema.ScalarType)planNode.DataType) != null);
 					if (!supportsDataType)
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"".", planNode.DataType.Name), planNode));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not have a type map for the type ""{0}"".", planNode.DataType.Name), planNode));
 					localDevicePlan.IsSupported = localDevicePlan.IsSupported && supportsDataType;
 					if (localDevicePlan.IsSupported)
 						if (localDevicePlan.IsBooleanContext() && planNode.DataType.Is(devicePlan.Plan.Catalog.DataTypes.SystemBoolean))
@@ -1981,7 +1981,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					return TranslateDropTableNode(localDevicePlan, (DropTableNode)planNode);
 				else
 				{
-					localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not support translation for nodes of type ""{0}"".", planNode.GetType().Name)));
+					localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not support translation for nodes of type ""{0}"".", planNode.GetType().Name)));
 					localDevicePlan.IsSupported = false;
 					return new CallExpression();
 				}
@@ -2306,7 +2306,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		protected virtual string GetDeviceTablesExpression(TableVar tableVar)
 		{
 			return
-				String.Format
+				ZString.Format
 				(
 					DeviceTablesExpression,
 					tableVar == null ? String.Empty : ToSQLIdentifier(tableVar)
@@ -2508,7 +2508,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		protected virtual string GetDeviceIndexesExpression(TableVar tableVar)
 		{
 			return
-				String.Format
+				ZString.Format
 				(
 					DeviceIndexesExpression,
 					(tableVar == null) ? String.Empty : ToSQLIdentifier(tableVar)
@@ -2629,7 +2629,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		protected virtual string GetDeviceForeignKeysExpression(TableVar tableVar)
 		{
 			return
-				String.Format
+				ZString.Format
 				(
 					DeviceForeignKeysExpression,
 					(tableVar == null) ? String.Empty : ToSQLIdentifier(tableVar)
@@ -3336,7 +3336,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		public string GetNextTableAlias()
 		{
 			_counter++;
-			string tableAlias = String.Format("T{0}", _counter.ToString());
+			string tableAlias = ZString.Format("T{0}", _counter);
 			_tableAliases.Add(tableAlias);
 			return tableAlias;
 		}
@@ -4053,7 +4053,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						{
 							column = table.Columns[table.Columns.IndexOfName(row.DataType.Columns[index].Name)];
 							columnName = Device.ToSQLIdentifier(column);
-							parameterName = String.Format("P{0}", index.ToString());
+							parameterName = ZString.Format("P{0}", index);
 							insertStatement.InsertClause.Columns.Add(new InsertFieldExpression(columnName));
 							values.Expressions.Add(new QueryParameterExpression(parameterName));
 							scalarType = (SQLScalarType)Device.ResolveDeviceScalarType(program.Plan, (Schema.ScalarType)column.DataType);
@@ -4090,7 +4090,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						{
 							column = table.Columns[table.Columns.IndexOfName(row.DataType.Columns[index].Name)];
 							columnName = Device.ToSQLIdentifier(column);
-							parameterName = String.Format("P{0}", index.ToString());
+							parameterName = ZString.Format("P{0}", index);
 							insertStatement.InsertClause.Columns.Add(new InsertFieldExpression(columnName));
 							selectExpression.SelectClause.Columns.Add(new ColumnExpression(new QueryParameterExpression(parameterName), columnName));
 							scalarType = (SQLScalarType)Device.ResolveDeviceScalarType(program.Plan, (Schema.ScalarType)column.DataType);
@@ -4148,7 +4148,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						{
 							column = table.Columns[index];
 							columnName = Device.ToSQLIdentifier(column);
-							parameterName = String.Format("P{0}", index.ToString());
+							parameterName = ZString.Format("P{0}", index);
 							UpdateFieldExpression expression = new UpdateFieldExpression();
 							expression.FieldName = columnName;
 							expression.Expression = new QueryParameterExpression(parameterName);
@@ -4180,7 +4180,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 								column = clusteringKey.Columns[index];
 								rowIndex = oldRow.DataType.Columns.IndexOfName(column.Name);
 								columnName = Device.ToSQLIdentifier(column);
-								parameterName = String.Format("P{0}", (index + newRow.DataType.Columns.Count).ToString());
+								parameterName = ZString.Format("P{0}", (index + newRow.DataType.Columns.Count));
 								scalarType = (SQLScalarType)Device.ResolveDeviceScalarType(program.Plan, (Schema.ScalarType)column.DataType);
 								command.Parameters.Add
 								(
@@ -4253,7 +4253,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 							column = clusteringKey.Columns[index];					
 							rowIndex = row.DataType.Columns.IndexOfName(column.Name);
 							columnName = Device.ToSQLIdentifier(column);
-							parameterName = String.Format("P{0}", index.ToString());
+							parameterName = ZString.Format("P{0}", index);
 							scalarType = (SQLScalarType)Device.ResolveDeviceScalarType(program.Plan, (Schema.ScalarType)column.DataType);
 							command.Parameters.Add
 							(

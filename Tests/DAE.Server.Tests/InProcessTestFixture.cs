@@ -14,8 +14,9 @@ using NUnit.Framework;
 namespace Alphora.Dataphor.DAE.Server.Tests
 {
 	using Alphora.Dataphor.DAE.Server.Tests.Utilities;
-	
-	public abstract class InProcessTestFixture
+    using Cysharp.Text;
+
+    public abstract class InProcessTestFixture
 	{
 		private ServerConfigurationManager FServerConfigurationManager;
 		protected ServerConfigurationManager ServerConfigurationManager { get { return FServerConfigurationManager; } }
@@ -99,7 +100,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 		
 		protected void ExecuteScript(string ALibraryName, string AScriptName)
 		{
-			FProcess.ExecuteScript(String.Format("ExecuteScript('{0}', '{1}');", ALibraryName, AScriptName));
+			FProcess.ExecuteScript(ZString.Format("ExecuteScript('{0}', '{1}');", ALibraryName, AScriptName));
 		}
 	}
 }

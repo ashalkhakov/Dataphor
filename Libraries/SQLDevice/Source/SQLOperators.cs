@@ -20,8 +20,9 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 	using Alphora.Dataphor.DAE.Runtime;
 	using Alphora.Dataphor.DAE.Runtime.Data;
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
+    using Cysharp.Text;
 
-	public abstract class SQLDeviceOperator : DeviceOperator
+    public abstract class SQLDeviceOperator : DeviceOperator
 	{
 		public SQLDeviceOperator(int iD, string name) : base(iD, name)
 		{
@@ -235,7 +236,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				foreach (Schema.TableVarColumn column in projectNode.TableVar.Columns)
 					if (!localDevicePlan.Device.SupportsEqual(devicePlan.Plan, column.Column.DataType))
 					{
-						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not support equality comparison for values of type ""{0}"" which is the type of column ""{1}"" included in the projection.", column.Column.DataType.Name, column.Column.Name), planNode));
+						localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not support equality comparison for values of type ""{0}"" which is the type of column ""{1}"" included in the projection.", column.Column.DataType.Name, column.Column.Name), planNode));
 						localDevicePlan.IsSupported = false;
 						break;
 					}
@@ -352,7 +353,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						{
 							if (!(extendNode.Nodes[extendColumnIndex].DataType is Schema.ScalarType))
 							{
-								localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(String.Format(@"Plan is not supported because the device does not support non-scalar-valued attributes for column ""{0}"".", extendNode.DataType.Columns[index].Name), planNode));
+								localDevicePlan.TranslationMessages.Add(new Schema.TranslationMessage(ZString.Format(@"Plan is not supported because the device does not support non-scalar-valued attributes for column ""{0}"".", extendNode.DataType.Columns[index].Name), planNode));
 								localDevicePlan.IsSupported = false;
 								break;
 							}
@@ -1314,7 +1315,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				if (IsParameterContextLiteral(index) && !planNode.Nodes[index].IsContextLiteral(0))
 				{
 					localDevicePlan.IsSupported = false;
-					localDevicePlan.TranslationMessages.Add(new TranslationMessage(String.Format(@"Plan is not supported because argument ({0}) to operator ""{1}"" is not context literal", index.ToString(), Operator.OperatorName), planNode));
+					localDevicePlan.TranslationMessages.Add(new TranslationMessage(ZString.Format(@"Plan is not supported because argument ({0}) to operator ""{1}"" is not context literal", index, Operator.OperatorName), planNode));
 					return null;
 				}
 				expressions[index] = localDevicePlan.Device.TranslateExpression(localDevicePlan, planNode.Nodes[index], false);
@@ -1344,7 +1345,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				if (IsParameterContextLiteral(index) && !planNode.Nodes[index].IsContextLiteral(0))
 				{
 					localDevicePlan.IsSupported = false;
-					localDevicePlan.TranslationMessages.Add(new TranslationMessage(String.Format(@"Plan is not supported because argument ({0}) to operator ""{1}"" is not context literal", index.ToString(), Operator.OperatorName), planNode));
+					localDevicePlan.TranslationMessages.Add(new TranslationMessage(ZString.Format(@"Plan is not supported because argument ({0}) to operator ""{1}"" is not context literal", index, Operator.OperatorName), planNode));
 					return null;
 				}
 				expressions[index] = localDevicePlan.Device.TranslateExpression(localDevicePlan, planNode.Nodes[index], false);

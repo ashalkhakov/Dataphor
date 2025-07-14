@@ -15,8 +15,9 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 {
 	using Alphora.Dataphor.DAE.Server;
 	using Alphora.Dataphor.DAE.Server.Tests.Utilities;
+    using Cysharp.Text;
 
-	[TestFixture]
+    [TestFixture]
 	public class CoverageDeviceTest
 	{
 		private ServerConfigurationManager FServerConfigurationManager;
@@ -91,7 +92,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 		
 		private void ExecuteScript(string ALibraryName, string AScriptName)
 		{
-			FProcess.ExecuteScript(String.Format("ExecuteScript('{0}', '{1}');", ALibraryName, AScriptName));
+			FProcess.ExecuteScript(ZString.Format("ExecuteScript('{0}', '{1}');", ALibraryName, AScriptName));
 		}
 		
 		[Test]

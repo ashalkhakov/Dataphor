@@ -25,6 +25,14 @@
           }
         }
       },
+      "Microsoft.Extensions.Primitives/8.0.0": {
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Primitives.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.23.53103"
+          }
+        }
+      },
       "ZString/2.6.0": {
         "runtime": {
           "lib/net7.0/ZString.dll": {
@@ -48,6 +56,7 @@
         "dependencies": {
           "Alphora.Dataphor": "1.0.0",
           "FixedStrings": "1.1.0",
+          "Microsoft.Extensions.Primitives": "8.0.0",
           "Sigil": "1.0.0"
         },
         "runtime": {
@@ -95,6 +104,13 @@
       "sha512": "sha512-zuYZYsu6tkK3V0VcCQ1xks2/AzgQL9VD727o027D5I0clE9/3Che8EHFjKxdxP1dX440kiKyC8tYrevscpyT1A==",
       "path": "fixedstrings/1.1.0",
       "hashPath": "fixedstrings.1.1.0.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Primitives/8.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-bXJEZrW9ny8vjMF1JV253WeLhpEVzFo1lyaZu1vQ4ZxWUlVvknZ/+ftFgVheLubb4eZPSwwxBeqS1JkCOjxd8g==",
+      "path": "microsoft.extensions.primitives/8.0.0",
+      "hashPath": "microsoft.extensions.primitives.8.0.0.nupkg.sha512"
     },
     "ZString/2.6.0": {
       "type": "package",

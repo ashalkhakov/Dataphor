@@ -26,6 +26,7 @@ using Alphora.Dataphor.DAE.Server;
 using ColumnExpression = Alphora.Dataphor.DAE.Language.SQL.ColumnExpression;
 using DropIndexStatement = Alphora.Dataphor.DAE.Language.TSQL.DropIndexStatement;
 using SelectStatement = Alphora.Dataphor.DAE.Language.SQL.SelectStatement;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Device.MSSQL
 {
@@ -195,7 +196,7 @@ if not exists (select * from sysdatabases where name = '{0}')
 				RunScript(AProcess, String.Format(new StreamReader(stream).ReadToEnd(), Name, IsCaseSensitive.ToString().ToLower(), IsMSSQL70.ToString().ToLower(), IsAccess.ToString().ToLower()));
 #else
                 RunScript(process,
-                          String.Format(new StreamReader(stream).ReadToEnd(), Name, "false",
+                          ZString.Format(new StreamReader(stream).ReadToEnd(), Name, "false",
                                         IsMSSQL70.ToString().ToLower(), IsAccess.ToString().ToLower()));
 #endif
             }
@@ -469,7 +470,7 @@ if not exists (select * from sysdatabases where name = '{0}')
                     ?
                         base.GetDeviceTablesExpression(tableVar)
                     :
-                        String.Format
+                        ZString.Format
                         (
                             (
                                 _majorVersion < 9
@@ -528,7 +529,7 @@ if not exists (select * from sysdatabases where name = '{0}')
                             ),
                             tableVar == null
                                 ? String.Empty
-                                : String.Format("and so.name = '{0}'", ToSQLIdentifier(tableVar)),
+                                : ZString.Format("and so.name = '{0}'", ToSQLIdentifier(tableVar)),
                             _shouldReconcileRowGUIDCol
                                 ? String.Empty
                                 : 
@@ -550,7 +551,7 @@ if not exists (select * from sysdatabases where name = '{0}')
 					(
 						_majorVersion < 9
 							?
-								String.Format
+								ZString.Format
 								(
 									@"
 									select 
@@ -581,10 +582,10 @@ if not exists (select * from sysdatabases where name = '{0}')
 										: "and INDEXKEY_PROPERTY(so.id, si.indid, sik.keyno, 'IsDescending') is not null",
 									tableVar == null
 										? String.Empty
-										: String.Format("and so.name = '{0}'", ToSQLIdentifier(tableVar))
+										: ZString.Format("and so.name = '{0}'", ToSQLIdentifier(tableVar))
 								)
 							:
-								String.Format
+								ZString.Format
 								(
 									@"
 									select 
@@ -608,7 +609,7 @@ if not exists (select * from sysdatabases where name = '{0}')
 									",
 									tableVar == null
 										? String.Empty
-										: String.Format("and so.name = '{0}'", ToSQLIdentifier(tableVar))
+										: ZString.Format("and so.name = '{0}'", ToSQLIdentifier(tableVar))
 								)
 					);
         }
@@ -620,7 +621,7 @@ if not exists (select * from sysdatabases where name = '{0}')
                     ?
                         base.GetDeviceForeignKeysExpression(tableVar)
                     :
-                        String.Format
+                        ZString.Format
                         (
 							_majorVersion < 9
 								?

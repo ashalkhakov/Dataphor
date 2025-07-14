@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Alphora Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -450,7 +450,7 @@ namespace Alphora.Dataphor.DAE.Language
 						Advance();
 						_builder.Append(_current);
 					}
-					_token = _builder.ToString();
+					_token = string.Intern(_builder.ToString());
 					if (String.Equals(_token, True, StringComparison.OrdinalIgnoreCase) || String.Equals(_token, False, StringComparison.OrdinalIgnoreCase))
 						_tokenType = TokenType.Boolean;
 					else if (String.Equals(_token, Nil, StringComparison.OrdinalIgnoreCase))
@@ -516,7 +516,7 @@ namespace Alphora.Dataphor.DAE.Language
 								}
 							break;
 					}
-					_token = _builder.ToString();
+					_token = string.Intern(_builder.ToString());
 				}
 				else if	(Char.IsDigit(_next) || (_next == '$'))		// Numbers
 				{
@@ -658,7 +658,7 @@ namespace Alphora.Dataphor.DAE.Language
 					}
 					if (!digitSatisfied)
 						throw new LexerException(LexerException.Codes.InvalidNumericValue);
-					_token = _builder.ToString();
+					_token = string.Intern(_builder.ToString());
 				}	
 				else if ((_next == '\'') || (_next == '"'))
 				{
@@ -677,7 +677,7 @@ namespace Alphora.Dataphor.DAE.Language
 								break;
 						_builder.Append(_current);
 					}
-					_token = _builder.ToString();
+					_token = string.Intern(_builder.ToString());
 				}
 				else
 					throw new LexerException(LexerException.Codes.IllegalInputCharacter, _next); 

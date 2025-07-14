@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2009 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -21,6 +21,7 @@ using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Runtime.Data;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -33,7 +34,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			IsRemotable = false;
 		}
 
-		public override string Description { get { return String.Format(Strings.Get("SchemaObjectDescription.ServerLink"), DisplayName, InstanceName, HostName, OverridePortNumber > 0 ? ":" + OverridePortNumber.ToString() : ""); } }
+		public override string Description { get { return ZString.Format(Strings.Get("SchemaObjectDescription.ServerLink"), DisplayName, InstanceName, HostName, OverridePortNumber > 0 ? $":{OverridePortNumber}" : ""); } }
 		
 		private string _hostName = String.Empty;
 		public string HostName

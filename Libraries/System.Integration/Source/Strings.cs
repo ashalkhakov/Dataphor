@@ -3,6 +3,7 @@
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
+using Cysharp.Text;
 using System;
 using System.Resources;
 
@@ -14,7 +15,7 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 
 		public static string Get(string resourceName, params object[] args)
 		{
-			return String.Format(Get(resourceName), args);
+			return ZString.Format(Get(resourceName), args);
 		}
 
 		private static ResourceManager _manager = new ResourceManager(BaseName, typeof(Strings).Assembly);

@@ -1267,7 +1267,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 					);
 
 			// return an empty table if there were no visible orders, otherwise the expression will be invalid
-			return String.Format("table of {{ OrderName : String, Description : String }} {{ {0} }} order by {{ OrderName }}", expression.ToString());
+			return ZString.Format("table of {{ OrderName : String, Description : String }} {{ {0} }} order by {{ OrderName }}", expression);
 		}
 
 		protected override void InternalBuild(XmlElement element)

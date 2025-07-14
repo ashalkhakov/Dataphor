@@ -13,6 +13,7 @@ using Alphora.Dataphor.DAE.Server;
 using ColumnExpression = Alphora.Dataphor.DAE.Language.SQL.ColumnExpression;
 using DropIndexStatement = Alphora.Dataphor.DAE.Language.PGSQL.DropIndexStatement;
 using SelectStatement = Alphora.Dataphor.DAE.Language.SQL.SelectStatement;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Device.PGSQL
 {
@@ -143,7 +144,7 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
                     RunScript
 					(
 						process,
-                        String.Format(script, Name, "false", false.ToString().ToLower(), false.ToString().ToLower())
+                        ZString.Format(script, Name, "false", false.ToString().ToLower(), false.ToString().ToLower())
 					);
                 }
             }
@@ -158,7 +159,7 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
             {
 				// Detect if the database exists
 				bool exists;
-                SQLCursor cursor = deviceSession.Connection.Open(String.Format(CEnsureDatabase, database));
+                SQLCursor cursor = deviceSession.Connection.Open(ZString.Format(CEnsureDatabase, database));
                 try
                 {
                     cursor.Next();
@@ -171,7 +172,7 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 
 				// If not, attempt to create it
 				if (!exists)
-					deviceSession.Connection.Execute(String.Format(CCreateDatabase, database));
+					deviceSession.Connection.Execute(ZString.Format(CCreateDatabase, database));
 			}
             finally
             {
@@ -402,7 +403,7 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
         protected override string GetDeviceTablesExpression(TableVar tableVar)
         {
 			return
-				String.Format
+				ZString.Format
 				(
 					DeviceTablesExpression == String.Empty
 						?
@@ -431,17 +432,17 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 							"
 						:
 							DeviceTablesExpression,
-					Schema == String.Empty ? String.Empty : String.Format("and table_schema = '{0}'", Schema),
+					Schema == String.Empty ? String.Empty : ZString.Format("and table_schema = '{0}'", Schema),
 					tableVar == null
 						? String.Empty
-						: String.Format("and table_name = '{0}'", ToSQLIdentifier(tableVar).ToLower())
+						: ZString.Format("and table_name = '{0}'", ToSQLIdentifier(tableVar).ToLower())
 				);
         }
 
         protected override string GetDeviceIndexesExpression(TableVar tableVar)
         {
 			return
-				String.Format
+				ZString.Format
 				(
 					DeviceIndexesExpression == String.Empty
 						?
@@ -466,17 +467,17 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 							"
 						:
 							DeviceIndexesExpression,
-					Schema == String.Empty ? String.Empty : String.Format("and tn.nspname = '{0}'", Schema),
+					Schema == String.Empty ? String.Empty : ZString.Format("and tn.nspname = '{0}'", Schema),
 					tableVar == null
 						? String.Empty
-						: String.Format("and tc.relname = '{0}'", ToSQLIdentifier(tableVar).ToLower())
+						: ZString.Format("and tc.relname = '{0}'", ToSQLIdentifier(tableVar).ToLower())
 				);
         }
 
         protected override string GetDeviceForeignKeysExpression(TableVar tableVar)
         {
 			return
-				String.Format
+				ZString.Format
 				(
 					DeviceForeignKeysExpression == String.Empty
 						?
@@ -505,10 +506,10 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 							"
 						:
 							DeviceForeignKeysExpression,
-					Schema == String.Empty ? String.Empty : String.Format("and tc.table_schema = '{0}'", Schema),
+					Schema == String.Empty ? String.Empty : ZString.Format("and tc.table_schema = '{0}'", Schema),
 					tableVar == null
 						? String.Empty
-						: String.Format("and tc.table_name = '{0}'", ToSQLIdentifier(tableVar).ToLower())
+						: ZString.Format("and tc.table_name = '{0}'", ToSQLIdentifier(tableVar).ToLower())
 				);
         }
 

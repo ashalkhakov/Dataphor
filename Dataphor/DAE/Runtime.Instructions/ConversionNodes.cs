@@ -11,6 +11,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	using Alphora.Dataphor.DAE.Runtime;
 	using Alphora.Dataphor.DAE.Language.D4;
 	using Sigil;
+	using Cysharp.Text;
 
 	/*
 		Conversion Operators ->
@@ -825,7 +826,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public static byte StaticExecute(short tempValue)
 		{
 			if ((tempValue < Byte.MinValue) || (tempValue > Byte.MaxValue))
-				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Byte values", tempValue.ToString()));
+				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, ZString.Format(" The value ({0}) is outside the range of System.Byte values", tempValue));
 			unchecked
 			{
 				return (byte)tempValue;
@@ -900,7 +901,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public static byte StaticExecute(int tempValue)
 		{
 			if ((tempValue < Byte.MinValue) || (tempValue > Byte.MaxValue))
-				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Byte values", tempValue.ToString()));
+				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, ZString.Format(" The value ({0}) is outside the range of System.Byte values", tempValue));
 			unchecked
 			{
 				return (byte)tempValue;
@@ -975,7 +976,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public static byte StaticExecute(long tempValue)
 		{
 			if ((tempValue < Byte.MinValue) || (tempValue > Byte.MaxValue))
-				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Byte values", tempValue.ToString()));
+				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, ZString.Format(" The value ({0}) is outside the range of System.Byte values", tempValue));
 			unchecked
 			{
 				return (byte)tempValue;
@@ -1250,7 +1251,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public static short StaticExecute(int tempValue)
 		{
 			if ((tempValue < Int16.MinValue) || (tempValue > Int16.MaxValue))
-				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Short values", tempValue.ToString()));
+				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, ZString.Format(" The value ({0}) is outside the range of System.Short values", tempValue));
 			unchecked
 			{
 				return (short)tempValue;
@@ -1325,7 +1326,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public static short StaticExecute(long tempValue)
 		{
 			if ((tempValue < Int16.MinValue) || (tempValue > Int16.MaxValue))
-				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Short values", tempValue.ToString()));
+				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, ZString.Format(" The value ({0}) is outside the range of System.Short values", tempValue));
 			unchecked
 			{
 				return (short)tempValue;
@@ -1540,7 +1541,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public static int StaticExecute(long tempValue)
 		{
 			if ((tempValue < Int32.MinValue) || (tempValue > Int32.MaxValue))
-				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Integer values", tempValue.ToString()));
+				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, ZString.Format(" The value ({0}) is outside the range of System.Integer values", tempValue));
 			unchecked
 			{
 				return (int)tempValue;
@@ -1813,7 +1814,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public static int StaticExecute(decimal argument1)
 		{
 			if ((argument1 < Int32.MinValue) || (argument1 > Int32.MaxValue))
-				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(" The value ({0}) is outside the range of System.Integer values", argument1.ToString()));
+				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, ZString.Format(" The value ({0}) is outside the range of System.Integer values", argument1));
 			// TODO: is there an unchecked mechanism for decimal -> int conversion to avoid duplicate checking?
 			return Convert.ToInt32(argument1);
 		}
@@ -1926,7 +1927,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public static long StaticExecute(decimal argument1)
 		{
 			if ((argument1 < Int64.MinValue) || (argument1 > Int64.MaxValue))
-				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, String.Format(@" The value ({0}) is outside the range of System.Long", argument1.ToString()));
+				throw new RuntimeException(RuntimeException.Codes.GeneralConstraintViolation, ErrorSeverity.User, ZString.Format(@" The value ({0}) is outside the range of System.Long", argument1));
 			unchecked
 			{
 				return Convert.ToInt64(argument1);
