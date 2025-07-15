@@ -53,7 +53,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		*/
 		/// <summary>Parses the given Dataphor script.</summary>
 		/// <returns>Returns the script in terms of <see cref="Statement"/> descendents</returns>
-		public Statement ParseScript(string input, ParserMessages messages)
+		public Statement ParseScript(ReadOnlyMemory<char> input, ParserMessages messages)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -98,11 +98,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}        
 			finally
 			{
+				_lexer.Dispose();
 				_lexer = null;
 			}
 		}
 		
-		public Statement ParseStatement(string input, ParserMessages messages)
+		public Statement ParseStatement(ReadOnlyMemory<char> input, ParserMessages messages)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -132,11 +133,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}
 			finally
 			{
+				_lexer.Dispose();
 				_lexer = null;
 			}
 		}
 		
-		public KeyDefinition ParseKeyDefinition(string input)
+		public KeyDefinition ParseKeyDefinition(ReadOnlyMemory<char> input)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -153,11 +155,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}
 			finally
 			{
+				_lexer.Dispose();
 				_lexer = null;
 			}
 		}
 		
-		public OrderDefinition ParseOrderDefinition(string input)
+		public OrderDefinition ParseOrderDefinition(ReadOnlyMemory<char> input)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -174,11 +177,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			finally
 			{
 				_lexer = null;
+				_lexer.Dispose();
 			}
 		}
 
 		/// <summary>Parses the given D4 expression.</summary>
-		public Expression ParseExpression(string input)
+		public Expression ParseExpression(ReadOnlyMemory<char> input)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -194,13 +198,14 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}
 			finally
 			{
+				_lexer.Dispose();
 				_lexer = null;
 			}
 		}
-		
+
 		/// <summary>Parses the given D4 cursor definition.</summary>
 		/// <returns>Returns the parse tree corresponding to the given cursor definition in terms of <see cref="Expression"/> descendents.  Ignores a leading select or cursor selector in the input string.</returns>        
-		public Expression ParseCursorDefinition(string input)
+		public Expression ParseCursorDefinition(ReadOnlyMemory<char> input)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -223,11 +228,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}
 			finally
 			{
+				_lexer.Dispose();
 				_lexer = null;
 			}
 		}
 		
-		public TypeSpecifier ParseTypeSpecifier(string input)
+		public TypeSpecifier ParseTypeSpecifier(ReadOnlyMemory<char> input)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -243,11 +249,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}
 			finally
 			{
+				_lexer.Dispose();
 				_lexer = null;
 			}
 		}
 		
-		public CatalogObjectSpecifier ParseCatalogObjectSpecifier(string input)
+		public CatalogObjectSpecifier ParseCatalogObjectSpecifier(ReadOnlyMemory<char> input)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -263,11 +270,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}
 			finally
 			{
+				_lexer.Dispose();
 				_lexer = null;
 			}
 		}
 		
-		public CreateOperatorStatement ParseOperatorDeclaration(string input)
+		public CreateOperatorStatement ParseOperatorDeclaration(ReadOnlyMemory<char> input)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -289,11 +297,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}
 			finally
 			{
+				_lexer.Dispose();
 				_lexer = null;
 			}
 		}
 		
-		public CreateAggregateOperatorStatement ParseAggregateOperatorDeclaration(string input)
+		public CreateAggregateOperatorStatement ParseAggregateOperatorDeclaration(ReadOnlyMemory<char> input)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -315,6 +324,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}
 			finally
 			{
+				_lexer.Dispose();
 				_lexer = null;
 			}
 		}
@@ -323,7 +333,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			BNF:
 			<expression list>
 		*/
-		public List<Expression> ParseExpressionList(string input)
+		public List<Expression> ParseExpressionList(ReadOnlyMemory<char> input)
 		{
 			_lexer = new Lexer(input);
 			try
@@ -346,6 +356,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			}
 			finally
 			{
+				_lexer.Dispose();
 				_lexer = null;
 			}
 		}
@@ -2738,7 +2749,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				IdentifierExpression rightExpression = CollapseQualifiedIdentifierExpression(((QualifierExpression)expression).RightExpression);
 				if ((leftExpression != null) && (rightExpression != null))
 				{
-					IdentifierExpression result = new IdentifierExpression(Schema.Object.Qualify(rightExpression.Identifier, leftExpression.Identifier));
+					IdentifierExpression result = new IdentifierExpression(Schema.ObjectName.Qualify(rightExpression.Identifier, leftExpression.Identifier));
 					result.Line = leftExpression.Line;
 					result.LinePos = rightExpression.LinePos;
 					return result;

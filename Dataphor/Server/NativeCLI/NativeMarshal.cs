@@ -24,65 +24,72 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 	/// </summary>
 	public static class NativeMarshal
 	{
-		public static IDataType NativeScalarTypeNameToDataType(Schema.DataTypes dataTypes, string nativeDataTypeName)
+		public static IDataType NativeScalarTypeNameToDataType(Schema.DataTypes dataTypes, ReadOnlySpan<char> nativeDataTypeName)
 		{
-			switch (nativeDataTypeName.ToLower())
+			if (nativeDataTypeName.CompareTo("byte[]", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemBinary;
+			else if (nativeDataTypeName.CompareTo("bool", StringComparison.OrdinalIgnoreCase) == 0 || nativeDataTypeName.CompareTo("boolean", StringComparison.Ordinal) == 0)
+				return dataTypes.SystemBoolean;
+			else if (nativeDataTypeName.CompareTo("byte", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemByte;
+			else if (nativeDataTypeName.CompareTo("date", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemDate;
+			else if (nativeDataTypeName.CompareTo("datetime", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemDateTime;
+			else if (nativeDataTypeName.CompareTo("decimal", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemDecimal;
+			else if (nativeDataTypeName.CompareTo("exception", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemError;
+			else if (nativeDataTypeName.CompareTo("guid", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemGuid;
+			else if (nativeDataTypeName.CompareTo("int32", StringComparison.OrdinalIgnoreCase) == 0 || nativeDataTypeName.CompareTo("integer", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemInteger;
+			else if (nativeDataTypeName.CompareTo("int64", StringComparison.OrdinalIgnoreCase) == 0 || nativeDataTypeName.CompareTo("long", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemLong;
+			else if (nativeDataTypeName.CompareTo("money", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemMoney;
+			else if (nativeDataTypeName.CompareTo("int16", StringComparison.OrdinalIgnoreCase) == 0 || nativeDataTypeName.CompareTo("short", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemShort;
+			else if (nativeDataTypeName.CompareTo("string", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemString;
+			else if (nativeDataTypeName.CompareTo("time", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemTime;
+			else if (nativeDataTypeName.CompareTo("timespan", StringComparison.OrdinalIgnoreCase) == 0)
+				return dataTypes.SystemTimeSpan;
+			else if (nativeDataTypeName.EndsWith("[]"))
 			{
-				case "byte[]" : return dataTypes.SystemBinary;
-				case "bool" :
-				case "boolean" : return dataTypes.SystemBoolean;
-				case "byte" : return dataTypes.SystemByte;
-				case "date" : return dataTypes.SystemDate;
-				case "datetime" : return dataTypes.SystemDateTime;
-				case "decimal" : return dataTypes.SystemDecimal;
-				case "exception" : return dataTypes.SystemError;
-				case "guid" : return dataTypes.SystemGuid;
-				case "int32" :
-				case "integer" : return dataTypes.SystemInteger;
-				case "int64" :
-				case "long" : return dataTypes.SystemLong;
-				case "money" : return dataTypes.SystemMoney;
-				case "int16" :
-				case "short" : return dataTypes.SystemShort;
-				case "string" : return dataTypes.SystemString;
-				case "time" : return dataTypes.SystemTime;
-				case "timespan" : return dataTypes.SystemTimeSpan;
-				default: 
-					if (nativeDataTypeName.EndsWith("[]"))
-					{
-						// Subtract off ending brackets
-						var arrayTypeName = nativeDataTypeName.Substring(0, nativeDataTypeName.Length - 2);
-						return new ListType(NativeTypeNameToDataType(dataTypes, arrayTypeName));
-					}
-					else
-						throw new ArgumentException($"Invalid native data type name: \"{nativeDataTypeName}\".");
+				// Subtract off ending brackets
+				var arrayTypeName = nativeDataTypeName.Slice(0, nativeDataTypeName.Length - 2);
+				return new ListType(NativeTypeNameToDataType(dataTypes, arrayTypeName));
 			}
+			else
+				throw new ArgumentException($"Invalid native data type name: \"{nativeDataTypeName}\".");
 		}
 
-		public static Columns ParseColumnTypes(Schema.DataTypes dataTypes, string columnDefinitions)
+		public static Columns ParseColumnTypes(Schema.DataTypes dataTypes, ReadOnlySpan<char> columnDefinitions)
 		{
 			var results = new Columns();
 
-			var current = 0;
+			var current = columnDefinitions;
 			var colon = columnDefinitions.IndexOf(':');
 			while (colon > 0)
 			{
-				var next = columnDefinitions.IndexOf(',', current);
+				var next = current.IndexOf(',');
 				if (next < 0)
-					next = columnDefinitions.Length;
+					next = current.Length;
 
 				results.Add
 				(
 					new Column
 					(
-						columnDefinitions.Substring(current, colon - current), 
-						NativeTypeNameToDataType(dataTypes, columnDefinitions.Substring(colon + 1, next - colon - 1))
+						current.Slice(colon).ToString(), 
+						NativeTypeNameToDataType(dataTypes, columnDefinitions.Slice(colon + 1, next - colon - 1))
 					)
 				);
 
-				current = next + 1;
-				if (current < columnDefinitions.Length)
-					colon = columnDefinitions.IndexOf(':', current);
+				current = current.Slice(next + 1);
+				if (!current.IsEmpty)
+					colon = current.IndexOf(':');
 				else
 					colon = -1;
 			}
@@ -90,27 +97,27 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 			return results;
 		}
 
-		public static IDataType NativeTypeNameToDataType(Schema.DataTypes dataTypes, string nativeDataTypeName)
+		public static IDataType NativeTypeNameToDataType(Schema.DataTypes dataTypes, ReadOnlySpan<char> nativeDataTypeName)
 		{
-			if (nativeDataTypeName.ToLower().StartsWith("row"))
+			if (nativeDataTypeName.StartsWith("row", StringComparison.OrdinalIgnoreCase))
 			{
 				var rowType = new RowType();
 
-				rowType.Columns.AddRange(ParseColumnTypes(dataTypes, nativeDataTypeName.Substring(4, nativeDataTypeName.Length - 5)));
+				rowType.Columns.AddRange(ParseColumnTypes(dataTypes, nativeDataTypeName.Slice(4, nativeDataTypeName.Length - 5)));
 
 				return rowType;
 			}
-			else if (nativeDataTypeName.ToLower().StartsWith("table"))
+			else if (nativeDataTypeName.StartsWith("table", StringComparison.OrdinalIgnoreCase))
 			{
 				var tableType = new TableType();
 
-				tableType.Columns.AddRange(ParseColumnTypes(dataTypes, nativeDataTypeName.Substring(6, nativeDataTypeName.Length - 7)));
+				tableType.Columns.AddRange(ParseColumnTypes(dataTypes, nativeDataTypeName.Slice(6, nativeDataTypeName.Length - 7)));
 
 				return tableType;
 			}
-			else if (nativeDataTypeName.ToLower().StartsWith("list"))
+			else if (nativeDataTypeName.StartsWith("list", StringComparison.OrdinalIgnoreCase))
 			{
-				var elementType = NativeTypeNameToDataType(dataTypes, nativeDataTypeName.Substring(5, nativeDataTypeName.Length - 6));
+				var elementType = NativeTypeNameToDataType(dataTypes, nativeDataTypeName.Slice(5, nativeDataTypeName.Length - 6));
 				return new ListType(elementType);
 			}
 			else

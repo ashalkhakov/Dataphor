@@ -19,6 +19,7 @@ using Schema = Alphora.Dataphor.DAE.Schema;
 using Alphora.Dataphor.Frontend.Server;
 using Alphora.Dataphor.Frontend.Server.Elaboration;
 using Alphora.Dataphor.Frontend.Server.Structuring;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.Frontend.Server.Derivation
 {
@@ -236,9 +237,11 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 		public static MetaData ExtractTags(Tags tags, string qualifier, string pageType)
 		{
 			MetaData metaData = new MetaData();
-			string pageQualifier = String.Concat("Frontend.", pageType, ".", qualifier);
-			string cardinalityQualifier = String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", qualifier);
-			string localQualifier = String.Concat("Frontend.", qualifier);
+			using Utf16ValueStringBuilder stringBuilder = ZString.CreateStringBuilder();
+
+			string pageQualifier = ZString.Concat("Frontend.", pageType, ".", qualifier);
+			string cardinalityQualifier = ZString.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", qualifier);
+			string localQualifier = ZString.Concat("Frontend.", qualifier);
 			#if USEHASHTABLEFORTAGS
 			foreach (Tag tag in ATags)
 			{
@@ -247,13 +250,32 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 			for (int index = 0; index < tags.Count; index++)
 			{
 				tag = tags[index];
-			#endif
+#endif
+				stringBuilder.Clear();
+
 				if (tag.Name.IndexOf(pageQualifier) == 0)
-					metaData.Tags.AddOrUpdate(String.Concat("Frontend.", pageType, tag.Name.Substring(pageQualifier.Length)), tag.Value);
+				{
+					stringBuilder.Append("Frontend");
+					stringBuilder.Append(pageType);
+					stringBuilder.Append(tag.Name.AsSpan().Slice(pageQualifier.Length));
+
+                    metaData.Tags.AddOrUpdate(stringBuilder.ToString(), tag.Value);
+				}
 				else if (tag.Name.IndexOf(cardinalityQualifier) == 0)
-					metaData.Tags.AddOrUpdate(String.Concat("Frontend.", GetPageTypeCardinality(pageType), tag.Name.Substring(cardinalityQualifier.Length)), tag.Value);
+				{
+					stringBuilder.Append("Frontend.");
+					stringBuilder.Append(GetPageTypeCardinality(pageType));
+					stringBuilder.Append(tag.Name.AsSpan().Slice(cardinalityQualifier.Length));
+
+                    metaData.Tags.AddOrUpdate(stringBuilder.ToString(), tag.Value);
+				}
 				else if (tag.Name.IndexOf(localQualifier) == 0)
-					metaData.Tags.AddOrUpdate(String.Concat("Frontend", tag.Name.Substring(localQualifier.Length)), tag.Value);
+				{
+					stringBuilder.Append("Frontend");
+					stringBuilder.Append(tag.Name.AsSpan().Slice(localQualifier.Length));
+
+					metaData.Tags.AddOrUpdate(stringBuilder.ToString(), tag.Value);
+				}
 			}
 			return metaData;
 		}
@@ -269,27 +291,71 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 			    string pageTypeQualifier = String.Concat("Frontend.", pageType, ".", qualifier);
 			    string cardinalityQualifier = String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", qualifier);
 			    string localQualifier = String.Concat("Frontend.", qualifier);
+
+				using Utf16ValueStringBuilder stringBuilder = ZString.CreateStringBuilder();
+
 			    #if USEHASHTABLEFORTAGS
 			    foreach (Tag tag in tags)
 			    {
 			    #else
-			    Tag tag;
+			    DAE.Language.D4.Tag tag;
 			    for (int index = 0; index < givenMetaData.Tags.Count; index++)
 			    {
 				    tag = givenMetaData.Tags[index];
-			    #endif
-				    if (tag.Name.IndexOf(pageTypeReferenceTypeQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Concat("Frontend.", pageType, ".", referenceType, tag.Name.Substring(pageTypeReferenceTypeQualifier.Length)), tag.Value); 
-				    else if (tag.Name.IndexOf(cardinalityReferenceTypeQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Concat("Frontend.", GetPageTypeCardinality(pageType), ".", referenceType, tag.Name.Substring(cardinalityReferenceTypeQualifier.Length)), tag.Value);
-				    else if (tag.Name.IndexOf(referenceTypeQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Concat("Frontend.", referenceType, tag.Name.Substring(referenceTypeQualifier.Length)), tag.Value);
-				    else if (tag.Name.IndexOf(pageTypeQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Concat("Frontend.", pageType, tag.Name.Substring(pageTypeQualifier.Length)), tag.Value);
-				    else if (tag.Name.IndexOf(cardinalityQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Concat("Frontend.", GetPageTypeCardinality(pageType), tag.Name.Substring(cardinalityQualifier.Length)), tag.Value);
-				    else if (tag.Name.IndexOf(localQualifier) == 0)
-					    metaData.Tags.AddOrUpdate(String.Concat("Frontend", tag.Name.Substring(localQualifier.Length)), tag.Value);
+#endif
+					stringBuilder.Clear();
+
+					if (tag.Name.IndexOf(pageTypeReferenceTypeQualifier) == 0)
+					{
+						stringBuilder.Append("Frontend.");
+						stringBuilder.Append(pageType);
+						stringBuilder.Append(".");
+						stringBuilder.Append(referenceType);
+						stringBuilder.Append(tag.Name.AsSpan().Slice(pageTypeReferenceTypeQualifier.Length));
+
+                        metaData.Tags.AddOrUpdate(stringBuilder.ToString(), tag.Value);
+					}
+					else if (tag.Name.IndexOf(cardinalityReferenceTypeQualifier) == 0)
+					{
+						stringBuilder.Append("Frontend.");
+						stringBuilder.Append(GetPageTypeCardinality(pageType));
+						stringBuilder.Append(".");
+						stringBuilder.Append(referenceType);
+						stringBuilder.Append(tag.Name.AsSpan().Slice(cardinalityReferenceTypeQualifier.Length));
+
+                        metaData.Tags.AddOrUpdate(stringBuilder.ToString(), tag.Value);
+					}
+					else if (tag.Name.IndexOf(referenceTypeQualifier) == 0)
+					{
+						stringBuilder.Append("Frontend.");
+						stringBuilder.Append(referenceType);
+						stringBuilder.Append(tag.Name.AsSpan().Slice(referenceTypeQualifier.Length));
+
+                        metaData.Tags.AddOrUpdate(stringBuilder.ToString(), tag.Value);
+					}
+					else if (tag.Name.IndexOf(pageTypeQualifier) == 0)
+					{
+						stringBuilder.Append("Frontend.");
+						stringBuilder.Append(pageType);
+						stringBuilder.Append(tag.Name.AsSpan().Slice(pageTypeQualifier.Length));
+
+                        metaData.Tags.AddOrUpdate(stringBuilder.ToString(), tag.Value);
+					}
+					else if (tag.Name.IndexOf(cardinalityQualifier) == 0)
+					{
+						stringBuilder.Append("Frontend.");
+						stringBuilder.Append(GetPageTypeCardinality(pageType));
+						stringBuilder.Append(tag.Name.AsSpan().Slice(cardinalityQualifier.Length));
+
+                        metaData.Tags.AddOrUpdate(stringBuilder.ToString(), tag.Value);
+					}
+					else if (tag.Name.IndexOf(localQualifier) == 0)
+					{
+						stringBuilder.Append("Frontend");
+						stringBuilder.Append(tag.Name.AsSpan().Slice(localQualifier.Length));
+
+                        metaData.Tags.AddOrUpdate(stringBuilder.ToString(), tag.Value);
+					}
 			    }
             }
 			return metaData;
@@ -297,9 +363,9 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 		
 		public static void AddProperty(Tag tag, string qualifier, Tags properties)
 		{
-			string tagName = tag.Name.Substring(qualifier.Length);
+			ReadOnlySpan<char> tagName = tag.Name.AsSpan().Slice(qualifier.Length);
 			if (tagName.Length > 0)
-				properties.AddOrUpdate(tagName, tag.Value);
+				properties.AddOrUpdate(tagName.ToString(), tag.Value);
 		}
 		
 		public static void ExtractProperties(MetaData metaData, string qualifier, string pageType, Tags properties)

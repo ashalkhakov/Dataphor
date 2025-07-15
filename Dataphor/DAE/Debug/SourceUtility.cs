@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Alphora.Dataphor.DAE.Language;
+using Microsoft.Extensions.Primitives;
 
 namespace Alphora.Dataphor.DAE.Debug
 {
@@ -16,7 +17,7 @@ namespace Alphora.Dataphor.DAE.Debug
 		/// <summary>
 		/// Copies a delimited section out of a given script.
 		/// </summary>
-		public static string CopySection(string script, LineInfo lineInfo)
+		public static StringSegment CopySection(string script, LineInfo lineInfo)
 		{
 			int pos = 0;
 			for (int index = 1; index < lineInfo.Line; index++)
@@ -32,7 +33,7 @@ namespace Alphora.Dataphor.DAE.Debug
 			for (int index = 1; index < lineInfo.EndLinePos; index++)
 				endPos++;
 				
-			return script.Substring(pos, endPos - pos);
+			return new StringSegment(script, pos, endPos - pos);
 		}
 	}
 }

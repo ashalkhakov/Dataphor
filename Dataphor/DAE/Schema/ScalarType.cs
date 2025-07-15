@@ -611,7 +611,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				CreateSortStatement statement = new CreateSortStatement(); 
-				statement.ScalarTypeName = Schema.Object.EnsureRooted(DataType.Name);
+				statement.ScalarTypeName = Schema.ObjectName.EnsureRooted(DataType.Name);
 				statement.Expression = (Expression)_compareNode.EmitStatement(mode);
 				statement.MetaData = MetaData == null ? null : MetaData.Copy();
 				return statement;
@@ -691,14 +691,14 @@ namespace Alphora.Dataphor.DAE.Schema
 				CreateConversionStatement statement = new CreateConversionStatement();
 				statement.SourceScalarTypeName = SourceScalarType.EmitSpecifier(mode);
 				statement.TargetScalarTypeName = TargetScalarType.EmitSpecifier(mode);
-				statement.OperatorName = new IdentifierExpression(Schema.Object.EnsureRooted(Operator.OperatorName));
+				statement.OperatorName = new IdentifierExpression(Schema.ObjectName.EnsureRooted(Operator.OperatorName));
 				statement.IsNarrowing = IsNarrowing;
 				statement.MetaData = MetaData == null ? null : MetaData.Copy();
 				if (mode == EmitMode.ForRemote)
 				{
 					if (statement.MetaData == null)
 						statement.MetaData = new MetaData();
-					statement.MetaData.Tags.AddOrUpdate("DAE.RootedIdentifier", Schema.Object.EnsureRooted(Name));
+					statement.MetaData.Tags.AddOrUpdate("DAE.RootedIdentifier", Schema.ObjectName.EnsureRooted(Name));
 				}
 				return statement;
 			}
@@ -1270,7 +1270,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public bool Equals(IDataType dataType)
 		{
-			return (dataType is IScalarType) && Schema.Object.NamesEqual(Name, dataType.Name);
+			return (dataType is IScalarType) && Schema.ObjectName.NamesEqual(Name, dataType.Name);
 		}
 
 		// Is
@@ -1913,7 +1913,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				CreateScalarTypeStatement statement = new CreateScalarTypeStatement();
-				statement.ScalarTypeName = Schema.Object.EnsureRooted(Name);
+				statement.ScalarTypeName = Schema.ObjectName.EnsureRooted(Name);
 
 				if (_fromClassDefinition != null)
 					statement.FromClassDefinition = (ClassDefinition)_fromClassDefinition.Clone();

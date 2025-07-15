@@ -110,7 +110,15 @@ namespace Alphora.Dataphor.DAE.Connection
 					return index;
 			return -1;
 		}
-		
+
+		public int IndexOf(ReadOnlySpan<char> name)
+		{
+			for (int index = 0; index < Count; index++)
+				if (MemoryExtensions.CompareTo(name, this[index].Name.AsSpan(), StringComparison.Ordinal) == 0)
+					return index;
+			return -1;
+		}
+
 		public bool Contains(string name)
 		{
 			return IndexOf(name) >= 0;

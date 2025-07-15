@@ -248,7 +248,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 
 			var row = (IRow)arguments[2];
 			for (int i = 0; i < row.DataType.Columns.Count; i++)
-				updateStatement.Columns.Add(new UpdateColumnExpression(new IdentifierExpression(row.DataType.Columns[i].Name), new IdentifierExpression(Schema.Object.Qualify(row.DataType.Columns[i].Name, "ARow"))));
+				updateStatement.Columns.Add(new UpdateColumnExpression(new IdentifierExpression(row.DataType.Columns[i].Name), new IdentifierExpression(Schema.ObjectName.Qualify(row.DataType.Columns[i].Name, "ARow"))));
 
 			updateStatement.Condition = keyEqualExpression;
 
@@ -278,7 +278,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 
 			var row = (IRow)arguments[2];
 			for (int i = 0; i < row.DataType.Columns.Count; i++)
-				updateStatement.Columns.Add(new UpdateColumnExpression(new IdentifierExpression(row.DataType.Columns[i].Name), new IdentifierExpression(Schema.Object.Qualify(row.DataType.Columns[i].Name, "ARow"))));
+				updateStatement.Columns.Add(new UpdateColumnExpression(new IdentifierExpression(row.DataType.Columns[i].Name), new IdentifierExpression(Schema.ObjectName.Qualify(row.DataType.Columns[i].Name, "ARow"))));
 
 			updateStatement.Condition = keyEqualExpression;
 

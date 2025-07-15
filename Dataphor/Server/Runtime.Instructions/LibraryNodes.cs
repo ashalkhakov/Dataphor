@@ -34,9 +34,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				string libraryDirectory = library.GetLibraryDirectory(((Server)program.ServerProcess.ServerSession.Server).LibraryDirectory);
-				if (program.Catalog.Libraries.Contains(Object.EnsureRooted(library.Name)))
+				if (program.Catalog.Libraries.Contains(Schema.ObjectName.EnsureRooted(library.Name)))
 				{
-					Schema.Library existingLibrary = program.Catalog.Libraries[Object.EnsureRooted(library.Name)];
+					Schema.Library existingLibrary = program.Catalog.Libraries[Schema.ObjectName.EnsureRooted(library.Name)];
 
 					if (library.Directory != String.Empty)
 					{
@@ -130,13 +130,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public static void RenameLibrary(Program program, string libraryName, string newLibraryName, bool updateCatalogTimeStamp)
 		{
-			newLibraryName = Schema.Object.EnsureUnrooted(newLibraryName);
+			newLibraryName = Schema.ObjectName.EnsureUnrooted(newLibraryName);
 			lock (program.Catalog.Libraries)
 			{
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 				if (newLibraryName != library.Name)
 				{
@@ -342,13 +342,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				if (!program.Catalog.Libraries.Contains(libraryName))
-					SystemCreateLibraryNode.CreateLibrary(program, new Schema.Library(Schema.Object.EnsureUnrooted(libraryName)), true, false);
+					SystemCreateLibraryNode.CreateLibrary(program, new Schema.Library(Schema.ObjectName.EnsureUnrooted(libraryName)), true, false);
 
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 
 				library.Libraries.Add(requisiteLibrary);
@@ -383,10 +383,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 
 				if (String.Compare(oldReference.Name, newReference.Name, false) != 0)
@@ -419,10 +419,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 
 				if (program.CatalogDeviceSession.IsLoadedLibrary(library.Name))
@@ -438,13 +438,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				if (!program.Catalog.Libraries.Contains(libraryName))
-					SystemCreateLibraryNode.CreateLibrary(program, new Schema.Library(Schema.Object.EnsureUnrooted(libraryName)), true, false);
+					SystemCreateLibraryNode.CreateLibrary(program, new Schema.Library(Schema.ObjectName.EnsureUnrooted(libraryName)), true, false);
 
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 					
 				bool fileExists = library.Files.Contains(file.FileName);
@@ -478,10 +478,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 					
 				if (library.Files[file.FileName].Environments.Count > 0)
@@ -505,13 +505,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				if (!program.Catalog.Libraries.Contains(libraryName))
-					SystemCreateLibraryNode.CreateLibrary(program, new Schema.Library(Schema.Object.EnsureUnrooted(libraryName)), true, false);
+					SystemCreateLibraryNode.CreateLibrary(program, new Schema.Library(Schema.ObjectName.EnsureUnrooted(libraryName)), true, false);
 
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 					
 				int fileIndex = library.Files.IndexOf(fileName);
@@ -547,10 +547,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 					
 				library.Files[fileName].Environments.Remove(environment);
@@ -571,13 +571,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				if (!program.Catalog.Libraries.Contains(libraryName))
-					SystemCreateLibraryNode.CreateLibrary(program, new Schema.Library(Schema.Object.EnsureUnrooted(libraryName)), true, false);
+					SystemCreateLibraryNode.CreateLibrary(program, new Schema.Library(Schema.ObjectName.EnsureUnrooted(libraryName)), true, false);
 
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 
 				if (library.MetaData == null)
@@ -601,10 +601,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 
 				if (String.Compare(oldSetting.Name, newSetting.Name, false) != 0)
@@ -639,10 +639,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			lock (program.Catalog.Libraries)
 			{
 				Schema.Library library = program.Catalog.Libraries[libraryName];
-				if (Schema.Object.NamesEqual(library.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(library.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(library.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 
 				library.MetaData.Tags.Remove(tag.Name);
@@ -664,10 +664,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				Schema.Library oldLibrary = program.Catalog.Libraries[oldLibraryName];
 
-				if (Schema.Object.NamesEqual(oldLibrary.Name, Server.SystemLibraryName))
+				if (Schema.ObjectName.NamesEqual(oldLibrary.Name, Server.SystemLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifySystemLibrary);
 
-				if (Schema.Object.NamesEqual(oldLibrary.Name, Server.GeneralLibraryName))
+				if (Schema.ObjectName.NamesEqual(oldLibrary.Name, Server.GeneralLibraryName))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotModifyGeneralLibrary);
 
 				if (oldLibrary.Name != newLibrary.Name)
@@ -1187,7 +1187,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public static VersionNumber GetVersionFromFileName(string fileName)
 		{
-			VersionNumber result = VersionNumber.Parse(fileName.Substring(fileName.IndexOf(".") + 1, fileName.IndexOf(".d4") - (fileName.IndexOf(".") + 1)));
+			VersionNumber result = VersionNumber.Parse(fileName.AsSpan().Slice(fileName.IndexOf(".") + 1, fileName.IndexOf(".d4") - (fileName.IndexOf(".") + 1)).ToString());
 			CheckValidVersionNumber(result);
 			return result;
 		}

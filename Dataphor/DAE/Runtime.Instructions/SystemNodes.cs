@@ -13,6 +13,7 @@ using System.Collections.Generic;
 
 namespace Alphora.Dataphor.DAE.Runtime.Instructions
 {
+	using System.Buffers;
 	using System.Threading.Tasks;
 	using Alphora.Dataphor.DAE.Compiling;
 	using Alphora.Dataphor.DAE.Debug;
@@ -1120,7 +1121,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			try
 			{
 				ParserMessages parserMessages = new ParserMessages();
-				Statement statement = new Parser().ParseStatement(statementString, parserMessages);
+				Statement statement = new Parser().ParseStatement(statementString.AsMemory(), parserMessages);
 				plan.Messages.AddRange(parserMessages);
 
 				PlanNode node = Compiler.Compile(plan, statement);
@@ -1287,7 +1288,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			try
 			{
 				ParserMessages parserMessages = new ParserMessages();
-				Statement statement = new Parser().ParseScript(statementString, parserMessages);
+				Statement statement = new Parser().ParseScript(statementString.AsMemory(), parserMessages);
 				Block block = statement as Block;
 				if (block.Statements.Count == 1)
 					statement = block.Statements[0];
@@ -2664,7 +2665,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 			DateTime startTime = DateTime.Now;
 
-			Statement statement = new Parser().ParseScript((string)arguments[0], null);
+			Statement statement = new Parser().ParseScript(((string)arguments[0]).AsMemory(), null);
 						
 			return DateTime.Now.Subtract(startTime);
 		}
@@ -2681,7 +2682,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			Plan plan = new Plan(program.ServerProcess);
 			try
 			{
-				PlanNode node = Compiler.Compile(plan, new Parser().ParseScript((string)arguments[0], null));
+				PlanNode node = Compiler.Compile(plan, new Parser().ParseScript(((string)arguments[0]).AsMemory(), null));
 				#if ACCUMULATOR
 				accumulator = plan.Accumulator;
 				#endif
@@ -2853,22 +2854,33 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if NILPROPOGATION
 			if ((argument1 == null) || (argument2 == null))
 				return null;
-			#endif
-				
-			return 
-				MemoryUtility.SizeOf
-				(
-					ReflectionUtility.ResolveReference
+#endif
+
+			var array = ArrayPool<Token>.Shared.Rent(5);
+			var slice = array.AsSpan().Slice(5);
+			try
+			{
+				slice[0] = new Token("#Server", program.ServerProcess.ServerSession.Server);
+				slice[1] = new Token("#Catalog", program.Catalog);
+				slice[2] = new Token("#Program", program);
+				slice[3] = new Token("#Process", program.ServerProcess);
+				slice[4] = new Token("#Session", program.ServerProcess.ServerSession);
+
+				return
+					MemoryUtility.SizeOf
 					(
-						(string)argument1, 
-						new Token("#Server", program.ServerProcess.ServerSession.Server), 
-						new Token("#Catalog", program.Catalog), 
-						new Token("#Program", program),
-						new Token("#Process", program.ServerProcess), 
-						new Token("#Session", program.ServerProcess.ServerSession)
-					), 
-					Enum.Parse<TraversalMode>((string)argument2, true)
-				);
+						ReflectionUtility.ResolveReference
+						(
+							(string)argument1,
+							slice
+						),
+						Enum.Parse<TraversalMode>((string)argument2, true)
+					);
+			}
+			finally
+			{
+				ArrayPool<Token>.Shared.Return(array);
+			}
 		}
 	}
 
@@ -2912,21 +2924,33 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				{
 					row.ValuesOwned = false;
 
-					List<FieldSizeInfo> fieldSizes = 
-						MemoryUtility.SizesOf
+					var array = ArrayPool<Token>.Shared.Rent(5);
+					var slice = array.AsSpan().Slice(5);
+
+					List<FieldSizeInfo> fieldSizes;
+					try
+					{
+						slice[0] = new Token("#Server", program.ServerProcess.ServerSession.Server);
+						slice[1] = new Token("#Catalog", program.ServerProcess.ServerSession.Server.Catalog);
+						slice[2] = new Token("#Program", program);
+						slice[3] = new Token("#Process", program.ServerProcess);
+						slice[4] = new Token("#Session", program.ServerProcess.ServerSession);
+
+						fieldSizes = MemoryUtility.SizesOf
 						(
 							ReflectionUtility.ResolveReference
 							(
-								(string)Nodes[0].Execute(program), 
-								new Token("#Server", program.ServerProcess.ServerSession.Server), 
-								new Token("#Catalog", program.ServerProcess.ServerSession.Server.Catalog), 
-								new Token("#Program", program),
-								new Token("#Process", program.ServerProcess), 
-								new Token("#Session", program.ServerProcess.ServerSession)
-							), 
+								(string)Nodes[0].Execute(program),
+								slice
+							),
 							Enum.Parse<TraversalMode>((string)Nodes[1].Execute(program), true)
 						);
-						
+					}
+					finally
+					{
+						ArrayPool<Token>.Shared.Return(array);
+					}
+
 					for (int index = 0; index < fieldSizes.Count; index++)
 					{
 						row[0] = fieldSizes[index].DeclaringType;

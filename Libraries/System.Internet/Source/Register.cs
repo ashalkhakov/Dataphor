@@ -12,6 +12,7 @@ using Alphora.Dataphor.DAE.Streams;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
 using Schema = Alphora.Dataphor.DAE.Schema;
 using Newtonsoft.Json.Linq;
+using Cysharp.Text;
 
 [assembly: Alphora.Dataphor.DAE.Server.DAERegister("Alphora.Dataphor.Libraries.System.Internet.DAERegister")]
 
@@ -31,7 +32,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			{
 				// Nodes
 				if (type.IsSubclassOf(typeof(PlanNode)))
-					classes.Add(new SettingsItem(String.Concat(D4ClassDefinitionNameSpace, ".", Schema.Object.Unqualify(type.Name)), type.AssemblyQualifiedName));
+					classes.Add(new SettingsItem(ZString.Concat(D4ClassDefinitionNameSpace, ".", Schema.ObjectName.Unqualify(type.Name)), type.AssemblyQualifiedName));
 				
 				// Devices
 //				if (LType.IsSubclassOf(typeof(Schema.Device)))

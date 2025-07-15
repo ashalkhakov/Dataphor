@@ -23,6 +23,7 @@ namespace Alphora.Dataphor.DAE.Schema
 	using Alphora.Dataphor.DAE.Compiling;
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
 	using Cysharp.Text;
+	using Microsoft.Extensions.Primitives;
 
 	public class Operand : System.Object
     {
@@ -276,16 +277,16 @@ namespace Alphora.Dataphor.DAE.Schema
 		}
 		
 		// DeclarationText
-		private string _declarationText;
-		public string DeclarationText
+		private StringSegment _declarationText;
+		public StringSegment DeclarationText
 		{
 			get { return _declarationText; }
 			set { _declarationText = value; }
 		}
 		
 		// BodyText
-		private string _bodyText;
-		public string BodyText
+		private StringSegment _bodyText;
+		public StringSegment BodyText
 		{
 			get { return _bodyText; }
 			set { _bodyText = value; }
@@ -531,13 +532,16 @@ namespace Alphora.Dataphor.DAE.Schema
 				if ((mode != EmitMode.ForRemote) && (_declarationText != null))
 				{
 					SourceStatement statement = new SourceStatement();
-					statement.Source = _declarationText + _bodyText;
+					using Utf16ValueStringBuilder sb = ZString.CreateStringBuilder();
+					sb.Append(_declarationText.AsSpan());
+					sb.Append(_bodyText.AsSpan());
+					statement.Source = sb.ToString();
 					result = statement;
 				}
 				else
 				{
 					CreateOperatorStatement statement = new CreateOperatorStatement();
-					statement.OperatorName = Schema.Object.EnsureRooted(OperatorName);
+					statement.OperatorName = Schema.ObjectName.EnsureRooted(OperatorName);
 					foreach (Operand operand in Operands)
 					{
 						FormalParameter formalParameter = new FormalParameter();
@@ -585,7 +589,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			DropOperatorStatement statement = new DropOperatorStatement();
-			statement.ObjectName = Schema.Object.EnsureRooted(OperatorName);
+			statement.ObjectName = Schema.ObjectName.EnsureRooted(OperatorName);
 			foreach (Operand operand in Operands)
 			{
 				FormalParameterSpecifier specifier = new FormalParameterSpecifier();
@@ -624,22 +628,22 @@ namespace Alphora.Dataphor.DAE.Schema
         public OperatorBlock Finalization { get { return _finalization; } }
         
 		// InitializationText
-		private string _initializationText;
-		public string InitializationText
+		private StringSegment _initializationText;
+		public StringSegment InitializationText
 		{
 			get { return _initializationText; }
 			set { _initializationText = value; }
 		}
 		
-		public string AggregationText
+		public StringSegment AggregationText
 		{
 			get { return BodyText; }
 			set { BodyText = value; }
 		}
 		
 		// FinalizationText
-		private string _finalizationText;
-		public string FinalizationText
+		private StringSegment _finalizationText;
+		public StringSegment FinalizationText
 		{
 			get { return _finalizationText; }
 			set { _finalizationText = value; }
@@ -671,14 +675,21 @@ namespace Alphora.Dataphor.DAE.Schema
 			
 				if ((mode != EmitMode.ForRemote) && (DeclarationText != null))
 				{
+					using Utf16ValueStringBuilder sb = ZString.CreateStringBuilder();
+
+					sb.Append(DeclarationText.AsSpan());
+					sb.Append(InitializationText.AsSpan());
+					sb.Append(AggregationText.AsSpan());
+					sb.Append(FinalizationText.AsSpan());
+
 					SourceStatement statement = new SourceStatement();
-					statement.Source = DeclarationText + InitializationText + AggregationText + FinalizationText;
+					statement.Source = sb.ToString();
 					result = statement;
 				}
 				else
 				{
 					CreateAggregateOperatorStatement statement = new CreateAggregateOperatorStatement();
-					statement.OperatorName = Schema.Object.EnsureRooted(OperatorName);
+					statement.OperatorName = Schema.ObjectName.EnsureRooted(OperatorName);
 					foreach (Operand operand in Operands)
 					{
 						FormalParameter formalParameter = new FormalParameter();

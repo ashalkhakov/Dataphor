@@ -69,7 +69,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 			// The invariant is the dequlified detail key
 			_invariant = new Schema.Key();
 			for (int index = 0; index < _detailKeys.Length; index++)
-				_invariant.Columns.Add(_mainElaboratedTableVar.TableVar.Columns[Schema.Object.Dequalify(_detailKeys[index])]);
+				_invariant.Columns.Add(_mainElaboratedTableVar.TableVar.Columns[Schema.ObjectName.Dequalify(_detailKeys[index])]);
 
 			if (elaborate)
 			{
@@ -112,7 +112,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		{
 			string[] result = new string[names.Length];
 			for (int index = 0; index < names.Length; index++)
-				result[index] = Schema.Object.Qualify(names[index], nameSpace);
+				result[index] = Schema.ObjectName.Qualify(names[index], nameSpace);
 			return result;
 		}
 		
@@ -120,7 +120,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		{
 			string[] result = new string[names.Length];
 			for (int index = 0; index < names.Length; index++)
-				result[index] = Schema.Object.Dequalify(names[index]);
+				result[index] = Schema.ObjectName.Dequalify(names[index]);
 			return result;
 		}
 		
@@ -325,7 +325,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		
 		protected string InternalAddTableName(string tableName)
 		{
-			string result = Schema.Object.Unqualify(tableName);
+			string result = Schema.ObjectName.Unqualify(tableName);
 			if (_tableNames.Contains(result))
 			{
 				int counter = 0;
@@ -641,9 +641,9 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		{
 			_query = query;
 			string defaultTitle = NormalizeWhiteSpace(_query);	// Don't try to parse an expression with normalized white space, line comments can invalidate the query
-			Expression localExpression = new Parser().ParseExpression(_query);
+			Expression localExpression = new Parser().ParseExpression(_query.AsMemory());
 			if ((localExpression is IdentifierExpression) || (localExpression is QualifierExpression))
-				defaultTitle = Schema.Object.Unqualify(defaultTitle);
+				defaultTitle = Schema.ObjectName.Unqualify(defaultTitle);
 			_elaboratedExpression = expression;
 			_tableVar = tableVar;
 			_pageType = pageType;
@@ -687,7 +687,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 
 			// Ensure that the detail key columns are preserved, if they are part of this table var
 			foreach (Schema.Column column in _tableVar.DataType.Columns)
-				if (((IList)_elaboratedExpression.DetailKeys).Contains(Schema.Object.Qualify(column.Name, _elaboratedName)) && !_columnNames.Contains(column.Name))
+				if (((IList)_elaboratedExpression.DetailKeys).Contains(Schema.ObjectName.Qualify(column.Name, _elaboratedName)) && !_columnNames.Contains(column.Name))
 				{
 					_columnNames.Insert(insertIndex, column.Name);
 					insertIndex++;
@@ -762,7 +762,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		
 		protected void InsertColumn(ElaboratedReference reference, Schema.TableVarColumn column, bool visible, string groupName, string unqualifiedGroupName, string groupTitle, int index)
 		{
-			string elaboratedName = Schema.Object.Qualify(column.Name, ElaboratedName);
+			string elaboratedName = Schema.ObjectName.Qualify(column.Name, ElaboratedName);
 			visible = visible && !((IList)_elaboratedExpression.RootExpression.DetailKeys).Contains(elaboratedName) && Convert.ToBoolean(DerivationUtility.GetTag(column.MetaData, "Visible", PageType, "True"));
 			bool readOnly = column.ReadOnly || DerivationUtility.IsReadOnlyPageType(PageType) || Convert.ToBoolean(DerivationUtility.GetTag(column.MetaData, "ReadOnly", PageType, "False")) || ((ElaboratedReference != null) && (ElaboratedReference.ReferenceType == ReferenceType.Lookup));
 			_elaboratedExpression.RootExpression.EnsureGroups(groupName, unqualifiedGroupName, groupTitle, this, reference);
@@ -832,7 +832,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 							)
 						);
 					
-					InsertColumn(null, column, !isRightSide, ElaboratedExpression.CombineGroups(_elaboratedExpression.CurrentGroupName(), groupName), groupName, Schema.Object.Unqualify(groupName.Replace("\\", ".")), columnIndex);
+					InsertColumn(null, column, !isRightSide, ElaboratedExpression.CombineGroups(_elaboratedExpression.CurrentGroupName(), groupName), groupName, Schema.ObjectName.Unqualify(groupName.Replace("\\", ".")), columnIndex);
 					columnIndex++;
 				}
 			}			
@@ -882,7 +882,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 					int localColumnIndex = -1;
 					foreach (Schema.TableVarColumn referenceColumn in reference.Reference.SourceKey.Columns)
 					{
-						int elaboratedColumnIndex = ElaboratedExpression.RootExpression.Columns.IndexOf(Schema.Object.Qualify(referenceColumn.Column.Name, ElaboratedName));
+						int elaboratedColumnIndex = ElaboratedExpression.RootExpression.Columns.IndexOf(Schema.ObjectName.Qualify(referenceColumn.Column.Name, ElaboratedName));
 						if (elaboratedColumnIndex > localColumnIndex)
 							localColumnIndex = elaboratedColumnIndex;
 					}
@@ -927,12 +927,12 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 					{
 						foreach (Schema.TableVarColumn column in reference.Reference.SourceKey.Columns)
 						{
-							string referenceColumnName = Schema.Object.Qualify(column.Name, ElaboratedName);
+							string referenceColumnName = Schema.ObjectName.Qualify(column.Name, ElaboratedName);
 							if ((_elaboratedReference != null) && (_elaboratedReference.ReferenceType == ReferenceType.Extension))
 							{
 								int extensionKeyIndex = _elaboratedReference.Reference.SourceKey.Columns.IndexOf(column.Name);
 								if (extensionKeyIndex >= 0)
-									referenceColumnName = Schema.Object.Qualify(_elaboratedReference.Reference.TargetKey.Columns[extensionKeyIndex].Name, _elaboratedReference.TargetElaboratedTableVar.ElaboratedName);
+									referenceColumnName = Schema.ObjectName.Qualify(_elaboratedReference.Reference.TargetKey.Columns[extensionKeyIndex].Name, _elaboratedReference.TargetElaboratedTableVar.ElaboratedName);
 							}
 							
 							if (((IList)ElaboratedExpression.DetailKeys).Contains(referenceColumnName))
@@ -991,7 +991,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 					// All columns still appearing with the reference should not appear in the rest of the interface
 					foreach (ElaboratedTableVarColumn referenceColumn in reference.Columns)
 						if (!referenceColumn.IsMaster)
-							ElaboratedExpression.RootExpression.Columns[Schema.Object.Qualify(referenceColumn.Column.Name, ElaboratedName)].Visible = false;
+							ElaboratedExpression.RootExpression.Columns[Schema.ObjectName.Qualify(referenceColumn.Column.Name, ElaboratedName)].Visible = false;
 						
 					if (reference.IsEmbedded)
 					{
@@ -1101,7 +1101,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 			#endif
 				if (joinExpression.Modifiers == null)
 					joinExpression.Modifiers = new LanguageModifiers();
-				joinExpression.Modifiers.Add(new LanguageModifier(Schema.Object.Unqualify(tag.Name), tag.Value));
+				joinExpression.Modifiers.Add(new LanguageModifier(Schema.ObjectName.Unqualify(tag.Name), tag.Value));
 			}
 		}
 
@@ -1110,13 +1110,13 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 			get
 			{
 				// Build the base expression (projecting over columnnames if necessary)				
-				Expression expression = new Parser().ParseExpression(_query);
+				Expression expression = new Parser().ParseExpression(_query.AsMemory());
 				if (ColumnNames.Count < _tableVar.DataType.Columns.Count)
 				{
 					ProjectExpression projectExpression = new ProjectExpression();
 					projectExpression.Expression = expression;
 					foreach (string stringValue in ColumnNames)
-						projectExpression.Columns.Add(new ColumnExpression(Schema.Object.EnsureRooted(stringValue)));
+						projectExpression.Columns.Add(new ColumnExpression(Schema.ObjectName.EnsureRooted(stringValue)));
 					expression = projectExpression;
 				}
 				expression = new RenameAllExpression(expression, _elaboratedName);
@@ -1150,7 +1150,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 						joinExpression.RightExpression = reference.SourceElaboratedTableVar.Expression;
 						joinExpression.Condition = reference.JoinExpression;
 						joinExpression.RowExistsColumn = new IncludeColumnExpression();
-						joinExpression.RowExistsColumn.ColumnAlias = Schema.Object.Qualify("RowExists", reference.SourceElaboratedTableVar.ElaboratedName);
+						joinExpression.RowExistsColumn.ColumnAlias = Schema.ObjectName.Qualify("RowExists", reference.SourceElaboratedTableVar.ElaboratedName);
 						expression = joinExpression;
 					}
 
@@ -1179,7 +1179,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 			_elaboratedTableVar = table;
 			_column = column;
 			_visible = visible;
-			_elaboratedName = Schema.Object.Qualify(column.Name, _elaboratedTableVar.ElaboratedName);
+			_elaboratedName = Schema.ObjectName.Qualify(column.Name, _elaboratedTableVar.ElaboratedName);
 			_groupName = groupName;
 		}
 		
@@ -1191,7 +1191,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 			_visible = visible;
 			_readOnly = readOnly;
 			if (reference == null)
-				_elaboratedName = Schema.Object.Qualify(column.Name, _elaboratedTableVar.ElaboratedName);
+				_elaboratedName = Schema.ObjectName.Qualify(column.Name, _elaboratedTableVar.ElaboratedName);
 			else
 				_elaboratedName = $"{_elaboratedReference.Reference.OriginatingReferenceName()}_{_elaboratedTableVar.ElaboratedName}.{column.Name}";
 			_groupName = groupName;
@@ -1388,7 +1388,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 				{
 					if (name.Length > 0)
 						name.Append(Keywords.Qualifier);
-					name.Append(Schema.Object.Qualify(_reference.SourceKey.Columns[index].Name, _sourceElaboratedTableVar.ElaboratedName));
+					name.Append(Schema.ObjectName.Qualify(_reference.SourceKey.Columns[index].Name, _sourceElaboratedTableVar.ElaboratedName));
 				}
 			}
 			else
@@ -1397,7 +1397,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 				{
 					if (name.Length > 0)
 						name.Append(Keywords.Qualifier);
-					name.Append(Schema.Object.Qualify(_reference.TargetKey.Columns[index].Name, _targetElaboratedTableVar.ElaboratedName));
+					name.Append(Schema.ObjectName.Qualify(_reference.TargetKey.Columns[index].Name, _targetElaboratedTableVar.ElaboratedName));
 				}
 			}
 			if (name.Length > 0)
@@ -1499,9 +1499,9 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 						(
 							new IdentifierExpression
 							(
-								Schema.Object.EnsureRooted
+								Schema.ObjectName.EnsureRooted
 								(
-									Schema.Object.Qualify
+									Schema.ObjectName.Qualify
 									(
 										_reference.SourceKey.Columns[index].Name, 
 										_sourceElaboratedTableVar.ElaboratedName
@@ -1511,9 +1511,9 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 							Instructions.Equal,
 							new IdentifierExpression
 							(
-								Schema.Object.EnsureRooted
+								Schema.ObjectName.EnsureRooted
 								(
-									Schema.Object.Qualify
+									Schema.ObjectName.Qualify
 									(
 										_reference.TargetKey.Columns[index].Name,
 										_targetElaboratedTableVar.ElaboratedName

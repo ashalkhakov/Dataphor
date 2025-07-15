@@ -2240,9 +2240,9 @@ drop table Testing;
 			string source = (string)arguments[0];
 			Parser parser = new Parser();
 			D4TextEmitter emitter = new D4TextEmitter();
-			Statement statement = parser.ParseScript(source, null);
+			Statement statement = parser.ParseScript(source.AsMemory(), null);
 			string canonicalSource = emitter.Emit(statement);
-			statement = parser.ParseScript(canonicalSource, null);
+			statement = parser.ParseScript(canonicalSource.AsMemory(), null);
 			string target = emitter.Emit(statement);
 			if (String.Compare(canonicalSource, target) != 0)
 				throw new TestException(String.Format("Parser/Emitter failed for input: \r\n{0}", source));
@@ -2257,10 +2257,10 @@ drop table Testing;
 			// Emit the text of the operator, then attempt to re-parse it
 			Schema.Object operatorValue = 
 				(Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					? Compiler.ResolveCatalogObjectSpecifier(program.Plan, (string)argument1)
+					? Compiler.ResolveCatalogObjectSpecifier(program.Plan, ((string)argument1).AsMemory())
 					: Compiler.ResolveCatalogIdentifier(program.Plan, (string)argument1);
 					
-			new Parser().ParseStatement(new D4TextEmitter().Emit(operatorValue.EmitStatement(EmitMode.ForCopy)), null);
+			new Parser().ParseStatement(new D4TextEmitter().Emit(operatorValue.EmitStatement(EmitMode.ForCopy)).AsMemory(), null);
 			
 			return null;
 		}
@@ -2280,7 +2280,7 @@ drop table Testing;
 		public override object InternalExecute(Program program, object argument1)
 		{
 			string expression = (string)argument1;
-			var statement = new Parser().ParseExpression(expression);
+			var statement = new Parser().ParseExpression(expression.AsMemory());
 			var plan = new Plan(program.ServerProcess);
 			try
 			{
@@ -2301,7 +2301,7 @@ drop table Testing;
 		public override object InternalExecute(Program program, object argument1)
 		{
 			string expression = (string)argument1;
-			var statement = new Parser().ParseExpression(expression);
+			var statement = new Parser().ParseExpression(expression.AsMemory());
 			var plan = new Plan(program.ServerProcess);
 			try
 			{

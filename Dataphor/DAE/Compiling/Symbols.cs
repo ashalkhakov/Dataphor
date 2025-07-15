@@ -148,7 +148,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				}
 
 				// check the object itself
-				if (Schema.Object.NamesEqual(_stack[index].Name, identifier))
+				if (Schema.ObjectName.NamesEqual(_stack[index].Name, identifier))
 				{
 					if (variableIndex >= 0)
 					{

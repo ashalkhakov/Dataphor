@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Runtime.Serialization;
+using Microsoft.Extensions.Primitives;
 
 namespace Alphora.Dataphor.DAE.Debug
 {
@@ -88,8 +89,8 @@ namespace Alphora.Dataphor.DAE.Debug
 				new DebugLocator
 				(
 					tempValue.Substring(0, indexOfAt),
-					Int32.Parse(tempValue.Substring(indexOfAt + 1, indexOfColon - indexOfAt - 1)),
-					Int32.Parse(tempValue.Substring(indexOfColon + 1, tempValue.Length - indexOfColon - 1))
+					Int32.Parse(tempValue.AsSpan().Slice(indexOfAt + 1, indexOfColon - indexOfAt - 1)),
+					Int32.Parse(tempValue.AsSpan().Slice(indexOfColon + 1, tempValue.Length - indexOfColon - 1))
 				);
 		}
 		
@@ -143,9 +144,9 @@ namespace Alphora.Dataphor.DAE.Debug
 		/// <summary>
 		/// Returns the operator specifier encoded in the given operator locator.
 		/// </summary>
-		public static string GetOperatorSpecifier(string operatorLocator)
+		public static StringSegment GetOperatorSpecifier(string operatorLocator)
 		{
-			return operatorLocator.Substring(operatorLocator.IndexOf(':') + 1);
+			return new StringSegment(operatorLocator).Substring(operatorLocator.IndexOf(':') + 1);
 		}
 		
 		/// <summary>

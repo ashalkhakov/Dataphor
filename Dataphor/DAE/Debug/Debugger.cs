@@ -442,11 +442,11 @@ namespace Alphora.Dataphor.DAE.Debug
 								(
 									callStack.Count, 
 									window.Originator != null 
-										? window.Originator.Description 
+										? window.Originator.Description.Value 
 										: 
 										(
 											program.Code != null
-												? program.Code.Description
+												? program.Code.Description.Value
 												: window.Locator.Locator
 										), 
 									currentNode != null 

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -666,7 +666,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
 			else
 			{
-				if ((origin.DataType.Columns.Count > 0) && (Schema.Object.Qualifier(origin.DataType.Columns[0].Name) != Keywords.Origin))
+				if ((origin.DataType.Columns.Count > 0) && (Schema.ObjectName.Qualifier(origin.DataType.Columns[0].Name) != Keywords.Origin))
 					localOrigin = new Row(Manager, new Schema.RowType(origin.DataType.Columns, Keywords.Origin));
 				else
 					localOrigin = new Row(Manager, new Schema.RowType(origin.DataType.Columns));

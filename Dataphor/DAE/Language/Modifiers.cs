@@ -37,7 +37,7 @@ namespace Alphora.Dataphor.DAE.Language
 		
 		public override bool Equals(object objectValue)
 		{
-			return (objectValue is LanguageModifier) && Schema.Object.NamesEqual(_name, ((LanguageModifier)objectValue).Name);
+			return (objectValue is LanguageModifier) && Schema.ObjectName.NamesEqual(_name, ((LanguageModifier)objectValue).Name);
 		}
 		
 		public override int GetHashCode()
@@ -133,7 +133,7 @@ namespace Alphora.Dataphor.DAE.Language
 		{
 			int languageModifierIndex = -1;
 			for (int index = 0; index < Count; index++)
-				if (Schema.Object.NamesEqual(this[index].Name, name))
+				if (Schema.ObjectName.NamesEqual(this[index].Name, name))
 				{
 					if (languageModifierIndex >= 0)
 						throw new LanguageException(LanguageException.Codes.AmbiguousModifierReference, name);

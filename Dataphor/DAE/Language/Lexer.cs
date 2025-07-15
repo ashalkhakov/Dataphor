@@ -7,6 +7,7 @@
 using System;
 using System.Text;
 using System.Runtime.Serialization;
+using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Language
 {
@@ -130,12 +131,12 @@ namespace Alphora.Dataphor.DAE.Language
     ///		formal definition of the lexer.  The lexer is initially on a "crack" so the current (0th) entry 
 	///		is not valid until NextToken() is invoked.
     /// </remarks>
-    public class Lexer
+    public class Lexer : IDisposable
     {
 		private const int LookAheadCount = 3;
 
 		/// <remarks> It is an error to access the current TokenType until <see cref="NextToken"/> has been called. </remarks>
-        public Lexer(string input)
+        public Lexer(ReadOnlyMemory<char> input)
         {
 			_tokenizer = new Tokenizer(input);
 			for (int i = 0; i < LookAheadCount; i++)
@@ -144,6 +145,11 @@ namespace Alphora.Dataphor.DAE.Language
 				if (!ReadNext(i))
 					break;
         }
+
+		public void Dispose()
+		{
+			_tokenizer.Dispose();
+		}
 
 		private Tokenizer _tokenizer;
 
@@ -230,23 +236,28 @@ namespace Alphora.Dataphor.DAE.Language
 			else
 				return String.Empty;
 		}
-    }
+	}
 
-    public class Tokenizer
+    public struct Tokenizer : IDisposable
     {
 		// Boolean constants
 		public const string True = "true";
 		public const string False = "false";
 		public const string Nil = "nil";
 
-		public Tokenizer(string input)
-			: base()
+		public Tokenizer(ReadOnlyMemory<char> input)
 		{
 			_input = input;
+			_builder = ZString.CreateStringBuilder();
 			ReadNext();
 		}
 
-		private string _input;
+		public void Dispose()
+		{
+			_builder.Dispose();
+		}
+
+		private ReadOnlyMemory<char> _input;
 		private int _pos = -1;
 
 		private Char _current;
@@ -272,7 +283,7 @@ namespace Alphora.Dataphor.DAE.Language
 			{
 				if (PeekEOF)
 					throw new LexerException(LexerException.Codes.UnexpectedEOF);
-				return _input[_pos + 1];
+				return _input.Span[_pos + 1];
 			}
 		}
 
@@ -304,7 +315,7 @@ namespace Alphora.Dataphor.DAE.Language
 			get { return _token; }
 		}
 
-		private StringBuilder _builder = new StringBuilder();
+		private Utf16ValueStringBuilder _builder;
 
 		/// <summary> Pre-reads the next TokenType (does not affect current). </summary>
 		private void ReadNext()
@@ -312,7 +323,7 @@ namespace Alphora.Dataphor.DAE.Language
 			_pos++;
 			_nextEOF = _pos >= _input.Length;
 			if (!_nextEOF) 
-				_next = _input[_pos];
+				_next = _input.Span[_pos];
 		}
 
 		public void Advance()
@@ -434,7 +445,7 @@ namespace Alphora.Dataphor.DAE.Language
 			SkipComments();
 
 			// Clear the TokenType
-			_builder.Length = 0;
+			_builder.Clear();
 			_token = String.Empty;
 			_tokenLine = _line;
 			_tokenLinePos = _linePos;

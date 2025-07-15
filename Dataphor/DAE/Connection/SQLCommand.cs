@@ -311,7 +311,7 @@ namespace Alphora.Dataphor.DAE.Connection
 		private void FinishParameter(List<int> LParameterIndexes, ref Utf16ValueStringBuilder LResult, ref Utf16ValueStringBuilder LParameterName, ref bool LInParameter)
 		{
 			string fullParameterNameString = LParameterName.ToString();
-			string parameterNameString = fullParameterNameString.Substring(1);
+			ReadOnlySpan<char> parameterNameString = fullParameterNameString.AsSpan().Slice(1);
 			int parameterIndex = Parameters.IndexOf(parameterNameString);
 			if (parameterIndex >= 0)
 			{
@@ -324,7 +324,10 @@ namespace Alphora.Dataphor.DAE.Connection
 						if (_useOrdinalBinding)
 							LResult.Append("?");
 						else
-							LResult.Append(_parameterDelimiter + ConvertParameterName(parameterNameString));
+						{
+							LResult.Append(_parameterDelimiter);
+							LResult.Append(ConvertParameterName(parameterNameString.ToString()));
+						}
 					else
 						LResult.Append(parameter.Marker);
 				}

@@ -201,8 +201,8 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				AttachStatement statement = new AttachStatement();
-				statement.OperatorName = Schema.Object.EnsureRooted(_operator.OperatorName);
-				statement.EventSourceSpecifier = new ObjectEventSourceSpecifier(Schema.Object.EnsureRooted(_scalarType.Name));
+				statement.OperatorName = Schema.ObjectName.EnsureRooted(_operator.OperatorName);
+				statement.EventSourceSpecifier = new ObjectEventSourceSpecifier(Schema.ObjectName.EnsureRooted(_scalarType.Name));
 				statement.EventSpecifier = new EventSpecifier();
 				statement.EventSpecifier.EventType = _eventType;
 				statement.MetaData = MetaData == null ? null : MetaData.Copy();
@@ -218,8 +218,8 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			DetachStatement statement = new DetachStatement();
-			statement.OperatorName = Schema.Object.EnsureRooted(_operator.OperatorName);
-			statement.EventSourceSpecifier = new ObjectEventSourceSpecifier(Schema.Object.EnsureRooted(_scalarType.Name));
+			statement.OperatorName = Schema.ObjectName.EnsureRooted(_operator.OperatorName);
+			statement.EventSourceSpecifier = new ObjectEventSourceSpecifier(Schema.ObjectName.EnsureRooted(_scalarType.Name));
 			statement.EventSpecifier = new EventSpecifier();
 			statement.EventSpecifier.EventType = _eventType;
 			return statement;
@@ -266,8 +266,8 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				AttachStatement statement = new AttachStatement();
-				statement.OperatorName = Schema.Object.EnsureRooted(_operator.OperatorName);
-				statement.EventSourceSpecifier = new ColumnEventSourceSpecifier(Schema.Object.EnsureRooted(_tableVarColumn.TableVar.Name), _tableVarColumn.Name);
+				statement.OperatorName = Schema.ObjectName.EnsureRooted(_operator.OperatorName);
+				statement.EventSourceSpecifier = new ColumnEventSourceSpecifier(Schema.ObjectName.EnsureRooted(_tableVarColumn.TableVar.Name), _tableVarColumn.Name);
 				statement.EventSpecifier = new EventSpecifier();
 				statement.EventSpecifier.EventType = _eventType;
 				statement.MetaData = MetaData == null ? null : MetaData.Copy();
@@ -283,8 +283,8 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			DetachStatement statement = new DetachStatement();
-			statement.OperatorName = Schema.Object.EnsureRooted(_operator.OperatorName);
-			statement.EventSourceSpecifier = new ColumnEventSourceSpecifier(Schema.Object.EnsureRooted(_tableVarColumn.TableVar.Name), _tableVarColumn.Name);
+			statement.OperatorName = Schema.ObjectName.EnsureRooted(_operator.OperatorName);
+			statement.EventSourceSpecifier = new ColumnEventSourceSpecifier(Schema.ObjectName.EnsureRooted(_tableVarColumn.TableVar.Name), _tableVarColumn.Name);
 			statement.EventSpecifier = new EventSpecifier();
 			statement.EventSpecifier.EventType = _eventType;
 			return statement;
@@ -332,8 +332,8 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				AttachStatement statement = new AttachStatement();
-				statement.OperatorName = Schema.Object.EnsureRooted(_operator.OperatorName);
-				statement.EventSourceSpecifier = new ObjectEventSourceSpecifier(Schema.Object.EnsureRooted(_tableVar.Name));
+				statement.OperatorName = Schema.ObjectName.EnsureRooted(_operator.OperatorName);
+				statement.EventSourceSpecifier = new ObjectEventSourceSpecifier(Schema.ObjectName.EnsureRooted(_tableVar.Name));
 				statement.EventSpecifier = new EventSpecifier();
 				statement.EventSpecifier.EventType = _eventType;
 				statement.MetaData = MetaData == null ? null : MetaData.Copy();
@@ -349,8 +349,8 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			DetachStatement statement = new DetachStatement();
-			statement.OperatorName = Schema.Object.EnsureRooted(_operator.OperatorName);
-			statement.EventSourceSpecifier = new ObjectEventSourceSpecifier(Schema.Object.EnsureRooted(_tableVar.Name));
+			statement.OperatorName = Schema.ObjectName.EnsureRooted(_operator.OperatorName);
+			statement.EventSourceSpecifier = new ObjectEventSourceSpecifier(Schema.ObjectName.EnsureRooted(_tableVar.Name));
 			statement.EventSpecifier = new EventSpecifier();
 			statement.EventSpecifier.EventType = _eventType;
 			return statement;
@@ -416,8 +416,8 @@ namespace Alphora.Dataphor.DAE.Schema
 				if 
 				(
 					(
-						Schema.Object.NamesEqual(this[index].Operator.OperatorName, operatorName) 
-							|| ((this[index].Operator.SessionObjectName != null) && Schema.Object.NamesEqual(this[index].Operator.SessionObjectName, operatorName))
+						Schema.ObjectName.NamesEqual(this[index].Operator.OperatorName, operatorName) 
+							|| ((this[index].Operator.SessionObjectName != null) && Schema.ObjectName.NamesEqual(this[index].Operator.SessionObjectName, operatorName))
 					) 
 						&& (this[index].EventType == eventType)
 				)

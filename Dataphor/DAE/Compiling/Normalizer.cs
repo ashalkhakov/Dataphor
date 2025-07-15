@@ -40,7 +40,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			var instructionNode = node as InstructionNodeBase;
 			if (instructionNode != null && instructionNode.Operator != null)
 			{
-				switch (Schema.Object.Unqualify(instructionNode.Operator.OperatorName))
+				switch (Schema.ObjectName.Unqualify(instructionNode.Operator.OperatorName))
 				{
 					case Instructions.Or : 
 						instructionNode.Nodes[0] = DisjunctiveNormalize(plan, instructionNode.Nodes[0]);
@@ -108,7 +108,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			var instructionNode = node as InstructionNodeBase;
 			if (instructionNode != null && instructionNode.Operator != null)
 			{
-				switch (Schema.Object.Unqualify(instructionNode.Operator.OperatorName))
+				switch (Schema.ObjectName.Unqualify(instructionNode.Operator.OperatorName))
 				{
 					case Instructions.And : 
 						instructionNode.Nodes[0] = ConjunctiveNormalize(plan, instructionNode.Nodes[0]);
@@ -158,12 +158,12 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static PlanNode DistributeNot(Plan plan, PlanNode node)
 		{
 			var instructionNode = node as InstructionNodeBase;
-			if (instructionNode != null && instructionNode.Operator != null && Schema.Object.Unqualify(instructionNode.Operator.OperatorName) == Instructions.Not)
+			if (instructionNode != null && instructionNode.Operator != null && Schema.ObjectName.Unqualify(instructionNode.Operator.OperatorName) == Instructions.Not)
 			{
 				var operand = instructionNode.Nodes[0] as InstructionNodeBase;
 				if (operand != null && operand.Operator != null)
 				{
-					switch (Schema.Object.Unqualify(operand.Operator.OperatorName))
+					switch (Schema.ObjectName.Unqualify(operand.Operator.OperatorName))
 					{
 						case Instructions.Not : return operand.Nodes[0];
 
@@ -213,7 +213,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		private static void CollectClauses(PlanNode node, string instruction, List<PlanNode> clauses)
 		{
 			var instructionNode = node as InstructionNodeBase;
-			if (instructionNode != null && instructionNode.Operator != null && Schema.Object.Unqualify(instructionNode.Operator.OperatorName) == instruction)
+			if (instructionNode != null && instructionNode.Operator != null && Schema.ObjectName.Unqualify(instructionNode.Operator.OperatorName) == instruction)
 			{
 				CollectClauses(instructionNode.Nodes[0], instruction, clauses);
 				CollectClauses(instructionNode.Nodes[1], instruction, clauses);

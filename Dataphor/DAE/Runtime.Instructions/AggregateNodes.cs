@@ -293,7 +293,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public override Statement EmitStatement(EmitMode mode)
 		{
 			CallExpression expression = new CallExpression();
-			expression.Identifier = Schema.Object.EnsureRooted(_operator.OperatorName);
+			expression.Identifier = Schema.ObjectName.EnsureRooted(_operator.OperatorName);
 			Expression sourceExpression = (Expression)Nodes[0].EmitStatement(mode);
 			if (_aggregateColumnIndexes.Length > 0)
 			{

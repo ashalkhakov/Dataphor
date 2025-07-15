@@ -1354,14 +1354,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		}
 
 		public override Type NativeType =>
-			Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemBooleanName) ? typeof(bool) :
-			Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemByteName) ? typeof(byte) :
-			Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemShortName) ? typeof(short) :
-			Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemIntegerName) ? typeof(int) :
-			Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemLongName) ? typeof(long) :
-			Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemDecimalName) ? typeof(decimal) :
-			Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemMoneyName) ? typeof(decimal) :
-			Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemStringName) ? typeof(string) :
+			Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemBooleanName) ? typeof(bool) :
+			Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemByteName) ? typeof(byte) :
+			Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemShortName) ? typeof(short) :
+			Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemIntegerName) ? typeof(int) :
+			Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemLongName) ? typeof(long) :
+			Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemDecimalName) ? typeof(decimal) :
+			Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemMoneyName) ? typeof(decimal) :
+			Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemStringName) ? typeof(string) :
 			typeof(object);
 
 		protected object _value;
@@ -1386,14 +1386,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			get
 			{
 				return 
-                    (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemBooleanName)
-						|| Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemByteName)
-						|| Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemShortName)
-						|| Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemIntegerName)
-					    || Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemLongName)
-					    || Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemDecimalName)
-					    || Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemMoneyName)
-					    || Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemStringName)
+                    (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemBooleanName)
+						|| Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemByteName)
+						|| Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemShortName)
+						|| Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemIntegerName)
+					    || Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemLongName)
+					    || Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemDecimalName)
+					    || Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemMoneyName)
+					    || Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemStringName)
 				    );
 			}
 		}
@@ -1402,27 +1402,27 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 			if (_value == null)
 				m.IL.LoadNull();
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemBooleanName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemBooleanName))
 				m.IL.LoadConstant((bool)_value ? 1 : 0);
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemIntegerName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemIntegerName))
 				m.IL.LoadConstant((int)_value);
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemByteName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemByteName))
 			{
 				m.IL.LoadConstant((int)_value);
 				m.IL.Convert<byte>();
 			}
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemShortName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemShortName))
 			{
 				m.IL.LoadConstant((int)_value);
 				m.IL.Convert<short>();
 			}
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemLongName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemLongName))
 			{
 				m.IL.LoadConstant((long)_value);
 				m.IL.Convert<long>();   // According to ILGen in Linq.Expressions, this is needed
 			}
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemDecimalName)
-			|| Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemMoneyName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemDecimalName)
+			|| Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemMoneyName))
 			{
 				var bits = Decimal.GetBits((decimal)_value);
 				m.IL.LoadConstant(bits[0]);
@@ -1432,7 +1432,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				m.IL.LoadConstant(((bits[3] >> 16) & 0x7f));
 				m.IL.NewObject(typeof(decimal).GetConstructor(new[] { typeof(int), typeof(int), typeof(int), typeof(bool), typeof(byte) }));
 			}
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemStringName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemStringName))
 				m.IL.LoadConstant((string)_value);
 			else
 				throw new RuntimeException(RuntimeException.Codes.UnsupportedValueType, _dataType.Name);
@@ -1445,21 +1445,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 			if (_value == null)
 				return new ValueExpression(null, TokenType.Nil);
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemBooleanName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemBooleanName))
 				return new ValueExpression(_value, TokenType.Boolean);
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemLongName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemLongName))
 				return new ValueExpression(_value, TokenType.Integer);
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemIntegerName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemIntegerName))
 				return new ValueExpression(_value, TokenType.Integer);
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemDecimalName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemDecimalName))
 				return new ValueExpression(_value, TokenType.Decimal);
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemStringName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemStringName))
 				return new ValueExpression(_value, TokenType.String);
 			#if USEISTRING
 			else if (Schema.Object.NamesEqual(FDataType.Name, Schema.DataTypes.CSystemIString))
 				return new ValueExpression(FValue, LexerToken.IString);
 			#endif
-			else if (Schema.Object.NamesEqual(_dataType.Name, Schema.DataTypes.SystemMoneyName))
+			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemMoneyName))
 				return new ValueExpression(_value, TokenType.Money);
 			else
 				throw new RuntimeException(RuntimeException.Codes.UnsupportedValueType, _dataType.Name);
@@ -1594,7 +1594,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 				if (!String.IsNullOrEmpty(tableType))
 				{
-					_dataType = Compiler.CompileTypeSpecifier(plan, new Parser().ParseTypeSpecifier(tableType)) as Schema.TableType;
+					_dataType = Compiler.CompileTypeSpecifier(plan, new Parser().ParseTypeSpecifier(tableType.AsMemory())) as Schema.TableType;
 					if (_dataType == null)
 						throw new CompilerException(CompilerException.Codes.TableTypeExpected);
 				}
@@ -2776,13 +2776,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public string ResolvingIdentifier { get { return _resolvingIdentifier;  } }
 		private void SetResolvingIdentifier()
 		{
-			switch (Schema.Object.Qualifier(Schema.Object.EnsureUnrooted(Identifier)))
+			switch (Schema.ObjectName.Qualifier(Schema.ObjectName.EnsureUnrooted(Identifier)))
 			{
 				case Keywords.Parent :
 				case Keywords.Left :
 				case Keywords.Right :
 				case Keywords.Source :
-					_resolvingIdentifier = Schema.Object.Dequalify(Schema.Object.EnsureUnrooted(Identifier)); break;
+					_resolvingIdentifier = Schema.ObjectName.Dequalify(Schema.ObjectName.EnsureUnrooted(Identifier)); break;
 				
 				default : _resolvingIdentifier = Identifier; break;
 			}
@@ -2814,7 +2814,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		// Statement
 		public override Statement EmitStatement(EmitMode mode)
 		{
-			if (Schema.Object.Qualifier(Schema.Object.EnsureUnrooted(Identifier)) == Keywords.Parent)
+			if (Schema.ObjectName.Qualifier(Schema.ObjectName.EnsureUnrooted(Identifier)) == Keywords.Parent)
 				return new ExplodeColumnExpression(_resolvingIdentifier);
 			else
 				return new ColumnIdentifierExpression(_resolvingIdentifier);

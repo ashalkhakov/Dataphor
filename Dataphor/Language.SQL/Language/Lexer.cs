@@ -135,7 +135,7 @@ namespace Alphora.Dataphor.DAE.Language
 		private const int LookAheadCount = 3;
 
 		/// <remarks> It is an error to access the current TokenType until <see cref="NextToken"/> has been called. </remarks>
-        public Lexer(string input)
+        public Lexer(ReadOnlyMemory<char> input)
         {
 			_tokenizer = new Tokenizer(input);
 			for (int i = 0; i < LookAheadCount; i++)
@@ -239,14 +239,14 @@ namespace Alphora.Dataphor.DAE.Language
 		public const string False = "false";
 		public const string Nil = "nil";
 
-		public Tokenizer(string input)
+		public Tokenizer(ReadOnlyMemory<char> input)
 			: base()
 		{
 			_input = input;
 			ReadNext();
 		}
 
-		private string _input;
+		private ReadOnlyMemory<char> _input;
 		private int _pos = -1;
 
 		private Char _current;
@@ -272,7 +272,7 @@ namespace Alphora.Dataphor.DAE.Language
 			{
 				if (PeekEOF)
 					throw new LexerException(LexerException.Codes.UnexpectedEOF);
-				return _input[_pos + 1];
+				return _input.Span[_pos + 1];
 			}
 		}
 
@@ -312,7 +312,7 @@ namespace Alphora.Dataphor.DAE.Language
 			_pos++;
 			_nextEOF = _pos >= _input.Length;
 			if (!_nextEOF) 
-				_next = _input[_pos];
+				_next = _input.Span[_pos];
 		}
 
 		public void Advance()

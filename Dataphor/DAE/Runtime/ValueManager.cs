@@ -78,7 +78,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 		
 		public Schema.IDataType CompileTypeSpecifier(string typeSpecifier)
 		{
-			return Compiler.CompileTypeSpecifier(_plan, new Parser().ParseTypeSpecifier(typeSpecifier));
+			return Compiler.CompileTypeSpecifier(_plan, new Parser().ParseTypeSpecifier(typeSpecifier.AsMemory()));
 		}
 		
 		public Schema.Order FindClusteringOrder(Schema.TableVar tableVar)

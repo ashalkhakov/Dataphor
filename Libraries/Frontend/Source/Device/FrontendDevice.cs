@@ -130,19 +130,19 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 		
 		private void LibraryAdded(Program program, string libraryName)
 		{
-			LoadLibrary(program, Schema.Object.EnsureRooted(libraryName));
-			EnsureRegisterScript(program, Schema.Object.EnsureRooted(libraryName));
+			LoadLibrary(program, Schema.ObjectName.EnsureRooted(libraryName));
+			EnsureRegisterScript(program, Schema.ObjectName.EnsureRooted(libraryName));
 		}
 		
 		private void LibraryRenamed(Program program, string oldLibraryName, string newLibraryName)
 		{
-			UnloadLibrary(program, Schema.Object.EnsureRooted(oldLibraryName));
-			LoadLibrary(program, Schema.Object.EnsureRooted(newLibraryName));
+			UnloadLibrary(program, Schema.ObjectName.EnsureRooted(oldLibraryName));
+			LoadLibrary(program, Schema.ObjectName.EnsureRooted(newLibraryName));
 		}
 		
 		private void LibraryRemoved(Program program, string libraryName)
 		{
-			UnloadLibrary(program, Schema.Object.EnsureRooted(libraryName));
+			UnloadLibrary(program, Schema.ObjectName.EnsureRooted(libraryName));
 		}
 		
 		private void LibraryDeleted(Program program, string libraryName)
@@ -568,7 +568,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			{
 				if (_libraries.Contains(name))
 					throw new Schema.SchemaException(Schema.SchemaException.Codes.DuplicateObjectName, name);
-				FrontendLibrary library = new FrontendLibrary(program, Schema.Object.EnsureUnrooted(name));
+				FrontendLibrary library = new FrontendLibrary(program, Schema.ObjectName.EnsureUnrooted(name));
 				#if USEWATCHERS
 				library.OnDocumentCreated += new DocumentEventHandler(DocumentCreated);
 				library.OnDocumentDeleted += new DocumentEventHandler(DocumentDeleted);
@@ -627,8 +627,8 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 				if (!_librariesLoaded)
 				{
 					foreach (Schema.Library library in program.Catalog.Libraries)
-						if (!Schema.Object.NamesEqual(library.Name, DAE.Server.Engine.SystemLibraryName) && !_libraries.ContainsName(library.Name))
-							LoadLibrary(program, Schema.Object.EnsureRooted(library.Name));
+						if (!Schema.ObjectName.NamesEqual(library.Name, DAE.Server.Engine.SystemLibraryName) && !_libraries.ContainsName(library.Name))
+							LoadLibrary(program, Schema.ObjectName.EnsureRooted(library.Name));
 					_librariesLoaded = true;
 				}
 			}
@@ -639,7 +639,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			string documentName = Path.GetFileNameWithoutExtension(Schema.LibraryUtility.RegisterFileName);
 			string documentType = Path.GetExtension(Schema.LibraryUtility.RegisterFileName);
 			documentType = documentType.Substring(1, documentType.Length - 1);
-			if (!HasDocument(program, libraryName, Schema.Object.EnsureRooted(documentName)))
+			if (!HasDocument(program, libraryName, Schema.ObjectName.EnsureRooted(documentName)))
 				CreateDocument(program, libraryName, documentName, documentType, true);
 		}
 		
@@ -660,7 +660,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 		
 		private Document InternalCreateDocument(Program program, FrontendLibrary library, string name, string documentType, bool maintainTable)
 		{
-			Document document = new Document(Schema.Object.EnsureUnrooted(name), DocumentTypes[documentType]);
+			Document document = new Document(Schema.ObjectName.EnsureUnrooted(name), DocumentTypes[documentType]);
 			library.MaintainedUpdate = true;
 			try
 			{
@@ -783,7 +783,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 								{
 									string localOldName = document.Name;
 									string oldFileName = Path.Combine(oldLibrary.DocumentsDirectoryName, document.GetFileName());
-									document.Name = Schema.Object.EnsureUnrooted(newName);
+									document.Name = Schema.ObjectName.EnsureUnrooted(newName);
 									string newFileName = Path.Combine(newLibrary.DocumentsDirectoryName, document.GetFileName());
 									try
 									{
@@ -1469,7 +1469,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.CreateDocument
 			(
 				program, 
-				Schema.Object.EnsureRooted((string)row["Library_Name"]), 
+				Schema.ObjectName.EnsureRooted((string)row["Library_Name"]), 
 				(string)row["Name"],
 				(string)row["Type_ID"],
 				false
@@ -1490,9 +1490,9 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 				Device.RenameDocument
 				(
 					program, 
-					Schema.Object.EnsureRooted(oldLibraryName), 
-					Schema.Object.EnsureRooted(oldName), 
-					Schema.Object.EnsureRooted(newLibraryName), 
+					Schema.ObjectName.EnsureRooted(oldLibraryName), 
+					Schema.ObjectName.EnsureRooted(oldName), 
+					Schema.ObjectName.EnsureRooted(newLibraryName), 
 					newName, 
 					false
 				);
@@ -1503,8 +1503,8 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.DeleteDocument
 			(
 				program, 
-				Schema.Object.EnsureRooted((string)row["Library_Name"]), 
-				Schema.Object.EnsureRooted((string)row["Name"]), 
+				Schema.ObjectName.EnsureRooted((string)row["Library_Name"]), 
+				Schema.ObjectName.EnsureRooted((string)row["Name"]), 
 				false
 			);
 		}

@@ -587,7 +587,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			if (plan.Language == QueryLanguage.RealSQL)
 				localStatement = new RealSQL.Compiler().Compile(new RealSQL.Parser().ParseStatement(statement));
 			else
-				localStatement = isCursor ? new Parser().ParseCursorDefinition(statement) : new Parser().ParseScript(statement, null);
+				localStatement = isCursor ? new Parser().ParseCursorDefinition(statement.AsMemory()) : new Parser().ParseScript(statement.AsMemory(), null);
 			return Compile(plan, localStatement, paramsValue, isCursor);
 		}
 
@@ -1753,11 +1753,11 @@ namespace Alphora.Dataphor.DAE.Compiling
 						#if USECOLUMNLOCATIONBINDING
 						result = new StackColumnReferenceNode(rowType.Columns[columnIndex].Name, rowType.Columns[columnIndex].DataType, index, columnIndex);
 						#else
-						result = new StackColumnReferenceNode(Schema.Object.IsRooted(context.Identifier) ? context.Identifier : Schema.Object.EnsureRooted(rowType.Columns[columnIndex].Name), rowType.Columns[columnIndex].DataType, index);
+						result = new StackColumnReferenceNode(Schema.ObjectName.IsRooted(context.Identifier) ? context.Identifier : Schema.ObjectName.EnsureRooted(rowType.Columns[columnIndex].Name), rowType.Columns[columnIndex].DataType, index);
 						#endif
 					}
 					else
-						result = new StackReferenceNode(Schema.Object.IsRooted(context.Identifier) ? context.Identifier : Schema.Object.EnsureRooted(plan.Symbols[index].Name), plan.Symbols[index].DataType, index);
+						result = new StackReferenceNode(Schema.ObjectName.IsRooted(context.Identifier) ? context.Identifier : Schema.ObjectName.EnsureRooted(plan.Symbols[index].Name), plan.Symbols[index].DataType, index);
 					result.DetermineCharacteristics(plan);
 					return result;
 				}
@@ -1830,12 +1830,12 @@ namespace Alphora.Dataphor.DAE.Compiling
 			return plan.Symbols.ResolveVariableIdentifier(identifier, out columnIndex, names);
 		}
 		
-		public static Schema.Object ResolveCatalogObjectSpecifier(Plan plan, string specifier)
+		public static Schema.Object ResolveCatalogObjectSpecifier(Plan plan, ReadOnlyMemory<char> specifier)
 		{
 			return ResolveCatalogObjectSpecifier(plan, specifier, true);
 		}
 		
-		public static Schema.Object ResolveCatalogObjectSpecifier(Plan plan, string specifier, bool mustResolve)
+		public static Schema.Object ResolveCatalogObjectSpecifier(Plan plan, ReadOnlyMemory<char> specifier, bool mustResolve)
 		{
 			CatalogObjectSpecifier localSpecifier = new Parser().ParseCatalogObjectSpecifier(specifier);
 			if (!localSpecifier.IsOperator)
@@ -1902,7 +1902,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 								
 							if (index >= 0)
 							{
-								NameBindingContext localContext = new NameBindingContext(Schema.Object.EnsureRooted(transaction.TableMaps[index].TableVar.Name), plan.NameResolutionPath);
+								NameBindingContext localContext = new NameBindingContext(Schema.ObjectName.EnsureRooted(transaction.TableMaps[index].TableVar.Name), plan.NameResolutionPath);
 								ResolveCatalogIdentifier(plan, localContext);
 								if (localContext.Object != null)
 								{
@@ -1927,7 +1927,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 						
 					if (index >= 0)
 					{
-						NameBindingContext localContext = new NameBindingContext(Schema.Object.EnsureRooted(((Schema.SessionObject)plan.PlanSessionObjects[index]).GlobalName), plan.NameResolutionPath);
+						NameBindingContext localContext = new NameBindingContext(Schema.ObjectName.EnsureRooted(((Schema.SessionObject)plan.PlanSessionObjects[index]).GlobalName), plan.NameResolutionPath);
 						ResolveCatalogIdentifier(plan, localContext);
 						if (localContext.IsAmbiguous)
 							return;
@@ -1945,7 +1945,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					int index = plan.SessionObjects.ResolveName(context.Identifier, plan.NameResolutionPath, context.Names);
 					if (index >= 0)
 					{
-						NameBindingContext localContext = new NameBindingContext(Schema.Object.EnsureRooted(((Schema.SessionObject)plan.SessionObjects[index]).GlobalName), plan.NameResolutionPath);
+						NameBindingContext localContext = new NameBindingContext(Schema.ObjectName.EnsureRooted(((Schema.SessionObject)plan.SessionObjects[index]).GlobalName), plan.NameResolutionPath);
 						ResolveCatalogIdentifier(plan, localContext);
 						if (localContext.IsAmbiguous)
 							return;
@@ -2147,7 +2147,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 			else if ((planNode.DataType is Schema.IRowType) && (expression is IdentifierExpression))
 			{
-				ColumnExpression columnExpression = new ColumnExpression(Schema.Object.EnsureRooted(((IdentifierExpression)expression).Identifier));
+				ColumnExpression columnExpression = new ColumnExpression(Schema.ObjectName.EnsureRooted(((IdentifierExpression)expression).Identifier));
 				int index = ((Schema.IRowType)planNode.DataType).Columns.IndexOfName(columnExpression.ColumnName);
 				if (index >= 0)
 				{
@@ -2201,7 +2201,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				localExpression.Line = identifierExpression.Line;
 				localExpression.LinePos = identifierExpression.LinePos;
 				localExpression.Modifiers = expression.Modifiers;
-				localExpression.Identifier = Schema.Object.Qualify(((IdentifierExpression)expression).Identifier, identifierExpression.Identifier);
+				localExpression.Identifier = Schema.ObjectName.Qualify(((IdentifierExpression)expression).Identifier, identifierExpression.Identifier);
 				return localExpression;
 			}
 			else if (expression is CallExpression)
@@ -2211,7 +2211,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				localExpression.Line = identifierExpression.Line;
 				localExpression.LinePos = identifierExpression.LinePos;
 				localExpression.Modifiers = expression.Modifiers;
-				localExpression.Identifier = Schema.Object.Qualify(callExpression.Identifier, identifierExpression.Identifier);
+				localExpression.Identifier = Schema.ObjectName.Qualify(callExpression.Identifier, identifierExpression.Identifier);
 				localExpression.Expressions.AddRange(callExpression.Expressions);
 				return localExpression;
 			}
@@ -2222,7 +2222,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				localExpression.Line = columnExtractorExpression.Line;
 				localExpression.LinePos = columnExtractorExpression.LinePos;
 				localExpression.Modifiers = expression.Modifiers;
-				localExpression.Columns.Add(new ColumnExpression(Schema.Object.Qualify(columnExtractorExpression.Columns[0].ColumnName, identifierExpression.Identifier)));
+				localExpression.Columns.Add(new ColumnExpression(Schema.ObjectName.Qualify(columnExtractorExpression.Columns[0].ColumnName, identifierExpression.Identifier)));
 				localExpression.Expression = columnExtractorExpression.Expression;
 				return localExpression;
 			}
@@ -2252,7 +2252,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				IdentifierExpression identifierExpression = qualifierExpression.LeftExpression as IdentifierExpression;
 				if ((identifierExpression != null) && (columnExtractorExpression != null))
 				{
-					columnExtractorExpression.Columns[0].ColumnName = Schema.Object.Qualify(columnExtractorExpression.Columns[0].ColumnName, identifierExpression.Identifier);
+					columnExtractorExpression.Columns[0].ColumnName = Schema.ObjectName.Qualify(columnExtractorExpression.Columns[0].ColumnName, identifierExpression.Identifier);
 					return columnExtractorExpression;
 				}
 			}
@@ -2551,7 +2551,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				// If there is a row rename that is part of a table indexer, undo the rename
 				int columnIndex = rowRenameNode.DataType.Columns.IndexOfName(identifier);
 				localTargetNode = localTargetNode.Nodes[0];
-				identifier = Schema.Object. EnsureRooted(((Schema.RowType)localTargetNode.DataType).Columns[columnIndex].Name);
+				identifier = Schema.ObjectName.EnsureRooted(((Schema.RowType)localTargetNode.DataType).Columns[columnIndex].Name);
 			}
 			if (localTargetNode is ExtractRowNode)
 				localTargetNode = localTargetNode.Nodes[0];
@@ -2987,7 +2987,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					SpecifyExpression specifyExpression = new SpecifyExpression();
 					specifyExpression.Expression = localStatement.Condition == null ? localStatement.Target : new RestrictExpression(localStatement.Target, localStatement.Condition);
 					for (int index = 0; index < targetTableVar.Columns.Count; index++)
-						specifyExpression.Expressions.Add(new NamedColumnExpression(new IdentifierExpression(Schema.Object.EnsureRooted(targetTableVar.Columns[index].Name)), Schema.Object.Qualify(targetTableVar.Columns[index].Name, Keywords.Old)));
+						specifyExpression.Expressions.Add(new NamedColumnExpression(new IdentifierExpression(Schema.ObjectName.EnsureRooted(targetTableVar.Columns[index].Name)), Schema.ObjectName.Qualify(targetTableVar.Columns[index].Name, Keywords.Old)));
 						
 					for (int index = 1; index < node.Nodes.Count; index++)
 					{
@@ -3002,9 +3002,9 @@ namespace Alphora.Dataphor.DAE.Compiling
 					{
 						int updateIndex = updateColumnIndexes.IndexOf(index);
 						if (updateIndex >= 0)
-							specifyExpression.Expressions.Add(new NamedColumnExpression((Expression)node.Nodes[updateIndex + 1].Nodes[0].EmitStatement(EmitMode.ForCopy), Schema.Object.Qualify(targetTableVar.Columns[index].Name, Keywords.New)));
+							specifyExpression.Expressions.Add(new NamedColumnExpression((Expression)node.Nodes[updateIndex + 1].Nodes[0].EmitStatement(EmitMode.ForCopy), Schema.ObjectName.Qualify(targetTableVar.Columns[index].Name, Keywords.New)));
 						else
-							specifyExpression.Expressions.Add(new NamedColumnExpression(new IdentifierExpression(Schema.Object.EnsureRooted(targetTableVar.Columns[index].Name)), Schema.Object.Qualify(targetTableVar.Columns[index].Name, Keywords.New)));
+							specifyExpression.Expressions.Add(new NamedColumnExpression(new IdentifierExpression(Schema.ObjectName.EnsureRooted(targetTableVar.Columns[index].Name)), Schema.ObjectName.Qualify(targetTableVar.Columns[index].Name, Keywords.New)));
 					}
 					
 					variableStatement.Expression = specifyExpression;
@@ -3561,7 +3561,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 						{
 							try
 							{
-								PlanNode violationMessageNode = CompileTypedExpression(plan, new D4.Parser().ParseExpression(customMessage), plan.DataTypes.SystemString);
+								PlanNode violationMessageNode = CompileTypedExpression(plan, new D4.Parser().ParseExpression(customMessage.AsMemory()), plan.DataTypes.SystemString);
 								violationMessageNode = OptimizeNode(plan, violationMessageNode);
 								newConstraint.ViolationMessageNode = violationMessageNode;
 							}
@@ -3601,7 +3601,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			{
 				try
 				{
-					PlanNode violationMessageNode = CompileTypedExpression(plan, new D4.Parser().ParseExpression(customMessage), plan.DataTypes.SystemString);
+					PlanNode violationMessageNode = CompileTypedExpression(plan, new D4.Parser().ParseExpression(customMessage.AsMemory()), plan.DataTypes.SystemString);
 					violationMessageNode = OptimizeNode(plan, violationMessageNode);
 					return violationMessageNode;
 				}
@@ -3830,7 +3830,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static string GetCustomMessageForKey(Plan plan, Schema.TableVar tableVar, Schema.TableVarColumnsBase columns)
 		{
 			using Utf16ValueStringBuilder message = ZString.CreateStringBuilder();
-			message.AppendFormat("'The table {0} already has a row with ", MetaData.GetTag(tableVar.MetaData, "Frontend.Singular.Title", "Frontend.Title", Schema.Object.Unqualify(tableVar.DisplayName)));
+			message.AppendFormat("'The table {0} already has a row with ", MetaData.GetTag(tableVar.MetaData, "Frontend.Singular.Title", "Frontend.Title", Schema.ObjectName.Unqualify(tableVar.DisplayName)));
 			Schema.ScalarType scalarType;
 			Schema.Representation representation;
 			
@@ -4170,7 +4170,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			plan.Symbols.PushWindow(0); // make sure the create table statement is evaluated in a private context
 			try
 			{
-				string tableName = Schema.Object.Qualify(localStatement.TableVarName, plan.CurrentLibrary.Name);
+				string tableName = Schema.ObjectName.Qualify(localStatement.TableVarName, plan.CurrentLibrary.Name);
 				string sessionTableName = null;
 				string sourceTableName = null;
 				if (localStatement.IsSession)
@@ -4369,7 +4369,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			blockNode.Nodes.Add(node);
 
 			// Generate the TableType for this table
-			string viewName = Schema.Object.Qualify(localStatement.TableVarName, plan.CurrentLibrary.Name);
+			string viewName = Schema.ObjectName.Qualify(localStatement.TableVarName, plan.CurrentLibrary.Name);
 			string sessionViewName = null;
 			string sourceTableName = null;
 			if (localStatement.IsSession)
@@ -4565,7 +4565,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			// operator <type name>(const AValues : row) : <type>
 			string operatorName = scalarType.Name;
 			if (!representation.IsDefaultRepresentation)
-				operatorName = Schema.Object.Qualify(representation.Name, operatorName);
+				operatorName = Schema.ObjectName.Qualify(representation.Name, operatorName);
 
 			Schema.Operator operatorValue = new Schema.Operator(operatorName);
 			operatorValue.IsGenerated = true;
@@ -4825,7 +4825,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			if (representation.IsGenerated)
 				representation.Generator = scalarType;
 			representation.Library = plan.CurrentLibrary;
-			representation.IsDefaultRepresentation = Schema.Object.NamesEqual(scalarType.Name, representation.Name);
+			representation.IsDefaultRepresentation = Schema.ObjectName.NamesEqual(scalarType.Name, representation.Name);
 			plan.PushCreationObject(representation);
 			try
 			{
@@ -5010,7 +5010,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		{
 			// create an operator of the form <scalar type name qualifier>.IsSpecial(AValue : <scalar type name>) : boolean
 			// Compile IsSpecial operator (result := Parent.IsSpecial(AValue) or AValue = Special1Value or AValue = Special2Value...)
-			Schema.Operator operatorValue = new Schema.Operator(Schema.Object.Qualify(IsSpecialOperatorName, Schema.Object.Qualifier(scalarType.Name)));
+			Schema.Operator operatorValue = new Schema.Operator(Schema.ObjectName.Qualify(IsSpecialOperatorName, Schema.ObjectName.Qualifier(scalarType.Name)));
 			operatorValue.IsGenerated = true;
 			operatorValue.Generator = scalarType;
 			operatorValue.Operands.Add(new Schema.Operand(operatorValue, "AValue", scalarType, Modifier.Const));
@@ -5134,7 +5134,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static Schema.Operator CompileSpecialComparer(Plan plan, Schema.ScalarType scalarType, Schema.Special special, string specialName, PlanNode valueNode)
 		{
 			// Create an operator of the form <scalar type name qualifier>.Is<special name>(const AValue : <scalar type name>) : Boolean as a comparison operator for the given special
-			Schema.Operator operatorValue = new Schema.Operator(Schema.Object.Qualify(String.Concat(IsSpecialComparerPrefix, specialName), Schema.Object.Qualifier(scalarType.Name)));
+			Schema.Operator operatorValue = new Schema.Operator(Schema.ObjectName.Qualify(String.Concat(IsSpecialComparerPrefix, specialName), Schema.ObjectName.Qualifier(scalarType.Name)));
 			operatorValue.IsGenerated = true;
 			operatorValue.Generator = special;
 			plan.PushCreationObject(operatorValue);
@@ -5196,7 +5196,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				if (planNode != null)
 				{
 					Schema.Operator componentOperator = ((InstructionNodeBase)planNode).Operator;
-					Schema.Operator operatorValue = new Schema.Operator(Schema.Object.Qualify(Instructions.Equal, scalarType.Library.Name));
+					Schema.Operator operatorValue = new Schema.Operator(Schema.ObjectName.Qualify(Instructions.Equal, scalarType.Library.Name));
 					operatorValue.IsGenerated = true;
 					operatorValue.Generator = scalarType;
 					operatorValue.IsBuiltin = true;
@@ -5232,7 +5232,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				if (planNode != null)
 				{
 					Schema.Operator componentOperator = ((InstructionNodeBase)planNode).Operator;
-					Schema.Operator operatorValue = new Schema.Operator(Schema.Object.Qualify(Instructions.Compare, scalarType.Library.Name));
+					Schema.Operator operatorValue = new Schema.Operator(Schema.ObjectName.Qualify(Instructions.Compare, scalarType.Library.Name));
 					operatorValue.IsGenerated = true;
 					operatorValue.Generator = scalarType;
 					operatorValue.IsBuiltin = true;
@@ -5266,7 +5266,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 			else
 			{
-				Schema.Operator operatorValue = new Schema.Operator(Schema.Object.Qualify(Instructions.Equal, scalarType.Library.Name));
+				Schema.Operator operatorValue = new Schema.Operator(Schema.ObjectName.Qualify(Instructions.Equal, scalarType.Library.Name));
 				operatorValue.IsGenerated = true;
 				operatorValue.Generator = scalarType;
 				operatorValue.IsBuiltin = true;
@@ -5382,7 +5382,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					{
 						try
 						{
-							PlanNode violationMessageNode = CompileTypedExpression(plan, new D4.Parser().ParseExpression(customMessage), plan.DataTypes.SystemString);
+							PlanNode violationMessageNode = CompileTypedExpression(plan, new D4.Parser().ParseExpression(customMessage.AsMemory()), plan.DataTypes.SystemString);
 							violationMessageNode = OptimizeNode(plan, violationMessageNode);
 							constraint.ViolationMessageNode = violationMessageNode;
 						}
@@ -5518,7 +5518,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			plan.CheckRight(Schema.RightNames.CreateType);
 
 			CreateScalarTypeStatement localStatement = (CreateScalarTypeStatement)statement;
-			string scalarTypeName = Schema.Object.Qualify(localStatement.ScalarTypeName, plan.CurrentLibrary.Name);
+			string scalarTypeName = Schema.ObjectName.Qualify(localStatement.ScalarTypeName, plan.CurrentLibrary.Name);
 			CheckValidCatalogObjectName(plan, statement, scalarTypeName);
 
 			CreateScalarTypeNode node = new CreateScalarTypeNode();
@@ -5615,7 +5615,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 										// Only the like representation and native accessor representations should be liked
 										if (isLikeRepresentation || representation.IsNativeAccessorRepresentation(false)) 
 										{
-											representationDefinition = new RepresentationDefinition(String.Compare(representation.Name, Schema.Object.Unqualify(node.ScalarType.LikeType.Name)) == 0 ? Schema.Object.Unqualify(node.ScalarType.Name) : representation.Name);
+											representationDefinition = new RepresentationDefinition(String.Compare(representation.Name, Schema.ObjectName.Unqualify(node.ScalarType.LikeType.Name)) == 0 ? Schema.ObjectName.Unqualify(node.ScalarType.Name) : representation.Name);
 											representationDefinition.IsGenerated = true;
 											if (!localStatement.Representations.Contains(representationDefinition.RepresentationName))
 											{
@@ -5642,9 +5642,9 @@ namespace Alphora.Dataphor.DAE.Compiling
 								
 								if (!hasLikeRepresentation)
 								{
-									string representationName = Schema.Object.Unqualify(node.ScalarType.Name);
+									string representationName = Schema.ObjectName.Unqualify(node.ScalarType.Name);
 									if (localStatement.Representations.Contains(representationName))
-										representationName = String.Concat("As", Schema.Object.Unqualify(node.ScalarType.LikeType.Name)); 
+										representationName = String.Concat("As", Schema.ObjectName.Unqualify(node.ScalarType.LikeType.Name)); 
 									representationDefinition = new RepresentationDefinition(representationName);
 									representationDefinition.IsGenerated = true;
 									if (!localStatement.Representations.Contains(representationDefinition.RepresentationName))
@@ -5778,7 +5778,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 							// create conversion ScalarTypeName to LikeScalarTypeName using ScalarTypeName.LikeRepresentation.ReadAccessor widening
 							
 							Schema.Representation representation = FindLikeRepresentation(node.ScalarType);
-							string conversionName = Schema.Object.Qualify(Schema.Object.MangleQualifiers($"Conversion_{node.ScalarType.LikeType.Name}_{node.ScalarType.Name}"), plan.CurrentLibrary.Name);
+							string conversionName = Schema.ObjectName.Qualify(Schema.ObjectName.MangleQualifiers($"Conversion_{node.ScalarType.LikeType.Name}_{node.ScalarType.Name}"), plan.CurrentLibrary.Name);
 							CheckValidCatalogObjectName(plan, statement, conversionName);
 							narrowingConversion = new Schema.Conversion(Schema.Object.GetNextObjectID(), conversionName, node.ScalarType.LikeType, node.ScalarType, representation.Selector, true);
 							narrowingConversion.IsGenerated = true;
@@ -5791,7 +5791,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 							if (!node.ScalarType.LikeType.ImplicitConversions.Contains(narrowingConversion))
 								node.ScalarType.LikeType.ImplicitConversions.Add(narrowingConversion);
 
-							conversionName = Schema.Object.Qualify(Schema.Object.MangleQualifiers($"Conversion_{node.ScalarType.Name}_{node.ScalarType.LikeType.Name}"), plan.CurrentLibrary.Name);
+							conversionName = Schema.ObjectName.Qualify(Schema.ObjectName.MangleQualifiers($"Conversion_{node.ScalarType.Name}_{node.ScalarType.LikeType.Name}"), plan.CurrentLibrary.Name);
 							CheckValidCatalogObjectName(plan, statement, conversionName);							
 							wideningConversion = new Schema.Conversion(Schema.Object.GetNextObjectID(), conversionName, node.ScalarType, node.ScalarType.LikeType, representation.Properties[0].ReadAccessor, false);
 							wideningConversion.IsGenerated = true;
@@ -5930,8 +5930,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 				plan.PushCreationObject(sort);
 				try
 				{
-					string leftIdentifier = Schema.Object.Qualify(Keywords.Value, Keywords.Left);
-					string rightIdentifier = Schema.Object.Qualify(Keywords.Value, Keywords.Right);
+					string leftIdentifier = Schema.ObjectName.Qualify(Keywords.Value, Keywords.Left);
+					string rightIdentifier = Schema.ObjectName.Qualify(Keywords.Value, Keywords.Right);
 					plan.Symbols.Push(new Symbol(leftIdentifier, dataType));
 					try
 					{
@@ -5993,8 +5993,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 					plan.PushCreationObject(sort);
 					try
 					{
-						string leftIdentifier = Schema.Object.Qualify(Keywords.Value, Keywords.Left);
-						string rightIdentifier = Schema.Object.Qualify(Keywords.Value, Keywords.Right);
+						string leftIdentifier = Schema.ObjectName.Qualify(Keywords.Value, Keywords.Left);
+						string rightIdentifier = Schema.ObjectName.Qualify(Keywords.Value, Keywords.Right);
 						plan.Symbols.Push(new Symbol(leftIdentifier, dataType));
 						try
 						{
@@ -6059,8 +6059,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 					plan.PushCreationObject(sort);
 					try
 					{
-						string leftIdentifier = Schema.Object.Qualify(Keywords.Value, Keywords.Left);
-						string rightIdentifier = Schema.Object.Qualify(Keywords.Value, Keywords.Right);
+						string leftIdentifier = Schema.ObjectName.Qualify(Keywords.Value, Keywords.Left);
+						string rightIdentifier = Schema.ObjectName.Qualify(Keywords.Value, Keywords.Right);
 						plan.Symbols.Push(new Symbol(leftIdentifier, dataType));
 						try
 						{
@@ -6130,7 +6130,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			{
 				if (typeSpecifier.IsGeneric)
 					return plan.DataTypes.SystemScalar;
-				else if (Schema.Object.NamesEqual(((ScalarTypeSpecifier)typeSpecifier).ScalarTypeName, Schema.DataTypes.SystemGenericName))
+				else if (Schema.ObjectName.NamesEqual(((ScalarTypeSpecifier)typeSpecifier).ScalarTypeName, Schema.DataTypes.SystemGenericName))
 				{
 					return plan.DataTypes.SystemGeneric;
 				}
@@ -6447,7 +6447,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			CreateOperatorStatement localStatement = (CreateOperatorStatement)statement;
 			plan.CheckRight(Schema.RightNames.CreateOperator);
 			CreateOperatorNode node = new CreateOperatorNode();
-			string operatorName = Schema.Object.Qualify(localStatement.OperatorName, plan.CurrentLibrary.Name);
+			string operatorName = Schema.ObjectName.Qualify(localStatement.OperatorName, plan.CurrentLibrary.Name);
 			string sessionOperatorName = null;
 			string sourceOperatorName = null;
 			bool addedSessionObject = false;
@@ -6538,7 +6538,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					{
 						plan.Catalog.OperatorResolutionCache.Clear(node.CreateOperator.OperatorName);
 
-						node.CreateOperator.IsBuiltin = Instructions.Contains(Schema.Object.Unqualify(node.CreateOperator.OperatorName));
+						node.CreateOperator.IsBuiltin = Instructions.Contains(Schema.ObjectName.Unqualify(node.CreateOperator.OperatorName));
 						if (localStatement.Block.ClassDefinition != null)
 						{
 							#if USEVIRTUAL
@@ -6605,7 +6605,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 						if (operatorValue.Block.ClassDefinition == null)
 						{
 							operatorValue.Dependencies.Clear();
-							operatorValue.IsBuiltin = Instructions.Contains(Schema.Object.Unqualify(operatorValue.OperatorName));
+							operatorValue.IsBuiltin = Instructions.Contains(Schema.ObjectName.Unqualify(operatorValue.OperatorName));
 
 							Plan localPlan = new Plan(plan.ServerProcess);
 							try
@@ -6626,7 +6626,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 												if (operatorValue.DeclarationText != null)
 												{
 													Parser parser = new Parser();
-													CreateOperatorStatement statement = parser.ParseOperatorDeclaration(operatorValue.DeclarationText);
+													CreateOperatorStatement statement = parser.ParseOperatorDeclaration(operatorValue.DeclarationText.AsMemory());
 
 													foreach (FormalParameter formalParameter in statement.FormalParameters)
 														CompileTypeSpecifier(localPlan, formalParameter.TypeSpecifier, true);
@@ -6823,7 +6823,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			CreateAggregateOperatorStatement localStatement = (CreateAggregateOperatorStatement)statement;
 			plan.CheckRight(Schema.RightNames.CreateOperator);
 			CreateOperatorNode node = new CreateOperatorNode();
-			string operatorName = Schema.Object.Qualify(localStatement.OperatorName, plan.CurrentLibrary.Name);
+			string operatorName = Schema.ObjectName.Qualify(localStatement.OperatorName, plan.CurrentLibrary.Name);
 			string sessionOperatorName = null;
 			bool addedSessionObject = false;
 			if (localStatement.IsSession)
@@ -7034,7 +7034,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					PlanNode saveAggregationNode = operatorValue.Aggregation.BlockNode;
 					PlanNode saveFinalizationNode = operatorValue.Finalization.BlockNode;
 					operatorValue.Dependencies.Clear();
-					operatorValue.IsBuiltin = Instructions.Contains(Schema.Object.Unqualify(operatorValue.OperatorName));
+					operatorValue.IsBuiltin = Instructions.Contains(Schema.ObjectName.Unqualify(operatorValue.OperatorName));
 					Plan localPlan = new Plan(plan.ServerProcess);
 					try
 					{
@@ -7255,7 +7255,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			try
 			{
 				CreateConstraintNode node = new CreateConstraintNode();
-				string constraintName = Schema.Object.Qualify(localStatement.ConstraintName, plan.CurrentLibrary.Name);
+				string constraintName = Schema.ObjectName.Qualify(localStatement.ConstraintName, plan.CurrentLibrary.Name);
 				string sessionConstraintName = null;
 				if (localStatement.IsSession)
 				{
@@ -7299,7 +7299,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 						{
 							try
 							{
-								PlanNode violationMessageNode = CompileTypedExpression(plan, new D4.Parser().ParseExpression(customMessage), plan.DataTypes.SystemString);
+								PlanNode violationMessageNode = CompileTypedExpression(plan, new D4.Parser().ParseExpression(customMessage.AsMemory()), plan.DataTypes.SystemString);
 								violationMessageNode = OptimizeNode(plan, violationMessageNode);
 								node.Constraint.ViolationMessageNode = violationMessageNode;
 							}
@@ -7467,7 +7467,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static string GetCustomMessageForSourceReference(Plan plan, Schema.Reference reference)
 		{
 			using Utf16ValueStringBuilder message = ZString.CreateStringBuilder();
-			message.AppendFormat("'The table {0} does not have a row with ", MetaData.GetTag(reference.TargetTable.MetaData, "Frontend.Singular.Title", "Frontend.Title", Schema.Object.Unqualify(reference.TargetTable.DisplayName)));
+			message.AppendFormat("'The table {0} does not have a row with ", MetaData.GetTag(reference.TargetTable.MetaData, "Frontend.Singular.Title", "Frontend.Title", Schema.ObjectName.Unqualify(reference.TargetTable.DisplayName)));
 			Schema.ScalarType scalarType;
 			Schema.Representation representation;
 			
@@ -7494,7 +7494,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static string GetCustomMessageForTargetReference(Plan plan, Schema.Reference reference)
 		{
 			using Utf16ValueStringBuilder message = ZString.CreateStringBuilder();
-			message.AppendFormat("'The table {0} has rows with ", MetaData.GetTag(reference.SourceTable.MetaData, "Frontend.Singular.Title", "Frontend.Title", Schema.Object.Unqualify(reference.SourceTable.DisplayName)));
+			message.AppendFormat("'The table {0} has rows with ", MetaData.GetTag(reference.SourceTable.MetaData, "Frontend.Singular.Title", "Frontend.Title", Schema.ObjectName.Unqualify(reference.SourceTable.DisplayName)));
 			Schema.ScalarType scalarType;
 			Schema.Representation representation;
 			
@@ -8351,7 +8351,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		//  Count(T where <keys>.IsNotNil() { <keys> }) = Count(T where <keys>.IsNotNil())
 		public static Schema.CatalogConstraint CompileCatalogConstraintForKey(Plan plan, Schema.TableVar tableVar, Schema.Key key)
 		{
-			Schema.CatalogConstraint constraint = new Schema.CatalogConstraint(Schema.Object.Qualify(key.Name, tableVar.Name));
+			Schema.CatalogConstraint constraint = new Schema.CatalogConstraint(Schema.ObjectName.Qualify(key.Name, tableVar.Name));
 			constraint.Owner = tableVar.Owner;
 			constraint.Library = tableVar.Library;
 			constraint.MergeMetaData(key.MetaData);
@@ -8444,7 +8444,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		// not(exists(source where not(source.keys.IsNil()) and not(source.keys.IsSpecial()) and not(exists(target where target.keys = source.keys))))
 		public static Schema.CatalogConstraint CompileCatalogConstraintForReference(Plan plan, Schema.Reference reference)
 		{
-			Schema.CatalogConstraint constraint = new Schema.CatalogConstraint(Schema.Object.Qualify(reference.Name, Keywords.Reference));
+			Schema.CatalogConstraint constraint = new Schema.CatalogConstraint(Schema.ObjectName.Qualify(reference.Name, Keywords.Reference));
 			constraint.Owner = plan.User;
 			constraint.Library = reference.Library;
 			constraint.MergeMetaData(reference.MetaData);
@@ -8511,7 +8511,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				// not(exists(source rename source where not(source.keys.IsNil()) and not(source.keys.IsSpecial()) and not(exists(target rename target where target.keys = source.keys))))
 				Schema.Columns sourceKeyColumns = new Schema.Columns();
 				foreach (Schema.TableVarColumn sourceKeyColumn in reference.SourceKey.Columns)
-					sourceKeyColumns.Add(new Schema.Column(Schema.Object.Qualify(sourceKeyColumn.Name, Keywords.Source), sourceKeyColumn.DataType));
+					sourceKeyColumns.Add(new Schema.Column(Schema.ObjectName.Qualify(sourceKeyColumn.Name, Keywords.Source), sourceKeyColumn.DataType));
 				plan.EnterRowContext();
 				try
 				{
@@ -8656,7 +8656,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			try
 			{
 				CreateReferenceNode node = new CreateReferenceNode();
-				string referenceName = Schema.Object.Qualify(localStatement.ReferenceName, plan.CurrentLibrary.Name);
+				string referenceName = Schema.ObjectName.Qualify(localStatement.ReferenceName, plan.CurrentLibrary.Name);
 				string sessionReferenceName = null;
 				if (localStatement.IsSession)
 				{
@@ -9309,7 +9309,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			CreateServerStatement localStatement = (CreateServerStatement)statement;
 			plan.CheckRight(Schema.RightNames.CreateServer);
 
-			string serverName = Schema.Object.Qualify(localStatement.ServerName, plan.CurrentLibrary.Name);
+			string serverName = Schema.ObjectName.Qualify(localStatement.ServerName, plan.CurrentLibrary.Name);
 			CheckValidCatalogObjectName(plan, statement, serverName);
 			CreateServerNode node = new CreateServerNode();
 			node.ServerLink = new Schema.ServerLink(Schema.Object.GetObjectID(localStatement.MetaData), serverName);
@@ -9353,7 +9353,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 
 			CreateDeviceStatement localStatement = (CreateDeviceStatement)statement;
 			plan.CheckRight(Schema.RightNames.CreateDevice);
-			string deviceName = Schema.Object.Qualify(localStatement.DeviceName, plan.CurrentLibrary.Name);
+			string deviceName = Schema.ObjectName.Qualify(localStatement.DeviceName, plan.CurrentLibrary.Name);
 			CheckValidCatalogObjectName(plan, statement, deviceName);
 			CreateDeviceNode node = new CreateDeviceNode();
 			plan.CheckRight(Schema.RightNames.HostImplementation);
@@ -9775,7 +9775,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			if ((localStatement.MetaData != null) && (localStatement.MetaData.Tags.Contains("DAE.RootedIdentifier")))
 				conversionName = localStatement.MetaData.Tags["DAE.RootedIdentifier"].Value;
 			else
-				conversionName = Schema.Object.Qualify(Schema.Object.MangleQualifiers($"Conversion_{sourceScalarType.Name}_{targetScalarType.Name}"), plan.CurrentLibrary.Name);
+				conversionName = Schema.ObjectName.Qualify(Schema.ObjectName.MangleQualifiers($"Conversion_{sourceScalarType.Name}_{targetScalarType.Name}"), plan.CurrentLibrary.Name);
 			CheckValidCatalogObjectName(plan, localStatement, conversionName);
 			Schema.Conversion conversion = new Schema.Conversion(Schema.Object.GetObjectID(localStatement.MetaData), conversionName, sourceScalarType, targetScalarType, context.Operator, localStatement.IsNarrowing);
 			conversion.Owner = plan.User;
@@ -9896,7 +9896,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			CreateRoleStatement localStatement = (CreateRoleStatement)statement;
 			CreateRoleNode node = new CreateRoleNode();
 			
-			string roleName = Schema.Object.Qualify(localStatement.RoleName, plan.CurrentLibrary.Name);
+			string roleName = Schema.ObjectName.Qualify(localStatement.RoleName, plan.CurrentLibrary.Name);
 			CheckValidCatalogObjectName(plan, statement, roleName);
 
 			node.Role = new Schema.Role(Schema.Object.GetObjectID(localStatement.MetaData), roleName);
@@ -12689,7 +12689,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					BinaryExpression columnCondition = 
 						new BinaryExpression
 						(
-							new IdentifierExpression(Schema.Object.EnsureRooted(Schema.Object.Qualify(resolvedKey.Columns[index].Name, "X"))), 
+							new IdentifierExpression(Schema.ObjectName.EnsureRooted(Schema.ObjectName.Qualify(resolvedKey.Columns[index].Name, "X"))), 
 							Instructions.Equal, 
 							expression.Expressions[index]
 						);
@@ -12721,7 +12721,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 				{
 					RenameColumnExpressions renameColumns = new RenameColumnExpressions();
 					foreach (Schema.Column column in ((Schema.IRowType)node.DataType).Columns)
-						renameColumns.Add(new RenameColumnExpression(column.Name, Schema.Object.Dequalify(column.Name)));
+						renameColumns.Add(new RenameColumnExpression(column.Name, Schema.ObjectName.Dequalify(column.Name)));
 					RowRenameNode rowRenameNode = (RowRenameNode)EmitRenameNode(plan, node, renameColumns);
 					rowRenameNode.ShouldEmit = false;
 					return rowRenameNode;
@@ -13385,7 +13385,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		{
 			BaseTableVarNode node = (BaseTableVarNode)FindCallNode(plan, statement, Instructions.Retrieve, new PlanNode[]{});
 			node.TableVar = tableVar;
-			if ((tableVar.SourceTableName != null) && (Schema.Object.NamesEqual(tableVar.Name, identifier)))
+			if ((tableVar.SourceTableName != null) && (Schema.ObjectName.NamesEqual(tableVar.Name, identifier)))
 				node.ExplicitBind = true;
 			node.DetermineDataType(plan);
 			node.DetermineCharacteristics(plan);
@@ -13516,7 +13516,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		public static ApplicationTransaction PrepareShouldTranslate(Plan plan, Statement statement, string qualifier)
 		{
 			ApplicationTransaction transaction = null;
-			if ((plan.ApplicationTransactionID != Guid.Empty) && !LanguageModifiers.GetBooleanModifier(statement.Modifiers, Schema.Object.Qualify("ShouldTranslate", qualifier), true))
+			if ((plan.ApplicationTransactionID != Guid.Empty) && !LanguageModifiers.GetBooleanModifier(statement.Modifiers, Schema.ObjectName.Qualify("ShouldTranslate", qualifier), true))
 				transaction = plan.GetApplicationTransaction();
 			try
 			{
@@ -13578,7 +13578,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 
 			for (int index = 0; index < leftRow.Count; index++)
 			{
-				int rightIndex = rightRow.IndexOf(Schema.Object.Dequalify(leftRow[index].Name));
+				int rightIndex = rightRow.IndexOf(Schema.ObjectName.Dequalify(leftRow[index].Name));
 
 				equalExpression =
 					TagLine<Expression>
@@ -14847,7 +14847,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 					else
 					{
 						addExpressions.Add(localExpression);
-						ColumnExpression projectExpression = new ColumnExpression(Schema.Object.EnsureRooted(localExpression.ColumnAlias));
+						ColumnExpression projectExpression = new ColumnExpression(Schema.ObjectName.EnsureRooted(localExpression.ColumnAlias));
 						projectExpression.Line = localExpression.Line;
 						projectExpression.LinePos = localExpression.LinePos;
 						projectExpressions.Add(projectExpression);

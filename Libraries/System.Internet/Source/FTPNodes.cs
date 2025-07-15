@@ -165,7 +165,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 						int nextOffset = listing.IndexOf('\n', offset + 1);
 						if (nextOffset < 0)
 							nextOffset = listing.Length;
-						row[0] = listing.Substring(offset, nextOffset - offset).Trim(new char[] { '\r', '\n', ' ' });
+						row[0] = listing.AsSpan().Slice(offset, nextOffset - offset).Trim(new char[] { '\r', '\n', ' ' }).ToString();
 						offset = nextOffset;
 
 						if (((string)row[0]).Trim() != "")

@@ -13,6 +13,7 @@ using Alphora.Dataphor.DAE.Device.Catalog;
 using Alphora.Dataphor.DAE.Language;
 using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Runtime;
+using Cysharp.Text;
 using FixedStrings;
 
 namespace Alphora.Dataphor.DAE.Schema
@@ -198,14 +199,14 @@ namespace Alphora.Dataphor.DAE.Schema
         public override bool Equals(object objectValue)
         {
 			if ((objectValue is Object) && ((((Object)objectValue).Name != String.Empty) || Name != String.Empty))
-				return Object.NamesEqual(((Object)objectValue).Name, Name);
+				return Schema.ObjectName.NamesEqual(((Object)objectValue).Name, Name);
 			else
 				return base.Equals(objectValue);
         }
 
         public override int GetHashCode()
         {
-			return Object.Unqualify(_name).GetHashCode();
+			return Schema.ObjectName.Unqualify(_name).GetHashCode();
         }
         
         public override string ToString()
@@ -590,136 +591,6 @@ namespace Alphora.Dataphor.DAE.Schema
 			List<Schema.DependentObjectHeader> headers = session.SelectObjectDependents(ID, false);
 			return (headers.Count > 0);
         }
-        
-        public static bool NamesEqual(string leftName, string rightName)
-        {
-			if (((leftName.Length > 0) && (leftName[0].Equals('.'))) || ((rightName.Length > 0) && (rightName[0].Equals('.'))))
-				return 
-					String.Compare
-					(
-						leftName.Substring(leftName.IndexOf(Keywords.Qualifier) == 0 ? 1 : 0), 
-						rightName.Substring(rightName.IndexOf(Keywords.Qualifier) == 0 ? 1 : 0)
-					) == 0;
-			else
-			{
-				int leftIndex = leftName.Length - 1;
-				int rightIndex = rightName.Length - 1;
-				
-				if (leftIndex >= rightIndex)
-				{
-					while (true)
-					{
-						if (rightIndex < 0)
-						{
-							if ((leftIndex < 0) || leftName[leftIndex].Equals('.'))
-								return true;
-							else
-								return false;
-						}
-						
-						if (!leftName[leftIndex].Equals(rightName[rightIndex]))
-							return false;
-						
-						rightIndex--;
-						leftIndex--;
-					}
-				}
-
-				return false;
-			}
-        }
-
-		public static int GetQualifierCount(string name)
-		{
-			int result = 0;
-			for (int index = 0; index < name.Length; index++)
-				if (name[index] == '.')
-					result++;
-			return result;
-		}
-		
-        public static string Qualify(string name, string nameSpace)
-        {
-			if (name.IndexOf(Keywords.Qualifier) == 0)
-				return name.Substring(1);
-			else if (nameSpace != String.Empty)
-				return String.Concat(nameSpace, Keywords.Qualifier, name);
-			else
-				return name;
-        }
-        
-        public static bool IsRooted(string name)
-        {
-			return name.IndexOf(Keywords.Qualifier) == 0;
-        }
-        
-        public static string EnsureRooted(string name)
-        {
-			return String.Concat(name.IndexOf(Keywords.Qualifier) == 0 ? String.Empty : Keywords.Qualifier, name);
-        }
-        
-        public static string EnsureUnrooted(string name)
-        {
-			return name.IndexOf(Keywords.Qualifier) == 0 ? name.Substring(1) : name;
-        }
-        
-        /// <summary>Replaces all qualifiers in the given name with an underscore.</summary>
-        public static string MangleQualifiers(string name)
-        {
-			return name.Replace(Keywords.Qualifier, "_");
-		}
-
-		/// <summary>Removes one level of qualification from the given identifier.</summary>
-		public static string Dequalify(string name)
-		{
-			name = EnsureUnrooted(name);
-			int index = name.IndexOf(Keywords.Qualifier);
-			if ((index > 0) && (index < name.Length - 1))
-				return name.Substring(index + 1);
-			else
-				return name;
-		}
-		
-		/// <summary>Returns the unqualified identifier.</summary>
-		public static string Unqualify(string name)
-		{
-			int index = name.LastIndexOf(Keywords.Qualifier);
-			if ((index > 0) && (index < name.Length - 1))
-				return name.Substring(index + 1);
-			else
-				return name;
-		}
-		
-		/// <summary>Returns the qualifier of the given name.  If the name does not contain a qualifier, the empty string is returned.</summary>
-		public static string Qualifier(string name)
-		{
-			name = EnsureUnrooted(name);
-			int index = name.IndexOf(Keywords.Qualifier);
-			if (index >= 0)
-				return name.Substring(0, index);
-			else
-				return String.Empty;
-		}
-		
-		/// <summary> Returns true if the given identifier isn't qualified (not including the root).</summary>
-		public static bool IsQualified(string name)
-		{
-			name = EnsureUnrooted(name);
-			return name.IndexOf(Keywords.Qualifier) >= 0;
-		}
-		
-		/// <summary>Returns the given name with the given qualifier removed.  If the name does not begin with the given qualifier, the given name is returned unchanged.  If the name is equal to the given qualifier, the empty string is returned.</summary>
-		public static string RemoveQualifier(string name, string qualifier)
-		{
-			int index = name.IndexOf(qualifier);
-			if (index == 0)
-				if (name.Length == qualifier.Length)
-					return String.Empty;
-				else
-					return name.Substring(qualifier.Length + 1);
-			else
-				return name;
-		}
 		
 		public static string GetUniqueName()
 		{
@@ -735,7 +606,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public static string EnsureDescriptionLength(string description)
 		{
 			if (description.Length > MaxDescriptionLength)
-				return description.Substring(0, MaxDescriptionLength - Ellipsis.Length) + Ellipsis;
+				return string.Concat(description.AsSpan(0, MaxDescriptionLength - Ellipsis.Length), Ellipsis);
 			return description;
 		}
 		
@@ -753,7 +624,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public static string GetGeneratedName(string seed, int objectID)
 		{
-			return String.Concat(seed.Length > MaxGeneratedNameLength ? seed.Substring(0, MaxGeneratedNameLength) : seed, objectID.ToString().PadLeft(MaxObjectIDLength, '0'));
+			return ZString.Concat(seed.Length > MaxGeneratedNameLength ? seed.Substring(0, MaxGeneratedNameLength) : seed, objectID.ToString().PadLeft(MaxObjectIDLength, '0'));
 		}
 		
 		public static FixedString64 NameFromGuid(Guid iD)
@@ -1446,7 +1317,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 			if (IsRolledOver)
 			{
-				int depth = Schema.Object.GetQualifierCount(name);
+				int depth = Schema.ObjectName.GetQualifierCount(name);
 				if (depth > _nameIndex.Count)
 					return indexes;
 					
@@ -1462,7 +1333,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			else
 			{
 				for (int index = 0; index < Count; index++)
-					if (Object.NamesEqual(this[index].Name, name))
+					if (ObjectName.NamesEqual(this[index].Name, name))
 						indexes.Add(index);
 				return indexes;
 			}
@@ -1867,7 +1738,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			// Add the object to the name index
 			string name = objectValue.Name;
-			int depth = Schema.Object.GetQualifierCount(name);
+			int depth = Schema.ObjectName.GetQualifierCount(name);
 			for (int localIndex = 0; localIndex <= depth; localIndex++)
 			{
 				Dictionary<string, IntegerList> nameIndex = GetNameIndexForDepth(localIndex);
@@ -1878,7 +1749,7 @@ namespace Alphora.Dataphor.DAE.Schema
 					nameIndex.Add(name, nameBucket);
 				}
 				nameBucket.Add(index);
-				name = Object.Dequalify(name);
+				name = ObjectName.Dequalify(name);
 			}
 		}
 		
@@ -1886,7 +1757,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			// Remove the object from the name index
 			string name = objectValue.Name;
-			int depth = Schema.Object.GetQualifierCount(name);
+			int depth = Schema.ObjectName.GetQualifierCount(name);
 			for (int localIndex = 0; localIndex <= depth; localIndex++)
 			{
 				Dictionary<string, IntegerList> nameIndex = GetNameIndexForDepth(localIndex);
@@ -1896,7 +1767,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				nameBucket.Remove(index);
 				if (nameBucket.Count == 0)
 					nameIndex.Remove(name);
-				name = Object.Dequalify(name);
+				name = ObjectName.Dequalify(name);
 			}
 		}
 		
@@ -1904,7 +1775,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			// Update the objects index in the Name index
 			string name = objectValue.Name;
-			int depth = Schema.Object.GetQualifierCount(name);
+			int depth = Schema.ObjectName.GetQualifierCount(name);
 			for (int index = 0; index <= depth; index++)
 			{
 				IntegerList nameBucket;
@@ -1913,7 +1784,7 @@ namespace Alphora.Dataphor.DAE.Schema
 					throw new SchemaException(SchemaException.Codes.IndexBucketNotFound, name);
 				nameBucket.Remove(oldIndex);
 				nameBucket.Add(newIndex);
-				name = Object.Dequalify(name);
+				name = ObjectName.Dequalify(name);
 			}
 		}
 		
@@ -1985,7 +1856,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			{
 				IntegerList indexes = InternalIndexesOf(name);
 				
-				if (!Schema.Object.IsRooted(name))
+				if (!Schema.ObjectName.IsRooted(name))
 				{
 					IntegerList levelIndexes = new IntegerList();
 					T objectValue;

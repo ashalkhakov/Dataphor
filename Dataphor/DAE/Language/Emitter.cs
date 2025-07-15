@@ -135,7 +135,7 @@ namespace Alphora.Dataphor.DAE.Language
 
 		protected virtual void EmitUnaryExpression(UnaryExpression expression)
 		{
-			Append(GetInstructionKeyword(Schema.Object.Unqualify(expression.Instruction)));
+			Append(GetInstructionKeyword(Schema.ObjectName.Unqualify(expression.Instruction)));
 			Append("(");
 			EmitExpression(expression.Expression);
 			Append(")");
@@ -146,7 +146,7 @@ namespace Alphora.Dataphor.DAE.Language
 			Append("(");
 			EmitExpression(expression.LeftExpression);
 			Space();
-			Append(GetInstructionKeyword(Schema.Object.Unqualify(expression.Instruction)));
+			Append(GetInstructionKeyword(Schema.ObjectName.Unqualify(expression.Instruction)));
 			Space();
 			EmitExpression(expression.RightExpression);
 			Append(")");

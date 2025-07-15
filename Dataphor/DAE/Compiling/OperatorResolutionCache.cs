@@ -53,10 +53,10 @@ namespace Alphora.Dataphor.DAE.Compiling
 		/// <summary>Removes cached resolutions for the given operator name, if any.</summary>
 		public void Clear(string operatorName)
 		{
-			string unqualifiedName = Schema.Object.Unqualify(operatorName);
+			string unqualifiedName = Schema.ObjectName.Unqualify(operatorName);
 			List<OperatorBindingContext> resolutions = new List<OperatorBindingContext>();
 			foreach (KeyValuePair<OperatorBindingContext, OperatorBindingContext> entry in _resolutions)
-				if (Schema.Object.NamesEqual(Schema.Object.EnsureUnrooted(entry.Value.OperatorName), unqualifiedName))
+				if (Schema.ObjectName.NamesEqual(Schema.ObjectName.EnsureUnrooted(entry.Value.OperatorName), unqualifiedName))
 					resolutions.Add(entry.Value);
 					
 			foreach (OperatorBindingContext context in resolutions)

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2009 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -701,7 +701,7 @@ namespace Alphora.Dataphor.DAE.Schema
 								new CallExpression
 								(
 									".System.ObjectExists", 
-									new Expression[]{new CallExpression(".System.Name", new Expression[]{new ValueExpression(Schema.Object.EnsureRooted(objectValue.Name), TokenType.String)})}
+									new Expression[]{new CallExpression(".System.Name", new Expression[]{new ValueExpression(Schema.ObjectName.EnsureRooted(objectValue.Name), TokenType.String)})}
 								),
 								new ExpressionStatement
 								(
@@ -739,7 +739,7 @@ namespace Alphora.Dataphor.DAE.Schema
 									new CallExpression
 									(
 										".System.ObjectExists", 
-										new Expression[]{new CallExpression(".System.Name", new Expression[]{new ValueExpression(Schema.Object.EnsureRooted(tableVar.Name), TokenType.String)})}
+										new Expression[]{new CallExpression(".System.Name", new Expression[]{new ValueExpression(Schema.ObjectName.EnsureRooted(tableVar.Name), TokenType.String)})}
 									), 
 									new ExpressionStatement
 									(

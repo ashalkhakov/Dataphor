@@ -582,7 +582,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				// Inherit columns
 				foreach (Schema.Column column in SourceRowType.Columns)
-					DataType.Columns.Add(new Schema.Column(Schema.Object.Qualify(column.Name, _rowAlias), column.DataType));
+					DataType.Columns.Add(new Schema.Column(Schema.ObjectName.Qualify(column.Name, _rowAlias), column.DataType));
 			}
 			else
 			{
@@ -650,7 +650,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				RenameExpression expression = new RenameExpression();
 				expression.Expression = (Expression)Nodes[0].EmitStatement(mode);
 				for (int index = 0; index < DataType.Columns.Count; index++)
-					expression.Expressions.Add(new RenameColumnExpression(Schema.Object.EnsureRooted(SourceRowType.Columns[index].Name), DataType.Columns[index].Name));
+					expression.Expressions.Add(new RenameColumnExpression(Schema.ObjectName.EnsureRooted(SourceRowType.Columns[index].Name), DataType.Columns[index].Name));
 				expression.Modifiers = Modifiers;
 				return expression;
 			}
@@ -692,9 +692,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					Expression equalExpression = 
 						new BinaryExpression
 						(
-							new IdentifierExpression(Schema.Object.Qualify(LeftRowType.Columns[leftIndex].Name, Keywords.Left)), 
+							new IdentifierExpression(Schema.ObjectName.Qualify(LeftRowType.Columns[leftIndex].Name, Keywords.Left)), 
 							Instructions.Equal, 
-							new IdentifierExpression(Schema.Object.Qualify(RightRowType.Columns[rightIndex].Name, Keywords.Right))
+							new IdentifierExpression(Schema.ObjectName.Qualify(RightRowType.Columns[rightIndex].Name, Keywords.Right))
 						);
 						
 					if (expression != null)
@@ -857,7 +857,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			ProjectExpression expression = new ProjectExpression();
 			expression.Expression = (Expression)Nodes[0].EmitStatement(mode);
 			foreach (Schema.Column column in DataType.Columns)
-				expression.Columns.Add(new ColumnExpression(Schema.Object.EnsureRooted(column.Name)));
+				expression.Columns.Add(new ColumnExpression(Schema.ObjectName.EnsureRooted(column.Name)));
 			expression.Modifiers = Modifiers;
 			return expression;
 		}
@@ -883,7 +883,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			expression.Expression = (Expression)Nodes[0].EmitStatement(mode);
 			foreach (Schema.Column column in SourceRowType.Columns)
 				if (!DataType.Columns.ContainsName(column.Name))
-					expression.Columns.Add(new ColumnExpression(Schema.Object.EnsureRooted(column.Name)));
+					expression.Columns.Add(new ColumnExpression(Schema.ObjectName.EnsureRooted(column.Name)));
 			expression.Modifiers = Modifiers;
 			return expression;
 		}

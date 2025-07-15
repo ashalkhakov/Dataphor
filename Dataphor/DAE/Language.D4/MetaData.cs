@@ -96,7 +96,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		/// <summary>Returns a copy of this tag with the name prefixed by ANameSpace.</summary>
 		public Tag Copy(string ANameSpace)
 		{
-			return InternalCopy(Schema.Object.Qualify(Name, ANameSpace));
+			return InternalCopy(Schema.ObjectName.Qualify(Name, ANameSpace));
 		}
 		
 		private Tag InternalCopy(string AName)
@@ -115,7 +115,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		/// <summary>Returns a copy of this tag with the IsInherited property set to true, and with the tag name prefixed by ANameSpace.</summary>		
 		public Tag Inherit(string ANameSpace)
 		{
-			return InternalInherit(Schema.Object.Qualify(Name, ANameSpace));
+			return InternalInherit(Schema.ObjectName.Qualify(Name, ANameSpace));
 		}
 		
 		private Tag InternalInherit(string AName)

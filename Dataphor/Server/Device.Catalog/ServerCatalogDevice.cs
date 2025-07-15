@@ -374,9 +374,9 @@ select O.Name, D.Name Device_Name, S.Name Operator_Name
 					baseTableVarNode.CursorIsolation = devicePlan.Plan.CursorContext.CursorIsolation;
 					baseTableVarNode.Order = Compiler.OrderFromKey(devicePlan.Plan, Compiler.FindClusteringKey(devicePlan.Plan, baseTableVarNode.TableVar));
 					if (tag.Value == "StoreTable")
-						devicePlanNode.Statement.AppendFormat("select * from DAE{0}", Schema.Object.Unqualify(baseTableVarNode.TableVar.Name));
+						devicePlanNode.Statement.AppendFormat("select * from DAE{0}", Schema.ObjectName.Unqualify(baseTableVarNode.TableVar.Name));
 					else
-						GetViewDefinition(Schema.Object.Unqualify(baseTableVarNode.TableVar.Name), devicePlanNode.Statement, devicePlanNode.WhereCondition);
+						GetViewDefinition(Schema.ObjectName.Unqualify(baseTableVarNode.TableVar.Name), devicePlanNode.Statement, devicePlanNode.WhereCondition);
 				}
 				else
 					devicePlan.IsSupported = false;
@@ -440,7 +440,7 @@ select O.Name, D.Name Device_Name, S.Name Operator_Name
 			{
 				if ((instructionNode.DataType != null) && (instructionNode.Operator != null))
 				{
-					switch (Schema.Object.Unqualify(instructionNode.Operator.OperatorName))
+					switch (Schema.ObjectName.Unqualify(instructionNode.Operator.OperatorName))
 					{
 						case Instructions.And:
 						case Instructions.Equal:
@@ -452,7 +452,7 @@ select O.Name, D.Name Device_Name, S.Name Operator_Name
 						case Instructions.Like:
 							TranslateExpression(devicePlan, devicePlanNode, instructionNode.Nodes[0]);
 							devicePlanNode.WhereCondition.Append(" ");
-							devicePlanNode.WhereCondition.Append(GetInstructionKeyword(Schema.Object.Unqualify(instructionNode.Operator.OperatorName)));
+							devicePlanNode.WhereCondition.Append(GetInstructionKeyword(Schema.ObjectName.Unqualify(instructionNode.Operator.OperatorName)));
 							devicePlanNode.WhereCondition.Append(" ");
 							TranslateExpression(devicePlan, devicePlanNode, instructionNode.Nodes[1]);
 						return;
@@ -483,9 +483,9 @@ select O.Name, D.Name Device_Name, S.Name Operator_Name
 			{
 				if (stackColumnReferenceNode.Location == 0)
 					if (devicePlan.TableContext != null)
-						devicePlanNode.WhereCondition.Append(Schema.Object.EnsureUnrooted(MetaData.GetTag(devicePlan.TableContext.Columns[stackColumnReferenceNode.Identifier].MetaData, "Storage.Name", stackColumnReferenceNode.Identifier)));
+						devicePlanNode.WhereCondition.Append(Schema.ObjectName.EnsureUnrooted(MetaData.GetTag(devicePlan.TableContext.Columns[stackColumnReferenceNode.Identifier].MetaData, "Storage.Name", stackColumnReferenceNode.Identifier)));
 					else
-						devicePlanNode.WhereCondition.Append(Schema.Object.EnsureUnrooted(stackColumnReferenceNode.Identifier));
+						devicePlanNode.WhereCondition.Append(Schema.ObjectName.EnsureUnrooted(stackColumnReferenceNode.Identifier));
 				else
 					TranslateScalarParameter(devicePlan, devicePlanNode, new StackColumnReferenceNode(stackColumnReferenceNode.Identifier, stackColumnReferenceNode.DataType, stackColumnReferenceNode.Location - 1));
 
@@ -548,9 +548,9 @@ select O.Name, D.Name Device_Name, S.Name Operator_Name
 					if (index > 0)
 						devicePlanNode.Statement.Append(", ");
 					if (devicePlan.TableContext != null)
-						devicePlanNode.Statement.Append(Schema.Object.EnsureUnrooted(MetaData.GetTag(devicePlan.TableContext.Columns[orderColumn.Column.Name].MetaData, "Storage.Name", orderColumn.Column.Name)));
+						devicePlanNode.Statement.Append(Schema.ObjectName.EnsureUnrooted(MetaData.GetTag(devicePlan.TableContext.Columns[orderColumn.Column.Name].MetaData, "Storage.Name", orderColumn.Column.Name)));
 					else
-						devicePlanNode.Statement.Append(Schema.Object.EnsureUnrooted(orderColumn.Column.Name));
+						devicePlanNode.Statement.Append(Schema.ObjectName.EnsureUnrooted(orderColumn.Column.Name));
 					if (!orderColumn.Ascending)
 						devicePlanNode.Statement.Append(" desc");
 				}

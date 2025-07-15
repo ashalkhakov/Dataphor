@@ -89,7 +89,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitStatement(EmitMode mode)
 		{
 			AlterScalarTypeStatement statement = new AlterScalarTypeStatement();
-			statement.ScalarTypeName = Schema.Object.EnsureRooted(_scalarType.Name);
+			statement.ScalarTypeName = Schema.ObjectName.EnsureRooted(_scalarType.Name);
 			statement.Default = EmitDefinition(mode);
 			return statement;
 		}
@@ -97,7 +97,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			AlterScalarTypeStatement statement = new AlterScalarTypeStatement();
-			statement.ScalarTypeName = Schema.Object.EnsureRooted(_scalarType.Name);
+			statement.ScalarTypeName = Schema.ObjectName.EnsureRooted(_scalarType.Name);
 			statement.Default = new D4.DropDefaultDefinition();
 			return statement;
 		}
@@ -132,7 +132,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitStatement(EmitMode mode)
 		{
 			AlterTableStatement statement = new AlterTableStatement();
-			statement.TableVarName = Schema.Object.EnsureRooted(_tableVarColumn.TableVar.Name);
+			statement.TableVarName = Schema.ObjectName.EnsureRooted(_tableVarColumn.TableVar.Name);
 			AlterColumnDefinition definition = new AlterColumnDefinition();
 			definition.ColumnName = _tableVarColumn.Name;
 			definition.Default = EmitDefinition(mode);
@@ -145,7 +145,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			if (_tableVarColumn.TableVar is BaseTableVar)
 			{
 				AlterTableStatement statement = new AlterTableStatement();
-				statement.TableVarName = Schema.Object.EnsureRooted(_tableVarColumn.TableVar.Name);
+				statement.TableVarName = Schema.ObjectName.EnsureRooted(_tableVarColumn.TableVar.Name);
 				AlterColumnDefinition definition = new D4.AlterColumnDefinition();
 				definition.ColumnName = _tableVarColumn.Name;
 				definition.Default = new DropDefaultDefinition();

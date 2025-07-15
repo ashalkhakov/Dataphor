@@ -633,33 +633,33 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			string AOldName = (string)oldRow[0];
 			string ANewName = (string)newRow[0];
 			VersionNumber ANewVersion = (VersionNumber)newRow[2];
-			SystemRenameLibraryNode.RenameLibrary(program, Schema.Object.EnsureRooted(AOldName), ANewName, true);
-			SystemSetLibraryDescriptorNode.ChangeLibraryVersion(program, Schema.Object.EnsureRooted(ANewName), ANewVersion, false);
-			SystemSetLibraryDescriptorNode.SetLibraryDefaultDeviceName(program, Schema.Object.EnsureRooted(ANewName), (string)newRow[3], false);
+			SystemRenameLibraryNode.RenameLibrary(program, Schema.ObjectName.EnsureRooted(AOldName), ANewName, true);
+			SystemSetLibraryDescriptorNode.ChangeLibraryVersion(program, Schema.ObjectName.EnsureRooted(ANewName), ANewVersion, false);
+			SystemSetLibraryDescriptorNode.SetLibraryDefaultDeviceName(program, Schema.ObjectName.EnsureRooted(ANewName), (string)newRow[3], false);
 		}
 
 		protected void DeleteLibrary(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			LibraryUtility.DropLibrary(program, Schema.Object.EnsureRooted((string)row[0]), true);
+			LibraryUtility.DropLibrary(program, Schema.ObjectName.EnsureRooted((string)row[0]), true);
 		}
 
 		protected void InsertLibraryRequisite(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.AddLibraryRequisite(program, Schema.Object.EnsureRooted((string)row[0]), new LibraryReference((string)row[1], (VersionNumber)row[2]));
+			SystemSetLibraryDescriptorNode.AddLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)row[0]), new LibraryReference((string)row[1], (VersionNumber)row[2]));
 		}
 
 		protected void UpdateLibraryRequisite(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
 			if (String.Compare((string)oldRow[0], (string)newRow[0]) != 0)
 			{
-				SystemSetLibraryDescriptorNode.RemoveLibraryRequisite(program, Schema.Object.EnsureRooted((string)oldRow[0]), new LibraryReference((string)oldRow[1], (VersionNumber)oldRow[2]));
-				SystemSetLibraryDescriptorNode.AddLibraryRequisite(program, Schema.Object.EnsureRooted((string)newRow[0]), new LibraryReference((string)newRow[1], (VersionNumber)newRow[2]));
+				SystemSetLibraryDescriptorNode.RemoveLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)oldRow[0]), new LibraryReference((string)oldRow[1], (VersionNumber)oldRow[2]));
+				SystemSetLibraryDescriptorNode.AddLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)newRow[0]), new LibraryReference((string)newRow[1], (VersionNumber)newRow[2]));
 			}
 			else
 				SystemSetLibraryDescriptorNode.UpdateLibraryRequisite
 				(
 					program,
-					Schema.Object.EnsureRooted((string)oldRow[0]),
+					Schema.ObjectName.EnsureRooted((string)oldRow[0]),
 					new LibraryReference((string)oldRow[1], (VersionNumber)oldRow[2]),
 					new LibraryReference((string)newRow[1], (VersionNumber)newRow[2])
 				);
@@ -667,26 +667,26 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 
 		protected void DeleteLibraryRequisite(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.RemoveLibraryRequisite(program, Schema.Object.EnsureRooted((string)row[0]), new LibraryReference((string)row[1], (VersionNumber)row[2]));
+			SystemSetLibraryDescriptorNode.RemoveLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)row[0]), new LibraryReference((string)row[1], (VersionNumber)row[2]));
 		}
 
 		protected void InsertLibrarySetting(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.AddLibrarySetting(program, Schema.Object.EnsureRooted((string)row[0]), new Tag((string)row[1], (string)row[2]));
+			SystemSetLibraryDescriptorNode.AddLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)row[0]), new Tag((string)row[1], (string)row[2]));
 		}
 
 		protected void UpdateLibrarySetting(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
 			if (String.Compare((string)oldRow[0], (string)newRow[0]) != 0)
 			{
-				SystemSetLibraryDescriptorNode.RemoveLibrarySetting(program, Schema.Object.EnsureRooted((string)oldRow[0]), new Tag((string)oldRow[1], (string)oldRow[2]));
-				SystemSetLibraryDescriptorNode.AddLibrarySetting(program, Schema.Object.EnsureRooted((string)newRow[0]), new Tag((string)newRow[1], (string)newRow[2]));
+				SystemSetLibraryDescriptorNode.RemoveLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)oldRow[0]), new Tag((string)oldRow[1], (string)oldRow[2]));
+				SystemSetLibraryDescriptorNode.AddLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)newRow[0]), new Tag((string)newRow[1], (string)newRow[2]));
 			}
 			else
 				SystemSetLibraryDescriptorNode.UpdateLibrarySetting
 				(
 					program,
-					Schema.Object.EnsureRooted((string)oldRow[0]),
+					Schema.ObjectName.EnsureRooted((string)oldRow[0]),
 					new Tag((string)oldRow[1], (string)oldRow[2]),
 					new Tag((string)newRow[1], (string)newRow[2])
 				);
@@ -694,12 +694,12 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 
 		protected void DeleteLibrarySetting(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.RemoveLibrarySetting(program, Schema.Object.EnsureRooted((string)row[0]), new Tag((string)row[1], (string)row[2]));
+			SystemSetLibraryDescriptorNode.RemoveLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)row[0]), new Tag((string)row[1], (string)row[2]));
 		}
 
 		protected void InsertLibraryFile(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.AddLibraryFile(program, Schema.Object.EnsureRooted((string)row[0]), new FileReference((string)row[1], (bool)row[2]));
+			SystemSetLibraryDescriptorNode.AddLibraryFile(program, Schema.ObjectName.EnsureRooted((string)row[0]), new FileReference((string)row[1], (bool)row[2]));
 		}
 		
 		protected void UpdateLibraryFile(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
@@ -711,30 +711,30 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					|| ((bool)oldRow[2] != (bool)newRow[2])
 			)
 			{
-				SystemSetLibraryDescriptorNode.RemoveLibraryFile(program, Schema.Object.EnsureRooted((string)oldRow[0]), new FileReference((string)oldRow[1], (bool)oldRow[2]));
-				SystemSetLibraryDescriptorNode.AddLibraryFile(program, Schema.Object.EnsureRooted((string)newRow[0]), new FileReference((string)newRow[1], (bool)newRow[2]));
+				SystemSetLibraryDescriptorNode.RemoveLibraryFile(program, Schema.ObjectName.EnsureRooted((string)oldRow[0]), new FileReference((string)oldRow[1], (bool)oldRow[2]));
+				SystemSetLibraryDescriptorNode.AddLibraryFile(program, Schema.ObjectName.EnsureRooted((string)newRow[0]), new FileReference((string)newRow[1], (bool)newRow[2]));
 			}
 		}
 
 		protected void DeleteLibraryFile(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.RemoveLibraryFile(program, Schema.Object.EnsureRooted((string)row[0]), new FileReference((string)row[1], (bool)row[2]));
+			SystemSetLibraryDescriptorNode.RemoveLibraryFile(program, Schema.ObjectName.EnsureRooted((string)row[0]), new FileReference((string)row[1], (bool)row[2]));
 		}
 		
 		protected void InsertLibraryFileEnvironment(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.AddLibraryFileEnvironment(program, Schema.Object.EnsureRooted((string)row[0]), (string)row[1], (string)row[2]);
+			SystemSetLibraryDescriptorNode.AddLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)row[0]), (string)row[1], (string)row[2]);
 		}
 		
 		protected void UpdateLibraryFileEnvironment(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
-			SystemSetLibraryDescriptorNode.RemoveLibraryFileEnvironment(program, Schema.Object.EnsureRooted((string)oldRow[0]), (string)oldRow[1], (string)oldRow[2]);
-			SystemSetLibraryDescriptorNode.AddLibraryFileEnvironment(program, Schema.Object.EnsureRooted((string)newRow[0]), (string)newRow[1], (string)newRow[2]);
+			SystemSetLibraryDescriptorNode.RemoveLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)oldRow[0]), (string)oldRow[1], (string)oldRow[2]);
+			SystemSetLibraryDescriptorNode.AddLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)newRow[0]), (string)newRow[1], (string)newRow[2]);
 		}
 		
 		protected void DeleteLibraryFileEnvironment(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.RemoveLibraryFileEnvironment(program, Schema.Object.EnsureRooted((string)row[0]), (string)row[1], (string)row[2]);
+			SystemSetLibraryDescriptorNode.RemoveLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)row[0]), (string)row[1], (string)row[2]);
 		}
 
 		protected internal void SelectLibraryVersions(Program program, NativeTable nativeTable, IRow row)
@@ -1360,7 +1360,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					try
 					{
 						ParserMessages parserMessages = new ParserMessages();
-						Statement statement = new Parser().ParseScript(script, parserMessages);
+						Statement statement = new Parser().ParseScript(script.AsMemory(), parserMessages);
 						Plan plan = new Plan(ServerProcess);
 						try
 						{
@@ -1447,7 +1447,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		/// <summary>Resolves the given name and returns the catalog object, if an unambiguous match is found. Otherwise, returns null.</summary>
 		public override Schema.CatalogObject ResolveName(string name, NameResolutionPath path, List<string> names)
 		{
-			bool rooted = Schema.Object.IsRooted(name);
+			bool rooted = Schema.ObjectName.IsRooted(name);
 			
 			// If the name is rooted, then it is safe to search for it in the catalog cache first
 			if (rooted)

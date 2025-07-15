@@ -166,7 +166,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 		public int IndexOf(string name)
 		{
 			for (int index = 0; index < Count; index++)
-				if (Schema.Object.NamesEqual(this[index].Name, name))
+				if (Schema.ObjectName.NamesEqual(this[index].Name, name))
 					return index;
 			return -1;
 		}

@@ -194,7 +194,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if ((node != null) && (node.Operator != null))
 			{
 				string columnName = String.Empty;
-				switch (Schema.Object.Unqualify(node.Operator.OperatorName))
+				switch (Schema.ObjectName.Unqualify(node.Operator.OperatorName))
 				{
 					case Instructions.And : return IsSargable(plan, planNode.Nodes[0]) && IsSargable(plan, planNode.Nodes[1]);
 					case Instructions.NotEqual : return false;
@@ -212,7 +212,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									new ColumnCondition
 									(
 										node.Nodes[0], 
-										Schema.Object.Unqualify(node.Operator.OperatorName), 
+										Schema.ObjectName.Unqualify(node.Operator.OperatorName), 
 										node.Nodes[1]
 									)
 								);
@@ -224,7 +224,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						{
 							if (node.Nodes[0].IsContextLiteral(0))
 							{
-								string operatorName = Schema.Object.Unqualify(node.Operator.OperatorName);
+								string operatorName = Schema.ObjectName.Unqualify(node.Operator.OperatorName);
 								switch (operatorName)
 								{
 									case Instructions.Greater : operatorName = Instructions.Less; break;
@@ -243,14 +243,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							&& 
 							(
 								((InstructionNodeBase)node.Nodes[0]).Operator != null) 
-									&& (String.Compare(Schema.Object.Unqualify(((InstructionNodeBase)node.Nodes[0]).Operator.OperatorName), Instructions.Compare) == 0) 
+									&& (String.Compare(Schema.ObjectName.Unqualify(((InstructionNodeBase)node.Nodes[0]).Operator.OperatorName), Instructions.Compare) == 0) 
 									&& (node.Nodes[1] is ValueNode) 
 									&& node.Nodes[1].DataType.Is(plan.DataTypes.SystemInteger)
 							)
 						{
 							if (IsColumnReferencing(node.Nodes[0].Nodes[0], ref columnName))
 							{
-								string operatorName = Schema.Object.Unqualify(node.Operator.OperatorName);
+								string operatorName = Schema.ObjectName.Unqualify(node.Operator.OperatorName);
 								if (node.Nodes[0].Nodes[1].IsContextLiteral(0) && TranslateCompareOperator(ref operatorName, (int)((ValueNode)node.Nodes[1]).Value))
 								{
 									_conditions[TableVar.Columns[columnName]].Add(new ColumnCondition(node.Nodes[0].Nodes[0], operatorName, node.Nodes[0].Nodes[1]));
@@ -260,7 +260,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							}
 							else if (IsColumnReferencing(node.Nodes[0].Nodes[1], ref columnName))
 							{
-								string operatorName = Schema.Object.Unqualify(node.Operator.OperatorName);
+								string operatorName = Schema.ObjectName.Unqualify(node.Operator.OperatorName);
 								switch (operatorName)
 								{
 									case Instructions.Equal : break;
@@ -285,14 +285,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								&& 
 								(
 									((InstructionNodeBase)node.Nodes[1]).Operator != null) 
-										&& (String.Compare(Schema.Object.Unqualify(((InstructionNodeBase)node.Nodes[1]).Operator.OperatorName), Instructions.Compare) == 0) 
+										&& (String.Compare(Schema.ObjectName.Unqualify(((InstructionNodeBase)node.Nodes[1]).Operator.OperatorName), Instructions.Compare) == 0) 
 										&& (node.Nodes[0] is ValueNode) 
 										&& node.Nodes[0].DataType.Is(plan.DataTypes.SystemInteger)
 								)
 						{
 							if (IsColumnReferencing(node.Nodes[1].Nodes[0], ref columnName))
 							{
-								string operatorName = Schema.Object.Unqualify(node.Operator.OperatorName);
+								string operatorName = Schema.ObjectName.Unqualify(node.Operator.OperatorName);
 								switch (operatorName)
 								{
 									case Instructions.Equal : break;
@@ -311,7 +311,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							}
 							else if (IsColumnReferencing(node.Nodes[1].Nodes[1], ref columnName))
 							{
-								string operatorName = Schema.Object.Unqualify(node.Operator.OperatorName);
+								string operatorName = Schema.ObjectName.Unqualify(node.Operator.OperatorName);
 								
 								if (node.Nodes[1].Nodes[0].IsContextLiteral(0) && TranslateCompareOperator(ref operatorName, (int)((ValueNode)node.Nodes[0]).Value))
 								{

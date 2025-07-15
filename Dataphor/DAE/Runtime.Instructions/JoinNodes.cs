@@ -113,9 +113,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						string leftIdentifier = ((IdentifierExpression)localExpression.LeftExpression).Identifier;
 						string rightIdentifier = ((IdentifierExpression)localExpression.RightExpression).Identifier;
 						if (leftIdentifier.IndexOf(Keywords.Left) == 0)
-							leftIdentifier = Schema.Object.Dequalify(leftIdentifier);
+							leftIdentifier = Schema.ObjectName.Dequalify(leftIdentifier);
 						if (rightIdentifier.IndexOf(Keywords.Right) == 0)
-							rightIdentifier = Schema.Object.Dequalify(rightIdentifier);
+							rightIdentifier = Schema.ObjectName.Dequalify(rightIdentifier);
 							
 						if (!LeftTableType.Columns.Contains(leftIdentifier) && !RightTableType.Columns.Contains(leftIdentifier))
 							throw new CompilerException(CompilerException.Codes.UnknownIdentifier, localExpression.LeftExpression, leftIdentifier);
@@ -177,9 +177,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				string leftIdentifier = ((IdentifierExpression)localExpression.LeftExpression).Identifier;
 				string rightIdentifier = ((IdentifierExpression)localExpression.RightExpression).Identifier;
 				if (leftIdentifier.IndexOf(Keywords.Left) == 0)
-					leftIdentifier = Schema.Object.Dequalify(leftIdentifier);
+					leftIdentifier = Schema.ObjectName.Dequalify(leftIdentifier);
 				if (rightIdentifier.IndexOf(Keywords.Right) == 0)
-					rightIdentifier = Schema.Object.Dequalify(rightIdentifier);
+					rightIdentifier = Schema.ObjectName.Dequalify(rightIdentifier);
 
 				Schema.TableVarColumn column;
                 if (LeftTableVar.Columns.Contains(leftIdentifier))
@@ -3056,7 +3056,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         
 		protected bool IsRowExistsColumn(string columnName)
 		{
-			return (_rowExistsColumnIndex >= 0) && (Schema.Object.NamesEqual(TableVar.Columns[_rowExistsColumnIndex].Name, columnName));
+			return (_rowExistsColumnIndex >= 0) && (Schema.ObjectName.NamesEqual(TableVar.Columns[_rowExistsColumnIndex].Name, columnName));
 		}
 		
         protected bool HasAllValues(IRow row, Schema.TableVarColumnsBase columns)
@@ -3226,7 +3226,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			AllOf = String.Empty;
 			foreach (Schema.TableVarColumn column in RightTableVar.Columns)
 				if (!RightKey.Columns.ContainsName(column.Name))
-					AnyOf = (AnyOf == String.Empty) ? column.Name : String.Concat(AnyOf, ";", Schema.Object.EnsureRooted(column.Name));
+					AnyOf = (AnyOf == String.Empty) ? column.Name : String.Concat(AnyOf, ";", Schema.ObjectName.EnsureRooted(column.Name));
 					
 			AnyOf = LanguageModifiers.GetModifier(Modifiers, "AnyOf", AnyOf);
 			AllOf = LanguageModifiers.GetModifier(Modifiers, "AllOf", AllOf);
@@ -4058,7 +4058,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			AllOf = String.Empty;
 			foreach (Schema.TableVarColumn column in LeftTableVar.Columns)
 				if (!LeftKey.Columns.ContainsName(column.Name))
-					AnyOf = (AnyOf == String.Empty) ? column.Name : String.Concat(AnyOf, ";", Schema.Object.EnsureRooted(column.Name));
+					AnyOf = (AnyOf == String.Empty) ? column.Name : String.Concat(AnyOf, ";", Schema.ObjectName.EnsureRooted(column.Name));
 					
 			AnyOf = LanguageModifiers.GetModifier(Modifiers, "AnyOf", AnyOf);
 			AllOf = LanguageModifiers.GetModifier(Modifiers, "AllOf", AllOf);

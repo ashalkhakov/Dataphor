@@ -1355,7 +1355,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public static void ReplaceValueNodes(PlanNode node, List<PlanNode> valueNodes, string columnName)
 		{
-			if ((node is StackReferenceNode) && (Schema.Object.EnsureUnrooted(((StackReferenceNode)node).Identifier) == Keywords.Value))
+			if ((node is StackReferenceNode) && (Schema.ObjectName.EnsureUnrooted(((StackReferenceNode)node).Identifier) == Keywords.Value))
 			{
 				((StackReferenceNode)node).Identifier = columnName;
 				valueNodes.Add(node);
@@ -1368,7 +1368,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public static void RestoreValueNodes(List<PlanNode> valueNodes)
 		{
 			for (int index = 0; index < valueNodes.Count; index++)
-				((StackReferenceNode)valueNodes[index]).Identifier = Schema.Object.EnsureRooted(Keywords.Value);
+				((StackReferenceNode)valueNodes[index]).Identifier = Schema.ObjectName.EnsureRooted(Keywords.Value);
 		}
 		
 		protected void ValidateConstraint(Plan plan, Program program, Schema.BaseTableVar table, Schema.TableVarColumn column, Schema.TableVarColumnConstraint constraint)

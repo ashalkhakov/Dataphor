@@ -261,10 +261,10 @@ namespace Alphora.Dataphor.DAE.Schema
 				if (SessionObjectName != null)
 				{
 					statement.IsSession = true;
-					statement.ReferenceName = Schema.Object.EnsureRooted(SessionObjectName);
+					statement.ReferenceName = Schema.ObjectName.EnsureRooted(SessionObjectName);
 				}
 				else
-					statement.ReferenceName = Schema.Object.EnsureRooted(Name);
+					statement.ReferenceName = Schema.ObjectName.EnsureRooted(Name);
 				statement.TableVarName = SourceTable.Name;
 				foreach (TableVarColumn column in SourceKey.Columns)
 					statement.Columns.Add(new ReferenceColumnDefinition(column.Name));
@@ -302,7 +302,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public int IndexOfOriginatingReference(string originatingReferenceName)
 		{
 			for (int index = 0; index < Count; index++)
-				if (Schema.Object.NamesEqual(this[index].OriginatingReferenceName(), originatingReferenceName))
+				if (Schema.ObjectName.NamesEqual(this[index].OriginatingReferenceName(), originatingReferenceName))
 					return index;
 			return -1;
 		}

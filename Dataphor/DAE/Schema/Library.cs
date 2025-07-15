@@ -426,16 +426,23 @@ namespace Alphora.Dataphor.DAE.Schema
 			{
 				MetaData = new MetaData();
 
-				Lexer FLexer = new Lexer(value);
-				while (FLexer[1].Type != TokenType.EOF)
+				Lexer FLexer = new Lexer(value.AsMemory());
+				try
 				{
-					FLexer.NextToken();
-					string tagName = FLexer[0].AsString;
-					FLexer.NextToken().CheckSymbol(Keywords.Equal);
-					FLexer.NextToken();
-					MetaData.Tags.Add(new Tag(tagName, FLexer[0].AsString));
-					if (FLexer.PeekTokenSymbol(1) == Keywords.StatementTerminator)
+					while (FLexer[1].Type != TokenType.EOF)
+					{
 						FLexer.NextToken();
+						string tagName = FLexer[0].AsString;
+						FLexer.NextToken().CheckSymbol(Keywords.Equal);
+						FLexer.NextToken();
+						MetaData.Tags.Add(new Tag(tagName, FLexer[0].AsString));
+						if (FLexer.PeekTokenSymbol(1) == Keywords.StatementTerminator)
+							FLexer.NextToken();
+					}
+				}
+				finally
+				{
+					FLexer.Dispose();
 				}
 			}
 		}

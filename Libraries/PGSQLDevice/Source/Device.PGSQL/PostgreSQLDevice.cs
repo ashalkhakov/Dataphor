@@ -195,7 +195,7 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 					version  = rawVersion.Split(' ')[1];                    	                        
 
                     if (version.Length > 0)
-                        _majorVersion = Convert.ToInt32(version.Substring(0, version.IndexOf('.')));
+                        _majorVersion = int.Parse(version.AsSpan().Slice(0, version.IndexOf('.')));
                 }
                 finally
                 {

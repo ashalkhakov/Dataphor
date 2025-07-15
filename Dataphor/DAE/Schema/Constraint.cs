@@ -222,7 +222,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitStatement(EmitMode mode)
 		{
 			AlterScalarTypeStatement statement = new AlterScalarTypeStatement();
-			statement.ScalarTypeName = Schema.Object.EnsureRooted(_scalarType.Name);
+			statement.ScalarTypeName = Schema.ObjectName.EnsureRooted(_scalarType.Name);
 			statement.CreateConstraints.Add(EmitDefinition(mode));
 			return statement;
 		}
@@ -230,7 +230,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			AlterScalarTypeStatement statement = new AlterScalarTypeStatement();
-			statement.ScalarTypeName = Schema.Object.EnsureRooted(_scalarType.Name);
+			statement.ScalarTypeName = Schema.ObjectName.EnsureRooted(_scalarType.Name);
 			statement.DropConstraints.Add(new DropConstraintDefinition(Name));
 			return statement;
 		}
@@ -308,7 +308,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitStatement(EmitMode mode)
 		{	
 			AlterTableStatement statement = new AlterTableStatement();
-			statement.TableVarName = Schema.Object.EnsureRooted(_tableVarColumn.TableVar.Name);
+			statement.TableVarName = Schema.ObjectName.EnsureRooted(_tableVarColumn.TableVar.Name);
 			AlterColumnDefinition definition = new AlterColumnDefinition();
 			definition.ColumnName = _tableVarColumn.Name;
 			definition.CreateConstraints.Add(EmitDefinition(mode));
@@ -321,7 +321,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			if (_tableVarColumn.TableVar is BaseTableVar)
 			{
 				AlterTableStatement statement = new AlterTableStatement();
-				statement.TableVarName = Schema.Object.EnsureRooted(_tableVarColumn.TableVar.Name);
+				statement.TableVarName = Schema.ObjectName.EnsureRooted(_tableVarColumn.TableVar.Name);
 				AlterColumnDefinition definition = new D4.AlterColumnDefinition();
 				definition.ColumnName = _tableVarColumn.Name;
 				definition.DropConstraints.Add(new DropConstraintDefinition(Name));
@@ -452,7 +452,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			AlterTableVarStatement statement = _tableVar is Schema.BaseTableVar ? (AlterTableVarStatement)new AlterTableStatement() : new AlterViewStatement();
-			statement.TableVarName = Schema.Object.EnsureRooted(_tableVar.Name);
+			statement.TableVarName = Schema.ObjectName.EnsureRooted(_tableVar.Name);
 			DropConstraintDefinition definition = new DropConstraintDefinition(Name);
 			statement.DropConstraints.Add(definition);
 			return statement;
@@ -604,7 +604,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			AlterTableVarStatement statement = _tableVar is Schema.BaseTableVar ? (AlterTableVarStatement)new AlterTableStatement() : new AlterViewStatement();
-			statement.TableVarName = Schema.Object.EnsureRooted(_tableVar.Name);
+			statement.TableVarName = Schema.ObjectName.EnsureRooted(_tableVar.Name);
 			DropConstraintDefinition definition = new DropConstraintDefinition(Name);
 			definition.IsTransition = true;
 			statement.DropConstraints.Add(definition);
@@ -930,10 +930,10 @@ namespace Alphora.Dataphor.DAE.Schema
 				if (SessionObjectName != null)
 				{
 					statement.IsSession = true;
-					statement.ConstraintName = Schema.Object.EnsureRooted(SessionObjectName);
+					statement.ConstraintName = Schema.ObjectName.EnsureRooted(SessionObjectName);
 				}
 				else
-					statement.ConstraintName = Schema.Object.EnsureRooted(Name);
+					statement.ConstraintName = Schema.ObjectName.EnsureRooted(Name);
 				statement.MetaData = MetaData == null ? new MetaData() : MetaData.Copy();
 				if (SessionObjectName != null)
 					statement.MetaData.Tags.AddOrUpdate("DAE.GlobalObjectName", Name, true);
@@ -950,7 +950,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			DropConstraintStatement statement = new DropConstraintStatement();
-			statement.ConstraintName = Schema.Object.EnsureRooted(Name);
+			statement.ConstraintName = Schema.ObjectName.EnsureRooted(Name);
 			return statement;
 		}
 

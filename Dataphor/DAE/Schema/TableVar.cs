@@ -902,7 +902,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public Statement EmitStatement(EmitMode mode)
 		{
-			OrderColumnDefinition definition = new OrderColumnDefinition(Schema.Object.EnsureRooted(Column.Name), Ascending, IncludeNils);
+			OrderColumnDefinition definition = new OrderColumnDefinition(Schema.ObjectName.EnsureRooted(Column.Name), Ascending, IncludeNils);
 			if (!IsDefaultSort)
 				definition.Sort = _sort.EmitDefinition(mode);
 			return definition;
@@ -1630,7 +1630,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			{
 				KeyDefinition key = new KeyDefinition();
 				foreach (TableVarColumn column in Columns)
-					key.Columns.Add(new KeyColumnDefinition(Schema.Object.EnsureRooted(column.Name)));
+					key.Columns.Add(new KeyColumnDefinition(Schema.ObjectName.EnsureRooted(column.Name)));
 				key.MetaData = MetaData == null ? null : MetaData.Copy();
 				return key;
 			}
@@ -1645,7 +1645,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			DropKeyDefinition definition = new DropKeyDefinition();
 			foreach (TableVarColumn column in Columns)
-				definition.Columns.Add(new KeyColumnDefinition(Schema.Object.EnsureRooted(column.Name)));
+				definition.Columns.Add(new KeyColumnDefinition(Schema.ObjectName.EnsureRooted(column.Name)));
 			return definition;
 		}
     }
@@ -2684,14 +2684,14 @@ namespace Alphora.Dataphor.DAE.Schema
 			// in the remote host catalog. The session object name for this view is the same as the object name for the view, and this is
 			// the only way that a given catalog object can have the same name in both the session and global catalogs.
 			//if ((SessionObjectName != null) && (AMode != EmitMode.ForRemote) && (Schema.Object.EnsureRooted(SessionObjectName) != AStatement.TableVarName))
-			if ((SessionObjectName != null) && (Schema.Object.EnsureRooted(SessionObjectName) != statement.TableVarName))
+			if ((SessionObjectName != null) && (Schema.ObjectName.EnsureRooted(SessionObjectName) != statement.TableVarName))
 			{
 				statement.IsSession = true;
-				statement.TableVarName = Schema.Object.EnsureRooted(SessionObjectName);
+				statement.TableVarName = Schema.ObjectName.EnsureRooted(SessionObjectName);
 			}
 			
 			if ((SourceTableName != null) && (mode == EmitMode.ForCopy))
-				statement.TableVarName = Schema.Object.EnsureRooted(SourceTableName);
+				statement.TableVarName = Schema.ObjectName.EnsureRooted(SourceTableName);
 
 			for (int index = 0; index < Keys.Count; index++)
 				if (!Keys[index].IsInherited || (statement is CreateTableStatement))
@@ -2714,7 +2714,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public Statement EmitDefinition(EmitMode mode)
 		{
 			CreateTableStatement statement = new CreateTableStatement();
-			statement.TableVarName = Schema.Object.EnsureRooted(Name);
+			statement.TableVarName = Schema.ObjectName.EnsureRooted(Name);
 			EmitTableVarStatement(mode, statement);
 			foreach (TableVarColumn column in Columns)
 				statement.Columns.Add(column.EmitStatement(mode));
@@ -2840,7 +2840,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				CreateTableStatement statement = new CreateTableStatement();
-				statement.TableVarName = Schema.Object.EnsureRooted(Name);
+				statement.TableVarName = Schema.ObjectName.EnsureRooted(Name);
 				EmitTableVarStatement(mode, statement);
 				statement.DeviceName = new IdentifierExpression(Device == null ? String.Empty : Device.Name);
 				foreach (TableVarColumn column in Columns)
@@ -2857,7 +2857,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			DropTableStatement statement = new DropTableStatement();
-			statement.ObjectName = Schema.Object.EnsureRooted(Name);
+			statement.ObjectName = Schema.ObjectName.EnsureRooted(Name);
 			return statement;
 		}
 	}
@@ -3016,7 +3016,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				CreateViewStatement statement = new CreateViewStatement();
-				statement.TableVarName = Schema.Object.EnsureRooted(Name);
+				statement.TableVarName = Schema.ObjectName.EnsureRooted(Name);
 				EmitTableVarStatement(mode, statement);
 				#if USEORIGINALEXPRESSION
 				statement.Expression = FOriginalExpression;
@@ -3035,7 +3035,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			DropViewStatement statement = new DropViewStatement();
-			statement.ObjectName = Schema.Object.EnsureRooted(Name);
+			statement.ObjectName = Schema.ObjectName.EnsureRooted(Name);
 			return statement;
 		}
     }

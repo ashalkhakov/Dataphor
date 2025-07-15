@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -292,7 +292,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						new RenameColumnExpression
 						(
-							Schema.Object.EnsureRooted(SourceTableType.Columns[index].Name), 
+							Schema.ObjectName.EnsureRooted(SourceTableType.Columns[index].Name), 
 							DataType.Columns[index].Name, 
 							TableVar.Columns[index].MetaData == null ? 
 								null : 

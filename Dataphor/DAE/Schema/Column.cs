@@ -82,7 +82,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public Column Copy(string prefix)
 		{
-			return new Column(Schema.Object.Qualify(Name, prefix), DataType);
+			return new Column(Schema.ObjectName.Qualify(Name, prefix), DataType);
 		}
 		
 		public Column CopyAndRename(string name)

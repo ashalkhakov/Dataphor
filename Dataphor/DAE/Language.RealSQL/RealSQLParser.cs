@@ -37,7 +37,7 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 		*/
 		public Statement ParseScript(string input)
 		{
-			Lexer lexer = new Lexer(input);
+			Lexer lexer = new Lexer(input.AsMemory());
 			try
 			{
 				Batch batch = new Batch();
@@ -57,11 +57,15 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 			{
 				throw new SyntaxException(lexer, E);
 			}
+			finally
+			{
+				lexer.Dispose();
+			}
 		}
 		
         public Statement ParseStatement(string input)
         {
-			Lexer lexer = new Lexer(input);
+			Lexer lexer = new Lexer(input.AsMemory());
 			try
 			{
 				return Statement(lexer);
@@ -69,6 +73,10 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 			catch (Exception E)
 			{
 				throw new SyntaxException(lexer, E);
+			}
+			finally
+			{
+				lexer.Dispose();
 			}
         }
         

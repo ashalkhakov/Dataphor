@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Alphora Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -36,7 +36,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier((string)argument1).Name;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).Name;
 				else
 					return program.ResolveCatalogIdentifier((string)argument1).Name;
 		}
@@ -54,7 +54,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier((string)argument1).ID;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).ID;
 				else
 					return program.ResolveCatalogIdentifier((string)argument1).ID;
 		}
@@ -87,7 +87,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier((string)argument1).Description;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).Description;
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
 					return program.ResolveCatalogIdentifier((string)argument1).Description;
 				else
@@ -108,7 +108,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier((string)argument1).DisplayName;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).DisplayName;
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
 					return program.ResolveCatalogIdentifier((string)argument1).DisplayName;
 				else
@@ -129,7 +129,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return ((Schema.Operator)program.ResolveCatalogObjectSpecifier((string)argument1)).Signature.ToString();
+					return ((Schema.Operator)program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory())).Signature.ToString();
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
 					return ((Schema.Operator)program.ResolveCatalogIdentifier((string)argument1)).Signature.ToString();
 				else
@@ -155,7 +155,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#endif
 			{
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					objectValue = program.ResolveCatalogObjectSpecifier((string)arguments[0]);
+					objectValue = program.ResolveCatalogObjectSpecifier(((string)arguments[0]).AsMemory());
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
 					objectValue = program.ResolveCatalogIdentifier((string)arguments[0]);
 				else
@@ -178,7 +178,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier((string)argument1).IsSystem;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).IsSystem;
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
 					return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)argument1).IsSystem;
 				else
@@ -201,7 +201,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
 					return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)argument1).IsGenerated;
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier((string)argument1).IsGenerated;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).IsGenerated;
 				else
 					return program.ResolveCatalogIdentifier((string)argument1).IsGenerated;
 		}
@@ -286,7 +286,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
 				objectValue = program.ResolveCatalogIdentifier((string)arguments[0], true);
 			else
-				objectValue = program.ResolveCatalogObjectSpecifier((string)arguments[0], true);
+				objectValue = program.ResolveCatalogObjectSpecifier(((string)arguments[0]).AsMemory(), true);
 				
 			bool includeDependents = arguments.Length > 1 ? (bool)arguments[1] : false;
 			bool includeObject = arguments.Length > 2 ? (bool)arguments[2] : true;
@@ -510,7 +510,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
 				objectValue = program.ResolveCatalogIdentifier((string)arguments[0], true);
 			else
-				objectValue = program.ResolveCatalogObjectSpecifier((string)arguments[0], true);
+				objectValue = program.ResolveCatalogObjectSpecifier(((string)arguments[0]).AsMemory(), true);
 				
 			bool includeDependents = arguments.Length > 1 ? (bool)arguments[1] : true;
 			bool includeObject = arguments.Length > 2 ? (bool)arguments[2] : true;

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -13,6 +13,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	using Alphora.Dataphor.DAE.Streams;
 	using Alphora.Dataphor.DAE.Runtime;
 	using Sigil;
+	using Cysharp.Text;
 
 	// BooleanAsStringSelectorNode
 	public class BooleanAsStringSelectorNode : UnaryInstructionNode
@@ -814,16 +815,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			bool hasMilliseconds = false;
 			bool hasNanoseconds = false;
 			 
-			System.Text.StringBuilder stringValue = new System.Text.StringBuilder(value.ToLower());
+			using Utf16ValueStringBuilder stringValue = ZString.CreateStringBuilder();
+
+			stringValue.Append(value.ToLower());
 			
 			stringValue.Replace("ms","x");
 			stringValue.Replace("mil","x");
 			int i = 0;
 			while (i < stringValue.Length)
 			{
-				if (stringValue[i] == ' ')                       
+				if (stringValue.AsSpan()[i] == ' ')                       
 					stringValue.Remove(i,1);
-				else if (stringValue[i] == '-')                  
+				else if (stringValue.AsSpan()[i] == '-')                  
 				{
 					if (i == 0 && isNegative == false)
 					{
@@ -833,19 +836,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					else
 						throw new ConveyorException(ConveyorException.Codes.InvalidStringArgument, value);	
 				}
-				else if (i == 0 && ((int)stringValue[i] < 48 || (int)stringValue[i] > 57))
+				else if (i == 0 && ((int)stringValue.AsSpan()[i] < 48 || (int)stringValue.AsSpan()[i] > 57))
 					throw new ConveyorException(ConveyorException.Codes.InvalidStringArgument, value);	
-				else if ((int)stringValue[i] >= 48 && (int)stringValue[i] <= 57)
+				else if ((int)stringValue.AsSpan()[i] >= 48 && (int)stringValue.AsSpan()[i] <= 57)
 					i++;
-				else if ((int)stringValue[i] < 48 || (int)stringValue[i] > 57)
+				else if ((int)stringValue.AsSpan()[i] < 48 || (int)stringValue.AsSpan()[i] > 57)
 				{
-					if ((((int)stringValue[i - 1]) >= 48) && (((int)stringValue[i - 1]) <= 57))
+					if ((((int)stringValue.AsSpan()[i - 1]) >= 48) && (((int)stringValue.AsSpan()[i - 1]) <= 57))
 					{
 						if 
 						(
-							stringValue[i] == 'w' || stringValue[i] == 'd' || stringValue[i] == 'h' || 
-							stringValue[i] == 'm' || stringValue[i] == 's' || stringValue[i] == 'n' ||
-							stringValue[i] == 'x'
+							stringValue.AsSpan()[i] == 'w' || stringValue.AsSpan()[i] == 'd' || stringValue.AsSpan()[i] == 'h' || 
+							stringValue.AsSpan()[i] == 'm' || stringValue.AsSpan()[i] == 's' || stringValue.AsSpan()[i] == 'n' ||
+							stringValue.AsSpan()[i] == 'x'
 						)
 							i++;	 
 						else
@@ -860,10 +863,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			(
 				(stringValue.Length == 0) ||
 				(
-					stringValue[stringValue.Length - 1] != 'w' && stringValue[stringValue.Length - 1] != 'd' &&
-					stringValue[stringValue.Length - 1] != 'h' && stringValue[stringValue.Length - 1] != 'm' &&
-					stringValue[stringValue.Length - 1] != 's' && stringValue[stringValue.Length - 1] != 'x' &&
-					stringValue[stringValue.Length - 1] != 'n'
+					stringValue.AsSpan()[stringValue.Length - 1] != 'w' && stringValue.AsSpan()[stringValue.Length - 1] != 'd' &&
+					stringValue.AsSpan()[stringValue.Length - 1] != 'h' && stringValue.AsSpan()[stringValue.Length - 1] != 'm' &&
+					stringValue.AsSpan()[stringValue.Length - 1] != 's' && stringValue.AsSpan()[stringValue.Length - 1] != 'x' &&
+					stringValue.AsSpan()[stringValue.Length - 1] != 'n'
 				)
 			)
 				throw new ConveyorException(ConveyorException.Codes.InvalidStringArgument, value);	 
@@ -871,16 +874,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			i = 0;
 			while (stringValue.Length > 0)
 			{
-				if (((int)stringValue[i] >= 48) && ((int)stringValue[i] <= 57))
+				if (((int)stringValue.AsSpan()[i] >= 48) && ((int)stringValue.AsSpan()[i] <= 57))
 					i++;
 				else
 				{
-					switch (stringValue[i])
+					switch (stringValue.AsSpan()[i])
 					{
 						case 'w':
 							if (!(hasWeeks))
 							{
-								weeks = Convert.ToInt32(stringValue.ToString().Substring(0,i));
+								weeks = int.Parse(stringValue.AsSpan().Slice(0,i));
 								hasWeeks = true;
 							}
 							else
@@ -889,7 +892,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						case 'd':
 							if (!(hasDays))
 							{	 
-								days = Convert.ToInt32(stringValue.ToString().Substring(0,i));
+								days = int.Parse(stringValue.AsSpan().Slice(0,i));
 								hasDays = true;
 							}
 							else
@@ -898,7 +901,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						case 'h':
 							if (!(hasHours))
 							{	
-								hours = Convert.ToInt32(stringValue.ToString().Substring(0,i));
+								hours = int.Parse(stringValue.AsSpan().Slice(0,i));
 								hasHours = true;
 							}
 							else
@@ -907,7 +910,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						case 'm':
 							if (!(hasMinutes))
 							{	 
-								minutes = Convert.ToInt32(stringValue.ToString().Substring(0,i));
+								minutes = int.Parse(stringValue.AsSpan().Slice(0,i));
 								hasMinutes = true;
 							}
 							else
@@ -916,7 +919,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						case 's':
 							if (!(hasSeconds))
 							{	
-								seconds = Convert.ToInt32(stringValue.ToString().Substring(0,i));
+								seconds = int.Parse(stringValue.AsSpan().Slice(0,i));
 								hasSeconds = true;
 							} 
 							else
@@ -925,7 +928,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						case 'x':
 							if (!(hasMilliseconds))
 							{
-								milliseconds = Convert.ToInt32(stringValue.ToString().Substring(0,i));
+								milliseconds = int.Parse(stringValue.AsSpan().Slice(0,i));
 								hasMilliseconds = true;
 							}
 							else
@@ -934,7 +937,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						case 'n':
 							if (!(hasNanoseconds))
 							{
-								nanoseconds = Convert.ToInt32(stringValue.ToString().Substring(0,i));
+								nanoseconds = int.Parse(stringValue.AsSpan().Slice(0,i));
 								if (nanoseconds % 100 != 0)
 									throw new ConveyorException(ConveyorException.Codes.InvalidNanosecondArgument, value);
 								hasNanoseconds = true;
@@ -968,7 +971,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			const string CSeconds = "sec ";
 			const string CMilliseconds = "mil ";
 			const string CNanoseconds = "nan ";
-			String timeSpan = String.Empty;
+			using Utf16ValueStringBuilder timeSpan = ZString.CreateStringBuilder();
 			bool left = false;
 			int weeks = value.Days / 7;
 			int days = value.Days % 7;
@@ -981,92 +984,105 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (weeks != 0)
 			{
 				left = true;
-				timeSpan = timeSpan + weeks.ToString() + CWeeks;
+				timeSpan.Append(weeks);
+				timeSpan.Append(CWeeks);
 			}
 			if (left)
 			{
 				if (days + hours + minutes + seconds + milseconds + nanoseconds != 0)
 				{
 					days = System.Math.Abs(days);
-					timeSpan = timeSpan + days.ToString() + CDays;
+					timeSpan.Append(days);
+					timeSpan.Append(CDays);
 				}
 			}
 			else 
 				if (days != 0)
 				{
 					left = true;
-					timeSpan = timeSpan + days.ToString() + CDays;
+					timeSpan.Append(days);
+					timeSpan.Append(CDays);
 				}
 			if (left)
 			{
 				if (hours + minutes + seconds + milseconds + nanoseconds != 0)
 				{
 					hours = System.Math.Abs(hours);
-					timeSpan = timeSpan + hours.ToString() + CHours;
+					timeSpan.Append(hours);
+					timeSpan.Append(CHours);
 				}
 			}
 			else 
 				if (hours != 0)
 				{
 					left = true;
-					timeSpan = timeSpan + hours.ToString() + CHours;
+					timeSpan.Append(hours);
+					timeSpan.Append(CHours);
 				}
 			if (left)
 			{
 				if (minutes + seconds + milseconds + nanoseconds != 0)
 				{
 					minutes = System.Math.Abs(minutes);
-					timeSpan = timeSpan + minutes.ToString() + CMinutes;
+					timeSpan.Append(minutes);
+					timeSpan.Append(CMinutes);
 				}
 			}
 			else 
 				if (minutes != 0)
 				{ 
 					left = true;
-					timeSpan = timeSpan + minutes.ToString() + CMinutes; 
+					timeSpan.Append(minutes);
+					timeSpan.Append(CMinutes); 
 				}
 			if (left)
 			{
 				if (seconds + milseconds + nanoseconds != 0)
 				{
 					seconds = System.Math.Abs(seconds);
-					timeSpan = timeSpan + seconds.ToString() + CSeconds;
+					timeSpan.Append(seconds);
+					timeSpan.Append(CSeconds);
 				}
 			}
 			else 
 				if (seconds != 0)
 				{
 					left = true;
-					timeSpan = timeSpan + seconds.ToString() + CSeconds;	 
+					timeSpan.Append(seconds);
+					timeSpan.Append(CSeconds);	 
 				}
 			if (left)
 			{
 				if (milseconds + nanoseconds != 0)
 				{
 					milseconds = System.Math.Abs(milseconds);
-					timeSpan = timeSpan + milseconds.ToString() + CMilliseconds;
+					timeSpan.Append(milseconds);
+					timeSpan.Append(CMilliseconds);
 				}
 			}
 			else 
 				if (milseconds != 0)
 				{
 					left = true;
-					timeSpan = timeSpan + milseconds.ToString() + CMilliseconds;
+					timeSpan.Append(milseconds);
+					timeSpan.Append(CMilliseconds);
 				}
 
 			if (left && (nanoseconds != 0))
 			{
 				nanoseconds = System.Math.Abs(nanoseconds);
-				timeSpan = timeSpan + nanoseconds.ToString() + CNanoseconds;
+				timeSpan.Append(nanoseconds);
+				timeSpan.Append(CNanoseconds);
 			}
 			else if (!(left) && (nanoseconds == 0))
-				timeSpan = timeSpan + nanoseconds.ToString();
+				timeSpan.Append(nanoseconds);
 			else if (nanoseconds != 0)
 			{
 				left = true;
-				timeSpan = timeSpan + nanoseconds.ToString() + CNanoseconds;
+				timeSpan.Append(nanoseconds);
+				timeSpan.Append(CNanoseconds);
 			}
-			return timeSpan;
+			return timeSpan.ToString();
 		}
 
 		public override object InternalExecute(Program program, object argument1)

@@ -1198,7 +1198,7 @@ namespace Alphora.Dataphor.DAE.Server
 		
 		public override bool Equals(object objectValue)
 		{
-			return (objectValue is ServerTableVar) && Schema.Object.NamesEqual(_tableVar.Name, ((ServerTableVar)objectValue).TableVar.Name);
+			return (objectValue is ServerTableVar) && Schema.ObjectName.NamesEqual(_tableVar.Name, ((ServerTableVar)objectValue).TableVar.Name);
 		}
 
 		public override int GetHashCode()

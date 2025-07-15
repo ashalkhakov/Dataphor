@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -7,10 +7,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 {
 	using System;
 	using System.Collections;
-    using System.Reflection;
-	
-    /// <summary>Dataphor keywords</summary>    
-    public sealed class Keywords
+	using System.Collections.Generic;
+	using System.Reflection;
+	using Microsoft.Extensions.Primitives;
+
+	/// <summary>Dataphor keywords</summary>    
+	public sealed class Keywords
     {
 		public const string Add = "add";                       
 		public const string Addition = "+";                    
@@ -137,7 +139,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		public const string Over = "over";                     
 		public const string Parent = "parent";                 
 		public const string Power = "**";                      
-		public const string Qualifier = ".";                   
+		public const string Qualifier = ".";
+		public const char QualifierChar = '.';
 		public const string Raise = "raise";                   
 		public const string Read = "read";                     
 		public const string Reconciliation = "reconciliation"; 
@@ -214,7 +217,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
         public const string Reintroduce = "reintroduce";
         #endif
 
-        private static string[] _keywords;
+        private static HashSet<string> _keywords;
         
         private static void PopulateKeywords()
         {
@@ -225,14 +228,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				if (field.FieldType.Equals(typeof(string)) && field.IsLiteral)
 					fieldCount++;
 
-			_keywords = new string[fieldCount];
+			_keywords = new HashSet<string>(fieldCount);
 
-			int fieldCounter = 0;
 			foreach (FieldInfo field in fields)
 				if (field.FieldType.Equals(typeof(string)) && field.IsLiteral)
 				{
-					_keywords[fieldCounter] = (string)field.GetValue(null);
-					fieldCounter++;
+					_keywords.Add((string)field.GetValue(null));
 				}
         }
         
@@ -241,7 +242,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			if (_keywords == null)
 				PopulateKeywords();
 				
-			return ((IList)_keywords).Contains(identifier);
+			return _keywords.Contains(identifier);
         }
     }
     
@@ -345,7 +346,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		public const string Write = "write";
 		public const string Xor = "xor";                   
 
-        private static string[] _reservedWords;
+        private static HashSet<string> _reservedWords;
         
         private static void PopulateReservedWords()
         {
@@ -356,14 +357,12 @@ namespace Alphora.Dataphor.DAE.Language.D4
 				if (field.FieldType.Equals(typeof(string)) && field.IsLiteral)
 					fieldCount++;
 
-			_reservedWords = new string[fieldCount];
+			_reservedWords = new HashSet<string>(fieldCount);
 
-			int fieldCounter = 0;
 			foreach (FieldInfo field in fields)
 				if (field.FieldType.Equals(typeof(string)) && field.IsLiteral)
 				{
-					_reservedWords[fieldCounter] = (string)field.GetValue(null);
-					fieldCounter++;
+					_reservedWords.Add((string)field.GetValue(null));
 				}
         }
         
@@ -371,8 +370,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
         {
 			if (_reservedWords == null)
 				PopulateReservedWords();
-				
-			return ((IList)_reservedWords).Contains(identifier);
+
+			return _reservedWords.Contains(identifier);
         }
 	}
 }

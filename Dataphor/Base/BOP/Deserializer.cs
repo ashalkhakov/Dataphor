@@ -205,7 +205,8 @@ namespace Alphora.Dataphor.BOP
 			int dotPos;
 			while ((dotPos = LNamePath.IndexOf('.')) >= 0)
 			{
-				LInstance = ReflectionUtility.GetMemberValue(ReflectionUtility.FindSimpleMember(LInstance.GetType(), LNamePath.Substring(0, dotPos)), LInstance);
+				var member = ReflectionUtility.FindSimpleMember(LInstance.GetType(), LNamePath.Substring(0, dotPos));
+				LInstance = ReflectionUtility.GetMemberValue(member, LInstance);
 				LNamePath = LNamePath.Substring(dotPos + 1);
 			};
 			return LInstance;

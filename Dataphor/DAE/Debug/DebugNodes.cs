@@ -450,8 +450,8 @@ namespace Alphora.Dataphor.DAE.Debug
 				return program.ServerProcess.ServerSession.CheckedDebugger.GetProgram(DebugLocator.GetProgramID(locator)).Source;
 
 			if (DebugLocator.IsOperatorLocator(locator))
-				return new D4TextEmitter().Emit(((Schema.Operator)program.ResolveCatalogObjectSpecifier(DebugLocator.GetOperatorSpecifier(locator), true)).EmitStatement(EmitMode.ForCopy));
-				
+				return new D4TextEmitter().Emit(((Schema.Operator)program.ResolveCatalogObjectSpecifier(DebugLocator.GetOperatorSpecifier(locator).AsMemory(), true)).EmitStatement(EmitMode.ForCopy));
+
 			throw new ServerException(ServerException.Codes.InvalidDebugLocator, locator);
 		}
 	}

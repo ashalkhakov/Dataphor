@@ -35,7 +35,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier((string)argument1, false) != null;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory(), false) != null;
 				else
 					return program.ResolveCatalogIdentifier((string)argument1, false) != null;
 		}

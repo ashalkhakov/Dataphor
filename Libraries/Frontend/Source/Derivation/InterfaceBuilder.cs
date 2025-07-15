@@ -105,7 +105,7 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 			{
 				if (index > 0)
 					keyNames.Append(", ");
-				keyNames.Append(Schema.Object.Qualify(clusteringKey.Columns[index].Name, DerivationUtility.MainElaboratedTableName));
+				keyNames.Append(Schema.ObjectName.Qualify(clusteringKey.Columns[index].Name, DerivationUtility.MainElaboratedTableName));
 			}
 			return keyNames.ToString();
 		}
@@ -165,7 +165,7 @@ namespace Alphora.Dataphor.Frontend.Server.Derivation
 				foreach (Schema.OrderColumn column in order.Columns)
 				{
 					OrderColumnDefinition definition = column.EmitStatement(EmitMode.ForCopy) as OrderColumnDefinition;
-					definition.ColumnName = Schema.Object.Qualify(column.Column.Name, _elaboratedExpression.MainElaboratedTableVar.ElaboratedName);
+					definition.ColumnName = Schema.ObjectName.Qualify(column.Column.Name, _elaboratedExpression.MainElaboratedTableVar.ElaboratedName);
 					browseExpression.Columns.Add(definition);
 				}
 				expression = browseExpression;

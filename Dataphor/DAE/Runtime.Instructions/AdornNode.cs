@@ -367,7 +367,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									MetaData, 
 									"DAE.DefaultOrder", 
 									String.Empty
-								)
+								).AsMemory()
 							),
 							false
 						);
@@ -403,9 +403,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (!(schemaObject is Schema.TableVar))
 					throw new CompilerException(CompilerException.Codes.InvalidReferenceObject, referenceDefinition, referenceDefinition.ReferenceName, referenceDefinition.ReferencesDefinition.TableVarName);
 				if (schemaObject.IsATObject)
-					referenceDefinition.ReferencesDefinition.TableVarName = Schema.Object.EnsureRooted(((Schema.TableVar)schemaObject).SourceTableName);
+					referenceDefinition.ReferencesDefinition.TableVarName = Schema.ObjectName.EnsureRooted(((Schema.TableVar)schemaObject).SourceTableName);
 				else
-					referenceDefinition.ReferencesDefinition.TableVarName = Schema.Object.EnsureRooted(schemaObject.Name); // Set the TableVarName in the references expression to the resolved identifier so that subsequent compiles do not depend on current library context (This really only matters in remote contexts, but there it is imperative, or this could be an ambiguous identifier)
+					referenceDefinition.ReferencesDefinition.TableVarName = Schema.ObjectName.EnsureRooted(schemaObject.Name); // Set the TableVarName in the references expression to the resolved identifier so that subsequent compiles do not depend on current library context (This really only matters in remote contexts, but there it is imperative, or this could be an ambiguous identifier)
 				plan.AttachDependency(schemaObject);
 				reference.TargetTable = (Schema.TableVar)schemaObject;
 				reference.AddDependency(schemaObject);

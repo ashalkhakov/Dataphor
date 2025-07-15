@@ -1729,7 +1729,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				Catalog.Add(objectValue);
 				
 				// Add the object to the cache index
-				Device.CatalogIndex.Add(objectValue.ID, Schema.Object.EnsureRooted(objectValue.Name));
+				Device.CatalogIndex.Add(objectValue.ID, Schema.ObjectName.EnsureRooted(objectValue.Name));
 			}
 		}
 		

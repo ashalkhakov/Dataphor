@@ -14,10 +14,11 @@ namespace Alphora.Dataphor.DAE.Schema
         {
 			if (((leftName.Length > 0) && (leftName[0].Equals('.'))) || ((rightName.Length > 0) && (rightName[0].Equals('.'))))
 				return 
-					String.Compare
+					MemoryExtensions.CompareTo
 					(
-						leftName.Substring(leftName.IndexOf(Keywords.Qualifier) == 0 ? 1 : 0), 
-						rightName.Substring(rightName.IndexOf(Keywords.Qualifier) == 0 ? 1 : 0)
+						leftName.AsSpan().Slice(leftName.IndexOf(Keywords.Qualifier) == 0 ? 1 : 0), 
+						rightName.AsSpan().Slice(rightName.IndexOf(Keywords.Qualifier) == 0 ? 1 : 0),
+						StringComparison.Ordinal
 					) == 0;
 			else
 			{

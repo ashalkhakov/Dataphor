@@ -364,7 +364,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 				element.Properties.AddOrUpdate("NilIfBlank", "False");
 			}
 
-			element.Title = DerivationUtility.GetTag(column.MetaData, "Caption", pageType, DerivationUtility.GetTag(column.MetaData, "Title", pageType, Schema.Object.Unqualify(column.Name)));
+			element.Title = DerivationUtility.GetTag(column.MetaData, "Caption", pageType, DerivationUtility.GetTag(column.MetaData, "Title", pageType, Schema.ObjectName.Unqualify(column.Name)));
 			string width = DerivationUtility.GetTag(column.MetaData, "Width", pageType, String.Empty);
 			if (width != String.Empty)
 				element.Properties.AddOrUpdate("Width", width);
@@ -399,7 +399,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 				metaData = DerivationUtility.ExtractTags(column.MetaData.Tags, "Grid", pageType);
 			PrepareElement(element, metaData, column.MetaData, titleSeed, pageType, isReadOnly);
 			
-			element.Title = DerivationUtility.GetTag(metaData, "Caption", pageType, (column.ColumnType == Schema.TableVarColumnType.RowExists ? String.Empty : titleSeed) + DerivationUtility.GetTag(metaData, "Title", pageType, DerivationUtility.GetTag(column.MetaData, "Title", pageType, Schema.Object.Unqualify(column.Name))));
+			element.Title = DerivationUtility.GetTag(metaData, "Caption", pageType, (column.ColumnType == Schema.TableVarColumnType.RowExists ? String.Empty : titleSeed) + DerivationUtility.GetTag(metaData, "Title", pageType, DerivationUtility.GetTag(column.MetaData, "Title", pageType, Schema.ObjectName.Unqualify(column.Name))));
 			element.Hint = DerivationUtility.GetTag(metaData, "Hint", pageType, DerivationUtility.GetTag(column.MetaData, "Hint", pageType, String.Empty));
 			element.Width = Convert.ToInt32(DerivationUtility.GetTag(metaData, "Width", pageType, DerivationUtility.GetTag(column.MetaData, "Width", pageType, (20).ToString())));
 			element.Properties.AddOrUpdate("Width", element.Width.ToString());
@@ -428,7 +428,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 				metaData = DerivationUtility.ExtractTags(column.MetaData.Tags, "Search", pageType);
 			PrepareElement(element, metaData, column.MetaData, titleSeed, pageType, isReadOnly);
 			
-			element.Title = DerivationUtility.GetTag(metaData, "Caption", pageType, (column.ColumnType == Schema.TableVarColumnType.RowExists ? String.Empty : titleSeed) + DerivationUtility.GetTag(metaData, "Title", pageType, DerivationUtility.GetTag(column.MetaData, "Title", pageType, Schema.Object.Unqualify(column.Name))));
+			element.Title = DerivationUtility.GetTag(metaData, "Caption", pageType, (column.ColumnType == Schema.TableVarColumnType.RowExists ? String.Empty : titleSeed) + DerivationUtility.GetTag(metaData, "Title", pageType, DerivationUtility.GetTag(column.MetaData, "Title", pageType, Schema.ObjectName.Unqualify(column.Name))));
 			element.Hint = DerivationUtility.GetTag(metaData, "Hint", pageType, DerivationUtility.GetTag(column.MetaData, "Hint", pageType, String.Empty));
 			element.Width = Convert.ToInt32(DerivationUtility.GetTag(metaData, "Width", pageType, DerivationUtility.GetTag(column.MetaData, "Width", pageType, (20).ToString())));
 			element.Properties.AddOrUpdate("Width", element.Width.ToString());
@@ -454,7 +454,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 			ColumnElement columnElement = new ColumnElement($"{_derivationInfo.MainSourceName}Column{column.ElaboratedName}");
 			columnElement.ElementType = DerivationUtility.GetTag(column.Column.MetaData, "ElementType", pageType, GetDefaultElementType(column.Column.DataType, pageType));
 			columnElement.Source = _derivationInfo.MainSourceName;
-			columnElement.ColumnName = Schema.Object.Qualify(column.Column.Name, column.ElaboratedTableVar.ElaboratedName);
+			columnElement.ColumnName = Schema.ObjectName.Qualify(column.Column.Name, column.ElaboratedTableVar.ElaboratedName);
 			CreateColumnElement(columnElement, column, column.Column, titleSeed, pageType, readOnly);
 			AddElement(columnElement, column.GroupName, titleSeed, pageType, readOnly);
 			return columnElement;
@@ -488,9 +488,9 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 			DerivationUtility.ExtractProperties(reference.Reference.MetaData, lookupGroup.ElementType, pageType, lookupGroup.Properties);
 			lookupGroup.Properties.SafeAdd(new Tag("Source", _derivationInfo.MainSourceName));
             lookupGroup.Source = lookupGroup.Properties.GetTag("Source").Value;
-			lookupGroup.Properties.SafeAdd(new Tag("ColumnName", Schema.Object.Qualify(column.Column.Name, column.ElaboratedTableVar.ElaboratedName)));
+			lookupGroup.Properties.SafeAdd(new Tag("ColumnName", Schema.ObjectName.Qualify(column.Column.Name, column.ElaboratedTableVar.ElaboratedName)));
             lookupGroup.ColumnName = lookupGroup.Properties.GetTag("ColumnName").Value;
-			lookupGroup.Properties.SafeAdd(new Tag("LookupColumnName", Schema.Object.Qualify(reference.Reference.TargetKey.Columns[reference.Reference.SourceKey.Columns.IndexOf(column.Column.Name)].Name, DerivationUtility.MainElaboratedTableName)));
+			lookupGroup.Properties.SafeAdd(new Tag("LookupColumnName", Schema.ObjectName.Qualify(reference.Reference.TargetKey.Columns[reference.Reference.SourceKey.Columns.IndexOf(column.Column.Name)].Name, DerivationUtility.MainElaboratedTableName)));
             lookupGroup.LookupColumnName = lookupGroup.Properties.GetTag("LookupColumnName").Value;
 			lookupGroup.Properties.SafeAdd(new Tag("Document", GetLookupDocument(reference, masterKeyNames, detailKeyNames)));
             lookupGroup.LookupDocument = lookupGroup.Properties.GetTag("Document").Value;
@@ -622,14 +622,14 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 				{
 					if (columns.Contains(column.ElaboratedReference.Reference.SourceKey.Columns[index].Name))
 					{
-						columnNames[columnIndex] = Schema.Object.Qualify(column.ElaboratedReference.Reference.SourceKey.Columns[index].Name, column.ElaboratedTableVar.ElaboratedName);
-						lookupColumnNames[columnIndex] = Schema.Object.Qualify(column.ElaboratedReference.Reference.TargetKey.Columns[index].Name, DerivationUtility.MainElaboratedTableName);
+						columnNames[columnIndex] = Schema.ObjectName.Qualify(column.ElaboratedReference.Reference.SourceKey.Columns[index].Name, column.ElaboratedTableVar.ElaboratedName);
+						lookupColumnNames[columnIndex] = Schema.ObjectName.Qualify(column.ElaboratedReference.Reference.TargetKey.Columns[index].Name, DerivationUtility.MainElaboratedTableName);
 						columnIndex++;
 					}
 					else
 					{
-						masterKeyNames[masterColumnIndex] = Schema.Object.Qualify(column.ElaboratedReference.Reference.SourceKey.Columns[index].Name, column.ElaboratedTableVar.ElaboratedName);
-						detailKeyNames[masterColumnIndex] = Schema.Object.Qualify(column.ElaboratedReference.Reference.TargetKey.Columns[index].Name, DerivationUtility.MainElaboratedTableName);
+						masterKeyNames[masterColumnIndex] = Schema.ObjectName.Qualify(column.ElaboratedReference.Reference.SourceKey.Columns[index].Name, column.ElaboratedTableVar.ElaboratedName);
+						detailKeyNames[masterColumnIndex] = Schema.ObjectName.Qualify(column.ElaboratedReference.Reference.TargetKey.Columns[index].Name, DerivationUtility.MainElaboratedTableName);
 						masterColumnIndex++;
 					}
 				}				
@@ -722,7 +722,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 			if (column.ElaboratedReference == null)
 				gridColumnElement.ColumnName = column.ElaboratedName;
 			else
-				gridColumnElement.ColumnName = Schema.Object.Qualify(column.Column.Name, column.ElaboratedTableVar.ElaboratedName);
+				gridColumnElement.ColumnName = Schema.ObjectName.Qualify(column.Column.Name, column.ElaboratedTableVar.ElaboratedName);
 			gridColumnElement.ElementType = DerivationUtility.GetTag(column.Column.MetaData, "Grid.ElementType", pageType, GetDefaultElementType(column.Column.DataType, pageType));
 			CreateGridColumnElement(gridColumnElement, column.Column, titleSeed, pageType, false);
 			AddElement(gridColumnElement, column.GroupName, titleSeed, pageType, false);
@@ -817,7 +817,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 				if (Convert.ToBoolean(DerivationUtility.GetTag(order.MetaData, "Visible", _derivationInfo.PageType, "True")))
 					foreach (Schema.OrderColumn orderColumn in order.Columns)
 					{
-						string orderColumnName = Schema.Object.Qualify(orderColumn.Column.Name, DerivationUtility.MainElaboratedTableName);
+						string orderColumnName = Schema.ObjectName.Qualify(orderColumn.Column.Name, DerivationUtility.MainElaboratedTableName);
 						if (!searchColumnNames.Contains(orderColumnName))
 						{
 							try
@@ -839,7 +839,7 @@ namespace Alphora.Dataphor.Frontend.Server.Structuring
 			foreach (Schema.Key key in _derivationInfo.TableVar.Keys)
 				foreach (Schema.TableVarColumn column in key.Columns)
 				{
-					string keyColumnName = Schema.Object.Qualify(column.Name, DerivationUtility.MainElaboratedTableName);
+					string keyColumnName = Schema.ObjectName.Qualify(column.Name, DerivationUtility.MainElaboratedTableName);
 					if (!searchColumnNames.Contains(keyColumnName))
 					{
 						try

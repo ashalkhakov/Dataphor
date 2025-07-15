@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -233,7 +233,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null)
 				return null;
 			#endif
-			Schema.Library library = new Schema.Library(Schema.Object.EnsureUnrooted((string)arguments[0]));
+			Schema.Library library = new Schema.Library(Schema.ObjectName.EnsureUnrooted((string)arguments[0]));
 			if (arguments.Length >= 2)
 			{
 				#if NILPROPOGATION
@@ -306,7 +306,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 			Schema.Library library = (Schema.Library)arguments[0];
-			library.Name = Schema.Object.EnsureUnrooted((string)arguments[1]);
+			library.Name = Schema.ObjectName.EnsureUnrooted((string)arguments[1]);
 			return library;
 		}
 	}

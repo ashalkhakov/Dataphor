@@ -111,7 +111,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				(
 					(LibraryName != String.Empty) && 
 					(objectValue.Library != null) &&
-					Schema.Object.NamesEqual(objectValue.Library.Name, LibraryName)
+					Schema.ObjectName.NamesEqual(objectValue.Library.Name, LibraryName)
 				)
 			);
 		}

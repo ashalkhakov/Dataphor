@@ -120,7 +120,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 			{
 				if (index > 0)
 					columnNames.Append(",");
-				columnNames.Append(Schema.Object.Qualify(columns[index].Name, qualifier));
+				columnNames.Append(Schema.ObjectName.Qualify(columns[index].Name, qualifier));
 			}
 			return columnNames.ToString();
 		}
@@ -1210,7 +1210,7 @@ namespace Alphora.Dataphor.Frontend.Server.Production
 					"Caption",
 					_derivationInfo.PageType,
 					_derivationInfo.ElaboratedExpression.Columns[column.Name].GetTitleSeed() + 
-						DerivationUtility.GetTag(column.MetaData, "Title", _derivationInfo.PageType, Schema.Object.Unqualify(column.Name))
+						DerivationUtility.GetTag(column.MetaData, "Title", _derivationInfo.PageType, Schema.ObjectName.Unqualify(column.Name))
 				);
 		}
 		

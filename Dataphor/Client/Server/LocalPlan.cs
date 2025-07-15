@@ -295,7 +295,7 @@ namespace Alphora.Dataphor.DAE.Server
 							Plan plan = new Plan(_process._internalProcess);
 							try
 							{
-								_dataType = Compiler.CompileTypeSpecifier(plan, new DAE.Language.D4.Parser().ParseTypeSpecifier(_descriptor.ObjectName));
+								_dataType = Compiler.CompileTypeSpecifier(plan, new DAE.Language.D4.Parser().ParseTypeSpecifier(_descriptor.ObjectName.AsMemory()));
 							}
 							finally
 							{
@@ -381,7 +381,7 @@ namespace Alphora.Dataphor.DAE.Server
 			get 
 			{
 				if ((_order == null) && (_descriptor.Order != String.Empty))
-					_order = Compiler.CompileOrderDefinition(_internalPlan, TableVar, new Parser().ParseOrderDefinition(_descriptor.Order), false);
+					_order = Compiler.CompileOrderDefinition(_internalPlan, TableVar, new Parser().ParseOrderDefinition(_descriptor.Order.AsMemory()), false);
 				return _order; 
 			}
 		}

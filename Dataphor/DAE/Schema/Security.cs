@@ -402,7 +402,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				CreateRoleStatement statement = new CreateRoleStatement();
-				statement.RoleName = Schema.Object.EnsureRooted(Name);
+				statement.RoleName = Schema.ObjectName.EnsureRooted(Name);
 				statement.MetaData = MetaData == null ? null : MetaData.Copy();
 				return statement;
 			}
@@ -416,7 +416,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			DropRoleStatement statement = new DropRoleStatement();
-			statement.RoleName = Schema.Object.EnsureRooted(Name);
+			statement.RoleName = Schema.ObjectName.EnsureRooted(Name);
 			return statement;
 		}
 	}

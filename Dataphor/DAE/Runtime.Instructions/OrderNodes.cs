@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -440,7 +440,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				(
 					new IdentifierExpression(column.Column.Name),
 					instruction, 
-					new IdentifierExpression(Schema.Object.Qualify(column.Column.Name, Keywords.Origin))
+					new IdentifierExpression(Schema.ObjectName.Qualify(column.Column.Name, Keywords.Origin))
 				);
 				
 			if (column.Column.IsNilable && column.IncludeNils)
@@ -525,7 +525,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					plan, 
 					Compiler.EmitIdentifierNode(plan, column.Column.Name), 
 					instruction, 
-					Compiler.EmitIdentifierNode(plan, Schema.Object.Qualify(column.Column.Name, Keywords.Origin))
+					Compiler.EmitIdentifierNode(plan, Schema.ObjectName.Qualify(column.Column.Name, Keywords.Origin))
 				);
 				
 			if (column.Column.IsNilable && column.IncludeNils)
@@ -649,7 +649,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected Expression EmitOriginNilExpression(Schema.TableVarColumn column, bool isNil)
 		{
 			if (isNil)
-				return new CallExpression("IsNil", new Expression[] { new IdentifierExpression(Schema.Object.Qualify(column.Name, Keywords.Origin)) });
+				return new CallExpression("IsNil", new Expression[] { new IdentifierExpression(Schema.ObjectName.Qualify(column.Name, Keywords.Origin)) });
 			else
 				return new UnaryExpression(Instructions.Not, EmitOriginNilExpression(column, true));
 		}
@@ -662,7 +662,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						plan, 
 						"IsNil", 
-						new PlanNode[]{Compiler.EmitIdentifierNode(plan, Schema.Object.Qualify(column.Name, Keywords.Origin))}
+						new PlanNode[]{Compiler.EmitIdentifierNode(plan, Schema.ObjectName.Qualify(column.Name, Keywords.Origin))}
 					);
 			else
 				return

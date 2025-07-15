@@ -69,7 +69,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			Schema.Role role = new Schema.Role(Schema.Object.Qualify((string)arguments[0], program.Plan.CurrentLibrary.Name));
+			Schema.Role role = new Schema.Role(Schema.ObjectName.Qualify((string)arguments[0], program.Plan.CurrentLibrary.Name));
 			role.Owner = program.Plan.User;
 			role.Library = program.Plan.CurrentLibrary;
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).InsertRole(role);

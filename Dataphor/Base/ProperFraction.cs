@@ -91,9 +91,9 @@ namespace Alphora.Dataphor
 					ProperFraction result = new ProperFraction();
 					char first = localValue[0];
 					if (first == '%')
-						result.Percent = Convert.ToDecimal(localValue.Substring(1));
+						result.Percent = decimal.Parse(localValue.AsSpan().Slice(1));
 					else
-						result.Decimal = Convert.ToDecimal(localValue.Substring(1));
+						result.Decimal = decimal.Parse(localValue.AsSpan().Slice(1));
 					return result;
 				}
 			}

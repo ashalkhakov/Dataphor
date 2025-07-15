@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Runtime.Serialization;
+using Microsoft.Extensions.Primitives;
 
 namespace Alphora.Dataphor.DAE.Debug
 {
@@ -80,17 +81,17 @@ namespace Alphora.Dataphor.DAE.Debug
 		/// If the string is not a valid encoding of a debug locator, an ArgumentException is thrown.</remarks>
 		public static DebugLocator Parse(string tempValue)
 		{
-			int indexOfAt = tempValue.LastIndexOf("@");
-			int indexOfColon = tempValue.LastIndexOf(":");
+			int indexOfAt = tempValue.LastIndexOf('@');
+			int indexOfColon = tempValue.LastIndexOf(':');
 			if ((indexOfAt < 0) || (indexOfColon < 0))
 				throw new ArgumentException("Invalid locator string");
 				
 			return 
 				new DebugLocator
 				(
-					tempValue.Substring(0, indexOfAt),
-					Int32.Parse(tempValue.Substring(indexOfAt + 1, indexOfColon - indexOfAt - 1)),
-					Int32.Parse(tempValue.Substring(indexOfColon + 1, tempValue.Length - indexOfColon - 1))
+					tempValue.AsSpan().Slice(0, indexOfAt).ToString(),
+					Int32.Parse(tempValue.AsSpan().Slice(indexOfAt + 1, indexOfColon - indexOfAt - 1)),
+					Int32.Parse(tempValue.AsSpan().Slice(indexOfColon + 1, tempValue.Length - indexOfColon - 1))
 				);
 		}
 		
@@ -122,7 +123,8 @@ namespace Alphora.Dataphor.DAE.Debug
 		/// </summary>
 		public static Guid GetProgramID(string programLocator)
 		{
-			return new Guid(programLocator.Substring(programLocator.IndexOf(':') + 1));
+			int index = programLocator.IndexOf(':') + 1;
+			return Guid.Parse(programLocator.AsSpan().Slice(index));
 		}
 		
 		/// <summary>
@@ -144,9 +146,9 @@ namespace Alphora.Dataphor.DAE.Debug
 		/// <summary>
 		/// Returns the operator specifier encoded in the given operator locator.
 		/// </summary>
-		public static string GetOperatorSpecifier(string operatorLocator)
+		public static StringSegment GetOperatorSpecifier(string operatorLocator)
 		{
-			return operatorLocator.Substring(operatorLocator.IndexOf(':') + 1);
+			return new StringSegment(operatorLocator).Substring(operatorLocator.IndexOf(':') + 1);
 		}
 		
 		/// <summary>

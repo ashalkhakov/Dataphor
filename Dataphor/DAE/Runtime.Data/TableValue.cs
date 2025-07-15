@@ -820,7 +820,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				return false;
 				
 			for (int index = 0; index < order.Columns.Count; index++)
-				if ((key.DataType.Columns.Count <= index) || !Schema.Object.NamesEqual(key.DataType.Columns[index].Name, order.Columns[index].Column.Name))
+				if ((key.DataType.Columns.Count <= index) || !Schema.ObjectName.NamesEqual(key.DataType.Columns[index].Name, order.Columns[index].Column.Name))
 					return false;
 
 			return true;
@@ -837,7 +837,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			for (int index = 0; index < order.Columns.Count; index++)
 				if (key.DataType.Columns.Count > index)
 				{
-					if (!Schema.Object.NamesEqual(key.DataType.Columns[index].Name, order.Columns[index].Column.Name))
+					if (!Schema.ObjectName.NamesEqual(key.DataType.Columns[index].Name, order.Columns[index].Column.Name))
 						return false;
 					if (isNull && key.HasValue(index))
 						return false;

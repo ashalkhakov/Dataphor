@@ -1950,9 +1950,9 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		public Schema.CatalogObjectHeaders ResolveCatalogObjectName(string name)
 		{
 			Schema.CatalogObjectHeaders headers = new Schema.CatalogObjectHeaders();
-			if (Schema.Object.IsRooted(name))
+			if (Schema.ObjectName.IsRooted(name))
 			{
-				name = Schema.Object.EnsureUnrooted(name);
+				name = Schema.ObjectName.EnsureUnrooted(name);
 				SQLStoreCursor cursor = OpenMatchedCursor("UIDX_DAECatalogObjects_Name", false, name);
 				try
 				{
@@ -1971,7 +1971,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				}
 			}
 			
-			for (int index = GetMaxCatalogObjectNamesIndexDepth() - Schema.Object.GetQualifierCount(name); index >= 0; index--)
+			for (int index = GetMaxCatalogObjectNamesIndexDepth() - Schema.ObjectName.GetQualifierCount(name); index >= 0; index--)
 			{
 				List<PrimitiveValue[]> names = new List<PrimitiveValue[]>();
 
@@ -2040,9 +2040,9 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		public Schema.CatalogObjectHeaders ResolveOperatorName(string name)
 		{
 			Schema.CatalogObjectHeaders headers = new Schema.CatalogObjectHeaders();
-			if (Schema.Object.IsRooted(name))
+			if (Schema.ObjectName.IsRooted(name))
 			{
-				name = Schema.Object.EnsureUnrooted(name);
+				name = Schema.ObjectName.EnsureUnrooted(name);
 				List<PrimitiveValue[]> nameList = new List<PrimitiveValue[]>();
 				
 				SQLStoreCursor cursor = OpenMatchedCursor("IDX_DAEOperators_OperatorName", false, name);
@@ -2088,7 +2088,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				return headers;
 			}
 			
-			for (int index = GetMaxOperatorNameNamesIndexDepth() - Schema.Object.GetQualifierCount(name); index >= 0; index--)
+			for (int index = GetMaxOperatorNameNamesIndexDepth() - Schema.ObjectName.GetQualifierCount(name); index >= 0; index--)
 			{
 				List<PrimitiveValue[]> operatorNameList = new List<PrimitiveValue[]>();
 				SQLStoreCursor cursor = OpenMatchedCursor("PK_DAEOperatorNameNames", false, index, name);
@@ -2281,7 +2281,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				try
 				{
 					string name = catalogObject.Name;
-					int depth = Schema.Object.GetQualifierCount(name);
+					int depth = Schema.ObjectName.GetQualifierCount(name);
 					PrimitiveValueTuple3 tempRow = new();
 
 					for (int index = 0; index <= depth; index++)
@@ -2291,7 +2291,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 						tempRow[2] = catalogObject.ID;
 
 						catalogObjectNames.Insert(tempRow);
-						name = Schema.Object.Dequalify(name);
+						name = Schema.ObjectName.Dequalify(name);
 					}
 				
 					// Set if depth of clearing name is greater than cached value
@@ -2339,7 +2339,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 						try
 						{
 							string name = operatorValue.OperatorName;
-							int depth = Schema.Object.GetQualifierCount(name);
+							int depth = Schema.ObjectName.GetQualifierCount(name);
 
 							PrimitiveValueTuple3 tempRow = new();
 
@@ -2349,7 +2349,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 								tempRow[1] = name;
 								tempRow[2] = operatorValue.OperatorName;
 								operatorNameNames.Insert(tempRow);
-								name = Schema.Object.Dequalify(name);
+								name = Schema.ObjectName.Dequalify(name);
 							}
 						}
 						finally
@@ -2551,7 +2551,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			if (objectValue is Schema.CatalogObject)
 			{
 				// Maintain the max names depth cache
-				var depth = Schema.Object.GetQualifierCount(objectValue.Name);
+				var depth = Schema.ObjectName.GetQualifierCount(objectValue.Name);
 				if (depth >= Store.GetMaxNameIndexDepth())
 					Store.ClearMaxNameIndexDepth();
 				

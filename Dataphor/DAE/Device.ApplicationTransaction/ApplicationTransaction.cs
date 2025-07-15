@@ -692,7 +692,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 		public bool WasInvoked(Schema.EventHandler handler)
 		{
 			foreach (Schema.EventHandler localHandler in _invokedHandlers)
-				if ((localHandler.ATHandlerName != null) && Schema.Object.NamesEqual(localHandler.ATHandlerName, handler.Name))
+				if ((localHandler.ATHandlerName != null) && Schema.ObjectName.NamesEqual(localHandler.ATHandlerName, handler.Name))
 					return true;
 			return false;
 		}
@@ -932,7 +932,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 					}
 					else
 					{
-						Device.AddTableVar(process, (Schema.TableVar)process.CatalogDeviceSession.ResolveName(Schema.Object.EnsureRooted(aTTableVar.SourceTableName), process.ServerSession.NameResolutionPath, new List<string>()));
+						Device.AddTableVar(process, (Schema.TableVar)process.CatalogDeviceSession.ResolveName(Schema.ObjectName.EnsureRooted(aTTableVar.SourceTableName), process.ServerSession.NameResolutionPath, new List<string>()));
 						AddTableMap(process, Device.TableMaps[aTTableVar.SourceTableName]);
 					}
 				}
@@ -1249,7 +1249,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 						if ((column.Default != null) && !column.Default.IsRemotable)
 						{
 							AlterTableStatement alterStatement = new AlterTableStatement();
-							alterStatement.TableVarName = Schema.Object.EnsureRooted(tableMap.TableVar.Name);
+							alterStatement.TableVarName = Schema.ObjectName.EnsureRooted(tableMap.TableVar.Name);
 							AlterColumnDefinition definition = new AlterColumnDefinition();
 							definition.ColumnName = column.Name;
 							definition.Default = column.Default.EmitDefinition(EmitMode.ForCopy);
@@ -1268,9 +1268,9 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 									attachStatement.MetaData = new MetaData();
 								attachStatement.MetaData.Tags.RemoveTag("DAE.ObjectID");
 								attachStatement.MetaData.Tags.AddOrUpdate("DAE.ATHandlerName", handler.Name, true);
-								((ObjectEventSourceSpecifier)attachStatement.EventSourceSpecifier).ObjectName = Schema.Object.EnsureRooted(tableMap.TableVar.Name);
+								((ObjectEventSourceSpecifier)attachStatement.EventSourceSpecifier).ObjectName = Schema.ObjectName.EnsureRooted(tableMap.TableVar.Name);
 								if (handler.Operator.ShouldTranslate)
-									attachStatement.OperatorName = Schema.Object.EnsureRooted(EnsureOperator(process, handler.Operator).OperatorName);
+									attachStatement.OperatorName = Schema.ObjectName.EnsureRooted(EnsureOperator(process, handler.Operator).OperatorName);
 								attachStatement.IsGenerated = true;
 								block.Statements.Add(attachStatement);
 							}
@@ -1285,9 +1285,9 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 										attachStatement.MetaData = new MetaData();
 									attachStatement.MetaData.Tags.RemoveTag("DAE.ObjectID");
 									attachStatement.MetaData.Tags.AddOrUpdate("DAE.ATHandlerName", handler.Name, true);
-									((ColumnEventSourceSpecifier)attachStatement.EventSourceSpecifier).TableVarName = Schema.Object.EnsureRooted(tableMap.TableVar.Name);
+									((ColumnEventSourceSpecifier)attachStatement.EventSourceSpecifier).TableVarName = Schema.ObjectName.EnsureRooted(tableMap.TableVar.Name);
 									if (handler.Operator.ShouldTranslate)
-										attachStatement.OperatorName = Schema.Object.EnsureRooted(EnsureOperator(process, handler.Operator).OperatorName);
+										attachStatement.OperatorName = Schema.ObjectName.EnsureRooted(EnsureOperator(process, handler.Operator).OperatorName);
 									attachStatement.IsGenerated = true;
 									block.Statements.Add(attachStatement);
 								}
@@ -1687,7 +1687,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 					plan.PushSecurityContext(new SecurityContext(sourceTableVar.Owner));
 					try
 					{
-						var planNode = Compiler.Compile(plan, new CursorDefinition(new IdentifierExpression(Object.EnsureRooted(tableMap.DeletedTableVar.Name)), CursorCapability.Navigable | CursorCapability.Updateable, CursorIsolation.Isolated, DAE.CursorType.Static));
+						var planNode = Compiler.Compile(plan, new CursorDefinition(new IdentifierExpression(DAE.Schema.ObjectName.EnsureRooted(tableMap.DeletedTableVar.Name)), CursorCapability.Navigable | CursorCapability.Updateable, CursorIsolation.Isolated, DAE.CursorType.Static));
 						plan.CheckCompiled();
 						tableMap.DeletedRetrieveNode = planNode.ExtractNode<BaseTableVarNode>();
 					}
@@ -1725,7 +1725,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 										Instructions.Exists,
 										new RestrictExpression
 										(
-											new IdentifierExpression(Object.EnsureRooted(tableMap.DeletedTableVar.Name)),
+											new IdentifierExpression(DAE.Schema.ObjectName.EnsureRooted(tableMap.DeletedTableVar.Name)),
 											#if USENAMEDROWVARIABLES
 											Compiler.BuildKeyEqualExpression(plan, Keywords.Old, String.Empty, clusteringKey.Columns, clusteringKey.Columns)
 											#else
@@ -1750,7 +1750,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 												Instructions.Exists,
 												new RestrictExpression
 												(
-													new IdentifierExpression(Object.EnsureRooted(tableMap.TableVar.Name)),
+													new IdentifierExpression(DAE.Schema.ObjectName.EnsureRooted(tableMap.TableVar.Name)),
 													#if USENAMEDROWVARIABLES
 													Compiler.BuildKeyEqualExpression(plan, Keywords.Old, String.Empty, clusteringKey.Columns, clusteringKey.Columns)
 													#else
@@ -1822,7 +1822,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 				if (statement == null)
 				{
 					sourceContext = new SourceContext(((SourceStatement)sourceStatement).Source, null);
-					statement = (CreateOperatorStatement)new Parser().ParseStatement(sourceContext.Script, null);
+					statement = (CreateOperatorStatement)new Parser().ParseStatement(sourceContext.Script.AsMemory(), null);
 				}
 				statement.OperatorName = $".{operatorMap.TranslatedOperatorName}";
 				statement.IsSession = false;

@@ -142,7 +142,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				CreateServerStatement statement = new CreateServerStatement();
-				statement.ServerName = Schema.Object.EnsureRooted(Name);
+				statement.ServerName = Schema.ObjectName.EnsureRooted(Name);
 				statement.MetaData = MetaData == null ? null : MetaData.Copy();
 
 				if (_users.Count > 0)

@@ -695,40 +695,40 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			return EnsureValidIdentifier(identifier, _maxIdentifierLength);
 		}
 
-		public virtual unsafe string EnsureValidIdentifier(string identifier, int maxLength)
-		{
-			// first check to see if it is not reserved
-			if (IsReservedWord(identifier))
-			{
-				identifier += "_DAE";
-			}
-			
-			// Replace all double underscores with triple underscores
-			identifier = identifier.Replace("__", "___");
+        public virtual unsafe string EnsureValidIdentifier(string identifier, int maxLength)
+        {
+            // first check to see if it is not reserved
+            if (IsReservedWord(identifier))
+            {
+                identifier += "_DAE";
+            }
 
-			// Replace all qualifiers with double underscores
-			identifier = identifier.Replace(".", "__");
+            // Replace all double underscores with triple underscores
+            identifier = identifier.Replace("__", "___");
 
-			// then check to see if it has a name longer than AMaxLength characters
-			if (identifier.Length > maxLength)
-			{
-				byte[] byteArray = new byte[4];
-				fixed (byte* array = &byteArray[0])
-				{
-					*((int*)array) = identifier.GetHashCode();
-				}
-				string stringValue = Convert.ToBase64String(byteArray);
-				identifier = identifier.Substring(0, maxLength - stringValue.Length) + stringValue;
-			}
+            // Replace all qualifiers with double underscores
+            identifier = identifier.Replace(".", "__");
 
-			// replace invalid characters
-			identifier = identifier.Replace("+", "_");
-			identifier = identifier.Replace("/", "_");
-			identifier = identifier.Replace("=", "_");
-			return identifier;
-		}
+            // then check to see if it has a name longer than AMaxLength characters
+            if (identifier.Length > maxLength)
+            {
+                byte[] byteArray = new byte[4];
+                fixed (byte* array = &byteArray[0])
+                {
+                    *((int*)array) = identifier.GetHashCode();
+                }
+                string stringValue = Convert.ToBase64String(byteArray);
+                identifier = identifier.Substring(0, maxLength - stringValue.Length) + stringValue;
+            }
 
-		protected virtual bool IsReservedWord(string word) { return false; }
+            // replace invalid characters
+            identifier = identifier.Replace("+", "_");
+            identifier = identifier.Replace("/", "_");
+            identifier = identifier.Replace("=", "_");
+            return identifier;
+        }
+
+        protected virtual bool IsReservedWord(string word) { return false; }
 
 		public string ToSQLIdentifier(string identifier)
 		{
@@ -744,47 +744,60 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		public virtual string ToSQLIdentifier(Schema.Object objectValue)
 		{
 			if ((objectValue is CatalogObject) && (((CatalogObject)objectValue).Library != null) && !UseQualifiedNames)
-				return ToSQLIdentifier(DAE.Schema.Object.RemoveQualifier(objectValue.Name, ((CatalogObject)objectValue).Library.Name), objectValue.MetaData);
+				return ToSQLIdentifier(DAE.Schema.ObjectName.RemoveQualifier(objectValue.Name, ((CatalogObject)objectValue).Library.Name), objectValue.MetaData);
 			else
 				return ToSQLIdentifier(objectValue.Name, objectValue.MetaData);
 		}
 
-		public virtual string ConvertNonIdentifierCharacter(char invalidChar)
+		public virtual void ConvertNonIdentifierCharacter(char invalidChar, ref Utf16ValueStringBuilder sb)
 		{
 			switch (invalidChar)
 			{
-				case '#' : return "POUND";
-				case '~' : return "TILDE";
-				case '%' : return "PERCENT";
-				case '^' : return "CARET";
-				case '&' : return "AMP";
-				case '(' : return "LPAR";
-				case ')' : return "RPAR";
-				case '-' : return "HYPHEN";
-				case '{' : return "LBRACE";
-				case '}' : return "RBRACE";
-				case '\'' : return "APOS";
-				case '.' : return "PERIOD";
-				case '\\' : return "BSLASH";
-				case '/' : return "FSLASH";
-				case '`' : return "ACCENT";
-				default : return Convert.ToUInt16(invalidChar).ToString();
+				case '#' : sb.Append("POUND"); break;
+				case '~' : sb.Append("TILDE"); break;
+				case '%' : sb.Append("PERCENT"); break;
+				case '^' : sb.Append("CARET"); break;
+				case '&' : sb.Append("AMP"); break;
+				case '(' : sb.Append("LPAR"); break;
+				case ')' : sb.Append("RPAR"); break;
+				case '-' : sb.Append("HYPHEN"); break;
+				case '{' : sb.Append("LBRACE"); break;
+				case '}' : sb.Append("RBRACE"); break;
+				case '\'' : sb.Append("APOS"); break;
+				case '.' : sb.Append("PERIOD"); break;
+				case '\\' : sb.Append("BSLASH"); break;
+				case '/' : sb.Append("FSLASH"); break;
+				case '`' : sb.Append("ACCENT"); break;
+				default : sb.Append(Convert.ToUInt16(invalidChar)); break;
 			}
 		}
 
 		public virtual string FromSQLIdentifier(string identifier)
 		{
-			using Utf16ValueStringBuilder localIdentifier = ZString.CreateStringBuilder();
-			for (int index = 0; index < identifier.Length; index++)
-				if (!Char.IsLetterOrDigit(identifier[index]) && (identifier[index] != '_'))
-					localIdentifier.Append(ConvertNonIdentifierCharacter(identifier[index]));
-				else
-					localIdentifier.Append(identifier[index]);
-			identifier = localIdentifier.ToString();
+			Utf16ValueStringBuilder localIdentifier = ZString.CreateStringBuilder();
+			try
+			{
+				for (int index = 0; index < identifier.Length; index++)
+					if (!Char.IsLetterOrDigit(identifier[index]) && (identifier[index] != '_'))
+						ConvertNonIdentifierCharacter(identifier[index], ref localIdentifier);
+					else
+						localIdentifier.Append(identifier[index]);
+				identifier = localIdentifier.ToString();
 
-			if (D4.ReservedWords.Contains(identifier) || ((identifier.Length > 0) && Char.IsDigit(identifier[0])))
-				identifier = String.Concat("_", identifier);
-			return identifier;
+				if (D4.ReservedWords.Contains(identifier) || ((identifier.Length > 0) && Char.IsDigit(identifier[0])))
+				{
+					localIdentifier.Clear();
+					localIdentifier.Append('_');
+					localIdentifier.Append(identifier);
+					identifier = localIdentifier.ToString();
+				}
+
+				return identifier;
+			}
+			finally
+			{
+				localIdentifier.Dispose();
+			}
 		}
 		
 		public virtual SelectExpression FindSelectExpression(Statement statement)
@@ -860,7 +873,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			
 			if (planNode.IsLiteral && planNode.IsDeterministic && !scalarType.UseParametersForLiterals)
 			{
-				object tempValue = devicePlan.Plan.EvaluateLiteralArgument(planNode, planNode.Description);
+				object tempValue = devicePlan.Plan.EvaluateLiteralArgument(planNode, planNode.Description.Value);
 				
 				Expression valueExpression = null;
 				if (tempValue == null)
@@ -928,10 +941,10 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				Expression expression = new QualifiedFieldExpression();
 				SQLRangeVarColumn rangeVarColumn = null;
 
-				if (DAE.Schema.Object.Qualifier(node.Identifier) == Keywords.Left)
-					rangeVarColumn = devicePlan.CurrentJoinContext().LeftQueryContext.FindRangeVarColumn(DAE.Schema.Object.Dequalify(node.Identifier));
-				else if (DAE.Schema.Object.Qualifier(node.Identifier) == Keywords.Right)
-					rangeVarColumn = devicePlan.CurrentJoinContext().RightQueryContext.FindRangeVarColumn(DAE.Schema.Object.Dequalify(node.Identifier));
+				if (DAE.Schema.ObjectName.Qualifier(node.Identifier) == Keywords.Left)
+					rangeVarColumn = devicePlan.CurrentJoinContext().LeftQueryContext.FindRangeVarColumn(DAE.Schema.ObjectName.Dequalify(node.Identifier));
+				else if (DAE.Schema.ObjectName.Qualifier(node.Identifier) == Keywords.Right)
+					rangeVarColumn = devicePlan.CurrentJoinContext().RightQueryContext.FindRangeVarColumn(DAE.Schema.ObjectName.Dequalify(node.Identifier));
 				else
 					rangeVarColumn = devicePlan.FindRangeVarColumn(node.Identifier, false);
 
@@ -968,12 +981,12 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					Expression expression = new QualifiedFieldExpression();
 					SQLRangeVarColumn rangeVarColumn = null;
 					
-					if (DAE.Schema.Object.EnsureUnrooted(sourceNode.Identifier) == Keywords.Left)
+					if (DAE.Schema.ObjectName.EnsureUnrooted(sourceNode.Identifier) == Keywords.Left)
 						rangeVarColumn = devicePlan.CurrentJoinContext().LeftQueryContext.FindRangeVarColumn(node.Identifier);
-					else if (DAE.Schema.Object.EnsureUnrooted(sourceNode.Identifier) == Keywords.Right)
+					else if (DAE.Schema.ObjectName.EnsureUnrooted(sourceNode.Identifier) == Keywords.Right)
 						rangeVarColumn = devicePlan.CurrentJoinContext().RightQueryContext.FindRangeVarColumn(node.Identifier);
 					else
-						rangeVarColumn = devicePlan.FindRangeVarColumn(DAE.Schema.Object.Qualify(node.Identifier, sourceNode.Identifier), false);
+						rangeVarColumn = devicePlan.FindRangeVarColumn(DAE.Schema.ObjectName.Qualify(node.Identifier, sourceNode.Identifier), false);
 
 					if (rangeVarColumn == null)
 					{
@@ -1800,7 +1813,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 									plan.Plan.Symbols.Push(localDevicePlan.Plan.Symbols.Peek(index));
 								try
 								{
-									PlanNode node = Compiler.CompileExpression(plan.Plan, new D4.Parser(true).ParseExpression(instructionNode.EmitStatementAsString()));
+									PlanNode node = Compiler.CompileExpression(plan.Plan, new D4.Parser(true).ParseExpression(instructionNode.EmitStatementAsString().AsMemory()));
 									// Perform binding on the children, but not on the root
 									// A binding on the root would result in another attempt to support this expression, but we already know it's not supported, and
 									// the device associative code would kick in again, resulting in stack overflow
@@ -2339,7 +2352,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		protected string GetServerTableName(Plan plan, Catalog serverCatalog, string deviceSchemaName, string deviceTableName)
 		{
 			string serverTableName = Schema == String.Empty || Schema != deviceSchemaName
-				? Object.Qualify(FromSQLIdentifier(deviceTableName), FromSQLIdentifier(deviceSchemaName))
+				? DAE.Schema.ObjectName.Qualify(FromSQLIdentifier(deviceTableName), FromSQLIdentifier(deviceSchemaName))
 				: FromSQLIdentifier(deviceTableName);
 			List<string> names = new List<string>();
 			int index = serverCatalog.IndexOf(serverTableName, names);
@@ -2372,7 +2385,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 							}
 					
 				if (!found)
-					serverTableName = DAE.Schema.Object.Qualify(serverTableName, plan.CurrentLibrary.Name);
+					serverTableName = DAE.Schema.ObjectName.Qualify(serverTableName, plan.CurrentLibrary.Name);
 			}
 
 			return serverTableName;
@@ -2683,7 +2696,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 								metaData.Tags.Add(new D4.Tag("Storage.Name", constraintName, false, true));
 								metaData.Tags.Add(new D4.Tag("Storage.Schema", (string)cursor[0], false, true));
 								metaData.Tags.Add(new D4.Tag("DAE.Enforced", "false", false, true));
-								reference = new Schema.Reference(DAE.Schema.Object.Qualify(FromSQLIdentifier(constraintName), DAE.Schema.Object.Qualifier(sourceTableVar.Name)));
+								reference = new Schema.Reference(DAE.Schema.ObjectName.Qualify(FromSQLIdentifier(constraintName), DAE.Schema.ObjectName.Qualifier(sourceTableVar.Name)));
 								reference.MergeMetaData(metaData);
 								reference.Owner = plan.User;
 								reference.Library = plan.CurrentLibrary;
@@ -3001,7 +3014,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			if (columnName.IndexOf(Keywords.Qualifier) == 0)
 			{
 				for (int index = 0; index < Count; index++)
-					if (Schema.Object.NamesEqual(this[index].TableVarColumn.Name, columnName))
+					if (Schema.ObjectName.NamesEqual(this[index].TableVarColumn.Name, columnName))
 						return index;
 			}
 			else
@@ -4979,7 +4992,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			try
 			{
 				ParserMessages parserMessages = new ParserMessages();
-				Statement statement = new D4.Parser().ParseStatement(statementString, parserMessages);
+				Statement statement = new D4.Parser().ParseStatement(statementString.AsMemory(), parserMessages);
 				plan.Messages.AddRange(parserMessages);
 				PlanNode node = Compiler.Compile(plan, statement);
 				if (plan.Messages.HasErrors)
@@ -5471,7 +5484,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					}
 					else
 					{
-						_tableVar.Keys.Add(Compiler.CompileKeyDefinition(plan, _tableVar, new D4.Parser().ParseKeyDefinition(keyDefinition)));
+						_tableVar.Keys.Add(Compiler.CompileKeyDefinition(plan, _tableVar, new D4.Parser().ParseKeyDefinition(keyDefinition.AsMemory())));
 					}
 				}
 				finally
@@ -5481,7 +5494,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			}
 			else
 			{
-				_dataType = Compiler.CompileTypeSpecifier(plan, new D4.Parser().ParseTypeSpecifier(tableType)) as Schema.TableType;
+				_dataType = Compiler.CompileTypeSpecifier(plan, new D4.Parser().ParseTypeSpecifier(tableType.AsMemory())) as Schema.TableType;
 				if (_dataType == null)
 					throw new CompilerException(CompilerException.Codes.TableTypeExpected);
 				_tableVar = new Schema.ResultTableVar(this);
@@ -5498,7 +5511,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						_sQLColumns.Add(new SQLTableColumn(tableVarColumn, (Schema.DeviceScalarType)_sQLDevice.ResolveDeviceScalarType(plan, (Schema.ScalarType)tableVarColumn.Column.DataType)));
 				}
 					
-				_tableVar.Keys.Add(Compiler.CompileKeyDefinition(plan, _tableVar, new D4.Parser().ParseKeyDefinition(keyDefinition)));
+				_tableVar.Keys.Add(Compiler.CompileKeyDefinition(plan, _tableVar, new D4.Parser().ParseKeyDefinition(keyDefinition.AsMemory())));
 			}
 			
 			Compiler.EnsureKey(plan, _tableVar);

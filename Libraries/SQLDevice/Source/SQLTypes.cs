@@ -1039,10 +1039,10 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			return
 				new VersionNumber
 				(
-					AValue[0] == '*' ? -1 : Int32.Parse(AValue.Substring(0, 10)),
-					AValue[10] == '*' ? -1 : Int32.Parse(AValue.Substring(10, 10)),
-					AValue[20] == '*' ? -1 : Int32.Parse(AValue.Substring(20, 10)),
-					AValue[30] == '*' ? -1 : Int32.Parse(AValue.Substring(30, 10))
+					AValue[0] == '*' ? -1 : Int32.Parse(AValue.AsSpan().Slice(0, 10)),
+					AValue[10] == '*' ? -1 : Int32.Parse(AValue.AsSpan().Slice(10, 10)),
+					AValue[20] == '*' ? -1 : Int32.Parse(AValue.AsSpan().Slice(20, 10)),
+					AValue[30] == '*' ? -1 : Int32.Parse(AValue.AsSpan().Slice(30, 10))
 				);
 		}
     }

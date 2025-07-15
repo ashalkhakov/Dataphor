@@ -45,7 +45,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public static string GetInfoFileName(string libraryName)
 		{
-			return Object.EnsureUnrooted(libraryName) + ".d4l.info";
+			return ObjectName.EnsureUnrooted(libraryName) + ".d4l.info";
 		}
 		
 		public static Library LoadFromStream(Stream stream)
@@ -55,12 +55,12 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public static string GetFileName(string libraryName)
 		{
-			return Object.EnsureUnrooted(libraryName) + ".d4l";
+			return ObjectName.EnsureUnrooted(libraryName) + ".d4l";
 		}
 		
 		public static string GetLibraryDirectory(string serverLibraryDirectory, string libraryName, string libraryDirectory)
 		{
-			return libraryDirectory == String.Empty ? Path.Combine(GetDefaultLibraryDirectory(serverLibraryDirectory), Object.EnsureUnrooted(libraryName)) : libraryDirectory;
+			return libraryDirectory == String.Empty ? Path.Combine(GetDefaultLibraryDirectory(serverLibraryDirectory), ObjectName.EnsureUnrooted(libraryName)) : libraryDirectory;
 		}
 		
 		public static string GetDefaultLibraryDirectory(string serverLibraryDirectory)
@@ -207,10 +207,10 @@ namespace Alphora.Dataphor.DAE.Schema
 					{
 						Schema.LoadedLibrary loadedLibrary = program.CatalogDeviceSession.ResolveLoadedLibrary(libraryName);
 						
-						if (Schema.Object.NamesEqual(loadedLibrary.Name, Engine.SystemLibraryName))
+						if (Schema.ObjectName.NamesEqual(loadedLibrary.Name, Engine.SystemLibraryName))
 							throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotUnregisterSystemLibrary);
 							
-						if (Schema.Object.NamesEqual(loadedLibrary.Name, Engine.GeneralLibraryName))
+						if (Schema.ObjectName.NamesEqual(loadedLibrary.Name, Engine.GeneralLibraryName))
 							throw new Schema.SchemaException(Schema.SchemaException.Codes.CannotUnregisterGeneralLibrary);
 
 						if (loadedLibrary.RequiredByLibraries.Count > 0)
@@ -444,7 +444,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public static bool IsCircularLibraryReference(Program program, Schema.Library library, string requiredLibraryName)
 		{
 			Schema.Library requiredLibrary = program.Catalog.Libraries[requiredLibraryName];
-			if (Schema.Object.NamesEqual(library.Name, requiredLibraryName))
+			if (Schema.ObjectName.NamesEqual(library.Name, requiredLibraryName))
 				return true;
 				
 			foreach (Schema.LibraryReference reference in requiredLibrary.Libraries)

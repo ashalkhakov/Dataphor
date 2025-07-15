@@ -138,7 +138,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		private void EmitOperatorSpecifier(DeviceOperatorMapBase operatorMap, EmitMode mode)
 		{
 			operatorMap.OperatorSpecifier = new OperatorSpecifier();
-			operatorMap.OperatorSpecifier.OperatorName = Schema.Object.EnsureRooted(Operator.OperatorName);
+			operatorMap.OperatorSpecifier.OperatorName = Schema.ObjectName.EnsureRooted(Operator.OperatorName);
 			foreach (Operand operand in Operator.Operands)
 			{
 				FormalParameterSpecifier specifier = new FormalParameterSpecifier();
@@ -151,7 +151,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitStatement(EmitMode mode)
 		{
 			AlterDeviceStatement statement = new AlterDeviceStatement();
-			statement.DeviceName = Schema.Object.EnsureRooted(Device.Name);
+			statement.DeviceName = Schema.ObjectName.EnsureRooted(Device.Name);
 			statement.CreateDeviceOperatorMaps.Add(EmitCreateDefinition(mode));
 			return statement;
 		}
@@ -187,7 +187,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			AlterDeviceStatement statement = new AlterDeviceStatement();
-			statement.DeviceName = Schema.Object.EnsureRooted(Device.Name);
+			statement.DeviceName = Schema.ObjectName.EnsureRooted(Device.Name);
 			statement.DropDeviceOperatorMaps.Add(EmitDropDefinition(mode));
 			return statement;
 		}
@@ -249,7 +249,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitStatement(EmitMode mode)
 		{
 			AlterDeviceStatement statement = new AlterDeviceStatement();
-			statement.DeviceName = Schema.Object.EnsureRooted(Device.Name);
+			statement.DeviceName = Schema.ObjectName.EnsureRooted(Device.Name);
 			statement.CreateDeviceScalarTypeMaps.Add(EmitCreateDefinition(mode));
 			return statement;
 		}
@@ -263,7 +263,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				DeviceScalarTypeMap scalarTypeMap = new DeviceScalarTypeMap();
-				scalarTypeMap.ScalarTypeName = Schema.Object.EnsureRooted(ScalarType.Name);
+				scalarTypeMap.ScalarTypeName = Schema.ObjectName.EnsureRooted(ScalarType.Name);
 				scalarTypeMap.ClassDefinition = (IsDefaultClassDefinition || (ClassDefinition == null)) ? null : (ClassDefinition)ClassDefinition.Clone();
 				scalarTypeMap.MetaData = MetaData == null ? null : MetaData.Copy();
 				return scalarTypeMap;
@@ -278,14 +278,14 @@ namespace Alphora.Dataphor.DAE.Schema
 		public DropDeviceScalarTypeMap EmitDropDefinition(EmitMode mode)
 		{
 			DropDeviceScalarTypeMap map = new DropDeviceScalarTypeMap();
-			map.ScalarTypeName = Schema.Object.EnsureRooted(ScalarType.Name);
+			map.ScalarTypeName = Schema.ObjectName.EnsureRooted(ScalarType.Name);
 			return map;
 		}
 
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			AlterDeviceStatement statement = new AlterDeviceStatement();
-			statement.DeviceName = Schema.Object.EnsureRooted(Device.Name);
+			statement.DeviceName = Schema.ObjectName.EnsureRooted(Device.Name);
 			statement.DropDeviceScalarTypeMaps.Add(EmitDropDefinition(mode));
 			return statement;
 		}
@@ -1340,7 +1340,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			try
 			{
 				CreateDeviceStatement statement = new CreateDeviceStatement();
-				statement.DeviceName = Schema.Object.EnsureRooted(Name);
+				statement.DeviceName = Schema.ObjectName.EnsureRooted(Name);
 				statement.ClassDefinition = ClassDefinition == null ? null : (ClassDefinition)ClassDefinition.Clone();
 				statement.MetaData = MetaData == null ? null : MetaData.Copy();
 				statement.ReconciliationSettings = new ReconciliationSettings();
@@ -1362,7 +1362,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		public override Statement EmitDropStatement(EmitMode mode)
 		{
 			DropDeviceStatement statement = new DropDeviceStatement();
-			statement.ObjectName = Schema.Object.EnsureRooted(Name);
+			statement.ObjectName = Schema.ObjectName.EnsureRooted(Name);
 			return statement;
 		}
 		

@@ -22,6 +22,7 @@ using Alphora.Dataphor.DAE.Server;
 using Alphora.Dataphor.DAE.Runtime.Data;
 using System.Linq;
 using Cysharp.Text;
+using Microsoft.Extensions.Primitives;
 
 namespace Alphora.Dataphor.DAE.Runtime.Instructions
 {
@@ -976,12 +977,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         
 		#region ShowPlan
 
-		public virtual string Description
+		public virtual StringSegment Description
 		{
 			get 
 			{
-				string name = GetType().Name;
-				if (name.EndsWith("Node"))
+				StringSegment name = GetType().Name;
+				if (name.AsSpan().EndsWith("Node"))
 					return name.Substring(0, name.Length - 4);
 				else
 					return name;
@@ -1031,7 +1032,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			writer.WriteAttributeString("ID", GetHashCode().ToString());
 			writer.WriteAttributeString("Statement", SafeEmitStatementAsString(false));
 			writer.WriteAttributeString("Class", GetType().FullName);
-			writer.WriteAttributeString("Description", Description);
+			writer.WriteAttributeString("Description", Description.Value);
 			writer.WriteAttributeString("Category", Category);
 			if (_dataType != null)
 				writer.WriteAttributeString("Type", _dataType.Name);

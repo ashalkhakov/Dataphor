@@ -277,7 +277,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override Statement EmitStatement(EmitMode mode)
 		{
-			return new QualifierExpression((Expression)Nodes[0].EmitStatement(mode), new IdentifierExpression(Schema.Object.EnsureUnrooted(Identifier)));
+			return new QualifierExpression((Expression)Nodes[0].EmitStatement(mode), new IdentifierExpression(Schema.ObjectName.EnsureUnrooted(Identifier)));
 		}
 
 		protected override void InternalClone(PlanNode newNode)

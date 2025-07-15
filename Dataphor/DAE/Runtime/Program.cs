@@ -484,12 +484,12 @@ namespace Alphora.Dataphor.DAE.Runtime
 			return Compiler.FindClusteringOrder(Plan, tableVar);
 		}
 		
-		public Schema.Object ResolveCatalogObjectSpecifier(string specifier)
+		public Schema.Object ResolveCatalogObjectSpecifier(ReadOnlyMemory<char> specifier)
 		{
 			return Compiler.ResolveCatalogObjectSpecifier(Plan, specifier);
 		}
 		
-		public Schema.Object ResolveCatalogObjectSpecifier(string specifier, bool mustResolve)
+		public Schema.Object ResolveCatalogObjectSpecifier(ReadOnlyMemory<char> specifier, bool mustResolve)
 		{
 			return Compiler.ResolveCatalogObjectSpecifier(Plan, specifier, mustResolve);
 		}

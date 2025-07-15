@@ -34,62 +34,34 @@ namespace Alphora.Dataphor.DAE.Connection
 		/// <summary>Returns the set of batches in the given script, delimited by the given terminator.</summary>
 		public static List<String> ProcessBatches(string script, string terminator)
 		{
-			if (false)
-			{
-				List<String> batches = new List<String>();
+			List<String> batches = new List<String>();
 
-				string[] lines = script.Split(new string[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
-				StringBuilder batch = new StringBuilder();
-				for (int index = 0; index < lines.Length; index++)
+			var tokenizer = new StringTokenizer(script, new[] { '\n' });
+			using Utf16ValueStringBuilder batch = ZString.CreateStringBuilder();
+			foreach (var line in tokenizer)
+			{
+				var lineSpan = line.AsSpan();
+				if (lineSpan.Length > 0 && lineSpan[lineSpan.Length - 1] == '\r')
 				{
-					if (lines[index].IndexOf(terminator, StringComparison.InvariantCultureIgnoreCase) == 0)
-					{
-						batches.Add(batch.ToString());
-						batch = new StringBuilder();
-					}
-					else
-					{
-						batch.Append(lines[index]);
-						batch.Append("\r\n");
-					}
+					lineSpan = lineSpan.Slice(0, lineSpan.Length - 1);
 				}
 
-				if (batch.Length > 0)
-					batches.Add(batch.ToString());
-
-				return batches;
-			}
-			else
-			{
-				List<String> batches = new List<String>();
-
-				var tokenizer = new StringTokenizer(script, new[] { '\n' });
-				using Utf16ValueStringBuilder batch = ZString.CreateStringBuilder();
-				foreach (var line in tokenizer)
+				if (lineSpan.IndexOf(terminator, StringComparison.InvariantCultureIgnoreCase) == 0)
 				{
-					var lineSpan = line.AsSpan();
-					if (lineSpan.Length > 0 && lineSpan[lineSpan.Length - 1] == '\r')
-					{
-						lineSpan = lineSpan.Slice(0, lineSpan.Length - 1);
-					}
-
-					if (lineSpan.IndexOf(terminator, StringComparison.InvariantCultureIgnoreCase) == 0)
-					{
-						batches.Add(batch.ToString());
-						batch.Clear();
-					}
-					else
-					{
-						batch.Append(lineSpan);
-						batch.Append("\r\n");
-					}
-				}
-
-				if (batch.Length > 0)
 					batches.Add(batch.ToString());
-
-				return batches;
+					batch.Clear();
+				}
+				else
+				{
+					batch.Append(lineSpan);
+					batch.Append("\r\n");
+				}
 			}
+
+			if (batch.Length > 0)
+				batches.Add(batch.ToString());
+
+			return batches;
 		}
 
 		public static SQLIsolationLevel IsolationLevelToSQLIsolationLevel(IsolationLevel isolationLevel)

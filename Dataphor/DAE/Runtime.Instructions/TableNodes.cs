@@ -536,20 +536,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								Schema.RowType oldRowType = new Schema.RowType();
 								Schema.RowType newRowType = new Schema.RowType();
 								for (int index = 0; index < row.DataType.Columns.Count; index++)
-									if (Schema.Object.Qualifier(row.DataType.Columns[index].Name) == Keywords.Old)
-										oldRowType.Columns.Add(row.DataType.Columns[index].CopyAndRename(Schema.Object.Dequalify(row.DataType.Columns[index].Name)));
+									if (Schema.ObjectName.Qualifier(row.DataType.Columns[index].Name) == Keywords.Old)
+										oldRowType.Columns.Add(row.DataType.Columns[index].CopyAndRename(Schema.ObjectName.Dequalify(row.DataType.Columns[index].Name)));
 									else
-										newRowType.Columns.Add(row.DataType.Columns[index].CopyAndRename(Schema.Object.Dequalify(row.DataType.Columns[index].Name)));
+										newRowType.Columns.Add(row.DataType.Columns[index].CopyAndRename(Schema.ObjectName.Dequalify(row.DataType.Columns[index].Name)));
 										
 								using (Row oldRow = new Row(program.ValueManager, oldRowType))
 								{
 									using (Row newRow = new Row(program.ValueManager, newRowType))
 									{
 										for (int index = 0; index < row.DataType.Columns.Count; index++)
-											if (Schema.Object.Qualifier(row.DataType.Columns[index].Name) == Keywords.Old)
-												oldRow[Schema.Object.Dequalify(row.DataType.Columns[index].Name)] = row[index];
+											if (Schema.ObjectName.Qualifier(row.DataType.Columns[index].Name) == Keywords.Old)
+												oldRow[Schema.ObjectName.Dequalify(row.DataType.Columns[index].Name)] = row[index];
 											else
-												newRow[Schema.Object.Dequalify(row.DataType.Columns[index].Name)] = row[index];
+												newRow[Schema.ObjectName.Dequalify(row.DataType.Columns[index].Name)] = row[index];
 											
 										#if USEUPDATEVALUEFLAGS
 										BitArray valueFlags = new BitArray(newRow.DataType.Columns.Count);
@@ -600,10 +600,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									Schema.RowType oldRowType = new Schema.RowType();
 									Schema.RowType newRowType = new Schema.RowType();
 									for (int index = 0; index < row.DataType.Columns.Count; index++)
-										if (Schema.Object.Qualifier(row.DataType.Columns[index].Name) == Keywords.Old)
-											oldRowType.Columns.Add(row.DataType.Columns[index].CopyAndRename(Schema.Object.Dequalify(row.DataType.Columns[index].Name)));
+										if (Schema.ObjectName.Qualifier(row.DataType.Columns[index].Name) == Keywords.Old)
+											oldRowType.Columns.Add(row.DataType.Columns[index].CopyAndRename(Schema.ObjectName.Dequalify(row.DataType.Columns[index].Name)));
 										else
-											newRowType.Columns.Add(row.DataType.Columns[index].CopyAndRename(Schema.Object.Dequalify(row.DataType.Columns[index].Name)));
+											newRowType.Columns.Add(row.DataType.Columns[index].CopyAndRename(Schema.ObjectName.Dequalify(row.DataType.Columns[index].Name)));
 											
 									using (Row oldRow = new Row(program.ValueManager, oldRowType))
 									{
@@ -630,10 +630,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 												sourceTable.Select(row);
 
 												for (int index = 0; index < row.DataType.Columns.Count; index++)
-													if (Schema.Object.Qualifier(row.DataType.Columns[index].Name) == Keywords.Old)
-														oldRow[Schema.Object.Dequalify(row.DataType.Columns[index].Name)] = row[index];
+													if (Schema.ObjectName.Qualifier(row.DataType.Columns[index].Name) == Keywords.Old)
+														oldRow[Schema.ObjectName.Dequalify(row.DataType.Columns[index].Name)] = row[index];
 													else
-														newRow[Schema.Object.Dequalify(row.DataType.Columns[index].Name)] = row[index];
+														newRow[Schema.ObjectName.Dequalify(row.DataType.Columns[index].Name)] = row[index];
 														
 												#if USEUPDATEVALUEFLAGS
 												targetTable.Insert(oldRow, newRow, valueFlags, Unchecked);
@@ -1366,7 +1366,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				var keyDefinition = LanguageModifiers.GetModifier(Nodes[0].Modifiers, "KeyInfo", String.Empty);
 				if (!String.IsNullOrEmpty(keyDefinition))
 				{
-					_tableVar.Keys.Add(Compiler.CompileKeyDefinition(plan, _tableVar, new Parser().ParseKeyDefinition(keyDefinition)));
+					_tableVar.Keys.Add(Compiler.CompileKeyDefinition(plan, _tableVar, new Parser().ParseKeyDefinition(keyDefinition.AsMemory())));
 				}
 			}
 
@@ -1759,11 +1759,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 			Expression expression;
 			if ((_tableVar.SourceTableName != null) && ((mode == EmitMode.ForRemote) || !_explicitBind))
-				expression = new TableIdentifierExpression(Schema.Object.EnsureRooted(_tableVar.SourceTableName));
+				expression = new TableIdentifierExpression(Schema.ObjectName.EnsureRooted(_tableVar.SourceTableName));
 			else if ((_tableVar.SessionObjectName != null) && (mode != EmitMode.ForRemote))
-				expression = new TableIdentifierExpression(Schema.Object.EnsureRooted(_tableVar.SessionObjectName));
+				expression = new TableIdentifierExpression(Schema.ObjectName.EnsureRooted(_tableVar.SessionObjectName));
 			else
-				expression = new TableIdentifierExpression(Schema.Object.EnsureRooted(_tableVar.Name));
+				expression = new TableIdentifierExpression(Schema.ObjectName.EnsureRooted(_tableVar.Name));
 			expression.Modifiers = Modifiers;
 			return expression;
 		}
@@ -1955,7 +1955,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						(
 							new RestrictExpression
 							(
-								new IdentifierExpression(Schema.Object.EnsureRooted(_tableVar.SourceTableName)), 
+								new IdentifierExpression(Schema.ObjectName.EnsureRooted(_tableVar.SourceTableName)), 
 								Compiler.BuildKeyEqualExpression
 								(
 									plan, 
@@ -1965,7 +1965,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									keyType.Columns
 								)
 							), 
-							new IdentifierExpression(Schema.Object.EnsureRooted(_tableVar.Name))
+							new IdentifierExpression(Schema.ObjectName.EnsureRooted(_tableVar.Name))
 						);
 						
 					insertStatement.Modifiers = new LanguageModifiers();
@@ -1982,7 +1982,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									Instructions.Exists, 
 									new RestrictExpression
 									(
-										new IdentifierExpression(Schema.Object.EnsureRooted(_tableVar.Name)), 
+										new IdentifierExpression(Schema.ObjectName.EnsureRooted(_tableVar.Name)), 
 										Compiler.BuildKeyEqualExpression
 										(
 											plan, 

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -4530,7 +4530,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		private Expression StringToExpression(string tempValue)
 		{
 			Parser parser = new Alphora.Dataphor.DAE.Language.D4.Parser();
-			return parser.ParseExpression(tempValue);
+			return parser.ParseExpression(tempValue.AsMemory());
 		}
 
 		[Description("D4 constraint expression.")]
@@ -5059,7 +5059,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 		private Expression StringToExpression(string tempValue)
 		{
 			Parser parser = new Alphora.Dataphor.DAE.Language.D4.Parser();
-			return parser.ParseExpression(tempValue);
+			return parser.ParseExpression(tempValue.AsMemory());
 		}
 
 		[Description("Default expression. For example value = 0")]

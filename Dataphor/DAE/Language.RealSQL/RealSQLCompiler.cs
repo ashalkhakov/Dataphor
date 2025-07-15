@@ -185,7 +185,7 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 				D4.OrderExpression LOrderExpression = new D4.OrderExpression();
 				LOrderExpression.Expression = LDefinition.Expression;
 				foreach (OrderFieldExpression LOrderField in statement.OrderClause.Columns)
-					LOrderExpression.Columns.Add(new D4.OrderColumnDefinition(Schema.Object.Qualify(LOrderField.FieldName, LOrderField.TableAlias), LOrderField.Ascending));
+					LOrderExpression.Columns.Add(new D4.OrderColumnDefinition(Schema.ObjectName.Qualify(LOrderField.FieldName, LOrderField.TableAlias), LOrderField.Ascending));
 				LDefinition.Expression = LOrderExpression;
 			}
 			return localStatement;
@@ -458,13 +458,13 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 					if (qualifierExpression.RightExpression is IdentifierExpression)
 					{
 						leftExpression.Identifier =
-							Schema.Object.Qualify(((IdentifierExpression)qualifierExpression.RightExpression).Identifier, leftExpression.Identifier);
+							Schema.ObjectName.Qualify(((IdentifierExpression)qualifierExpression.RightExpression).Identifier, leftExpression.Identifier);
 						return leftExpression;
 					}
 					else if (qualifierExpression.RightExpression is CallExpression)
 					{
 						CallExpression CallExpression = (CallExpression)qualifierExpression.RightExpression;
-						CallExpression.Identifier = Schema.Object.Qualify(CallExpression.Identifier, leftExpression.Identifier);
+						CallExpression.Identifier = Schema.ObjectName.Qualify(CallExpression.Identifier, leftExpression.Identifier);
 						return CallExpression;
 					}
 				}

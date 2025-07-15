@@ -13,7 +13,7 @@ namespace Alphora.Dataphor
 	/// <summary>
 	/// Defines a Token used by the ResolveReference method to provide the root instance of a given reference.
 	/// </summary>
-	public class Token
+	public struct Token
 	{
 		public Token(string name, object value)
 		{
@@ -72,7 +72,7 @@ namespace Alphora.Dataphor
 			// Find an appropriate member matching the attribute
 			MemberInfo[] members = type.GetMember
 			(
-				name, 
+				name,
 				MemberTypes.Property | MemberTypes.Field | MemberTypes.Method, 
 				BindingFlags.IgnoreCase	| BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
 			);
@@ -163,7 +163,7 @@ namespace Alphora.Dataphor
 				return ((MethodInfo)member).Invoke(instance, new object[] {});
 		}
 
-		public static object ResolveToken(string token, params Token[] tokens)
+		public static object ResolveToken(string token, Span<Token> tokens)
 		{
 			for (int index = 0; index < tokens.Length; index++)
 				if (tokens[index].Name == token)
@@ -172,7 +172,7 @@ namespace Alphora.Dataphor
 			throw new ArgumentException($"Could not resolve token {token}.");
 		}
 		
-		public static object ResolveReference(string reference, params Token[] tokens)
+		public static object ResolveReference(string reference, Span<Token> tokens)
 		{
 			string[] references = reference.Split('.');
 			object objectValue = null;
@@ -312,20 +312,20 @@ namespace Alphora.Dataphor
 		/// <summary> Locates a type, using the given assembly if no assembly name is provided. </summary>
 		/// <remarks> If an assembly name is given and it is short, an attempt will be made 
 		/// to find a full name in the registered assemblies for it. </remarks>
-		public static Type GetType(string assemblyQualifiedClassName, Assembly defaultAssembly)
+		public static Type GetType(ReadOnlySpan<char> assemblyQualifiedClassName, Assembly defaultAssembly)
 		{
 			string assemblyName;
 			string qualifiedClassName;
 			var index = assemblyQualifiedClassName.IndexOf(",");
 			if (index >= 0)
 			{
-				assemblyName = assemblyQualifiedClassName.Substring(index + 1).Trim();
-				qualifiedClassName = assemblyQualifiedClassName.Substring(0, index).Trim();
+				assemblyName = assemblyQualifiedClassName.Slice(index + 1).Trim().ToString();
+				qualifiedClassName = assemblyQualifiedClassName.Slice(0, index).Trim().ToString();
 			}
 			else
 			{
 				assemblyName = defaultAssembly.FullName;
-				qualifiedClassName = assemblyQualifiedClassName.Trim();
+				qualifiedClassName = assemblyQualifiedClassName.Trim().ToString();
 				
 				Type result = defaultAssembly.GetType(qualifiedClassName, false);
 				if (result != null)

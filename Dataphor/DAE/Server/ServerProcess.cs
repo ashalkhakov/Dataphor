@@ -343,7 +343,7 @@ namespace Alphora.Dataphor.DAE.Server
 				statement = _sqlCompiler.Compile(_sqlParser.ParseScript(script));
 			}
 			else
-				statement = _parser.ParseScript(script, messages);
+				statement = _parser.ParseScript(script.AsMemory(), messages);
 			return statement;
 		}
 		
@@ -356,7 +356,7 @@ namespace Alphora.Dataphor.DAE.Server
 				localStatement = _sqlCompiler.Compile(_sqlParser.ParseStatement(statement));
 			}
 			else
-				localStatement = _parser.ParseStatement(statement, messages);
+				localStatement = _parser.ParseStatement(statement.AsMemory(), messages);
 			return localStatement;
 		}
 		
@@ -373,7 +373,7 @@ namespace Alphora.Dataphor.DAE.Server
 					throw new CompilerException(CompilerException.Codes.TableExpressionExpected);
 			}
 			else
-				localExpression = _parser.ParseCursorDefinition(expression);
+				localExpression = _parser.ParseCursorDefinition(expression.AsMemory());
 			return localExpression;
 		}
 
@@ -874,7 +874,7 @@ namespace Alphora.Dataphor.DAE.Server
 					if (!((column.IsDefaultRemotable || !column.ShouldDefault) && (column.IsValidateRemotable || !column.ShouldValidate) && (column.IsChangeRemotable || !column.ShouldChange)))
 					{
 						AdornColumnExpression columnExpression = new AdornColumnExpression();
-						columnExpression.ColumnName = Schema.Object.EnsureRooted(column.Name);
+						columnExpression.ColumnName = Schema.ObjectName.EnsureRooted(column.Name);
 						columnExpression.MetaData = new MetaData();
 						columnExpression.MetaData.Tags.AddOrUpdate("DAE.IsChangeRemotable", (column.IsChangeRemotable || !column.ShouldChange).ToString());
 						columnExpression.MetaData.Tags.AddOrUpdate("DAE.IsDefaultRemotable", (column.IsDefaultRemotable || !column.ShouldDefault).ToString());

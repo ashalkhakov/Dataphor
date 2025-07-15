@@ -100,7 +100,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			{
 				CallExpression expression = new CallExpression();
-				expression.Identifier = Schema.Object.EnsureRooted(_operator.OperatorName);
+				expression.Identifier = Schema.ObjectName.EnsureRooted(_operator.OperatorName);
 				for (int index = 0; index < NodeCount; index++)
 					if (_operator.Operands[index].Modifier == Modifier.Var)
 						expression.Expressions.Add(new ParameterExpression(Modifier.Var, (Expression)Nodes[index].EmitStatement(mode)));
