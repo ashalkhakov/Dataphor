@@ -175,22 +175,22 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				switch (index)
 				{
 					case 0 :
-						if (component != "*")
+						if (component.CompareTo("*", StringComparison.Ordinal) != 0)
 							version.Major = Int32.Parse(component);
 					break;
 					
 					case 1 :
-						if (component != "*")
+						if (component.CompareTo("*", StringComparison.Ordinal) != 0)
 							version.Minor = Int32.Parse(component);
 					break;
 					
 					case 2 : 
-						if (component != "*")
+						if (component.CompareTo("*", StringComparison.Ordinal) != 0)
 							version.Revision = Int32.Parse(component);
 					break;
 					
 					case 3 :
-						if (component != "*")
+						if (component.CompareTo("*", StringComparison.Ordinal) != 0)
 							version.Build = Int32.Parse(component);
 					break;
 					

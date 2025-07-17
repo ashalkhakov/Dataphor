@@ -18,6 +18,7 @@ using System.Collections.Specialized;
 
 using Alphora.Dataphor.DAE.Connection;
 using Cysharp.Text;
+using Microsoft.Extensions.Primitives;
 
 namespace Alphora.Dataphor.DAE.Store
 {
@@ -122,7 +123,7 @@ namespace Alphora.Dataphor.DAE.Store
 			ExecuteCommand.ShouldNormalizeWhitespace = false;
 			try
 			{
-				List<String> statements = SQLStore.ProcessBatches(script);
+				List<StringSegment> statements = SQLStore.ProcessBatches(script);
 				for (int index = 0; index < statements.Count; index++)
 					ExecuteStatement(statements[index]);
 			}
@@ -132,10 +133,10 @@ namespace Alphora.Dataphor.DAE.Store
 			}
 		}
 
-		public void ExecuteStatement(string statement)
+		public void ExecuteStatement(ReadOnlySpan<char> statement)
 		{
 			ExecuteCommand.CommandType = SQLCommandType.Statement;
-			ExecuteCommand.Statement = statement;
+			ExecuteCommand.Statement = statement.ToString();
 
 			#if SQLSTORETIMING
 			long startTicks = TimingUtility.CurrentTicks;

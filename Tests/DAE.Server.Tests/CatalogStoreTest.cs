@@ -100,5 +100,11 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 		{
 			CatalogRegressionTest(new MSSQLServerConfigurationManager());
 		}
-	}
+
+        [Test]
+        public void PGSQLCatalogRegressionTest()
+        {
+            CatalogRegressionTest(new PGSQLServerConfigurationManager());
+        }
+    }
 }

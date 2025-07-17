@@ -24,6 +24,7 @@ using Alphora.Dataphor.DAE.Runtime.Data;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
 using D4 = Alphora.Dataphor.DAE.Language.D4;
 using Cysharp.Text;
+using Microsoft.Extensions.Primitives;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -354,9 +355,8 @@ namespace Alphora.Dataphor.DAE.Schema
 			list.Clear();
 			if (stringValue.Length > 0)
 			{
-				string[] strings = stringValue.Split(';');
-				for (int index = 0; index < strings.Length; index++)
-					list.Add(strings[index]);
+				foreach (var segment in new StringSegment(stringValue).Split([';']))
+					list.Add(segment.Value);
 			}
 		}
 

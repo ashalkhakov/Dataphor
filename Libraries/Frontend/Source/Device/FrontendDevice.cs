@@ -63,7 +63,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			FServerSession = AProcess.ServerSession;
 			#endif
 			_frontendDirectory = process.ServerSession.Server.Catalog.Libraries[Library.Name].GetInstanceLibraryDirectory(((DAE.Server.Server)process.ServerSession.Server).InstanceDirectory);
-			string oldFrontendDirectory = Path.Combine(Schema.LibraryUtility.GetDefaultLibraryDirectory(((DAE.Server.Server)process.ServerSession.Server).LibraryDirectory), Library.Name);
+			string oldFrontendDirectory = Path.Join(Schema.LibraryUtility.GetDefaultLibraryDirectory(((DAE.Server.Server)process.ServerSession.Server).LibraryDirectory), Library.Name);
 
 			_designersFileName = Path.Combine(_frontendDirectory, "Designers.bop");
 			string oldDesignersFileName = Path.Combine(oldFrontendDirectory, "Designers.bop");

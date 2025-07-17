@@ -2149,7 +2149,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 			return true;
 		}
 		
-		public static bool IsValidIdentifier(string identifier)
+		public static bool IsValidIdentifier(ReadOnlySpan<char> identifier)
 		{
 			for (int index = 0; index < identifier.Length; index++)
 			{
@@ -2158,7 +2158,7 @@ namespace Alphora.Dataphor.DAE.Language.D4
 					case '_' : break;
 					
 					default :
-						if (((index == 0) && !Char.IsLetter(identifier, index)) || ((index != 0) && !Char.IsLetterOrDigit(identifier, index)))
+						if (((index == 0) && !Char.IsLetter(identifier[index])) || ((index != 0) && !Char.IsLetterOrDigit(identifier[index])))
 							return false;
 					break;
 				}

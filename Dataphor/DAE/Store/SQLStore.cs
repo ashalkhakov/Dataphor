@@ -21,7 +21,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 
 using Alphora.Dataphor.DAE.Connection;
-using Cysharp.Text;
+using Microsoft.Extensions.Primitives;
 
 namespace Alphora.Dataphor.DAE.Store
 {
@@ -63,39 +63,44 @@ namespace Alphora.Dataphor.DAE.Store
 		public abstract SQLConnection GetSQLConnection();
 
 		/// <summary> Returns the set of batches in the given script, delimited by the default 'go' batch terminator. </summary>
-		public static List<String> ProcessBatches(string script)
+		public static List<StringSegment> ProcessBatches(string script)
 		{
 			return ProcessBatches(script, "go");
 		}
 		
 		/// <summary>Returns the set of batches in the given script, delimited by the given terminator.</summary>
-		public static List<String> ProcessBatches(string script, string terminator)
+		public static List<StringSegment> ProcessBatches(string script, string terminator)
 		{
 			// NOTE: This is the same code as SQLUtility.ProcessBatches, duplicated to avoid the dependency
-			List<String> batches = new List<String>();
-			
-			string[] lines = script.Split(new string[] {"\r\n", "\r", "\n"}, StringSplitOptions.None);
-			using Utf16ValueStringBuilder batch = ZString.CreateStringBuilder();
-			for (int index = 0; index < lines.Length; index++)
+			List<StringSegment> batches = new List<StringSegment>();
+
+			var slice = script.AsSpan();
+			var offset = 0;
+			var batchStart = 0;
+			while (offset < slice.Length)
 			{
-				if (lines[index].IndexOf("go", StringComparison.InvariantCultureIgnoreCase) == 0)
+				var rest = slice.Slice(offset);
+				int lineEnd, cursor;
+
+				lineEnd = cursor = rest.IndexOf('\n');
+
+				var line = rest.Slice(0, lineEnd);
+
+				if (line.StartsWith(terminator, StringComparison.OrdinalIgnoreCase))
 				{
-					batches.Add(batch.ToString());
-					batch.Clear();
+					batches.Add(new StringSegment(script, batchStart, offset - batchStart));
+					batchStart = offset + cursor + 1;
 				}
-				else
-				{
-					batch.Append(lines[index]);
-					batch.Append("\r\n");
-				}
+
+				offset += cursor + 1;
 			}
 
-			if (batch.Length > 0)
-				batches.Add(batch.ToString());
-				
+			if (batchStart < slice.Length)
+				batches.Add(new StringSegment(script, batchStart, slice.Length - batchStart));
+
 			return batches;
 		}
-		
+
 		private SQLStoreCounters _counters = new SQLStoreCounters();
 		public SQLStoreCounters Counters { get { return _counters; } }
 		

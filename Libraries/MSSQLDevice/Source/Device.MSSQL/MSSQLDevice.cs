@@ -27,6 +27,7 @@ using ColumnExpression = Alphora.Dataphor.DAE.Language.SQL.ColumnExpression;
 using DropIndexStatement = Alphora.Dataphor.DAE.Language.TSQL.DropIndexStatement;
 using SelectStatement = Alphora.Dataphor.DAE.Language.SQL.SelectStatement;
 using Cysharp.Text;
+using Microsoft.Extensions.Primitives;
 
 namespace Alphora.Dataphor.DAE.Device.MSSQL
 {
@@ -289,9 +290,9 @@ if not exists (select * from sysdatabases where name = '{0}')
                         using (Stream stream = GetType().Assembly.GetManifestResourceStream("SystemCatalog.sql"))
                         {
                             foreach (
-                                string batch in SQLUtility.ProcessBatches(new StreamReader(stream).ReadToEnd(), "go"))
+                                StringSegment batch in SQLUtility.ProcessBatches(new StreamReader(stream).ReadToEnd(), "go"))
                             {
-                                command.Statement = batch;
+                                command.Statement = batch.Value;
                                 command.Execute();
                             }
                         }

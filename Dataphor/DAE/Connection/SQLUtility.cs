@@ -32,34 +32,33 @@ namespace Alphora.Dataphor.DAE.Connection
 	public static class SQLUtility
 	{
 		/// <summary>Returns the set of batches in the given script, delimited by the given terminator.</summary>
-		public static List<String> ProcessBatches(string script, string terminator)
+		public static List<StringSegment> ProcessBatches(string script, string terminator)
 		{
-			List<String> batches = new List<String>();
+			List<StringSegment> batches = new List<StringSegment>();
 
-			var tokenizer = new StringTokenizer(script, new[] { '\n' });
-			using Utf16ValueStringBuilder batch = ZString.CreateStringBuilder();
-			foreach (var line in tokenizer)
+			var slice = script.AsSpan();
+			var offset = 0;
+			var batchStart = 0;
+			while (offset < slice.Length)
 			{
-				var lineSpan = line.AsSpan();
-				if (lineSpan.Length > 0 && lineSpan[lineSpan.Length - 1] == '\r')
+				var rest = slice.Slice(offset);
+				int lineEnd, cursor;
+
+				lineEnd = cursor = rest.IndexOf('\n');
+
+				var line = rest.Slice(0, lineEnd);
+
+				if (line.StartsWith(terminator, StringComparison.OrdinalIgnoreCase))
 				{
-					lineSpan = lineSpan.Slice(0, lineSpan.Length - 1);
+					batches.Add(new StringSegment(script, batchStart, offset - batchStart));
+					batchStart = offset + cursor + 1;
 				}
 
-				if (lineSpan.IndexOf(terminator, StringComparison.InvariantCultureIgnoreCase) == 0)
-				{
-					batches.Add(batch.ToString());
-					batch.Clear();
-				}
-				else
-				{
-					batch.Append(lineSpan);
-					batch.Append("\r\n");
-				}
+				offset += cursor + 1;
 			}
 
-			if (batch.Length > 0)
-				batches.Add(batch.ToString());
+			if (batchStart < slice.Length)
+				batches.Add(new StringSegment(script, batchStart, slice.Length - batchStart));
 
 			return batches;
 		}

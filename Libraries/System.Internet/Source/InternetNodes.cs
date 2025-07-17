@@ -20,6 +20,7 @@ using Alphora.Dataphor.DAE.Runtime.Data;
 using Alphora.Dataphor.DAE.Runtime.Instructions;
 using Schema = Alphora.Dataphor.DAE.Schema;
 using Cysharp.Text;
+using Microsoft.Extensions.Primitives;
 
 namespace Alphora.Dataphor.Libraries.System.Internet
 {
@@ -33,8 +34,8 @@ namespace Alphora.Dataphor.Libraries.System.Internet
             //MailMessage constructor does not support semi-colon seperated list of "To" addresses
             MailMessage mailMessage = new MailMessage();       
             mailMessage.From = new MailAddress((string)arguments[1]);
-            foreach (string emailAddress in ((string)arguments[2]).Split(';'))
-                mailMessage.To.Add(new MailAddress(emailAddress.Trim()));
+            foreach (StringSegment emailAddress in new StringSegment(((string)arguments[2])).Split([';']))
+                mailMessage.To.Add(new MailAddress(emailAddress.Trim().ToString()));
             mailMessage.Subject = (string)arguments[3];
             
             //if using AlternateView don't set Body properties (this and the order of the addition of the AlternateViews has an effect on what some clients display).

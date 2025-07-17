@@ -26,6 +26,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 	using Alphora.Dataphor.DAE.Device.Memory;
 	using Schema = Alphora.Dataphor.DAE.Schema;
     using Cysharp.Text;
+    using Microsoft.Extensions.Primitives;
 
     public class DocumentType : System.Object
 	{
@@ -80,9 +81,12 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			_designers.Clear();
 			if (tempValue.Length > 0)
 			{
-				string[] designers = tempValue.Split(';');
-				for (int index = 0; index < designers.Length; index++)
-					_designers.Add(designers[index]);
+                var tokenizer = new StringTokenizer(tempValue, new[] { ';' });
+
+				foreach (var designer in tokenizer)
+				{
+					_designers.Add(designer.Value);
+				}
 			}
 		}
 		
@@ -171,9 +175,9 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 				
 			if (fileName.IndexOf(Keywords.Qualifier) >= 0)
 			{
-				string[] names = fileName.Split('.');
-				for (int index = 0; index < names.Length; index++)
-					if (!Parser.IsValidIdentifier(names[index]))
+				var tokenizer = new StringTokenizer(fileName, ['.']);
+				foreach (var name in tokenizer)
+					if (!Parser.IsValidIdentifier(name))
 						return false;
 				return true;
 			}

@@ -21,6 +21,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 	using Alphora.Dataphor.DAE.Runtime.Data;
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
     using Cysharp.Text;
+    using Microsoft.Extensions.Primitives;
 
     public abstract class SQLDeviceOperator : DeviceOperator
 	{
@@ -75,7 +76,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				_isParameterContextLiteral[index] = false;
 				
 			if (_contextLiteralParameterIndexes != String.Empty)
-				foreach (string stringIndex in _contextLiteralParameterIndexes.Split(';'))
+				foreach (StringSegment stringIndex in new StringSegment(_contextLiteralParameterIndexes).Split([';']))
 				{
 					int index = Convert.ToInt32(stringIndex);
 					if ((index >= 0) && (index < Operator.Operands.Count))

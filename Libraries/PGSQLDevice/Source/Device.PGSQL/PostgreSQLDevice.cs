@@ -14,6 +14,7 @@ using ColumnExpression = Alphora.Dataphor.DAE.Language.SQL.ColumnExpression;
 using DropIndexStatement = Alphora.Dataphor.DAE.Language.PGSQL.DropIndexStatement;
 using SelectStatement = Alphora.Dataphor.DAE.Language.SQL.SelectStatement;
 using Cysharp.Text;
+using Microsoft.Extensions.Primitives;
 
 namespace Alphora.Dataphor.DAE.Device.PGSQL
 {
@@ -189,13 +190,18 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 				SQLCursor cursor = deviceSession.Connection.Open("SELECT version()");
                 try
                 {
-                    string version = String.Empty;
                     cursor.Next();
                     var rawVersion = (string) cursor[0];
-					version  = rawVersion.Split(' ')[1];                    	                        
+
+                    var indexFirstSpace = rawVersion.IndexOf(' ', 0);
+                    var indexSecondSpace = rawVersion.IndexOf(' ', indexFirstSpace + 1);
+
+                    var version = indexFirstSpace != -1 && indexSecondSpace != -1 ?
+                        rawVersion.AsSpan().Slice(indexFirstSpace + 1, indexSecondSpace - indexFirstSpace)
+                        : ReadOnlySpan<char>.Empty;
 
                     if (version.Length > 0)
-                        _majorVersion = int.Parse(version.AsSpan().Slice(0, version.IndexOf('.')));
+                        _majorVersion = int.Parse(version.Slice(0, version.IndexOf('.')));
                 }
                 finally
                 {
@@ -242,9 +248,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
                                 if (systemCatalog.Length > 0)
                                 {
                                     var batches = SQLUtility.ProcessBatches(systemCatalog, @"\");
-                                    foreach (string batch in batches)
+                                    foreach (StringSegment batch in batches)
                                     {
-                                        command.Statement = batch;
+                                        command.Statement = batch.Value;
                                         command.Execute();
                                     }
                                 }

@@ -26,6 +26,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 	using D4 = Alphora.Dataphor.DAE.Language.D4;
 	using Alphora.Dataphor.DAE.Compiling.Visitors;
     using Cysharp.Text;
+    using Microsoft.Extensions.Primitives;
 
     /*
 		Meta Data tags controlling SQL translation and reconciliation ->
@@ -2810,13 +2811,15 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		{
 			if (stringValue != null && stringValue != "")
 			{
-				string[] array = stringValue.Split(';');
-				for (int index = 0; index < array.Length; index++)
+				foreach (var argument in new StringSegment(stringValue).Split([';']))
 				{
-					string[] tempArray = array[index].Split('=');
-					if (tempArray.Length != 2)
-						throw new Schema.SchemaException(DAE.Schema.SchemaException.Codes.InvalidConnectionString);
-					tags.AddOrUpdate(tempArray[0], tempArray[1]);
+					var sepIndex = argument.IndexOf('=');
+					if (sepIndex == -1)
+                        throw new Schema.SchemaException(DAE.Schema.SchemaException.Codes.InvalidConnectionString);
+                    var name = argument.AsSpan().Slice(0, sepIndex);
+					var value = argument.AsSpan().Slice(sepIndex + 1);
+						
+					tags.AddOrUpdate(name.ToString(), value.ToString());
 				}
 			}
 		}
