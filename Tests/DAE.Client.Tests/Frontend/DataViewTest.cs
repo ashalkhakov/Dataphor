@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if !NET
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -163,3 +164,4 @@ namespace Alphora.Dataphor.DAE.Client.Tests.Frontend
 		}
 	}
 }
+#endif

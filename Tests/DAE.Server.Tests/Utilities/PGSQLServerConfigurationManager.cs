@@ -22,7 +22,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
             var LResult = base.GetTestConfiguration(AInstanceName);
 
             LResult.CatalogStoreClassName = "Alphora.Dataphor.DAE.Store.PGSQL.PGSQLStore,Alphora.Dataphor.DAE.PGSQL";
-            LResult.CatalogStoreConnectionString = "Data Source=localhost;Initial Catalog=DAECatalog;Integrated Security=True;TrustServerCertificate=True;";
+            LResult.CatalogStoreConnectionString = "Server=192.168.50.15;Database=dataphor_dev;UserId=dataphor_dev;Password=S0rtd3cl+;";
 
             return LResult;
         }
@@ -31,25 +31,25 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
         {
             base.ResetInstance();
 
-            // Delete the DAECatalog database if this is an MSSQL store regression test
-            ResetMSSQLCatalog();
+            // Delete the DAECatalog database if this is an PGSQL store regression test
+            ResetPGSQLCatalog();
         }
 
         public static void ResetDatabase(string ADatabaseName)
         {
-            using (NpgsqlConnection LConnection = new NpgsqlConnection("Data Source=localhost;Initial Catalog=master;Integrated Security=True;TrustServerCertificate=True;"))
+            using (NpgsqlConnection LConnection = new NpgsqlConnection("Server=192.168.50.15;Initial Catalog=postgres;UserId=dataphor_dev;Password=S0rtd3cl+;"))
             {
                 LConnection.Open();
                 using (NpgsqlCommand LCommand = LConnection.CreateCommand())
                 {
                     LCommand.CommandType = CommandType.Text;
-                    LCommand.CommandText = ZString.Format("if exists (select * from sysdatabases where name = '{0}') drop database {0}", ADatabaseName);
+                    LCommand.CommandText = $"DROP DATABASE IF EXISTS {ADatabaseName} WITH (FORCE)";
                     LCommand.ExecuteNonQuery();
                 }
             }
         }
 
-        private void ResetMSSQLCatalog()
+        private void ResetPGSQLCatalog()
         {
             DbConnectionStringBuilder LBuilder = new DbConnectionStringBuilder();
             LBuilder.ConnectionString = TestConfiguration.CatalogStoreConnectionString;
@@ -58,12 +58,12 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
             if (LBuilder.ContainsKey("Initial Catalog"))
             {
                 LDatabaseName = (string)LBuilder["Initial Catalog"];
-                LBuilder["Initial Catalog"] = "master";
+                LBuilder["Initial Catalog"] = "postgres";
             }
             else if (LBuilder.ContainsKey("Database"))
             {
                 LDatabaseName = (string)LBuilder["Database"];
-                LBuilder["Database"] = "master";
+                LBuilder["Database"] = "postgres";
             }
 
             if (!String.IsNullOrEmpty(LDatabaseName))
@@ -77,14 +77,7 @@ namespace Alphora.Dataphor.DAE.Server.Tests.Utilities
                     using (NpgsqlCommand LCommand = LConnection.CreateCommand())
                     {
                         LCommand.CommandType = CommandType.Text;
-                        LCommand.CommandText = ZString.Format(
-                            @"if exists (select * from sysdatabases where name = '{0}') 
-							begin
-								alter database {0} set single_user with rollback immediate;
-								drop database {0}
-							end",
-                            LDatabaseName
-                        );
+                        LCommand.CommandText = $"DROP DATABASE IF EXISTS {LDatabaseName} WITH (FORCE)";
                         LCommand.ExecuteNonQuery();
                     }
                 }

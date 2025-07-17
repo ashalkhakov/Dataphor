@@ -28,7 +28,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Base", "Base\Base.csproj", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine", "DAE\Engine.csproj", "{8FA5FA37-DC03-4E24-900B-AA863CA9650F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAE.Client", "DAE.Client\DAE.Client.csproj", "{146ABD06-FA98-4B90-9E85-1B4CE7BE598D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DAE.Client", "DAE.Client\DAE.Client.csproj", "{146ABD06-FA98-4B90-9E85-1B4CE7BE598D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Frontend.Client", "Frontend.Client\Frontend.Client.csproj", "{D054B27F-366C-4C4E-BA32-472BD14DC86D}"
 EndProject
@@ -120,7 +120,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAEServer", "DAEServer\DAES
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DAE.Server.Tests", "..\Tests\DAE.Server.Tests\DAE.Server.Tests.csproj", "{C9B535D4-E7D3-4009-857C-82CC8CC2013C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAE.Client.Tests", "..\Tests\DAE.Client.Tests\DAE.Client.Tests.csproj", "{A0EC803A-8DF9-45A2-B793-C4E76E892419}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DAE.Client.Tests", "..\Tests\DAE.Client.Tests\DAE.Client.Tests.csproj", "{A0EC803A-8DF9-45A2-B793-C4E76E892419}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Common.Tests", "..\Tests\Common.Tests\Common.Tests.csproj", "{F4661CAF-EE1D-46E1-9E80-F4CDA5E25EC5}"
 EndProject

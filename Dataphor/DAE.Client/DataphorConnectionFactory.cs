@@ -1,3 +1,4 @@
+﻿#if !NET
 /*
 	Dataphor
 	© Copyright 2000-2008 Alphora
@@ -141,4 +142,4 @@ namespace Alphora.Dataphor.DAE.Client
 		}
 	}
 }
-
+#endif

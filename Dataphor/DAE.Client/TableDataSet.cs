@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Alphora Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -392,7 +392,7 @@ namespace Alphora.Dataphor.DAE.Client
 		{
 			if (order.IndexOf(Keywords.Key) >= 0)
 			{
-				KeyDefinition keyDefinition = _parser.ParseKeyDefinition(order);
+				KeyDefinition keyDefinition = _parser.ParseKeyDefinition(order.AsMemory());
 				Schema.Order localOrder = new Schema.Order();
 				foreach (KeyColumnDefinition column in keyDefinition.Columns)
 					localOrder.Columns.Add(new Schema.OrderColumn(TableVar.Columns[column.ColumnName], true));
@@ -400,7 +400,7 @@ namespace Alphora.Dataphor.DAE.Client
 			}
 			else
 			{
-				OrderDefinition orderDefinition = _parser.ParseOrderDefinition(order);
+				OrderDefinition orderDefinition = _parser.ParseOrderDefinition(order.AsMemory());
 				Schema.Order localOrder = new Schema.Order();
 				foreach (OrderColumnDefinition column in orderDefinition.Columns)
 					localOrder.Columns.Add(new Schema.OrderColumn(TableVar.Columns[column.ColumnName], column.Ascending, column.IncludeNils));
@@ -423,7 +423,7 @@ namespace Alphora.Dataphor.DAE.Client
 			set
 			{
 				if (!Active)
-					_orderDefinition = _parser.ParseOrderDefinition(value);
+					_orderDefinition = _parser.ParseOrderDefinition(value.AsMemory());
 				else
 				{
 					if ((value == null) || (value == String.Empty))

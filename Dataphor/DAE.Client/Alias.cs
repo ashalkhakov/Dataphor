@@ -160,7 +160,8 @@ namespace Alphora.Dataphor.DAE.Client
 			get { return _overridePortNumber; }
 			set { _overridePortNumber = value; }
 		}
-		
+
+#if !NET
 		private ConnectionSecurityMode _securityMode;
 		/// <summary>
 		/// Determines the security mode of the connection.
@@ -177,6 +178,7 @@ namespace Alphora.Dataphor.DAE.Client
 			get { return _securityMode; }
 			set { _securityMode = value; }
 		}
+#endif
 		
 		private int _overrideListenerPortNumber;
 		/// <summary>
@@ -189,7 +191,8 @@ namespace Alphora.Dataphor.DAE.Client
 			get { return _overrideListenerPortNumber; }
 			set { _overrideListenerPortNumber = value; }
 		}
-		
+
+#if !NET
 		private ConnectionSecurityMode _listenerSecurityMode;
 		/// <summary>
 		/// Determines the security mode of the listener connection.
@@ -205,7 +208,8 @@ namespace Alphora.Dataphor.DAE.Client
 			get { return _listenerSecurityMode; }
 			set { _listenerSecurityMode = value; }
 		}
-		
+#endif
+
 		private bool _clientSideLoggingEnabled;
 		/// <summary> Whether or not to perform client-side logging. </summary>
 		/// <remarks>

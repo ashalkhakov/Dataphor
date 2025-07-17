@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Alphora Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -3294,7 +3294,9 @@ namespace Alphora.Dataphor.DAE.Client
 	/// <remarks> Data aware controls are attached to a DataSet by linking them to a DataSource which is connected to a DataSet. </remarks>
 	[ToolboxItem(true)]
 	[DefaultEvent("OnDataSetChanged")]
+#if !NET
 	[ToolboxBitmap(typeof(Alphora.Dataphor.DAE.Client.DataSource),"Icons.DataSource.bmp")]
+#endif
     public class DataSource : Component, IDisposableNotify
     {
 		public DataSource() : base()

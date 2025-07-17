@@ -17,7 +17,9 @@ using Alphora.Dataphor.DAE.Streams;
 using Alphora.Dataphor.DAE.Language;
 using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Runtime.Data;
+#if !NET
 using Alphora.Dataphor.DAE.Client.Design;
+#endif
 using Schema = Alphora.Dataphor.DAE.Schema;
 
 namespace Alphora.Dataphor.DAE.Client
@@ -34,7 +36,9 @@ namespace Alphora.Dataphor.DAE.Client
 	/// Edit (Edit Form)	|	Edit		|	False				|	False
 	/// </remarks>
 	[ToolboxItem(true)]
+#if !NET
 	[ToolboxBitmap(typeof(Alphora.Dataphor.DAE.Client.DataView),"Icons.DataView.bmp")]
+#endif
 	[DesignerSerializer("Alphora.Dataphor.DAE.Client.Design.ActiveLastSerializer,Alphora.Dataphor.DAE.Client", "System.ComponentModel.Design.Serialization.CodeDomSerializer,System.Design")]
 	public class DataView : TableDataSet
 	{
@@ -256,7 +260,7 @@ namespace Alphora.Dataphor.DAE.Client
 			else
 			{
 				Parser parser = new Alphora.Dataphor.DAE.Language.D4.Parser();
-				AdornExpression expression = (AdornExpression)parser.ParseExpression(value);
+				AdornExpression expression = (AdornExpression)parser.ParseExpression(value.AsMemory());
 				_columns = expression.Expressions;
 				_constraints = expression.Constraints;
 				_orders = expression.Orders;
@@ -290,7 +294,9 @@ namespace Alphora.Dataphor.DAE.Client
 		[Category("Data")]
 		[Description("Expression")]
 		[Editor("Alphora.Dataphor.DAE.Client.Controls.Design.MultiLineEditor,Alphora.Dataphor.DAE.Client.Controls", "System.Drawing.Design.UITypeEditor,System.Drawing")]
+#if !NET
 		[EditorDocumentType("d4")]
+#endif
 		public string Expression
 		{
 			get { return _expression; }
@@ -435,7 +441,7 @@ namespace Alphora.Dataphor.DAE.Client
 		// Returns a D4 syntax tree for the base user expression
 		protected virtual Expression GetSeedExpression()
 		{
-			Expression expression = _parser.ParseCursorDefinition(_expression);
+			Expression expression = _parser.ParseCursorDefinition(_expression.AsMemory());
 
 			if (expression is CursorDefinition)
 				expression = ((CursorDefinition)expression).Expression;
@@ -488,7 +494,7 @@ namespace Alphora.Dataphor.DAE.Client
 				expression = MergeRestrictCondition
 				(
 					expression, 
-					_parser.ParseExpression(_filter)
+					_parser.ParseExpression(_filter.AsMemory())
 				);
 			}
 			
@@ -568,7 +574,7 @@ namespace Alphora.Dataphor.DAE.Client
 			return new D4TextEmitter().Emit(cursorExpression);
 		}
 
-		#endregion
+#endregion
 		
 		#region Connection
 		
@@ -584,7 +590,9 @@ namespace Alphora.Dataphor.DAE.Client
 		[Category("Data")]
 		[Description("A D4 script that will be run on the view's process, just prior to opening the cursor for the view.")]
 		[Editor("Alphora.Dataphor.DAE.Client.Controls.Design.MultiLineEditor,Alphora.Dataphor.DAE.Client.Controls", "System.Drawing.Design.UITypeEditor,System.Drawing")]
+#if !NET
 		[EditorDocumentType("d4")]
+#endif
 		public string BeginScript
 		{
 			get { return _beginScript; }
@@ -598,7 +606,9 @@ namespace Alphora.Dataphor.DAE.Client
 		[Category("Data")]
 		[Description("A D4 script that will be run on the view's process, just after closing the cursor for the view.")]
 		[Editor("Alphora.Dataphor.DAE.Client.Controls.Design.MultiLineEditor,Alphora.Dataphor.DAE.Client.Controls", "System.Drawing.Design.UITypeEditor,System.Drawing")]
+#if !NET
 		[EditorDocumentType("d4")]
+#endif
 		public string EndScript
 		{
 			get { return _endScript; }
@@ -629,7 +639,7 @@ namespace Alphora.Dataphor.DAE.Client
 			base.InternalDisconnect();
 		}
 		
-		#endregion
+#endregion
 		
 		#region Open
 		
@@ -956,7 +966,9 @@ namespace Alphora.Dataphor.DAE.Client
 		[Category("Data")]
 		[Description("A D4 statement that will be used to insert any new rows.")]
 		[Editor("Alphora.Dataphor.DAE.Client.Controls.Design.MultiLineEditor,Alphora.Dataphor.DAE.Client.Controls", "System.Drawing.Design.UITypeEditor,System.Drawing")]
+#if !NET
 		[EditorDocumentType("d4")]
+#endif
 		public string InsertStatement
 		{
 			get { return _insertStatement; }
@@ -971,7 +983,9 @@ namespace Alphora.Dataphor.DAE.Client
 		[Category("Data")]
 		[Description("A D4 statement that will be used to update any new rows.")]
 		[Editor("Alphora.Dataphor.DAE.Client.Controls.Design.MultiLineEditor,Alphora.Dataphor.DAE.Client.Controls", "System.Drawing.Design.UITypeEditor,System.Drawing")]
+#if !NET
 		[EditorDocumentType("d4")]
+#endif
 		public string UpdateStatement
 		{
 			get { return _updateStatement; }
@@ -986,7 +1000,9 @@ namespace Alphora.Dataphor.DAE.Client
 		[Category("Data")]
 		[Description("A D4 statement that will be used to delete any new rows.")]
 		[Editor("Alphora.Dataphor.DAE.Client.Controls.Design.MultiLineEditor,Alphora.Dataphor.DAE.Client.Controls", "System.Drawing.Design.UITypeEditor,System.Drawing")]
+#if !NET
 		[EditorDocumentType("d4")]
+#endif
 		public string DeleteStatement
 		{
 			get { return _deleteStatement; }
@@ -1145,7 +1161,7 @@ namespace Alphora.Dataphor.DAE.Client
 			}
 		}
 		
-		#endregion
+#endregion
 
 		#region Utility
 

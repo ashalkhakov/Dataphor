@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -97,7 +97,9 @@ namespace Alphora.Dataphor.DAE.Client
 
 	/// <summary> Wraps the connection to, and session retrieval from a Server </summary>
 	[DesignerSerializer("Alphora.Dataphor.DAE.Client.Design.ActiveLastSerializer,Alphora.Dataphor.DAE.Client", "System.ComponentModel.Design.Serialization.CodeDomSerializer,System.Design")]
+#if !NET
 	[ToolboxBitmap(typeof(Alphora.Dataphor.DAE.Client.DataSession), "Icons.DataSession.bmp")]
+#endif
 	public class DataSession : Component, IDisposableNotify, ISupportInitialize
 	{
 		public DataSession() : base()
@@ -184,9 +186,10 @@ namespace Alphora.Dataphor.DAE.Client
 		private bool DelayedActive { get; set; }
 
 		#endregion
-		
-		#region Server connection
 
+#region Server connection
+
+#if !NET
 		private bool _serverConnectionOwned = true;
 		private ServerConnection _serverConnection;
 		/// <summary>The server connection established to the Dataphor Server.</summary>
@@ -220,7 +223,8 @@ namespace Alphora.Dataphor.DAE.Client
 				return _serverConnection.Server;
 			}
 		}
-		
+#endif
+
 		#endregion
 		
 		#region Open/Close
@@ -277,6 +281,7 @@ namespace Alphora.Dataphor.DAE.Client
 
 		protected void InternalOpen()
 		{
+#if !NET
 			if (_serverConnection == null)
 			{
 				CheckAlias();
@@ -293,6 +298,7 @@ namespace Alphora.Dataphor.DAE.Client
 				CloseConnection();
 				throw;
 			}
+#endif
 		}
 
 		/// <summary> Dereferences the session and disconnects from the server. </summary>
@@ -338,7 +344,9 @@ namespace Alphora.Dataphor.DAE.Client
 					if (_serverSession != null)
 					{
 						_serverSession.Disposed -= new EventHandler(ServerSessionDisposed);
+#if !NET
 						Server.Disconnect(_serverSession);
+#endif
 					}
 				}
 				finally
@@ -354,17 +362,19 @@ namespace Alphora.Dataphor.DAE.Client
 
 		private void CloseConnection()
 		{
+#if !NET
 			if (_serverConnectionOwned && (_serverConnection != null))
 			{
 				_serverConnection.Dispose();
 				_serverConnection = null;
 			}
+#endif
 		}
 		
 		/// <summary> Event to notify objects that this object has been disposed. </summary>
 		public event EventHandler OnClosing;
 
-		#endregion
+#endregion
 
 		#region Session Name / Sessions static
 		
@@ -484,9 +494,9 @@ namespace Alphora.Dataphor.DAE.Client
             return localParamsValue;
         }
         
-        #endregion
+		#endregion
         
-        #region ExecuteScript
+		#region ExecuteScript
 
 		/// <summary>Executes the given script using the utility process.</summary>
 		public void ExecuteScript(string script)
@@ -593,9 +603,9 @@ namespace Alphora.Dataphor.DAE.Client
             Execute(process, expression, DataParamsFromNativeParams(process, paramNames, paramsValue));
         }
         
-        #endregion
+		#endregion
         
-        #region Evaluate
+		#region Evaluate
         
 		/// <summary> Evaluates the given expression using the utility process and returns the result as a scalar.</summary>
         public DAE.Runtime.Data.Scalar Evaluate(string expression)
@@ -641,7 +651,7 @@ namespace Alphora.Dataphor.DAE.Client
 		
 		#endregion
 		
-        #region EvaluateRow
+		#region EvaluateRow
         
 		/// <summary> EvaluateRows the given expression using the utility process and returns the result as a row.</summary>
         public DAE.Runtime.Data.Row EvaluateRow(string expression)
@@ -687,7 +697,7 @@ namespace Alphora.Dataphor.DAE.Client
 		
 		#endregion
 		
-        #region EvaluateList
+		#region EvaluateList
         
 		/// <summary> EvaluateLists the given expression using the utility process and returns the result as a list.</summary>
         public DAE.Runtime.Data.ListValue EvaluateList(string expression)
@@ -733,7 +743,7 @@ namespace Alphora.Dataphor.DAE.Client
 		
 		#endregion
 		
-        #region EvaluateTable
+		#region EvaluateTable
         
 		/// <summary> EvaluateTables the given expression using the utility process and returns the result as a table.</summary>
         public DAE.Runtime.Data.Table EvaluateTable(string expression)
@@ -965,7 +975,7 @@ namespace Alphora.Dataphor.DAE.Client
 
 		#region Alias
 		
-		#if !SILVERLIGHT
+#if !SILVERLIGHT
 		// AliasName
 		private string _aliasName = String.Empty;
 		/// <summary> The name of the alias to use to establish a connection to a Dataphor Server. </summary>
@@ -989,7 +999,7 @@ namespace Alphora.Dataphor.DAE.Client
 				}
 			}
 		}
-		#endif
+#endif
 		
 		private void InternalSetAlias(ServerAlias alias)
 		{
@@ -1026,9 +1036,9 @@ namespace Alphora.Dataphor.DAE.Client
 				if (_alias != value)
 				{
 					InternalSetAlias(value);
-					#if !SILVERLIGHT
+#if !SILVERLIGHT
 					_aliasName = String.Empty;
-					#endif
+#endif
 				}
 			}
 		}
