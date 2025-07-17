@@ -19,7 +19,7 @@ namespace Alphora.Dataphor.DAE.Schema
 	public enum TableVarColumnType { Stored, Virtual, RowExists, Level, Sequence, InternalID }
 	
 	/// <remarks> Provides the representation for a column header (Name:DataType) </remarks>
-	public class TableVarColumn : Object
+	public class TableVarColumn : Object, ISpanFormattable
     {
 		public const ushort IsNilableFlag = 0x0001;
 		public const ushort NotIsNilableFlag = 0xFFFE;

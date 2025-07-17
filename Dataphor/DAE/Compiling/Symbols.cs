@@ -12,7 +12,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 	/// <summary>
 	/// Defines the structure for a compile-time symbol
 	/// </summary>
-	public struct Symbol
+	public struct Symbol : ISpanFormattable
 	{
 		public Symbol(string AName, Schema.IDataType ADataType, bool AIsConstant, bool AIsModified)
 		{
@@ -68,7 +68,17 @@ namespace Alphora.Dataphor.DAE.Compiling
 					DataType == null ? "<untyped>" : DataType.Name,
 					IsModified ? " (modified)" : "");
 		}
-		
+
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite(
+					$"{(IsConstant ? "const " : string.Empty)}{(Name == null ? "<unnamed>" : Name)} : {(DataType == null ? "<untyped>" : DataType.Name)}{(IsModified ? " (modified)" : "")}",
+					out charsWritten);
+		}
+
 		public static Symbol Empty = new Symbol(null, null, false, false);
 	}
 

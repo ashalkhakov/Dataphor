@@ -22,10 +22,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
 	using Schema = Alphora.Dataphor.DAE.Schema;
 	using D4 = Alphora.Dataphor.DAE.Language.D4;
-	
+	using System.Reflection.Metadata;
+
 	// VersionNumber scalar type host representation
 	[TypeConverter(typeof(VersionNumberConverter))]
-	public struct VersionNumber
+	public struct VersionNumber : ISpanFormattable
 	{
 		public const int CSizeOf = sizeof(int) * 4;
 		
@@ -136,39 +137,67 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			else
 				return $"{Major}.{Minor}.{Revision}.{Build}";
 		}
-		
-		public static VersionNumber Parse(string AValue)
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
 		{
-			VersionNumber LVersion = new VersionNumber(-1, -1, -1, -1);
-			string[] LNumbers = AValue.Split('.');
-			for (int LIndex = 0; LIndex < LNumbers.Length; LIndex++)
+			if (Build == -1)
+				if (Revision == -1)
+					if (Minor == -1)
+						if (Major == -1)
+							return destination.TryWrite($"*", out charsWritten);
+						else
+							return destination.TryWrite($"{Major}.*", out charsWritten);
+					else
+						return destination.TryWrite($"{Major}.{Minor}.*", out charsWritten);
+				else
+					return destination.TryWrite($"{Major}.{Minor}.{Revision}.*", out charsWritten);
+			else
+				return destination.TryWrite($"{Major}.{Minor}.{Revision}.{Build}", out charsWritten);
+		}
+
+		public static VersionNumber Parse(ReadOnlySpan<char> AValue)
+		{
+			VersionNumber version = new VersionNumber(-1, -1, -1, -1);
+
+			var dotCount = AValue.Count('.') + 1;
+			if (dotCount > 4)
+				throw new ConveyorException(ConveyorException.Codes.InvalidStringArgument);
+
+			Span<Range> ranges = stackalloc Range[dotCount];
+			int count = AValue.Split(ranges, '.', StringSplitOptions.None);
+
+			for (int index = 0; index < count; index++)
 			{
-				switch (LIndex)
+				var component = AValue[ranges[index]];
+
+				switch (index)
 				{
-					case 0 : 
-						if (LNumbers[LIndex] != "*")
-							LVersion.Major = Int32.Parse(LNumbers[LIndex]);
+					case 0 :
+						if (component != "*")
+							version.Major = Int32.Parse(component);
 					break;
 					
 					case 1 :
-						if (LNumbers[LIndex] != "*")
-							LVersion.Minor = Int32.Parse(LNumbers[LIndex]);
+						if (component != "*")
+							version.Minor = Int32.Parse(component);
 					break;
 					
 					case 2 : 
-						if (LNumbers[LIndex] != "*")
-							LVersion.Revision = Int32.Parse(LNumbers[LIndex]);
+						if (component != "*")
+							version.Revision = Int32.Parse(component);
 					break;
 					
 					case 3 :
-						if (LNumbers[LIndex] != "*")
-							LVersion.Build = Int32.Parse(LNumbers[LIndex]);
+						if (component != "*")
+							version.Build = Int32.Parse(component);
 					break;
 					
 					default : throw new ConveyorException(ConveyorException.Codes.InvalidStringArgument);
 				}
 			}
-			return LVersion;
+			return version;
 		}
 		
 		public static int Compare(VersionNumber ALeftValue, VersionNumber ARightValue)
@@ -287,8 +316,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			ByteArrayUtility.WriteInt32(ABuffer, offset + sizeof(int) * 2, Revision);
 			ByteArrayUtility.WriteInt32(ABuffer, offset + sizeof(int) * 3, Build);
 		}
-		
-		#endif
+#endif
 	}
 	
 	public class VersionNumberConverter : TypeConverter

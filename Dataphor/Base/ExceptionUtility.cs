@@ -210,13 +210,71 @@ namespace Alphora.Dataphor
 			if (exception.InnerException != null)
 				AppendMessage(ref builder, indent + 1, exception.InnerException);
 		}
-		
-		public static void AppendMessage(Utf16ValueStringBuilder builder, int indent, string message)
+
+		public static bool TryAppendMessage(Span<char> destination, out int charsWritten, int indent, Exception exception)
+		{
+			var slice = destination;
+			charsWritten = 0;
+
+			for (int index = 0; index < indent; index++)
+			{
+				if (!"\t".TryCopyTo(slice))
+					return false;
+
+				charsWritten += "\t".Length;
+				slice = slice.Slice("\t".Length);
+			}
+
+#if USEDETAILEDEXCEPTIONDESCRIPTION
+			throw new NotImplementedException();
+#else
+			if (!exception.Message.TryCopyTo(slice))
+				return false;
+#endif
+			charsWritten += exception.Message.Length;
+			slice = slice.Slice(exception.Message.Length);
+
+			if (exception.InnerException != null)
+			{
+				if (TryAppendMessage(slice, out var currentWritten, indent + 1, exception.InnerException))
+					return false;
+
+				charsWritten += currentWritten;
+				slice = slice.Slice(currentWritten);
+			}
+
+			return true;
+		}
+
+		public static void AppendMessage(ref Utf16ValueStringBuilder builder, int indent, string message)
 		{
 			for (int index = 0; index < indent; index++)
 				builder.Append("\t");
 				
 			builder.AppendLine(message);
+		}
+
+		public static bool TryAppendMessage(Span<char> destination, out int charsWritten, int indent, string message)
+		{
+			var slice = destination;
+			charsWritten = 0;
+
+			for (int index = 0; index < indent; index++)
+			{
+				if (!"\t".TryCopyTo(slice))
+					return false;
+
+				charsWritten += "\t".Length;
+				slice = slice.Slice("\t".Length);
+			}
+
+			if (!slice.TryWrite($"{message}\r\n", out var currentWritten))
+				return false;
+
+			charsWritten += currentWritten;
+			slice = slice.Slice(currentWritten);
+
+			return true;
 		}
 	}
 }

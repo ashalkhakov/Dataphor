@@ -26,7 +26,7 @@ using Cysharp.Text;
 namespace Alphora.Dataphor.DAE.Schema
 {
 	/// <remarks> Provides the representation for a column header (Name:DataType) </remarks>
-	public class Column : Schema.ObjectBase
+	public class Column : Schema.ObjectBase, ISpanFormattable
     {
 		// constructor
 		public Column(string name, IDataType dataType) : base(name)
@@ -74,8 +74,49 @@ namespace Alphora.Dataphor.DAE.Schema
 			}
 			return builder.ToString();
         }
-        
-        public Column Copy()
+
+		public string ToString(string format, IFormatProvider formatProvider)
+		{
+			return ToString();
+		}
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			int charsNeeded = Name.Length;
+
+			if (_dataType != null)
+			{
+				charsNeeded += Keywords.TypeSpecifier.Length;
+				charsNeeded += _dataType.Name.Length;
+			}
+
+			charsWritten = 0;
+			if (destination.Length < charsNeeded)
+				return false;
+
+			var slice = destination;
+			if (!Name.TryCopyTo(slice))
+				return false;
+			slice = slice.Slice(Name.Length);
+			charsWritten += Name.Length;
+
+			if (_dataType != null)
+			{
+				if (!Keywords.TypeSpecifier.TryCopyTo(slice))
+					return false;
+				slice = slice.Slice(Keywords.TypeSpecifier.Length);
+				charsWritten += Keywords.TypeSpecifier.Length;
+
+				if (!_dataType.Name.TryCopyTo(slice))
+					return false;
+				slice = slice.Slice(_dataType.Name.Length);
+				charsWritten += _dataType.Name.Length;
+			}
+
+			return false;
+		}
+
+		public Column Copy()
         {
 			return new Column(Name, DataType);
 		}
@@ -92,7 +133,7 @@ namespace Alphora.Dataphor.DAE.Schema
 	}
 
 	/// <remarks> Provides a container for Column objects </remarks>
-	public class Columns : Schema.BaseObjects<Column>
+	public class Columns : Schema.BaseObjects<Column>, ISpanFormattable
     {
 		public Columns() : base() {}
 		
@@ -278,5 +319,54 @@ namespace Alphora.Dataphor.DAE.Schema
 			stringValue.Append(Keywords.EndList);
 			return stringValue.ToString();
         }
-    }
+
+		public string ToString(string format, IFormatProvider formatProvider)
+		{
+			return ToString();
+		}
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			charsWritten = 0;
+			var slice = destination;
+
+			if (!Keywords.BeginList.TryCopyTo(destination))
+				return false;
+
+			charsWritten += Keywords.BeginList.Length;
+			slice = slice.Slice(Keywords.BeginList.Length);
+
+			foreach (Column column in this)
+			{
+				if (charsWritten != 0)
+				{
+					if (!Keywords.ListSeparator.TryCopyTo(slice))
+						return false;
+
+					charsWritten += Keywords.ListSeparator.Length;
+					slice = slice.Slice(Keywords.ListSeparator.Length);
+
+					if (!" ".TryCopyTo(slice))
+						return false;
+
+					charsWritten += 1;
+					slice = slice.Slice(1);
+				}
+
+				if (!column.TryFormat(slice, out var currentWritten, null, null))
+					return false;
+
+				charsWritten += currentWritten;
+				slice = slice.Slice(currentWritten);
+			}
+
+			if (!Keywords.EndList.TryCopyTo(slice))
+				return false;
+
+			charsWritten += Keywords.EndList.Length;
+			slice = slice.Slice(Keywords.EndList.Length);
+			
+			return true;
+		}
+	}
 }

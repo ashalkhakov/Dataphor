@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Alphora.Dataphor.DAE.Debug
 {
-	public class Breakpoint
+	public class Breakpoint : ISpanFormattable
 	{
 		public Breakpoint(string locator, int line, int linePos)
 		{
@@ -12,13 +12,13 @@ namespace Alphora.Dataphor.DAE.Debug
 			_line = line;
 			_linePos = linePos;
 		}
-		
+
 		private string _locator;
 		public string Locator { get { return _locator; } }
-		
+
 		private int _line;
 		public int Line { get { return _line; } }
-		
+
 		private int _linePos;
 		public int LinePos { get { return _linePos; } }
 
@@ -37,7 +37,14 @@ namespace Alphora.Dataphor.DAE.Debug
 		{
 			return $"in {_locator} at {_line}:{_linePos}.";
 		}
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite($"in {_locator} at {_line}:{_linePos}.", out charsWritten);
+		}
 	}
-	
+
 	public class Breakpoints : List<Breakpoint> { }
 }

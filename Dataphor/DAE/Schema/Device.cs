@@ -1403,7 +1403,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		}
     }
     
-    public class DeviceSetting : System.Object
+    public class DeviceSetting : System.Object, ISpanFormattable
     {
 		private string _deviceName;
 		public string DeviceName
@@ -1430,6 +1430,11 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			return $"{_deviceName}\\{_settingName}={_settingValue}";
 		}
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+			=> destination.TryWrite($"{_deviceName}\\{_settingName}={_settingValue}", out charsWritten);
 	}
 	
 	public class DeviceSettings : BaseList<DeviceSetting>
@@ -1984,7 +1989,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		}
 	}
 
-    public class TranslationMessage
+    public class TranslationMessage : ISpanFormattable
     {
 		public TranslationMessage(string message) : base()
 		{
@@ -2037,16 +2042,62 @@ namespace Alphora.Dataphor.DAE.Schema
 
 			return $"{_message} ({_line}, {_linePos})";
 		}
-    }
 
-	public class TranslationMessages : BaseList<TranslationMessage>
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			if (_linePos == -1)
+				return destination.TryWrite($"{_message}\r\n\t{_context}", out charsWritten);
+
+			if (_context == null)
+				return destination.TryWrite($"{_message}", out charsWritten);
+
+			return destination.TryWrite($"{_message} ({_line}, {_linePos})", out charsWritten);
+		}
+	}
+
+	public class TranslationMessages : BaseList<TranslationMessage>, ISpanFormattable
 	{
 		public override string ToString()
 		{
-			using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
+			Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
+			try
+			{
+				foreach (TranslationMessage message in this)
+					ExceptionUtility.AppendMessage(ref builder, 1, message.ToString());
+				return builder.ToString();
+			}
+			finally
+			{
+				builder.Dispose();
+			}
+		}
+
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			charsWritten = 0;
+			var slice = destination;
+
 			foreach (TranslationMessage message in this)
-				ExceptionUtility.AppendMessage(builder, 1, message.ToString());
-			return builder.ToString();
+			{
+				if (!"\t".TryCopyTo(slice))
+					return false;
+
+				charsWritten += "\t".Length;
+				slice = slice.Slice(1);
+
+				if (!message.TryFormat(slice, out var currentWritten, null, null))
+					return false;
+
+				charsWritten += currentWritten;
+				slice = slice.Slice(currentWritten);
+			}
+
+			return true;
 		}
 	}
 }

@@ -14,7 +14,7 @@ using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Streams
 {
-	public class StreamHeader
+	public class StreamHeader : ISpanFormattable
 	{
 		public StreamHeader(StreamID streamID, IStreamProvider provider) : base()
 		{
@@ -79,8 +79,15 @@ namespace Alphora.Dataphor.DAE.Streams
 		{
 			return $"StreamHeader (StreamID: {_streamID}, Count: {_streamCount})";
 		}
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite($"StreamHeader (StreamID: {_streamID}, Count: {_streamCount})", out charsWritten);
+		}
 	}
-	
+
 	public class StreamHeaders : Dictionary<StreamID, StreamHeader>
 	{
 		public StreamHeaders() : base(){}
@@ -91,7 +98,7 @@ namespace Alphora.Dataphor.DAE.Streams
 		}
 	}
 	
-	public class StreamEvent : System.Object
+	public class StreamEvent : System.Object, ISpanFormattable
 	{
 		public StreamEvent(StreamID streamID) : base()
 		{	
@@ -103,8 +110,15 @@ namespace Alphora.Dataphor.DAE.Streams
 		public bool Deallocated;
 		
 		public int OpenCount;
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite($"StreamID: {StreamID}.", out charsWritten);
+		}
 	}
-	
+
 	public class RegisterStreamEvent : StreamEvent
 	{
 		public RegisterStreamEvent(StreamID streamID) : base(streamID) {}
@@ -113,8 +127,15 @@ namespace Alphora.Dataphor.DAE.Streams
 		{
 			return $"StreamID: {StreamID}, Event: Register, Open Count: {OpenCount}, Deallocated: {Deallocated}.";
 		}
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite($"StreamID: {StreamID}, Event: Register, Open Count: {OpenCount}, Deallocated: {Deallocated}.", out charsWritten);
+		}
 	}
-	
+
 	public class AllocateStreamEvent : StreamEvent
 	{
 		public AllocateStreamEvent(StreamID streamID) : base(streamID) {}
@@ -123,8 +144,15 @@ namespace Alphora.Dataphor.DAE.Streams
 		{
 			return $"StreamID: {StreamID}, Event: Allocate, Open Count: {OpenCount}, Deallocated: {Deallocated}.";
 		}
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite($"StreamID: {StreamID}, Event: Allocate, Open Count: {OpenCount}, Deallocated: {Deallocated}.", out charsWritten);
+		}
 	}
-	
+
 	public class ReferenceStreamEvent : StreamEvent
 	{
 		public ReferenceStreamEvent(StreamID streamID, StreamID referencedStreamID) : base(streamID)
@@ -138,9 +166,16 @@ namespace Alphora.Dataphor.DAE.Streams
 		{
 			return $"StreamID: {StreamID}, Event: Reference, Referenced StreamID: {ReferencedStreamID}, Open Count: {OpenCount}, Deallocated: {Deallocated}.";
 		}
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite($"StreamID: {StreamID}, Event: Reference, Referenced StreamID: {ReferencedStreamID}, Open Count: {OpenCount}, Deallocated: {Deallocated}.", out charsWritten);
+		}
 	}
-	
-	public class StreamEvents : BaseList<StreamEvent>
+
+	public class StreamEvents : BaseList<StreamEvent>, ISpanFormattable
 	{
 		public void Open(StreamID streamID)
 		{
@@ -182,8 +217,33 @@ namespace Alphora.Dataphor.DAE.Streams
 			}
 			return results.ToString();
 		}
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			charsWritten = 0;
+			var slice = destination;
+			int currentWritten = 0;
+
+			for (int index = 0; index < Count; index++)
+			{
+				if (!this[index].TryFormat(slice, out currentWritten, null, null))
+					return false;
+
+				slice = slice.Slice(currentWritten);
+				charsWritten += currentWritten;
+
+				if (!"\r\n".TryCopyTo(slice))
+					return false;
+				slice = slice.Slice("\r\n".Length);
+				currentWritten += "\r\n".Length;
+			}
+
+			return true;
+		}
 	}
-	
+
 	public class ServerStreamManager : StreamManager
 	{
 		public ServerStreamManager(IServer server) : base()

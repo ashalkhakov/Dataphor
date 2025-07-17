@@ -10,10 +10,10 @@ namespace Alphora.Dataphor.DAE.Streams
 	using System.Runtime.Serialization;
 	
 	using Alphora.Dataphor.DAE.Runtime;
-	
+
 	/// <remarks>Value type for a stream identifier.</remarks>
 	[DataContract]
-	public struct StreamID : IComparable
+	public struct StreamID : IComparable, ISpanFormattable
 	{
 		public const int CSizeOf = sizeof(UInt64);
 		public static StreamID Null = new StreamID(0);
@@ -30,7 +30,14 @@ namespace Alphora.Dataphor.DAE.Streams
 		{
 			return Value.ToString();
 		}
-		
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite($"{Value}", out charsWritten);
+		}
+
 		// Comparison
 		public override bool Equals(object AObject)
 		{

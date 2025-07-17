@@ -162,5 +162,5 @@ namespace Alphora.Dataphor.DAE.Schema
         {
 			ElementType.IncludeDependencies(session, sourceCatalog, targetCatalog, mode);
         }
-   }
+	}
 }

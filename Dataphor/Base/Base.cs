@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -65,7 +65,7 @@ namespace Alphora.Dataphor
 	}
 
 	/// <summary> ErrorList is a list of exceptions that can be thrown in aggregate. </summary>
-	public class ErrorList : List<Exception>
+	public class ErrorList : List<Exception>, ISpanFormattable
 	{
 		public Exception ToException()
 		{
@@ -94,6 +94,44 @@ namespace Alphora.Dataphor
 				result.Append(exception.Message);
 			}
 			return result.ToString();
+		}
+
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			charsWritten = 0;
+
+			int size = 0;
+			foreach (Exception exception in this)
+			{
+				if (size > 0)
+					size += 4;  // CRLFCRLF
+				size += exception.Message.Length;
+			}
+
+			if (destination.Length < size)
+				return false;
+
+			var slice = destination;
+
+			foreach (Exception exception in this)
+			{
+				if (charsWritten > 0)
+				{
+					if (!"\r\n\r\n".TryCopyTo(destination))
+						return false;
+					charsWritten += 4;
+				}
+
+				if (!exception.Message.TryCopyTo(slice))
+					return false;
+				slice = slice.Slice(exception.Message.Length);
+				charsWritten += exception.Message.Length;
+			}
+
+			return true;
 		}
 	}
 }

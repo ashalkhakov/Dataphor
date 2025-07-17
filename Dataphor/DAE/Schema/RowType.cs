@@ -25,7 +25,7 @@ namespace Alphora.Dataphor.DAE.Schema
 	}
 	
 	/// <remarks> Representation of a row header </remarks>    
-	public class RowType : IRowType
+	public class RowType : IRowType, ISpanFormattable
     {
 		public RowType() : base()
 		{
@@ -231,7 +231,37 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			return Keywords.Row + (IsGeneric ? String.Empty : Columns.ToString());
 		}
-		
+
+		public string ToString(string format, IFormatProvider formatProvider)
+		{
+			return ToString();
+		}
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			var slice = destination;
+			var currentWritten = 0;
+
+			charsWritten = 0;
+			if (!Keywords.Row.TryCopyTo(slice))
+				return false;
+			slice = slice.Slice(Keywords.Row.Length);
+			charsWritten += Keywords.Row.Length;
+
+			if (IsGeneric)
+			{
+				return true;
+			}
+
+			if (!Columns.TryFormat(slice, out currentWritten, null, null))
+				return false;
+
+			slice = slice.Slice(currentWritten);
+			charsWritten += currentWritten;
+
+			return true;
+		}
+
 		public TypeSpecifier EmitSpecifier(EmitMode mode)
 		{
 			RowTypeSpecifier specifier = new RowTypeSpecifier();
@@ -239,5 +269,5 @@ namespace Alphora.Dataphor.DAE.Schema
 			EmitColumns(mode, specifier);
 			return specifier;
 		}
-    }
+	}
 }

@@ -180,7 +180,7 @@ namespace Alphora.Dataphor.DAE.Schema
 	/// <summary>
 	/// Simple base object containing only a name.
 	/// </summary>
-	public abstract class ObjectBase : System.Object
+	public abstract class ObjectBase : System.Object, ISpanFormattable
 	{
 		public ObjectBase(string name) : base()
 		{
@@ -213,6 +213,25 @@ namespace Alphora.Dataphor.DAE.Schema
         {
 			return _name == String.Empty ? base.ToString() : _name;
         }
+
+		public string ToString(string format, IFormatProvider formatProvider)
+		{
+			return ToString();
+		}
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			if (_name == String.Empty)
+				return destination.TryWrite($"{base.ToString()}", out charsWritten);
+			
+			charsWritten = 0;
+
+			if (!_name.TryCopyTo(destination))
+				return false;
+
+			charsWritten += _name.Length;
+			return true;
+		}
 	}
     
 	/// <summary>The abstract base class for all schema objects in the catalog cache.</summary>
@@ -1032,7 +1051,7 @@ namespace Alphora.Dataphor.DAE.Schema
 	}
 	
 	/// <summary>FullObjectHeader</summary>
-	public class FullObjectHeader : System.Object
+	public class FullObjectHeader : System.Object, ISpanFormattable
 	{
 		public FullObjectHeader
 		(
@@ -1130,8 +1149,18 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			return $"{_iD}: {_displayName}";
 		}
+
+		public string ToString(string format, IFormatProvider formatProvider)
+		{
+			return ToString();
+		}
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite($"{_iD}: {_displayName}", out charsWritten);
+		}
 	}
-	
+
 	public class FullCatalogObjectHeader : FullObjectHeader
 	{
 		public FullCatalogObjectHeader

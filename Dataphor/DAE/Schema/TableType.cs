@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -16,6 +16,7 @@ using Alphora.Dataphor.DAE;
 using Alphora.Dataphor.DAE.Language;
 using Alphora.Dataphor.DAE.Language.D4;
 using Alphora.Dataphor.DAE.Device.Catalog;
+using System.ComponentModel.DataAnnotations;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
@@ -32,7 +33,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		void ResetRowType();
 	}
 	
-	public class TableType : ITableType
+	public class TableType : ITableType, ISpanFormattable
     {
 		public TableType() : base()
 		{
@@ -212,8 +213,15 @@ namespace Alphora.Dataphor.DAE.Schema
 		{
 			return Keywords.Table + (IsGeneric ? String.Empty : Columns.ToString());
 		}
-		
-        public TypeSpecifier EmitSpecifier(EmitMode mode)
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite($"{Keywords.Table}{(IsGeneric ? String.Empty : Columns)}", out charsWritten);
+		}
+
+		public TypeSpecifier EmitSpecifier(EmitMode mode)
         {
 			TableTypeSpecifier specifier = new TableTypeSpecifier();
 			specifier.IsGeneric = IsGeneric;

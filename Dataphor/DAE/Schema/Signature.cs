@@ -25,7 +25,7 @@ using Cysharp.Text;
 
 namespace Alphora.Dataphor.DAE.Schema
 {
-    public struct SignatureElement
+    public struct SignatureElement : ISpanFormattable
     {
 		public SignatureElement(IDataType ADataType)
 		{
@@ -93,9 +93,23 @@ namespace Alphora.Dataphor.DAE.Schema
 				default: return FDataType.Name; 
 			}
 		}
-    }
 
-	public class Signature
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			switch (FModifier)
+			{
+				case Modifier.Var:
+					return destination.TryWrite($"{Keywords.Var} {FDataType.Name}", out charsWritten);
+				//case Modifier.Const: return ZString.Format("{0} {1}", Keywords.Const, FDataType.Name); 
+				default:
+					return destination.TryWrite($"{DataType.Name}", out charsWritten);
+			}
+		}
+	}
+
+	public class Signature : ISpanFormattable
     {
 		public Signature(SignatureElement[] signature)
 		{
@@ -190,6 +204,46 @@ namespace Alphora.Dataphor.DAE.Schema
 			stringValue.Append(Keywords.EndGroup);
 			return stringValue.ToString();
 		}
-    }
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			charsWritten = 0;
+
+			var span = destination;
+
+			if (!Keywords.BeginGroup.AsSpan().TryCopyTo(span))
+				return false;
+			span = span.Slice(Keywords.BeginGroup.Length);
+			charsWritten += Keywords.BeginGroup.Length;
+
+			for (int index = 0; index < Count; index++)
+			{
+				if (index > 0)
+				{
+					if (!Keywords.ListSeparator.AsSpan().TryCopyTo(span))
+						return false;
+					span = span.Slice(Keywords.ListSeparator.Length);
+					charsWritten += Keywords.ListSeparator.Length;
+
+					if (!" ".AsSpan().TryCopyTo(span))
+						return false;
+					span = span.Slice(1);
+					charsWritten += 1;
+				}
+				if (!this[index].TryFormat(span, out var currentWritten, null, null))
+					return false;
+				span = span.Slice(currentWritten);
+				charsWritten += currentWritten;
+			}
+			if (!Keywords.EndGroup.TryCopyTo(span))
+				return false;
+			span = span.Slice(Keywords.EndGroup.Length);
+			charsWritten += Keywords.EndGroup.Length;
+
+			return true;
+		}
+	}
 }
 

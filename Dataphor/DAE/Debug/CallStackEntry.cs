@@ -10,7 +10,7 @@ using System.Text;
 
 namespace Alphora.Dataphor.DAE.Debug
 {
-	public class CallStackEntry
+	public class CallStackEntry : ISpanFormattable
 	{
 		public CallStackEntry(int index, string description, DebugLocator locator, string location, string statement)
 		{
@@ -39,6 +39,13 @@ namespace Alphora.Dataphor.DAE.Debug
 		public override string ToString()
 		{
 			return $"{_index}:{_description}";
+		}
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			return destination.TryWrite($"{_index}:{_description}", out charsWritten);
 		}
 	}
 	

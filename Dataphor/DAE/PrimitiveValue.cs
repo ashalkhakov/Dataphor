@@ -164,7 +164,8 @@ namespace Alphora.Dataphor.DAE
 
 			if (_tag == Tag.Null)
 			{
-				"<none>".CopyTo(destination);
+				if (!"<none>".TryCopyTo(destination))
+					return false;
 				charsWritten = "<none>".Length;
 				return true;
 			}

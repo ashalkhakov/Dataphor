@@ -16,7 +16,7 @@ namespace Alphora.Dataphor.DAE.Debug
 	/// Represents a debug locator used to specify the originating location for the source text of a compiled plan.
 	/// </summary>
 	//[DataContract]
-	public class DebugLocator
+	public class DebugLocator : ISpanFormattable
 	{
 		/// <summary>
 		/// Constructs a new DebugLocator instance.
@@ -72,7 +72,12 @@ namespace Alphora.Dataphor.DAE.Debug
 		{
 			return $"{_locator}@{_line}:{_linePos}";
 		}
-		
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+			=> destination.TryWrite($"{_locator}@{_line}:{_linePos}", out charsWritten);
+
 		/// <summary>
 		/// Parses the given string and returns a debug locator instance.
 		/// </summary>

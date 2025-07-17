@@ -131,7 +131,7 @@ namespace Alphora.Dataphor.DAE.Language
 		}
 	}
 
-	public class ParserMessages : BaseList<Exception>
+	public class ParserMessages : BaseList<Exception>, ISpanFormattable
 	{
 		/// <summary>Returns true if there are any errors.</summary>		
 		public bool HasErrors()
@@ -157,6 +157,25 @@ namespace Alphora.Dataphor.DAE.Language
 			{
 				builder.Dispose();
 			}
+		}
+
+		public string ToString(string format, IFormatProvider formatProvider) => ToString();
+
+		public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider provider)
+		{
+			var slice = destination;
+			charsWritten = 0;
+
+			foreach (Exception exception in this)
+			{
+				if (!ExceptionUtility.TryAppendMessage(slice, out var currentWritten, 0, exception))
+					return false;
+
+				charsWritten += currentWritten;
+				slice = slice.Slice(currentWritten);
+			}
+
+			return true;
 		}
 
 		/// <summary> Sets the locator and increments the offsets for all locator exceptions that don't have one. </summary>
