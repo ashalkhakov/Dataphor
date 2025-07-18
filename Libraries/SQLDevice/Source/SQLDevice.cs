@@ -27,6 +27,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 	using Alphora.Dataphor.DAE.Compiling.Visitors;
     using Cysharp.Text;
     using Microsoft.Extensions.Primitives;
+    using System.Runtime.InteropServices;
 
     /*
 		Meta Data tags controlling SQL translation and reconciliation ->
@@ -696,37 +697,38 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			return EnsureValidIdentifier(identifier, _maxIdentifierLength);
 		}
 
-        public virtual unsafe string EnsureValidIdentifier(string identifier, int maxLength)
+        public virtual string EnsureValidIdentifier(string identifier, int maxLength)
         {
+			using Utf16ValueStringBuilder sb = ZString.CreateStringBuilder();
+
+			sb.Append(identifier);
+
             // first check to see if it is not reserved
             if (IsReservedWord(identifier))
             {
-                identifier += "_DAE";
+                sb.Append("_DAE");
             }
 
-            // Replace all double underscores with triple underscores
-            identifier = identifier.Replace("__", "___");
+			// Replace all double underscores with triple underscores
+			sb.Replace("__", "___");
 
-            // Replace all qualifiers with double underscores
-            identifier = identifier.Replace(".", "__");
+			// Replace all qualifiers with double underscores
+			sb.Replace(".", "__");
 
             // then check to see if it has a name longer than AMaxLength characters
-            if (identifier.Length > maxLength)
+            if (sb.Length > maxLength)
             {
-                byte[] byteArray = new byte[4];
-                fixed (byte* array = &byteArray[0])
-                {
-                    *((int*)array) = identifier.GetHashCode();
-                }
-                string stringValue = Convert.ToBase64String(byteArray);
-                identifier = identifier.Substring(0, maxLength - stringValue.Length) + stringValue;
+                Span<int> intArray = [string.GetHashCode(sb.AsSpan())];
+                string stringValue = Convert.ToBase64String(MemoryMarshal.Cast<int, byte>(intArray));
+				sb.Advance(sb.Length - maxLength - stringValue.Length);
+				sb.Append(stringValue);
             }
 
             // replace invalid characters
-            identifier = identifier.Replace("+", "_");
-            identifier = identifier.Replace("/", "_");
-            identifier = identifier.Replace("=", "_");
-            return identifier;
+            sb.Replace('+', '_');
+            sb.Replace('/', '_');
+            sb.Replace('=', '_');
+            return sb.ToString();
         }
 
         protected virtual bool IsReservedWord(string word) { return false; }
