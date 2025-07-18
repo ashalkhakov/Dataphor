@@ -53,6 +53,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#endif
 				return Schema.Object.NameFromGuid((Guid)argument1).ToString();
 		}
+
+		public static string StaticExecute(Guid argument1)
+		{
+			return Schema.Object.NameFromGuid(argument1).ToString();
+		}
 	}
 	
     public class SystemNameSelectorNode : UnaryInstructionNode
@@ -76,9 +81,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return argument;
 			}
 		}
-    }
-    
-    public class SystemNameReadAccessorNode : UnaryInstructionNode
+
+		public static string StaticExecute(string argument1)
+		{
+			CheckValidName(argument1);
+			return argument1;
+		}
+	}
+
+	public class SystemNameReadAccessorNode : UnaryInstructionNode
     {
 		public SystemNameReadAccessorNode() : base()
 		{
@@ -95,7 +106,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#endif
 				return argument1;
 		}
-		
+
+		public static string StaticExecute(string argument1)
+		{
+			return argument1;
+		}
+
 		public override void DetermineCharacteristics(Plan plan)
 		{
 			base.DetermineCharacteristics(plan);
@@ -119,7 +135,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return argument;
 			}
 		}
-    }
+
+		public static string StaticExecute(string argument1, string argument2)
+		{
+			SystemNameSelectorNode.CheckValidName(argument2);
+			return argument2;
+		}
+	}
 
 	public class RowColumnsNode : TableNode
 	{

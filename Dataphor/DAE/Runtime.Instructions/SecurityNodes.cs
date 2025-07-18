@@ -32,7 +32,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 
-			return Schema.SecurityUtility.DecryptString((String)arguments[0]);
+			return StaticExecute((String)arguments[0]);
+		}
+
+		public static string StaticExecute(string argument)
+		{
+			return Schema.SecurityUtility.DecryptString(argument);
 		}
     }
 
@@ -47,7 +52,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 
-			return Schema.SecurityUtility.EncryptString((string)arguments[0]);
+			return StaticExecute((string)arguments[0]);
+		}
+
+		public static string StaticExecute(string argument)
+		{
+			return Schema.SecurityUtility.EncryptString(argument);
 		}
     }
 }

@@ -33,9 +33,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 			if (arguments.Length == 2)
-				return new Schema.FileReference((string)arguments[0], (bool)arguments[1]);
+				return StaticExecute((string)arguments[0], (bool)arguments[1]);
 			
-			return new Schema.FileReference((string)arguments[0], (bool)arguments[1], ((ListValue)arguments[2]).ToList<string>());
+			return StaticExecute((string)arguments[0], (bool)arguments[1], ((ListValue)arguments[2]));
+		}
+
+		public static Schema.FileReference StaticExecute(string name, bool isAssembly)
+		{
+			return new Schema.FileReference(name, isAssembly);
+		}
+
+		public static Schema.FileReference StaticExecute(string name, bool isAssembly, ListValue environments)
+		{
+			return new Schema.FileReference(name, isAssembly, environments.ToList<string>());
 		}
 	}
 	
@@ -48,7 +58,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null)
 				return null;
 			#endif
-			return ((Schema.FileReference)arguments[0]).FileName;
+			return StaticExecute(((Schema.FileReference)arguments[0]));
+		}
+
+		public static string StaticExecute(Schema.FileReference argument)
+		{
+			return argument.FileName;
 		}
 	}
 	
@@ -61,8 +76,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null || arguments[1] == null)
 				return null;
 			#endif
-			Schema.FileReference file = (Schema.FileReference)arguments[0];
-			file.FileName = (string)arguments[1];
+			return StaticExecute((Schema.FileReference)arguments[0], (string)arguments[1]);
+		}
+
+		public static Schema.FileReference StaticExecute(Schema.FileReference file, string fileName)
+		{
+			file.FileName = fileName;
 			return file;
 		}
 	}
@@ -76,7 +95,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null)
 				return null;
 			#endif
-			return ((Schema.FileReference)arguments[0]).IsAssembly;
+			return StaticExecute(((Schema.FileReference)arguments[0]));
+		}
+
+		public static bool StaticExecute(Schema.FileReference file)
+		{
+			return file.IsAssembly;
 		}
 	}
 	
@@ -89,8 +113,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null || arguments[1] == null)
 				return null;
 			#endif
-			Schema.FileReference file = (Schema.FileReference)arguments[0];
-			file.IsAssembly = (bool)arguments[1];
+			return StaticExecute((Schema.FileReference)arguments[0], (bool)arguments[1]);
+		}
+
+		public static Schema.FileReference StaticExecute(Schema.FileReference file, bool isAssembly)
+		{
+			file.IsAssembly = isAssembly;
 			return file;
 		}
 	}
@@ -116,10 +144,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
 				return null;
-			#endif
-			Schema.FileReference file = (Schema.FileReference)arguments[0];
+#endif
+			return StaticExecute((Schema.FileReference)arguments[0], (ListValue)arguments[1]);
+		}
+
+		public static Schema.FileReference StaticExecute(Schema.FileReference file, ListValue list)
+		{
 			file.Environments.Clear();
-			file.Environments.AddRange(((ListValue)arguments[1]).ToList<string>());
+			file.Environments.AddRange(list.ToList<string>());
 			return file;
 		}
 	}
@@ -133,7 +165,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if ((arguments[0] == null) || (arguments[1] == null))
 				return null;
 			#endif
-			return ((Schema.FileReference)arguments[0]).Equals((Schema.FileReference)arguments[1]);
+
+			return StaticExecute((Schema.FileReference)arguments[0], (Schema.FileReference)arguments[1]);
+		}
+
+		public static bool StaticExecute(Schema.FileReference leftValue, Schema.FileReference rightValue)
+		{
+			return leftValue.Equals(rightValue);
 		}
 	}
 	
@@ -146,7 +184,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null || arguments[1] == null)
 				return null;
 			#endif
-			return new Schema.LibraryReference((string)arguments[0], (VersionNumber)arguments[1]);
+			return StaticExecute((string)arguments[0], (VersionNumber)arguments[1]);
+		}
+
+		public static Schema.LibraryReference StaticExecute(string argument1, VersionNumber argument2)
+		{
+			return new Schema.LibraryReference(argument1, argument2);
 		}
 	}
 	
@@ -159,7 +202,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null)
 				return null;
 			#endif
-			return ((Schema.LibraryReference)arguments[0]).Name;
+			return StaticExecute((Schema.LibraryReference)arguments[0]);
+		}
+
+		public static string StaticExecute(Schema.LibraryReference argument1)
+		{
+			return argument1.Name;
 		}
 	}
 	
@@ -172,8 +220,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null || arguments[1] == null)
 				return null;
 			#endif
-			Schema.LibraryReference library = (Schema.LibraryReference)arguments[0];
-			library.Name = (string)arguments[1];
+			return StaticExecute((Schema.LibraryReference)arguments[0], (string)arguments[1]);
+		}
+
+		public static Schema.LibraryReference StaticExecute(Schema.LibraryReference library, string name)
+		{
+			library.Name = name;
 			return library;
 		}
 	}
@@ -187,8 +239,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null)
 				return null;
 			#endif
-			Schema.LibraryReference reference = (Schema.LibraryReference)arguments[0];
-			return reference.Version;
+			return StaticExecute((Schema.LibraryReference)arguments[0]);
+		}
+
+		public static VersionNumber StaticExecute(Schema.LibraryReference library)
+		{
+			return library.Version;
 		}
 	}
 	
@@ -201,8 +257,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null || arguments[1] == null)
 				return null;
 			#endif
-			Schema.LibraryReference library = (Schema.LibraryReference)arguments[0];
-			library.Version = (VersionNumber)arguments[1];
+			return StaticExecute((Schema.LibraryReference)arguments[0], (VersionNumber)arguments[1]);
+		}
+
+		public static Schema.LibraryReference StaticExecute(Schema.LibraryReference library, VersionNumber version)
+		{
+			library.Version = version;
 			return library;
 		}
 	}
@@ -216,7 +276,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if ((arguments[0] == null) || (arguments[1] == null))
 				return null;
 			#endif
-			return Schema.LibraryReference.Compare((Schema.LibraryReference)arguments[0], (Schema.LibraryReference)arguments[1]);
+			return StaticExecute((Schema.LibraryReference)arguments[0], (Schema.LibraryReference)arguments[1]);
+		}
+
+		public static int StaticExecute(Schema.LibraryReference leftValue, Schema.LibraryReference rightValue)
+		{
+			return Schema.LibraryReference.Compare(leftValue, rightValue);
 		}
 	}
 	
@@ -282,7 +347,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return library;
 		}
 	}
-	
+
 	// operator LibraryDescriptorReadName(const AValue : LibraryDescriptor) : Name;
 	public class SystemLibraryDescriptorReadNameNode : InstructionNode
 	{
@@ -294,6 +359,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#endif
 			return ((Schema.Library)arguments[0]).Name;
 		}
+
+		public static string StaticExecute(Schema.Library library)
+		{
+			return library.Name;
+		}
 	}
 	
 	// operator LibraryDescriptorWriteName(const AValue : LibraryDescriptor, const AName : Name) : LibraryDescriptor;
@@ -304,9 +374,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if NILPROPOGATION
 			if ((arguments[0] == null) || arguments[1] == null)
 				return null;
-			#endif
-			Schema.Library library = (Schema.Library)arguments[0];
-			library.Name = Schema.ObjectName.EnsureUnrooted((string)arguments[1]);
+#endif
+			return StaticExecute((Schema.Library)arguments[0], (string)arguments[1]);
+		}
+
+		public static Schema.Library StaticExecute(Schema.Library library, string name)
+		{
+			library.Name = Schema.ObjectName.EnsureUnrooted(name);
 			return library;
 		}
 	}
@@ -320,7 +394,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null)
 				return null;
 			#endif
-			return ((Schema.Library)arguments[0]).Directory;
+			return StaticExecute((Schema.Library)arguments[0]);
+		}
+
+		public static string StaticExecute(Schema.Library library)
+		{
+			return library.Directory;
 		}
 	}
 	
@@ -333,11 +412,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if ((arguments[0] == null) || arguments[1] == null)
 				return null;
 			#endif
-			Schema.Library library = (Schema.Library)arguments[0];
-			if (arguments[1] == null)
-				library.Directory = null;
-			else
-				library.Directory = (string)arguments[1];
+
+			return StaticExecute((Schema.Library)arguments[0], (string)arguments[1]);
+		}
+
+		public static Schema.Library StaticExecute(Schema.Library library, string directory)
+		{
+			library.Directory = directory;
 			return library;
 		}
 	}
@@ -351,7 +432,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if ((arguments[0] == null))
 				return null;
 			#endif
-			return ((Schema.Library)arguments[0]).DefaultDeviceName;
+
+			return StaticExecute((Schema.Library)arguments[0]);
+		}
+
+		public static string StaticExecute(Schema.Library library)
+		{
+			return library.DefaultDeviceName;
 		}
 	}
 	
@@ -364,8 +451,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if ((arguments[0] == null) || arguments[1] == null)
 				return null;
 			#endif
-			Schema.Library library = (Schema.Library)arguments[0];
-			library.DefaultDeviceName = (string)arguments[1];
+
+			return StaticExecute((Schema.Library)arguments[0], (string)arguments[1]);
+		}
+
+		public static Schema.Library StaticExecute(Schema.Library library, string defaultDeviceName)
+		{
+			library.DefaultDeviceName = defaultDeviceName;
 			return library;
 		}
 	}
@@ -379,7 +471,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments[0] == null)
 				return null;
 			#endif
-			return ((Schema.Library)arguments[0]).Version;
+
+			return StaticExecute((Schema.Library)arguments[0]);
+		}
+
+		public static VersionNumber StaticExecute(Schema.Library library)
+		{
+			return library.Version;
 		}
 	}
 	
@@ -391,9 +489,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if NILPROPOGATION
 			if (arguments[0] == null || arguments[1] == null)
 				return null;
-			#endif
-			Schema.Library library = (Schema.Library)arguments[0];
-			library.Version = (VersionNumber)arguments[1];
+#endif
+			return StaticExecute((Schema.Library)arguments[0], (VersionNumber)arguments[1]);
+		}
+
+		public static Schema.Library StaticExecute(Schema.Library library, VersionNumber version)
+		{
+			library.Version = version;
 			return library;
 		}
 	}
@@ -426,6 +528,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#endif
 			Schema.Library library = (Schema.Library)arguments[0];
 			ListValue files = (ListValue)arguments[1];
+			return StaticExecute(program, library, files);
+		}
+
+		public override bool RequiresProgramArgument => true;
+
+		public static Schema.Library StaticExecute(Program program, Schema.Library library, ListValue files)
+		{
 			library.Files.Clear();
 			for (int index = 0; index < files.Count(); index++)
 				library.Files.Add((Schema.FileReference)((Schema.FileReference)files[index]).Clone());
@@ -461,6 +570,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#endif
 			Schema.Library library = (Schema.Library)arguments[0];
 			ListValue requisites = (ListValue)arguments[1];
+			return StaticExecute(program, library, requisites);
+		}
+
+		public override bool RequiresProgramArgument => true;
+
+		public static Schema.Library StaticExecute(Program program, Schema.Library library, ListValue requisites)
+		{
 			library.Libraries.Clear();
 			for (int index = 0; index < requisites.Count(); index++)
 				library.Libraries.Add((Schema.LibraryReference)((Schema.LibraryReference)requisites[index]).Clone());
@@ -479,12 +595,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#endif
 			Schema.Library leftLibrary = (Schema.Library)arguments[0];
 			Schema.Library rightLibrary = (Schema.Library)arguments[1];
-			bool librariesEqual = 
-				(leftLibrary.Name == rightLibrary.Name) && 
+			return StaticExecute(leftLibrary, rightLibrary);
+		}
+
+		public static bool StaticExecute(Schema.Library leftLibrary, Schema.Library rightLibrary)
+		{
+			bool librariesEqual =
+				(leftLibrary.Name == rightLibrary.Name) &&
 				(leftLibrary.Directory == rightLibrary.Directory) &&
 				(leftLibrary.Files.Count == rightLibrary.Files.Count) &&
 				(leftLibrary.Libraries.Count == rightLibrary.Libraries.Count);
-				
+
 			if (librariesEqual)
 			{
 				for (int index = 0; index < leftLibrary.Files.Count; index++)
@@ -493,7 +614,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						librariesEqual = false;
 						break;
 					}
-					
+
 				for (int index = 0; index < leftLibrary.Libraries.Count; index++)
 					if (!(leftLibrary.Libraries[index].Equals(rightLibrary.Libraries[index])))
 					{
@@ -501,9 +622,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						break;
 					}
 			}
-			
+
 			return librariesEqual;
 		}
-    }
+	}
 }
 

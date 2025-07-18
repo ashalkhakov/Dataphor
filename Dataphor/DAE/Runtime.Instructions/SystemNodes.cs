@@ -263,7 +263,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						return null;
 					#endif
 					
-					return new DataphorException(ErrorSeverity.User, DataphorException.ApplicationError, (string)arguments[0]);
+					return StaticExecute((string)arguments[0]);
 				
 				case 2 :
 					// (String, Error)
@@ -276,11 +276,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 					if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
 						if (Operator.Operands[1].DataType.Is(program.DataTypes.SystemString))
-							return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[0], false), DataphorException.ApplicationError, (string)arguments[1]);
+							return StaticExecute((string)arguments[0], (string)arguments[1]);
 						else
-							return new DataphorException(ErrorSeverity.User, DataphorException.ApplicationError, (string)arguments[0], (Exception)arguments[1]);
+							return StaticExecute((string)arguments[0], (Exception)arguments[1]);
 
-					return new DataphorException(ErrorSeverity.User, (int)arguments[0], (string)arguments[1]);
+					return StaticExecute((int)arguments[0], (string)arguments[1]);
 				
 				case 3 :
 					// (Integer, String, Error) (Code, Message, InnerError)
@@ -292,13 +292,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					#endif
 					
 					if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
-						return new DataphorException(ErrorSeverity.User, (int)arguments[0], (string)arguments[1], (Exception)arguments[2]);
+						return StaticExecute((int)arguments[0], (string)arguments[1], (Exception)arguments[2]);
 					else
 					{
 						if (Operator.Operands[1].DataType.Is(program.DataTypes.SystemInteger))
-							return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[0], false), (int)arguments[1], (string)arguments[2]);
+							return StaticExecute((string)arguments[0], (int)arguments[1], (string)arguments[2]);
 						else
-							return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[0], false), DataphorException.ApplicationError, (string)arguments[1], (Exception)arguments[2]);
+							return StaticExecute((string)arguments[0], (string)arguments[1], (Exception)arguments[2]);
 					}
 				
 				default :
@@ -308,11 +308,52 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						return null;
 					#endif
 					
-					return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[0], false), (int)arguments[1], (string)arguments[2], (Exception)arguments[3]);
+					return StaticExecute((string)arguments[0], (int)arguments[1], (string)arguments[2], (Exception)arguments[3]);
 			}
 		}
+
+		public static DataphorException StaticExecute(string message)
+		{
+			return new DataphorException(ErrorSeverity.User, DataphorException.ApplicationError, message);
+		}
+
+
+		public static DataphorException StaticExecute(string argument1, Exception argument2)
+		{
+			return new DataphorException(ErrorSeverity.User, DataphorException.ApplicationError, argument1, argument2);
+		}
+
+		public static DataphorException StaticExecute(string argument1, string argument2)
+		{
+			return new DataphorException(Enum.Parse<ErrorSeverity>(argument1, false), DataphorException.ApplicationError, argument2);
+		}
+
+		public static DataphorException StaticExecute(int argument1, string argument2)
+		{
+			return new DataphorException(ErrorSeverity.User, argument1, argument2);
+		}
+
+		public static DataphorException StaticExecute(int argument1, string argument2, Exception argument3)
+		{
+			return new DataphorException(ErrorSeverity.User, argument1, argument2, argument3);
+		}
+
+		public static DataphorException StaticExecute(string argument1, int argument2, string argument3)
+		{
+			return new DataphorException(Enum.Parse<ErrorSeverity>(argument1, false), argument2, argument3);
+		}
+
+		public static DataphorException StaticExecute(string argument1, string argument2, Exception argument3)
+		{
+			return new DataphorException(Enum.Parse<ErrorSeverity>(argument1, false), DataphorException.ApplicationError, argument2, argument3);
+		}
+
+		public static DataphorException StaticExecute(string argument1, int argument2, string argument3, Exception argument4)
+		{
+			return new DataphorException(Enum.Parse<ErrorSeverity>(argument1, false), argument2, argument3, argument4);
+		}
 	}
-	
+
 	/// <remarks>operator System.Error.ReadSeverity(const AValue : Error) : String;</remarks>
 	public class SystemErrorReadSeverityNode : InstructionNode
 	{
@@ -321,9 +362,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if NILPROPOGATION
 			if (arguments[0] == null)
 				return null;
-			#endif
+#endif
 
-			DataphorException exception = (Exception)arguments[0] as DataphorException;
+			return StaticExecute((Exception)arguments[0]);
+		}
+
+		public static string StaticExecute(Exception argument)
+		{
+			DataphorException exception = argument as DataphorException;
 			return (exception == null ? ErrorSeverity.Application : exception.Severity).ToString();
 		}
 	}
@@ -338,12 +384,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 
-			Exception exception = (Exception)arguments[0];
+			return StaticExecute((Exception)arguments[0], (string)arguments[1]);
+		}
+
+		public static Exception StaticExecute(Exception exception, string argument2)
+		{
 			DataphorException dataphorException = exception as DataphorException;
 			if (dataphorException != null)
-				return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[1], false), dataphorException.Code, dataphorException.Message, dataphorException.InnerException);
+				return new DataphorException(Enum.Parse<ErrorSeverity>(argument2, false), dataphorException.Code, dataphorException.Message, dataphorException.InnerException);
 			else
-				return new DataphorException(Enum.Parse<ErrorSeverity>((string)arguments[1], false), DataphorException.ApplicationError, exception.Message, exception.InnerException);
+				return new DataphorException(Enum.Parse<ErrorSeverity>(argument2, false), DataphorException.ApplicationError, exception.Message, exception.InnerException);
 		}
 	}
 	
@@ -355,9 +405,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if NILPROPOGATION
 			if (arguments[0] == null)
 				return null;
-			#endif
+#endif
 
-			DataphorException exception = (Exception)arguments[0] as DataphorException;
+			return StaticExecute((Exception)arguments[0]);
+		}
+
+		public static int StaticExecute(Exception argument)
+		{
+			DataphorException exception = (Exception)argument as DataphorException;
 			return exception == null ? DataphorException.ApplicationError : exception.Code;
 		}
 	}
@@ -372,12 +427,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 
-			Exception exception = (Exception)arguments[0];
-			DataphorException dataphorException = exception as DataphorException;
+			return StaticExecute((Exception)arguments[0], (int)arguments[1]);
+		}
+
+		public static Exception StaticExecute(Exception argument1, int argument2)
+		{
+			DataphorException dataphorException = argument1 as DataphorException;
 			if (dataphorException != null)
-				return new DataphorException(dataphorException.Severity, (int)arguments[1], dataphorException.Message, dataphorException.InnerException);
+				return new DataphorException(dataphorException.Severity, argument2, dataphorException.Message, dataphorException.InnerException);
 			else
-				return new DataphorException(ErrorSeverity.Application, (int)arguments[1], exception.Message, exception.InnerException);
+				return new DataphorException(ErrorSeverity.Application, argument2, argument1.Message, argument1.InnerException);
 		}
 	}
 	
@@ -391,7 +450,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 
-			return ((Exception)arguments[0]).Message;
+			return StaticExecute((Exception)arguments[0]);
+		}
+
+		public static string StaticExecute(Exception argument)
+		{
+			return argument.Message;
 		}
 	}
 	
@@ -405,12 +469,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 
-			Exception exception = (Exception)arguments[0];
-			DataphorException dataphorException = exception as DataphorException;
+			return StaticExecute((Exception)arguments[0], (string)arguments[1]);
+		}
+
+		public static Exception StaticExecute(Exception argument1, string argument2)
+		{
+			DataphorException dataphorException = argument1 as DataphorException;
 			if (dataphorException != null)
-				return new DataphorException(dataphorException.Severity, dataphorException.Code, (string)arguments[1], dataphorException.InnerException);
+				return new DataphorException(dataphorException.Severity, dataphorException.Code, argument2, dataphorException.InnerException);
 			else
-				return new DataphorException(ErrorSeverity.Application, DataphorException.ApplicationError, (string)arguments[1], exception.InnerException);
+				return new DataphorException(ErrorSeverity.Application, DataphorException.ApplicationError, argument2, argument1.InnerException);
 		}
 	}
 	
@@ -424,7 +492,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 
-			return ((Exception)arguments[0]).InnerException;
+			return StaticExecute((Exception)arguments[0]);
+		}
+
+		public static Exception StaticExecute(Exception argument)
+		{
+			return argument.InnerException;
 		}
 	}
 	
@@ -438,12 +511,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 
-			Exception exception = (Exception)arguments[0];
-			DataphorException dataphorException = exception as DataphorException;
+			return StaticExecute((Exception)arguments[0], (Exception)arguments[1]);
+		}
+
+		public static Exception StaticExecute(Exception argument1, Exception argument2)
+		{
+			DataphorException dataphorException = argument1 as DataphorException;
 			if (dataphorException != null)
-				return new DataphorException(dataphorException.Severity, dataphorException.Code, dataphorException.Message, (Exception)arguments[1]);
+				return new DataphorException(dataphorException.Severity, dataphorException.Code, dataphorException.Message, argument2);
 			else
-				return new DataphorException(ErrorSeverity.Application, DataphorException.ApplicationError, exception.Message, (Exception)arguments[1]);
+				return new DataphorException(ErrorSeverity.Application, DataphorException.ApplicationError, argument1.Message, argument2);
 		}
 	}
 	
@@ -457,7 +534,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 
-			return ExceptionUtility.BriefDescription((Exception)arguments[0]);
+			return StaticExecute((Exception)arguments[0]);
+		}
+
+		public static string StaticExecute(Exception argument)
+		{
+			return ExceptionUtility.BriefDescription(argument);
 		}
 	}
 	
@@ -472,6 +554,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#endif
 
 			return ExceptionUtility.DetailedDescription((Exception)arguments[0]);
+		}
+
+		public static string StaticExecute(Exception argument)
+		{
+			return ExceptionUtility.DetailedDescription(argument);
 		}
 	}
 	
@@ -491,10 +578,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return scalar.StreamID;
 			}
 		}
-    }
+	}
 
-    // SystemBinaryReadAccessorNode
-    public class SystemBinaryReadAccessorNode : UnaryInstructionNode
+	// SystemBinaryReadAccessorNode
+	public class SystemBinaryReadAccessorNode : UnaryInstructionNode
     {
 		public SystemBinaryReadAccessorNode() : base()
 		{
