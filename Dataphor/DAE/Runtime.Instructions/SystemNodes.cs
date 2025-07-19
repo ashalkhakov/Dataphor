@@ -362,7 +362,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if NILPROPOGATION
 			if (arguments[0] == null)
 				return null;
-#endif
+			#endif
 
 			return StaticExecute((Exception)arguments[0]);
 		}
@@ -405,7 +405,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if NILPROPOGATION
 			if (arguments[0] == null)
 				return null;
-#endif
+			#endif
 
 			return StaticExecute((Exception)arguments[0]);
 		}
@@ -572,11 +572,30 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			#endif
 
+			return InstanceExecute(program, (string)argument1);
+		}
+
+		public StreamID InstanceExecute(Program program, string argument1)
+		{
 			using (Scalar scalar = new Scalar(program.ValueManager, (Schema.ScalarType)_dataType, program.StreamManager.Allocate()))
 			{
-				scalar.AsBase64String = (string)argument1;
+				scalar.AsBase64String = argument1;
 				return scalar.StreamID;
 			}
+		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m, true);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(string) });
+			m.IL.Call(method);
 		}
 	}
 
@@ -596,10 +615,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 #endif
 
-			return NewMethod(program, argument1);
+			return InstanceExecute(program, argument1);
 		}
 
-		private static object NewMethod(Program program, object argument1)
+		private static string InstanceExecute(Program program, object argument1)
 		{
 			using
 			(
@@ -612,6 +631,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				scalar.ValuesOwned = false;
 				return scalar.AsBase64String;
 			}
+		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m, true);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(object) });
+			m.IL.Call(method);
 		}
 
 		public override void DetermineCharacteristics(Plan plan)
@@ -630,18 +663,38 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if NILPROPOGATION
 			if (argument2 == null)
 				return null;
-			#endif
-			
-			using (Scalar scalar = new Scalar(program.ValueManager, (Schema.ScalarType)_dataType, (StreamID)argument1))
+#endif
+
+			return InstanceExecute(program, (StreamID)argument1, (string)argument2);
+		}
+
+		public StreamID InstanceExecute(Program program, StreamID argument1, string argument2)
+		{
+			using (Scalar scalar = new Scalar(program.ValueManager, (Schema.ScalarType)_dataType, argument1))
 			{
-				scalar.AsBase64String = (string)argument2;
+				scalar.AsBase64String = argument2;
 				return scalar.StreamID;
 			}
 		}
-    }
-    
-    /// <remarks> operator System.Guid.Guid(AValue : String) : System.Guid </remarks>
-    public class SystemGuidSelectorNode : UnaryInstructionNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m);
+			EmitSubNodeN(1, m);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(StreamID), typeof(string) });
+			m.IL.Call(method);
+		}
+	}
+
+	/// <remarks> operator System.Guid.Guid(AValue : String) : System.Guid </remarks>
+	public class SystemGuidSelectorNode : UnaryInstructionNode
     {
 		public override object InternalExecute(Program program, object argument1)
 		{
@@ -861,7 +914,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 			return ValueUtility.ValidateValue(program, (Schema.ScalarType)DataType, row.AsNative);
 		}
-    }
+	}
     
     public class CompoundScalarReadAccessorNode : UnaryInstructionNode
     {
@@ -888,22 +941,42 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if NILPROPOGATION
 			if (argument1 == null)
 				return null;
-			#endif
-			
+#endif
+
+			return InstanceExecute(program, argument1);
+		}
+
+		public object InstanceExecute(Program program, object argument1)
+		{
 			if (_dataType is Schema.IScalarType)
 				return DataValue.CopyValue(program.ValueManager, ((NativeRow)argument1).Values[_propertyIndex]);
-			return 
+			return
 				DataValue.FromNativeRow
 				(
-					program.ValueManager, 
-					((Schema.ScalarType)Nodes[0].DataType).CompoundRowType, 
-					(NativeRow)argument1, 
+					program.ValueManager,
+					((Schema.ScalarType)Nodes[0].DataType).CompoundRowType,
+					(NativeRow)argument1,
 					_propertyIndex
 				).Copy(program.ValueManager);
 		}
-    }
-    
-    public class CompoundScalarWriteAccessorNode : BinaryInstructionNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m, true);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(object) });
+			m.IL.Call(method);
+		}
+
+	}
+
+	public class CompoundScalarWriteAccessorNode : BinaryInstructionNode
     {
 		private string _propertyName;
 		public string PropertyName
@@ -1970,21 +2043,39 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			string stringValue = (string)arguments[0];
-			IServerExpressionPlan plan = ((IServerProcess)program.ServerProcess).PrepareExpression(stringValue, null);
+			return InstanceExecute(program, (string)arguments[0]);
+		}
+
+		public object InstanceExecute(Program program, string expression)
+		{
+			IServerExpressionPlan plan = ((IServerProcess)program.ServerProcess).PrepareExpression(expression, null);
 			try
 			{
 				plan.CheckCompiled();
 				PlanNode node = ((ServerExpressionPlan)plan).Program.Code;
 				if ((IsLiteral && !node.IsLiteral) || (IsFunctional && !node.IsFunctional) || (IsDeterministic && !node.IsDeterministic) || (IsRepeatable && !node.IsRepeatable) || (!IsNilable && node.IsNilable))
 					throw new RuntimeException(RuntimeException.Codes.InvalidCharacteristicOverride, PlanNode.CharacteristicsToString(this), PlanNode.CharacteristicsToString(node));
-				
+
 				return plan.Evaluate(null);
 			}
 			finally
 			{
 				((IServerProcess)program.ServerProcess).UnprepareExpression(plan);
 			}
+		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(string) });
+			m.IL.Call(method);
 		}
 	}
 
@@ -2110,7 +2201,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			return Schema.SecurityUtility.EncryptPassword((string)arguments[0]);
+			return StaticExecute((string)arguments[0]);
+		}
+
+		public static string StaticExecute(string argument)
+		{
+			return Schema.SecurityUtility.EncryptPassword(argument);
 		}
 	}
     
@@ -2119,101 +2215,193 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			string userID = (string)arguments[0];
+			return InstanceExecute(program, (string)arguments[0], (string)arguments[1], (string)arguments[2], (string)arguments[3]);
+		}
+
+		public object InstanceExecute(Program program, string userID, string serverLinkName, string serverUserID, string serverPassword)
+		{
 			program.Plan.CheckAuthorized(userID);
-			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1]);
+			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
 			if (!(objectValue is Schema.ServerLink))
 				throw new CompilerException(CompilerException.Codes.ServerLinkIdentifierExpected);
 			Schema.ServerLink serverLink = (Schema.ServerLink)objectValue;
-			serverLink.Users.Add(new Schema.ServerLinkUser(userID, serverLink, (string)arguments[2], Schema.SecurityUtility.EncryptPassword((string)arguments[3])));
+			serverLink.Users.Add(new Schema.ServerLinkUser(userID, serverLink, serverUserID, Schema.SecurityUtility.EncryptPassword(serverPassword)));
 			program.CatalogDeviceSession.UpdateCatalogObject(serverLink);
 			return null;
 		}
-    }
-    
-    /// <remarks>operator CreateServerLinkUserWithEncryptedPassword(AUserID : string, AServerLinkName : System.Name, AServerUserID : string, AEncryptedServerPassword : string); </remarks>
-    public class SystemCreateServerLinkUserWithEncryptedPasswordNode : InstructionNode
+	}
+
+	/// <remarks>operator CreateServerLinkUserWithEncryptedPassword(AUserID : string, AServerLinkName : System.Name, AServerUserID : string, AEncryptedServerPassword : string); </remarks>
+	public class SystemCreateServerLinkUserWithEncryptedPasswordNode : InstructionNode
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			string userID = (string)arguments[0];
+			return InstanceExecute(program, (string)arguments[0], (string)arguments[1], (string)arguments[2], (string)arguments[3]);
+		}
+
+		public object InstanceExecute(Program program, string userID, string serverLinkName, string serverUserID, string serverPassword)
+		{
 			program.Plan.CheckAuthorized(userID);
-			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1]);
+			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
 			if (!(objectValue is Schema.ServerLink))
 				throw new CompilerException(CompilerException.Codes.ServerLinkIdentifierExpected);
 			Schema.ServerLink serverLink = (Schema.ServerLink)objectValue;
-			serverLink.Users.Add(new Schema.ServerLinkUser(userID, serverLink, (string)arguments[2], (string)arguments[3]));
+			serverLink.Users.Add(new Schema.ServerLinkUser(userID, serverLink, serverUserID, serverPassword));
 			program.CatalogDeviceSession.UpdateCatalogObject(serverLink);
 			return null;
 		}
-    }
-    
-    /// <remarks>operator SetServerLinkUserID(AUserID : string, AServerLinkName : System.Name, AServerUserID : string); </remarks>
-    public class SystemSetServerLinkUserIDNode : InstructionNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m);
+			EmitSubNodeN(1, m);
+			EmitSubNodeN(2, m);
+			EmitSubNodeN(3, m);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(string), typeof(string), typeof(string), typeof(string) });
+			m.IL.Call(method);
+		}
+
+	}
+
+	/// <remarks>operator SetServerLinkUserID(AUserID : string, AServerLinkName : System.Name, AServerUserID : string); </remarks>
+	public class SystemSetServerLinkUserIDNode : InstructionNode
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			string userID = (string)arguments[0];
+			return InstanceExecute(program, (string)arguments[0], (string)arguments[1], (string)arguments[2]);
+		}
+
+		public object InstanceExecute(Program program, string userID, string serverLinkName, string serverUserID)
+		{
 			program.Plan.CheckAuthorized(userID);
-			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1]);
+			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
 			if (!(objectValue is Schema.ServerLink))
 				throw new CompilerException(CompilerException.Codes.ServerLinkIdentifierExpected);
 			Schema.ServerLink serverLink = (Schema.ServerLink)objectValue;
-			serverLink.Users[userID].ServerLinkUserID = (string)arguments[2];
+			serverLink.Users[userID].ServerLinkUserID = serverUserID;
 			program.CatalogDeviceSession.UpdateCatalogObject(serverLink);
 			return null;
 		}
-    }
-    
-    /// <remarks>operator SetServerLinkUserPassword(AUserID : string, AServerLinkName : System.Name, APassword : string); </remarks>
-    public class SystemSetServerLinkUserPasswordNode : InstructionNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m);
+			EmitSubNodeN(1, m);
+			EmitSubNodeN(2, m);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(string), typeof(string), typeof(string) });
+			m.IL.Call(method);
+		}
+	}
+
+	/// <remarks>operator SetServerLinkUserPassword(AUserID : string, AServerLinkName : System.Name, APassword : string); </remarks>
+	public class SystemSetServerLinkUserPasswordNode : InstructionNode
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			string userID = (string)arguments[0];
+			return InstanceExecute(program, (string)arguments[0], (string)arguments[1], (string)arguments[2]);
+		}
+
+		public object InstanceExecute(Program program, string userID, string serverLinkName, string password)
+		{
 			program.Plan.CheckAuthorized(userID);
-			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1]);
+			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
 			if (!(objectValue is Schema.ServerLink))
 				throw new CompilerException(CompilerException.Codes.ServerLinkIdentifierExpected);
 			Schema.ServerLink serverLink = (Schema.ServerLink)objectValue;
-			serverLink.Users[userID].ServerLinkPassword = Schema.SecurityUtility.EncryptPassword((string)arguments[2]);
+			serverLink.Users[userID].ServerLinkPassword = Schema.SecurityUtility.EncryptPassword(password);
 			program.CatalogDeviceSession.UpdateCatalogObject(serverLink);
 			return null;
 		}
-    }
-    
-    /// <remarks>operator ChangeServerLinkUserPassword(AServerLinkName : System.Name, AOldPassword : string, APassword : string); </remarks>
-    public class SystemChangeServerLinkUserPasswordNode : InstructionNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m);
+			EmitSubNodeN(1, m);
+			EmitSubNodeN(2, m);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(string), typeof(string), typeof(string) });
+			m.IL.Call(method);
+		}
+
+	}
+
+	/// <remarks>operator ChangeServerLinkUserPassword(AServerLinkName : System.Name, AOldPassword : string, APassword : string); </remarks>
+	public class SystemChangeServerLinkUserPasswordNode : InstructionNode
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0]);
+			return InstanceExecute(program, (string)arguments[0], (string)arguments[1], (string)arguments[2]);
+		}
+
+		public object InstanceExecute(Program program, string serverLinkName, string oldPassword, string password)
+		{
+			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
 			if (!(objectValue is Schema.ServerLink))
 				throw new CompilerException(CompilerException.Codes.ServerLinkIdentifierExpected);
 			Schema.ServerLink serverLink = (Schema.ServerLink)objectValue;
 			Schema.User user = program.ServerProcess.ServerSession.User;
-			if (!String.Equals((string)arguments[1], Schema.SecurityUtility.DecryptPassword(serverLink.Users[user.ID].ServerLinkPassword), StringComparison.OrdinalIgnoreCase))
+			if (!String.Equals(oldPassword, Schema.SecurityUtility.DecryptPassword(serverLink.Users[user.ID].ServerLinkPassword), StringComparison.OrdinalIgnoreCase))
 				throw new ServerException(ServerException.Codes.InvalidPassword);
-			serverLink.Users[user.ID].ServerLinkPassword = Schema.SecurityUtility.EncryptPassword((string)arguments[2]);
+			serverLink.Users[user.ID].ServerLinkPassword = Schema.SecurityUtility.EncryptPassword(password);
 			program.CatalogDeviceSession.UpdateCatalogObject(serverLink);
 			return null;
 		}
-    }
-    
-    /// <remarks>operator DropServerLinkUser(AUserID : string, AServerLinkName : System.Name); </remarks>
-    public class SystemDropServerLinkUserNode : InstructionNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m);
+			EmitSubNodeN(1, m);
+			EmitSubNodeN(2, m);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(string), typeof(string), typeof(string) });
+			m.IL.Call(method);
+		}
+	}
+
+	/// <remarks>operator DropServerLinkUser(AUserID : string, AServerLinkName : System.Name); </remarks>
+	public class SystemDropServerLinkUserNode : InstructionNode
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			string userID = (string)arguments[0];
+			return InstanceExecute(program, (string)arguments[0], (string)arguments[1]);
+		}
+
+		public object InstanceExecute(Program program, string userID, string serverLinkName)
+		{
 			program.Plan.CheckAuthorized(userID);
-			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1]);
+			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
 			if (!(objectValue is Schema.ServerLink))
 				throw new CompilerException(CompilerException.Codes.ServerLinkIdentifierExpected);
 			Schema.ServerLink serverLink = (Schema.ServerLink)objectValue;
-			
+
 			// TODO: Prevent drop if user has active sessions on this server?
-			
+
 			if (!serverLink.Users.ContainsKey(userID))
 				throw new Schema.SchemaException(Schema.SchemaException.Codes.ServerLinkUserNotFound, userID);
 
@@ -2221,43 +2409,92 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			program.CatalogDeviceSession.UpdateCatalogObject(serverLink);
 			return null;
 		}
-    }
-    
-    /// <remarks>operator ServerLinkUserExists(AUserID : string, AServerLinkName : System.Name) : Boolean;</remarks>
-    public class SystemServerLinkUserExistsNode : InstructionNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m);
+			EmitSubNodeN(1, m);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(string), typeof(string) });
+			m.IL.Call(method);
+		}
+	}
+
+	/// <remarks>operator ServerLinkUserExists(AUserID : string, AServerLinkName : System.Name) : Boolean;</remarks>
+	public class SystemServerLinkUserExistsNode : InstructionNode
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			string userID = (string)arguments[0];
-			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1]);
+			return InstanceExecute(program, (string)arguments[0], (string)arguments[1]);
+		}
+
+		public bool InstanceExecute(Program program, string userID, string serverLinkName)
+		{
+			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
 			if (!(objectValue is Schema.ServerLink))
 				throw new CompilerException(CompilerException.Codes.ServerLinkIdentifierExpected);
 			Schema.ServerLink serverLink = (Schema.ServerLink)objectValue;
-			
+
 			return serverLink.Users.ContainsKey(userID);
 		}
-    }
-    
-    public class SystemStopProcessNode : InstructionNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			EmitSubNodeN(0, m);
+			EmitSubNodeN(1, m);
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program), typeof(string), typeof(string) });
+			m.IL.Call(method);
+		}
+
+	}
+
+	public class SystemStopProcessNode : InstructionNode
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program, (int)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, int argument)
+		{
 			// Only the Admin and System user can stop a process that was started on a different session
 			if (program.ServerProcess.ServerSession.User.IsAdminUser())
-				program.ServerProcess.ServerSession.Server.StopProcess((int)arguments[0]);
+				program.ServerProcess.ServerSession.Server.StopProcess(argument);
 			else
-				program.ServerProcess.ServerSession.StopProcess((int)arguments[0]);
+				program.ServerProcess.ServerSession.StopProcess(argument);
 			return null;
 		}
-    }
+
+		public override bool RequiresProgramArgument => true;
+	}
 
     public class SystemCloseSessionNode : InstructionNode
     {
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.ServerProcess.ServerSession.Server.CloseSession((int)arguments[0]);
+			return StaticExecute(program, (int)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, int argument)
+		{
+			program.ServerProcess.ServerSession.Server.CloseSession(argument);
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	public class SystemBeginTransactionNode : InstructionNode
@@ -2265,59 +2502,112 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
 			if (arguments.Length == 0)
-				program.ServerProcess.BeginTransaction(program.ServerProcess.DefaultIsolationLevel);
-			else
-				program.ServerProcess.BeginTransaction(Enum.Parse<IsolationLevel>((string)arguments[0], true));
+				return StaticExecute(program);
+
+			return StaticExecute(program, (string)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program)
+		{
+			program.ServerProcess.BeginTransaction(program.ServerProcess.DefaultIsolationLevel);
 			return null;
 		}
+
+		public static object StaticExecute(Program program, string argument)
+		{
+			program.ServerProcess.BeginTransaction(Enum.Parse<IsolationLevel>(argument, true));
+			return null;
+		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	public class SystemPrepareTransactionNode : InstructionNode
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static object StaticExecute(Program program)
+		{
 			program.ServerProcess.PrepareTransaction();
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	public class SystemCommitTransactionNode : InstructionNode
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static object StaticExecute(Program program)
+		{
 			program.ServerProcess.CommitTransaction();
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
-	
+
 	public class SystemRollbackTransactionNode : InstructionNode
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static object StaticExecute(Program program)
+		{
 			program.ServerProcess.RollbackTransaction();
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	public class SystemTransactionCountNode : InstructionNode
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static int StaticExecute(Program program)
+		{
 			return program.ServerProcess.TransactionCount;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	public class SystemInTransactionNode : InstructionNode
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static bool StaticExecute(Program program)
+		{
 			return program.ServerProcess.InTransaction;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
-	
+
 	public class SystemCollectNode : InstructionNode
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
+		{
+			return StaticExecute();
+		}
+
+		public static object StaticExecute()
 		{
 			GC.Collect();
 			return null;
@@ -2328,6 +2618,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object NilaryInternalExecute(Program program)
 		{
+			return StaticExecute();
+		}
+
+		public static long StaticExecute()
+		{
 			return GC.GetTotalMemory(true);
 		}
 	}
@@ -2336,8 +2631,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object NilaryInternalExecute(Program program)
 		{
+			return StaticExecute(program);
+		}
+
+		public static int StaticExecute(Program program)
+		{
 			return program.ServerProcess.ServerSession.Server.PlanCacheCount;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator ServerName() : System.Name;
@@ -2345,8 +2647,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static string StaticExecute(Program program)
+		{
 			return program.ServerProcess.ServerSession.Server.Name;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator UserID() : string;
@@ -2354,8 +2663,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static string StaticExecute(Program program)
+		{
 			return program.ServerProcess.ServerSession.User.ID;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator UserName() : string;
@@ -2363,8 +2679,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static string StaticExecute(Program program)
+		{
 			return program.ServerProcess.ServerSession.User.Name;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// operator SessionID() : integer;	
@@ -2372,8 +2695,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static int StaticExecute(Program program)
+		{
 			return program.ServerProcess.ServerSession.SessionID;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator ProcessID() : integer;
@@ -2381,8 +2711,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static int StaticExecute(Program program)
+		{
 			return program.ServerProcess.ProcessID;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator SetLanguage(ALanguage : string);
@@ -2390,9 +2727,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.ServerProcess.ProcessInfo.Language = Enum.Parse<QueryLanguage>((string)arguments[0], true);
+			return StaticExecute(program, (string)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, string argument)
+		{
+			program.ServerProcess.ProcessInfo.Language = Enum.Parse<QueryLanguage>(argument, true);
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator SetDefaultIsolationLevel(const AIsolationLevel : String);
@@ -2400,9 +2744,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.ServerProcess.ServerSession.SessionInfo.DefaultIsolationLevel = Enum.Parse<IsolationLevel>((string)arguments[0], true);
+			return StaticExecute(program, (string)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, string argument)
+		{
+			program.ServerProcess.ServerSession.SessionInfo.DefaultIsolationLevel = Enum.Parse<IsolationLevel>(argument, true);
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// operator SetIsolationLevel(const AIsolationLevel : String);
@@ -2410,9 +2761,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.ServerProcess.DefaultIsolationLevel = Enum.Parse<IsolationLevel>((string)arguments[0], true);
+			return StaticExecute(program, (string)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, string argument)
+		{
+			program.ServerProcess.DefaultIsolationLevel = Enum.Parse<IsolationLevel>(argument, true);
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// operator SetDefaultMaxStackDepth(const ADefaultMaxStackDepth : Integer);
@@ -2420,9 +2778,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.ServerProcess.ServerSession.SessionInfo.DefaultMaxStackDepth = (int)arguments[0];
+			return StaticExecute(program, (int)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, int argument)
+		{
+			program.ServerProcess.ServerSession.SessionInfo.DefaultMaxStackDepth = argument;
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// operator SetDefaultMaxCallDepth(const ADefaultMaxCallDepth : Integer);
@@ -2430,9 +2795,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.ServerProcess.ServerSession.SessionInfo.DefaultMaxCallDepth = (int)arguments[0];
+			return StaticExecute(program, (int)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, int argument)
+		{
+			program.ServerProcess.ServerSession.SessionInfo.DefaultMaxCallDepth = argument;
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// operator SetMaxStackDepth(const AMaxStackDepth : Integer);
@@ -2440,9 +2812,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.Stack.MaxStackDepth = (int)arguments[0];
+			return StaticExecute(program, (int)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, int argument)
+		{
+			program.Stack.MaxStackDepth = argument;
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator SetMaxCallDepth(const AMaxCallDepth : Integer);
@@ -2450,9 +2829,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.Stack.MaxCallDepth = (int)arguments[0];
+			return StaticExecute(program, (int)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, int argument)
+		{
+			program.Stack.MaxCallDepth = argument;
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator SetDefaultUseImplicitTransactions(const ADefaultUseImplicitTransactions : Boolean);
@@ -2460,19 +2846,33 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.ServerProcess.ServerSession.SessionInfo.DefaultUseImplicitTransactions = (bool)arguments[0];
+			return StaticExecute(program, (bool)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, bool argument)
+		{
+			program.ServerProcess.ServerSession.SessionInfo.DefaultUseImplicitTransactions = argument;
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
-	
+
 	// operator SetUseImplicitTransactions(const AUseImplicitTransactions : Boolean);
 	public class SystemSetUseImplicitTransactionsNode : InstructionNode
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.ServerProcess.UseImplicitTransactions = (bool)arguments[0];
+			return StaticExecute(program, (bool)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, bool argument)
+		{
+			program.ServerProcess.UseImplicitTransactions = argument;
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator PushNonLoggedContext()
@@ -2480,9 +2880,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static object StaticExecute(Program program)
+		{
 			program.ServerProcess.NonLogged = true;
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// operator PopNonLoggedContext()
@@ -2490,11 +2897,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static object StaticExecute(Program program)
+		{
 			program.ServerProcess.NonLogged = false;
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
-	
+
 	// operator IsNonLoggedContext() : Boolean
 	public class SystemIsNonLoggedContextNode : InstructionNode
 	{
@@ -2502,6 +2916,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 			return program.ServerProcess.NonLogged;
 		}
+
+		public static bool StaticExecute(Program program)
+		{
+			return program.ServerProcess.NonLogged;
+		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// operator DisableReconciliation()
@@ -2509,9 +2930,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static object StaticExecute(Program program)
+		{
 			program.ServerProcess.DisableReconciliation();
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// operator EnableReconciliation()
@@ -2519,9 +2947,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static object StaticExecute(Program program)
+		{
 			program.ServerProcess.EnableReconciliation();
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator IsReconciliationEnabled() : Boolean
@@ -2529,8 +2964,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static bool StaticExecute(Program program)
+		{
 			return program.ServerProcess.IsReconciliationEnabled();
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// operator System.Diagnostics.LogError(const AError : Error);
@@ -2538,9 +2980,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.ServerProcess.ServerSession.Server.LogError((Exception)arguments[0]);
+			return StaticExecute(program, arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, object argument)
+		{
+			program.ServerProcess.ServerSession.Server.LogError((Exception)argument);
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// operator System.Diagnostics.LogMessage(const AMessage : String);
@@ -2548,11 +2997,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			var line = (string)arguments[0];
+			return StaticExecute(program, (string)arguments[0]);
+		}
 
-			program.ServerProcess.ServerSession.Server.LogMessage(line);
+		public static object StaticExecute(Program program, string argument)
+		{
+			program.ServerProcess.ServerSession.Server.LogMessage(argument);
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
     public class TableAsNode : UnaryTableNode
@@ -2561,7 +3015,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         {
             return SourceNode.Execute(program);
         }
-
+		
 		public override void DetermineCharacteristics(Plan plan)
 		{
 			IsLiteral = Nodes[0].IsLiteral;
@@ -2830,7 +3284,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			using (System.IO.FileStream stream = new System.IO.FileStream((string)arguments[0], System.IO.FileMode.Open, System.IO.FileAccess.Read))
+			return StaticExecute(program, (string)arguments[0]);
+		}
+
+		public static string StaticExecute(Program program, string argument)
+		{
+			using (System.IO.FileStream stream = new System.IO.FileStream(argument, System.IO.FileMode.Open, System.IO.FileAccess.Read))
 			{
 				using (System.IO.StreamReader reader = new System.IO.StreamReader(stream))
 				{
@@ -2838,14 +3297,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				}
 			}
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	public class SystemStreamCountNode : InstructionNode
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static int StaticExecute(Program program)
+		{
 			return program.ServerProcess.ServerSession.Server.StreamManager.Count();
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	public class SystemLockCountNode : InstructionNode
@@ -2885,9 +3353,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
-			program.ServerProcess.ServerSession.CurrentLibrary = program.CatalogDeviceSession.ResolveLoadedLibrary((string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0]);
+		}
+
+		public static object StaticExecute(Program program, string argument)
+		{
+			program.ServerProcess.ServerSession.CurrentLibrary = program.CatalogDeviceSession.ResolveLoadedLibrary(argument);
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// create operator System.StreamsOpen() : System.String class "System.SystemStreamsOpenNode";
@@ -2895,8 +3370,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static string StaticExecute(Program program)
+		{
 			return program.ServerProcess.ServerSession.Server.StreamManager.StreamOpensAsString();
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// create operator System.LockEvents() : System.String class "System.SystemLockEventsNode";
@@ -2914,11 +3396,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static object StaticExecute(Program program)
+		{
 			if (program.ServerProcess.ServerSession.User.ID != program.ServerProcess.ServerSession.Server.AdminUser.ID)
 				throw new ServerException(ServerException.Codes.UnauthorizedUser, ErrorSeverity.Environment, program.ServerProcess.ServerSession.User.ID);
 			program.Catalog.OperatorResolutionCache.Clear();
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// create operator ClearConversionPathCache();
@@ -2926,11 +3415,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public override object InternalExecute(Program program, Span<object> arguments)
 		{
+			return StaticExecute(program);
+		}
+
+		public static object StaticExecute(Program program)
+		{
 			if (program.ServerProcess.ServerSession.User.ID != program.ServerProcess.ServerSession.Server.AdminUser.ID)
 				throw new ServerException(ServerException.Codes.UnauthorizedUser, ErrorSeverity.Environment, program.ServerProcess.ServerSession.User.ID);
 			program.Catalog.ConversionPathCache.Clear();
 			return null;
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 	
 	// create operator GetInstanceSize(const AReference : String, const AMode : String) : Integer;
@@ -2943,6 +3439,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 #endif
 
+			return StaticExecute(program, (string)argument1, (string)argument2);
+		}
+
+		public static int StaticExecute(Program program, string argument1, string argument2)
+		{
 			var array = ArrayPool<Token>.Shared.Rent(5);
 			var slice = array.AsSpan().Slice(5);
 			try
@@ -2958,10 +3459,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						ReflectionUtility.ResolveReference
 						(
-							(string)argument1,
+							argument1,
 							slice
 						),
-						Enum.Parse<TraversalMode>((string)argument2, true)
+						Enum.Parse<TraversalMode>(argument2, true)
 					);
 			}
 			finally
@@ -2969,6 +3470,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				ArrayPool<Token>.Shared.Return(array);
 			}
 		}
+
+		public override bool RequiresProgramArgument => true;
 	}
 
 	// operator GetInstanceSizes(const AReference : String, const AMode : String) : table { FieldName : Name, FieldType : Name, FieldSize : Integer };
