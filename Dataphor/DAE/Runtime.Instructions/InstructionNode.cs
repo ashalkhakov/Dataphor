@@ -271,6 +271,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				? new Local[Nodes.Count]
 				: null;
 
+			if (ArgumentEmissionStyle == ArgumentEmissionStyle.NativeOnStack && !IsNilable)
+			{
+				if (RequiresProgramArgument)
+					m.LoadProgram();
+			}
+
 			for (var i = 0; i < Nodes.Count; ++i)
 			{
 				var node = Nodes[i];
@@ -312,12 +318,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 
 			if (ArgumentEmissionStyle == ArgumentEmissionStyle.NativeOnStack && IsNilable)
+			{
+				if (RequiresProgramArgument)
+					m.LoadProgram();
+
 				for (var i = 0; i < Nodes.Count; ++i)
 					if (nativeArguments[i] != null)
 					{
 						m.IL.LoadLocal(nativeArguments[i]);
 						EmitPostArgument(m, i);
 					}
+			}
 
 			EmitInstruction(m, () => EmitInstructionOperation(m,
 				ArgumentEmissionStyle == ArgumentEmissionStyle.PhysicalInLocals ? physicalArguments
@@ -377,12 +388,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 			var staticExecute = FindStaticExecuteMethod();
 			if (staticExecute != null)
-			{
-				if (RequiresProgramArgument)
-					m.LoadProgram();
-
 				m.IL.Call(staticExecute);
-			}
 			else
 				throw new NotImplementedException(GetType().Name + ".EmitInstructionOperation is not implemented.");
 		}

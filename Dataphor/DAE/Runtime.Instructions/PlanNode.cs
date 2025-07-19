@@ -868,7 +868,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
             method.PhysicalToObject(this);
 
-            if (method.IL.IsReachable)
+			if (method.IL.IsReachable)
 				method.IL.Return();
 
             return method.CreateDelegate();

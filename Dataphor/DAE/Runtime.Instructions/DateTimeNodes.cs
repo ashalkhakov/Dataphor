@@ -2215,12 +2215,6 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public override bool CanEmitIL => true;
 
 		public override bool RequiresProgramArgument => true;
-
-		protected override void EmitInstructionOperation(NativeMethod m, Local[] arguments)
-		{
-			m.LoadProgram();
-			EmitCallStaticExecute(m);
-		}
 	}
 
 	/// <remarks>operator ActualDateTime() : DateTime;</remarks>
@@ -2257,12 +2251,6 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public override bool CanEmitIL => true;
 
 		public override bool RequiresProgramArgument => true;
-
-		protected override void EmitInstructionOperation(NativeMethod m, Local[] arguments)
-		{
-			m.LoadProgram();
-			EmitCallStaticExecute(m);
-		}
 	}
 
 	/// <remarks>operator ActualDate() : Date;</remarks>
@@ -2302,12 +2290,6 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public override bool CanEmitIL => true;
 
 		public override bool RequiresProgramArgument => true;
-
-		protected override void EmitInstructionOperation(NativeMethod m, Local[] arguments)
-		{
-			m.LoadProgram();
-			EmitCallStaticExecute(m);
-		}
 	}
 
 	/// <remarks>operator ActualTime() : Time; </remarks>
