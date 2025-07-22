@@ -321,23 +321,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return DoSplit(program, stringValue, new string[] { ",", ";" });
 		}
 
-		public override bool CanEmitIL => true;
-
-		public override ArgumentEmissionStyle ArgumentEmissionStyle => ArgumentEmissionStyle.NativeInLocals;
-
 		public override bool RequiresProgramArgument => true;
-
-		protected override void EmitInstructionOperation(NativeMethod m, Local[] arguments)
-		{
-            m.LoadStatic(this);
-            m.IL.CastClass(GetType());
-			m.LoadProgram();
-			m.IL.LoadLocal(arguments[0]);
-			if (arguments.Length == 2)
-				m.IL.LoadLocal(arguments[1]);
-			m.IL.Call(GetType().GetMethod("InstanceExecute", GetExecuteSignature()));
-		}
-
 		private ListValue DoSplit(Program program, string stringValue, string[] delimiters)
 		{
 			ListValue tempValue = new ListValue(program.ValueManager, (Schema.ListType)DataType);
@@ -1318,21 +1302,6 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					listValue.Add((encodedValue[index - 1]) + (encodedValue[index] << 8));
 			return listValue;
 		}
-
-		public override bool CanEmitIL => true;
-
-		public override bool RequiresProgramArgument => true;
-
-		public override ArgumentEmissionStyle ArgumentEmissionStyle => ArgumentEmissionStyle.NativeInLocals;
-
-		protected override void EmitInstructionOperation(NativeMethod m, Local[] arguments)
-		{
-            m.LoadStatic(this);
-			m.IL.CastClass(GetType());
-			m.LoadProgram();
-			m.IL.LoadLocal(arguments[0]);
-			m.IL.Call(GetType().GetMethod("InstanceExecute", GetExecuteSignature().ToArray()));
-		}
 	}
 
 	// operator System.String.WriteUnicode(const AValue : System.String, const AUnicode : list(System.Integer)) : System.String;
@@ -1434,21 +1403,6 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			for (int index = 0; index < decodedValue.Length; index++)
 				listValue.Add(encodedValue[index]);
 			return listValue;
-		}
-
-		public override bool CanEmitIL => true;
-
-		public override ArgumentEmissionStyle ArgumentEmissionStyle => ArgumentEmissionStyle.NativeInLocals;
-
-		public override bool RequiresProgramArgument => true;
-
-		protected override void EmitInstructionOperation(NativeMethod m, Local[] arguments)
-		{
-            m.LoadStatic(this);
-			m.IL.CastClass(GetType());
-			m.LoadProgram();
-			m.IL.LoadLocal(arguments[0]);
-			m.IL.Call(GetType().GetMethod("InstanceExecute", GetExecuteSignature().ToArray()));
 		}
 	}
 
@@ -1552,20 +1506,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return listValue;
 		}
 
-		public override bool CanEmitIL => true;
-
 		public override bool RequiresProgramArgument => true;
-
-		public override ArgumentEmissionStyle ArgumentEmissionStyle => ArgumentEmissionStyle.NativeInLocals;
-
-		protected override void EmitInstructionOperation(NativeMethod m, Local[] arguments)
-		{
-            m.LoadStatic(this);
-            m.IL.CastClass(GetType());
-			m.LoadProgram();
-			m.IL.LoadLocal(arguments[0]);
-			m.IL.Call(GetType().GetMethod("InstanceExecute", GetExecuteSignature().ToArray()));
-		}
 	}
 
 	// operator System.String.WriteASCII(const AValue : System.String, const AASCII : list(System.Byte)) : System.String;

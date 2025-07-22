@@ -240,7 +240,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			get { return false; }
 		}
 
-		public override bool CanEmitIL => FindStaticExecuteMethod() != null;
+		public override bool CanEmitIL => FindStaticExecuteMethod() != null || FindInstanceExecuteMethod() != null;
 
 		public override bool RequiresEmptyStack 
         { 
@@ -256,6 +256,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (cleanupOperands)
 				cleanupBlock = m.IL.BeginExceptionBlock();
 			// TODO: Capture only arguments that need cleanup
+
+			if (FindInstanceExecuteMethod() != null)
+				m.LoadStatic(this);
 
 			/* 
 				Strategies:
@@ -390,12 +393,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (staticExecute != null)
 				m.IL.Call(staticExecute);
 			else
-				throw new NotImplementedException(GetType().Name + ".EmitInstructionOperation is not implemented.");
+			{
+				var instanceExecute = FindInstanceExecuteMethod();
+				if (instanceExecute != null)
+					m.IL.Call(instanceExecute);
+				else
+					throw new NotImplementedException(GetType().Name + ".EmitInstructionOperation is not implemented.");
+			}
 		}
 
 		private MethodInfo FindStaticExecuteMethod()
 		{
 			return GetType().GetMethod("StaticExecute", GetExecuteSignature());
+		}
+
+		private MethodInfo FindInstanceExecuteMethod()
+		{
+			return GetType().GetMethod("InstanceExecute", GetExecuteSignature());
 		}
 
 		protected virtual Type[] GetExecuteSignature()
@@ -421,11 +435,24 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected virtual void EmitPostInstruction(NativeMethod m)
         {
 			var staticExecute = FindStaticExecuteMethod();
-			if (staticExecute == null || staticExecute.ReturnType != typeof(object))
+			var instanceExecute = FindInstanceExecuteMethod();
+
+			System.Diagnostics.Debug.Assert(staticExecute == null && instanceExecute == null
+				|| staticExecute != null ^ instanceExecute != null);
+
+			if (staticExecute != null && staticExecute.ReturnType == typeof(object))
+			{
+				// nop
+			}
+			else if (instanceExecute != null && instanceExecute.ReturnType == typeof(object))
+			{
+				// nop
+			}
+			else
 				m.NativeToPhysical(this);
         }
 
-        protected virtual void EmitArgument(NativeMethod m, int index)
+		protected virtual void EmitArgument(NativeMethod m, int index)
         {
             EmitSubNodeN(index, m);
         }

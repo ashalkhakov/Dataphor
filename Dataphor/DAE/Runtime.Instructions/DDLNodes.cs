@@ -221,12 +221,29 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			program.CatalogDeviceSession.CreateTable(_table);
 			return null;
 		}
-    }
-    
-    public class CreateViewNode : CreateTableVarNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class CreateViewNode : CreateTableVarNode
     {
 		// View
 		protected Schema.DerivedTableVar _view;
@@ -246,11 +263,28 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			if (_view.InvocationExpression == null)
 				Error.Fail("Derived table variable invocation expression reference is null");
-				
+
 			program.CatalogDeviceSession.CreateView(_view);
 			return null;
+		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
 		}
 
 		protected override void WritePlanAttributes(System.Xml.XmlWriter writer)
@@ -293,17 +327,39 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			program.CatalogDeviceSession.CreateConversion(Conversion);
 			return null;
 		}
-    }
-    
-    public class DropConversionNode : DropObjectNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class DropConversionNode : DropObjectNode
     {
 		public Schema.ScalarType SourceScalarType;
 		public Schema.ScalarType TargetScalarType;
 		
 		public override object InternalExecute(Program program)
+		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{
@@ -313,17 +369,29 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						CheckNotSystem(program, conversion);
 						DropGeneratedSorts(program, conversion);
 						CheckNoDependents(program, conversion);
-						
+
 						program.CatalogDeviceSession.DropConversion(conversion);
 						break;
 					}
-				
+
 			}
 			return null;
 		}
-    }
-    
-    public class CreateSortNode : DDLNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class CreateSortNode : DDLNode
     {
 		private Schema.ScalarType _scalarType;
 		public Schema.ScalarType ScalarType
@@ -355,6 +423,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			lock (program.Catalog)
 			{
 				program.CatalogDeviceSession.CreateSort(_sort);
@@ -363,9 +436,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			}
 		}
-    }
-    
-    public class AlterSortNode : DDLNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class AlterSortNode : DDLNode
     {
 		private Schema.ScalarType _scalarType;
 		public Schema.ScalarType ScalarType
@@ -383,6 +468,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			lock (program.Catalog)
 			{
 				if (_scalarType.Sort != null)
@@ -397,9 +487,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			}
 		}
-    }
-    
-    public class DropSortNode : DropObjectNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class DropSortNode : DropObjectNode
     {
 		private Schema.ScalarType _scalarType;
 		public Schema.ScalarType ScalarType
@@ -417,6 +519,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			lock (program.Catalog)
 			{
 				Schema.Sort sort = _isUnique ? _scalarType.UniqueSort : _scalarType.Sort;
@@ -424,7 +531,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				{
 					CheckNotSystem(program, sort);
 					CheckNoDependents(program, sort);
-					
+
 					program.CatalogDeviceSession.DetachSort(_scalarType, sort, _isUnique, false);
 					program.CatalogDeviceSession.DropSort(sort);
 				}
@@ -432,9 +539,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			}
 		}
-    }
-    
-    public class CreateRoleNode : DDLNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class CreateRoleNode : DDLNode
     {
 		private Schema.Role _role;
 		public Schema.Role Role
@@ -445,12 +564,29 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			program.CatalogDeviceSession.InsertRole(_role);
 			return null;
 		}
-    }
-    
-    public class AlterRoleNode : AlterNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class AlterRoleNode : AlterNode
     {
 		private Schema.Role _role;
 		public Schema.Role Role
@@ -468,13 +604,30 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			program.CatalogDeviceSession.AlterMetaData(_role, _statement.AlterMetaData);
 			program.CatalogDeviceSession.UpdateCatalogObject(_role);
 			return null;
 		}
-    }
-    
-    public class DropRoleNode : DropObjectNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class DropRoleNode : DropObjectNode
     {
 		private Schema.Role _role;
 		public Schema.Role Role
@@ -485,12 +638,27 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			program.CatalogDeviceSession.DeleteRole(_role);
 			return null;
 		}
-    }
-    
-    public class CreateRightNode : DDLNode
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class CreateRightNode : DDLNode
     {
 		private string _rightName;
 		public string RightName
@@ -513,12 +681,29 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			CreateRight(program, _rightName, program.User.ID);
 			return null;
 		}
-    }
-    
-    public class DropRightNode : DDLNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class DropRightNode : DDLNode
     {
 		private string _rightName;
 		public string RightName
@@ -541,12 +726,29 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			DropRight(program, _rightName);
 			return null;
 		}
-    }
 
-    public class CreateScalarTypeNode : CreateObjectNode
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class CreateScalarTypeNode : CreateObjectNode
     {
 		// ScalarType
 		protected Schema.ScalarType _scalarType;
@@ -571,9 +773,27 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			program.CatalogDeviceSession.CreateScalarType(_scalarType);
 			return null;
 		}
-    }
-    
-    public class CreateOperatorNode : CreateObjectNode
+
+		public object InstanceExecute(Program program)
+		{
+			program.CatalogDeviceSession.CreateScalarType(_scalarType);
+			return null;
+		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class CreateOperatorNode : CreateObjectNode
     {
 		public CreateOperatorNode() : base(){}
 		public CreateOperatorNode(Schema.Operator operatorValue) : base()
@@ -620,12 +840,29 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			program.CatalogDeviceSession.CreateOperator(_createOperator);
 			return null;
 		}
-    }
-    
-    public class CreateConstraintNode : CreateObjectNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class CreateConstraintNode : CreateObjectNode
     {		
 		protected Schema.CatalogConstraint _constraint;
 		public Schema.CatalogConstraint Constraint
@@ -689,9 +926,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			program.CatalogDeviceSession.CreateConstraint(_constraint);
 			return null;
 		}
-    }
-    
-    public class CreateReferenceNode : CreateObjectNode
+	}
+
+	public class CreateReferenceNode : CreateObjectNode
     {		
 		public CreateReferenceNode() : base(){}
 		public CreateReferenceNode(Schema.Reference reference) : base()
@@ -738,9 +975,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			
 			return null;
 		}
-    }
+	}
 
-    public class CreateServerNode : CreateObjectNode
+	public class CreateServerNode : CreateObjectNode
     {
 		protected Schema.ServerLink _serverLink;
 		public Schema.ServerLink ServerLink
@@ -757,13 +994,30 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			_serverLink.ApplyMetaData();
 			program.CatalogDeviceSession.InsertCatalogObject(_serverLink);
 			return null;
 		}
-    }
-    
-    public class CreateDeviceNode : CreateObjectNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class CreateDeviceNode : CreateObjectNode
     {
 		private Schema.Device _newDevice;
 		public Schema.Device NewDevice
@@ -780,12 +1034,29 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			program.CatalogDeviceSession.CreateDevice(_newDevice);
 			return null;
 		}
-    }
-    
-    public class CreateEventHandlerNode : CreateObjectNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class CreateEventHandlerNode : CreateObjectNode
     {
 		private Schema.EventHandler _eventHandler;
 		public Schema.EventHandler EventHandler
@@ -817,15 +1088,32 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			Schema.TableVar tableVar = _eventSource as Schema.TableVar;
 			if ((tableVar != null) && (!program.ServerProcess.InLoadingContext()))
 				program.ServerProcess.ServerSession.Server.ATDevice.ReportTableChange(program.ServerProcess, tableVar);
 			program.CatalogDeviceSession.CreateEventHandler(_eventHandler, _eventSource, _eventSourceColumnIndex, _beforeOperatorNames);
 			return null;
 		}
-    }
-    
-    public class AlterEventHandlerNode : DDLNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class AlterEventHandlerNode : DDLNode
     {
 		public AlterEventHandlerNode() : base(){}
 		public AlterEventHandlerNode(Schema.EventHandler eventHandler, Schema.Object eventSource, int eventSourceColumnIndex) : base()
@@ -865,6 +1153,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			Schema.TableVar tableVar = _eventSource as Schema.TableVar;
 			if ((tableVar != null) && (!program.ServerProcess.InLoadingContext()))
 				program.ServerProcess.ServerSession.Server.ATDevice.ReportTableChange(program.ServerProcess, tableVar);
@@ -872,9 +1165,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			program.CatalogDeviceSession.UpdateCatalogObject(_eventHandler);
 			return null;
 		}
-    }
-    
-    public class DropEventHandlerNode : DDLNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class DropEventHandlerNode : DDLNode
     {
 		public DropEventHandlerNode() : base(){}
 		public DropEventHandlerNode(Schema.EventHandler eventHandler, Schema.Object eventSource, int eventSourceColumnIndex) : base()
@@ -907,6 +1212,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			Schema.TableVar tableVar = _eventSource as Schema.TableVar;
 			if ((tableVar != null) && (!program.ServerProcess.InLoadingContext()))
 				program.ServerProcess.ServerSession.Server.ATDevice.ReportTableChange(program.ServerProcess, tableVar);
@@ -917,9 +1227,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			program.CatalogDeviceSession.DropEventHandler(_eventHandler, _eventSource, _eventSourceColumnIndex);
 			return null;
 		}
-    }
-    
-    public abstract class AlterNode : DDLNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public abstract class AlterNode : DDLNode
     {
 		protected virtual Schema.Object FindObject(Plan plan, string objectName)
 		{
@@ -990,7 +1312,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				}
 			}
 		}
-    }
+	}
     
     public abstract class AlterTableVarNode : AlterNode
     {		
@@ -1629,6 +1951,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			using (var plan = new Plan(program.ServerProcess))
 			{
 				_tableVar = (Schema.BaseTableVar)FindObject(plan, _alterTableVarStatement.TableVarName);
@@ -1703,13 +2030,25 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				}
 
 				program.CatalogDeviceSession.UpdateCatalogObject(_tableVar);
-			
+
 				return null;
 			}
 		}
-    }
-    
-    public class AlterViewNode : AlterTableVarNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class AlterViewNode : AlterTableVarNode
     {
 		// AlterTableVarStatement
 		public override AlterTableVarStatement AlterTableVarStatement
@@ -1747,6 +2086,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			using (var plan = new Plan(program.ServerProcess))
 			{
 				Schema.DerivedTableVar view = (Schema.DerivedTableVar)FindObject(plan, _alterTableVarStatement.TableVarName);
@@ -1774,15 +2118,27 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					program.Catalog.UpdatePlanCacheTimeStamp();
 					program.Catalog.UpdateDerivationTimeStamp();
 				}
-			
+
 				program.CatalogDeviceSession.UpdateCatalogObject(view);
-			
+
 				return null;
 			}
 		}
-    }
-    
-    public class AlterScalarTypeNode : AlterNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class AlterScalarTypeNode : AlterNode
     {		
 		// AlterScalarTypeStatement
 		protected AlterScalarTypeStatement _alterScalarTypeStatement;
@@ -2217,8 +2573,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			Schema.ScalarType scalarType = (Schema.ScalarType)FindObject(program.Plan, _alterScalarTypeStatement.ScalarTypeName);
-			
+
 			// Constraints			
 			DropConstraints(program, scalarType, _alterScalarTypeStatement.DropConstraints);
 			AlterConstraints(program, scalarType, _alterScalarTypeStatement.AlterConstraints);
@@ -2229,7 +2590,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				if (scalarType.Default != null)
 					throw new RuntimeException(RuntimeException.Codes.ScalarTypeDefaultDefined, scalarType.Name);
-					
+
 				program.CatalogDeviceSession.SetScalarTypeDefault(scalarType, Compiler.CompileScalarTypeDefault(program.Plan, scalarType, (DefaultDefinition)_alterScalarTypeStatement.Default));
 			}
 			else if (_alterScalarTypeStatement.Default is AlterDefaultDefinition)
@@ -2241,7 +2602,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (defaultDefinition.Expression != null)
 				{
 					Schema.ScalarTypeDefault newDefault = Compiler.CompileScalarTypeDefault(program.Plan, scalarType, new DefaultDefinition(defaultDefinition.Expression, scalarType.Default.MetaData == null ? null : scalarType.Default.MetaData.Copy()));
-					
+
 					program.CatalogDeviceSession.SetScalarTypeDefault(scalarType, newDefault);
 				}
 
@@ -2251,37 +2612,37 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				if (scalarType.Default == null)
 					throw new RuntimeException(RuntimeException.Codes.ScalarTypeDefaultNotDefined, scalarType.Name);
-					
+
 				program.CatalogDeviceSession.SetScalarTypeDefault(scalarType, null);
 			}
-			
+
 			// Specials
 			DropSpecials(program, scalarType, _alterScalarTypeStatement.DropSpecials);
 			AlterSpecials(program, scalarType, _alterScalarTypeStatement.AlterSpecials);
 			CreateSpecials(program, scalarType, _alterScalarTypeStatement.CreateSpecials);
-			
+
 			// Representations
 			DropRepresentations(program, scalarType, _alterScalarTypeStatement.DropRepresentations);
 			AlterRepresentations(program, scalarType, _alterScalarTypeStatement.AlterRepresentations);
 			CreateRepresentations(program, scalarType, _alterScalarTypeStatement.CreateRepresentations);
-			
+
 			// If this scalar type has no representations defined, but it is based on a single branch inheritance hierarchy leading to a system type, build a default representation
-			#if USETYPEINHERITANCE
+#if USETYPEINHERITANCE
 			Schema.Objects operators = new Schema.Objects();
 			if ((FAlterScalarTypeStatement.DropRepresentations.Count > 0) && (scalarType.Representations.Count == 0))
 				Compiler.CompileDefaultRepresentation(AProgram.Plan, scalarType, operators);
 			foreach (Schema.Operator operatorValue in operators)
 				new CreateOperatorNode(operatorValue).Execute(AProgram);
-			#endif
-			
+#endif
+
 			// TODO: Alter semantics for types and representations
 
 			program.CatalogDeviceSession.AlterClassDefinition(scalarType.ClassDefinition, _alterScalarTypeStatement.AlterClassDefinition);
 			program.CatalogDeviceSession.AlterMetaData(scalarType, _alterScalarTypeStatement.AlterMetaData);
-			
-			if 
+
+			if
 			(
-				(_alterScalarTypeStatement.AlterClassDefinition != null) || 
+				(_alterScalarTypeStatement.AlterClassDefinition != null) ||
 				(_alterScalarTypeStatement.AlterMetaData != null)
 			)
 				scalarType.ResetNativeRepresentationCache();
@@ -2294,12 +2655,24 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				program.Catalog.UpdateDerivationTimeStamp();
 			}
 			program.CatalogDeviceSession.UpdateCatalogObject(scalarType);
-			
+
 			return null;
 		}
-    }
-    
-    public abstract class AlterOperatorNodeBase : AlterNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public abstract class AlterOperatorNodeBase : AlterNode
     {
 		protected virtual Schema.Operator FindOperator(Plan plan, OperatorSpecifier operatorSpecifier)
 		{
@@ -2333,26 +2706,31 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			Schema.Operator operatorValue = FindOperator(program.Plan, _alterOperatorStatement.OperatorSpecifier);
 			program.ServerProcess.ServerSession.Server.ATDevice.ReportOperatorChange(program.ServerProcess, operatorValue);
-				
+
 			if (_alterOperatorStatement.Block.AlterClassDefinition != null)
 			{
 				CheckNoDependents(program, operatorValue);
-				
+
 				program.CatalogDeviceSession.AlterClassDefinition(operatorValue.Block.ClassDefinition, _alterOperatorStatement.Block.AlterClassDefinition);
 			}
 
 			if (_alterOperatorStatement.Block.Block != null)
 			{
 				CheckNoDependents(program, operatorValue);
-					
+
 				Schema.Operator tempOperator = new Schema.Operator(operatorValue.Name);
 				program.Plan.PushCreationObject(tempOperator);
 				try
 				{
 					tempOperator.Block.BlockNode = Compiler.CompileOperatorBlock(program.Plan, operatorValue, _alterOperatorStatement.Block.Block);
-					
+
 					program.CatalogDeviceSession.AlterOperator(operatorValue, tempOperator);
 				}
 				finally
@@ -2370,12 +2748,24 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 
 			program.CatalogDeviceSession.UpdateCatalogObject(operatorValue);
-			
+
 			return null;
 		}
-    }
-    
-    public class AlterAggregateOperatorNode : AlterOperatorNodeBase
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class AlterAggregateOperatorNode : AlterOperatorNodeBase
     {		
 		// AlterAggregateOperatorStatement
 		protected AlterAggregateOperatorStatement _alterAggregateOperatorStatement;
@@ -2401,26 +2791,31 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			Schema.Operator operatorValue = FindOperator(program.Plan, _alterAggregateOperatorStatement.OperatorSpecifier);
 			if (!(operatorValue is Schema.AggregateOperator))
 				throw new RuntimeException(RuntimeException.Codes.ObjectNotAggregateOperator, _alterAggregateOperatorStatement.OperatorSpecifier.OperatorName);
-				
+
 			program.ServerProcess.ServerSession.Server.ATDevice.ReportOperatorChange(program.ServerProcess, operatorValue);
 
 			Schema.AggregateOperator aggregateOperator = (Schema.AggregateOperator)operatorValue;
 
-			if 
+			if
 			(
-				(_alterAggregateOperatorStatement.Initialization.Block != null) || 
-				(_alterAggregateOperatorStatement.Aggregation.Block != null) || 
-				(_alterAggregateOperatorStatement.Finalization.Block != null) || 
-				(_alterAggregateOperatorStatement.Initialization.AlterClassDefinition != null) || 
-				(_alterAggregateOperatorStatement.Aggregation.AlterClassDefinition != null) || 
+				(_alterAggregateOperatorStatement.Initialization.Block != null) ||
+				(_alterAggregateOperatorStatement.Aggregation.Block != null) ||
+				(_alterAggregateOperatorStatement.Finalization.Block != null) ||
+				(_alterAggregateOperatorStatement.Initialization.AlterClassDefinition != null) ||
+				(_alterAggregateOperatorStatement.Aggregation.AlterClassDefinition != null) ||
 				(_alterAggregateOperatorStatement.Finalization.AlterClassDefinition != null)
 			)
 			{
 				CheckNoDependents(program, aggregateOperator);
-				
+
 				program.Plan.PushCreationObject(aggregateOperator);
 				try
 				{
@@ -2429,22 +2824,22 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					{
 						Symbol resultVar = new Symbol(Keywords.Result, aggregateOperator.ReturnDataType);
 						program.Plan.Symbols.Push(resultVar);
-						
+
 						if (_alterAggregateOperatorStatement.Initialization.AlterClassDefinition != null)
 							program.CatalogDeviceSession.AlterClassDefinition(aggregateOperator.Initialization.ClassDefinition, _alterAggregateOperatorStatement.Initialization.AlterClassDefinition);
-							
+
 						if (_alterAggregateOperatorStatement.Initialization.Block != null)
 							program.CatalogDeviceSession.AlterOperatorBlockNode(aggregateOperator.Initialization, Compiler.CompileStatement(program.Plan, _alterAggregateOperatorStatement.Initialization.Block));
-						
+
 						program.Plan.Symbols.PushFrame();
 						try
 						{
 							foreach (Schema.Operand operand in aggregateOperator.Operands)
 								program.Plan.Symbols.Push(new Symbol(operand.Name, operand.DataType, operand.Modifier == Modifier.Const));
-								
+
 							if (_alterAggregateOperatorStatement.Aggregation.AlterClassDefinition != null)
 								program.CatalogDeviceSession.AlterClassDefinition(aggregateOperator.Aggregation.ClassDefinition, _alterAggregateOperatorStatement.Aggregation.AlterClassDefinition);
-								
+
 							if (_alterAggregateOperatorStatement.Aggregation.Block != null)
 								program.CatalogDeviceSession.AlterOperatorBlockNode(aggregateOperator.Aggregation, Compiler.CompileDeallocateFrameVariablesNode(program.Plan, Compiler.CompileStatement(program.Plan, _alterAggregateOperatorStatement.Aggregation.Block)));
 						}
@@ -2452,10 +2847,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						{
 							program.Plan.Symbols.PopFrame();
 						}
-						
+
 						if (_alterAggregateOperatorStatement.Finalization.AlterClassDefinition != null)
 							program.CatalogDeviceSession.AlterClassDefinition(aggregateOperator.Finalization.ClassDefinition, _alterAggregateOperatorStatement.Finalization.AlterClassDefinition);
-							
+
 						if (_alterAggregateOperatorStatement.Finalization.Block != null)
 							program.CatalogDeviceSession.AlterOperatorBlockNode(aggregateOperator.Finalization, Compiler.CompileDeallocateVariablesNode(program.Plan, Compiler.CompileStatement(program.Plan, _alterAggregateOperatorStatement.Finalization.Block), resultVar));
 					}
@@ -2484,9 +2879,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 			return null;
 		}
-    }
-    
-    public class AlterConstraintNode : AlterNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class AlterConstraintNode : AlterNode
     {		
 		// AlterConstraintStatement
 		protected AlterConstraintStatement _alterConstraintStatement;
@@ -2555,9 +2962,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			program.CatalogDeviceSession.UpdateCatalogObject(constraint);
 			return null;
 		}
-    }
-    
-    public class AlterReferenceNode : AlterNode
+	}
+
+	public class AlterReferenceNode : AlterNode
     {		
 		public AlterReferenceNode() : base(){}
 		public AlterReferenceNode(Schema.Reference reference) : base()
@@ -2592,9 +2999,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			if (_reference == null)
 				_reference = (Schema.Reference)FindObject(program.Plan, _alterReferenceStatement.ReferenceName);
-			
+
 			program.CatalogDeviceSession.AlterMetaData(_reference, _alterReferenceStatement.AlterMetaData);
 
 			_reference.SourceTable.SetShouldReinferReferences(program.CatalogDeviceSession);
@@ -2602,14 +3014,26 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 			program.Catalog.UpdatePlanCacheTimeStamp();
 			program.Catalog.UpdateDerivationTimeStamp();
-			
+
 			program.CatalogDeviceSession.UpdateCatalogObject(_reference);
-			
+
 			return null;
 		}
-    }
-    
-    public class AlterServerNode : AlterNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class AlterServerNode : AlterNode
     {		
 		// AlterServerStatement
 		protected AlterServerStatement _alterServerStatement;
@@ -2636,8 +3060,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			Schema.ServerLink server = (Schema.ServerLink)FindObject(program.Plan, _alterServerStatement.ServerName);
-			
+
 			// TODO: Prevent altering the server link with active sessions? (May not be necessary, the active sessions would just continue to use the current settings)
 			program.CatalogDeviceSession.AlterMetaData(server, _alterServerStatement.AlterMetaData);
 			server.ResetServerLink();
@@ -2646,9 +3075,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 			return null;
 		}
-    }
-    
-    public class AlterDeviceNode : AlterNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class AlterDeviceNode : AlterNode
     {		
 		// AlterDeviceStatement
 		protected AlterDeviceStatement _alterDeviceStatement;
@@ -2683,9 +3124,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			Schema.Device device = (Schema.Device)FindObject(program.Plan, _alterDeviceStatement.DeviceName);
 			program.ServerProcess.EnsureDeviceStarted(device);
-			
+
 			if (_alterDeviceStatement.AlterClassDefinition != null)
 				program.CatalogDeviceSession.AlterClassDefinition(device.ClassDefinition, _alterDeviceStatement.AlterClassDefinition, device);
 
@@ -2702,12 +3148,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						CheckNoDependents(program, operatorValue);
 						program.CatalogDeviceSession.DropDeviceOperator(operatorValue);
 					}
-					
+
 					CheckNoDependents(program, deviceScalarType);
 					program.CatalogDeviceSession.DropDeviceScalarType(deviceScalarType);
 				}
 			}
-				
+
 			foreach (DropDeviceOperatorMap deviceOperatorMap in _alterDeviceStatement.DropDeviceOperatorMaps)
 			{
 				Schema.Operator operatorValue = Compiler.ResolveOperatorSpecifier(program.Plan, deviceOperatorMap.OperatorSpecifier);
@@ -2718,7 +3164,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					program.CatalogDeviceSession.DropDeviceOperator(deviceOperator);
 				}
 			}
-			
+
 			foreach (AlterDeviceScalarTypeMap deviceScalarTypeMap in _alterDeviceStatement.AlterDeviceScalarTypeMaps)
 			{
 				Schema.ScalarType scalarType = FindScalarType(program, deviceScalarTypeMap.ScalarTypeName);
@@ -2728,7 +3174,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				program.CatalogDeviceSession.AlterMetaData(deviceScalarType, deviceScalarTypeMap.AlterMetaData);
 				program.CatalogDeviceSession.UpdateCatalogObject(deviceScalarType);
 			}
-				
+
 			foreach (AlterDeviceOperatorMap deviceOperatorMap in _alterDeviceStatement.AlterDeviceOperatorMaps)
 			{
 				Schema.Operator operatorValue = Compiler.ResolveOperatorSpecifier(program.Plan, deviceOperatorMap.OperatorSpecifier);
@@ -2738,7 +3184,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				program.CatalogDeviceSession.AlterMetaData(deviceOperator, deviceOperatorMap.AlterMetaData);
 				program.CatalogDeviceSession.UpdateCatalogObject(deviceOperator);
 			}
-				
+
 			foreach (DeviceScalarTypeMap deviceScalarTypeMap in _alterDeviceStatement.CreateDeviceScalarTypeMaps)
 			{
 				Schema.DeviceScalarType scalarType = Compiler.CompileDeviceScalarTypeMap(program.Plan, device, deviceScalarTypeMap);
@@ -2752,11 +3198,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					}
 				}
 				program.CatalogDeviceSession.CreateDeviceScalarType(scalarType);
-				
+
 				if (!program.ServerProcess.InLoadingContext())
 					Compiler.CompileDeviceScalarTypeMapOperatorMaps(program.Plan, device, scalarType);
 			}
-				
+
 			foreach (DeviceOperatorMap deviceOperatorMap in _alterDeviceStatement.CreateDeviceOperatorMaps)
 			{
 				Schema.DeviceOperator deviceOperator = Compiler.CompileDeviceOperatorMap(program.Plan, device, deviceOperatorMap);
@@ -2769,26 +3215,38 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						program.CatalogDeviceSession.DropDeviceOperator(existingDeviceOperator);
 					}
 				}
-				
+
 				program.CatalogDeviceSession.CreateDeviceOperator(deviceOperator);
 			}
-				
+
 			if (_alterDeviceStatement.ReconciliationSettings != null)
 			{
 				if (_alterDeviceStatement.ReconciliationSettings.ReconcileModeSet)
 					program.CatalogDeviceSession.SetDeviceReconcileMode(device, _alterDeviceStatement.ReconciliationSettings.ReconcileMode);
-				
+
 				if (_alterDeviceStatement.ReconciliationSettings.ReconcileMasterSet)
 					program.CatalogDeviceSession.SetDeviceReconcileMaster(device, _alterDeviceStatement.ReconciliationSettings.ReconcileMaster);
 			}
-				
+
 			program.CatalogDeviceSession.AlterMetaData(device, _alterDeviceStatement.AlterMetaData);
 			program.CatalogDeviceSession.UpdateCatalogObject(device);
 
 			return null;
 		}
-    }
-    
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
 	public abstract class DropObjectNode : DDLNode
 	{
 		protected void CheckNotSystem(Program program, Schema.Object objectValue)
@@ -2885,6 +3343,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			lock (program.Catalog)
 			{
 				CheckNotSystem(program, _table);
@@ -2900,16 +3363,28 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (ShouldAffectDerivationTimeStamp)
 				{
 					program.Catalog.UpdateCacheTimeStamp();
-                    program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop table {_table.Name}");
+					program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop table {_table.Name}");
 					program.Catalog.UpdatePlanCacheTimeStamp();
 					program.Catalog.UpdateDerivationTimeStamp();
 				}
 				return null;
 			}
 		}
-    }
-    
-    public class DropViewNode : DropTableVarNode
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
+
+	public class DropViewNode : DropTableVarNode
     {		
 		public DropViewNode() : base() {}
 		public DropViewNode(Schema.DerivedTableVar derivedTableVar) : base()
@@ -2938,6 +3413,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			lock (program.Catalog)
 			{
 				CheckNotSystem(program, _derivedTableVar);
@@ -2953,7 +3433,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if (ShouldAffectDerivationTimeStamp)
 				{
 					program.Catalog.UpdateCacheTimeStamp();
-                    program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop view {_derivedTableVar.Name}");
+					program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop view {_derivedTableVar.Name}");
 					program.Catalog.UpdatePlanCacheTimeStamp();
 					program.Catalog.UpdateDerivationTimeStamp();
 				}
@@ -2961,10 +3441,22 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			}
 		}
-    }
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
+	}
 
 
-    public class DropScalarTypeNode : DropObjectNode
+	public class DropScalarTypeNode : DropObjectNode
 	{		
 		private Schema.ScalarType _scalarType;
 		public Schema.ScalarType ScalarType
@@ -3008,16 +3500,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			lock (program.Catalog)
 			{
 				CheckNotSystem(program, _scalarType);
-				
+
 				DropChildObjects(program, _scalarType);
 
 				// If the ScalarType has dependents, prevent its destruction
 				DropGeneratedDependents(program, _scalarType);
 				CheckNoDependents(program, _scalarType);
-				
+
 				program.CatalogDeviceSession.DropScalarType(_scalarType);
 				program.Catalog.OperatorResolutionCache.Clear(_scalarType, _scalarType);
 
@@ -3031,8 +3528,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			}
 		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
 	}
-    
+
 	public class DropOperatorNode : DropObjectNode
 	{
 		public DropOperatorNode() : base(){}
@@ -3074,27 +3583,44 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			if (_dropOperator == null)
 				_dropOperator = Compiler.ResolveOperatorSpecifier(program.Plan, _operatorSpecifier);
-				
+
 			CheckNotSystem(program, _dropOperator);
 			program.ServerProcess.ServerSession.Server.ATDevice.ReportOperatorChange(program.ServerProcess, _dropOperator);
 
 			DropGeneratedSorts(program, _dropOperator);
 			CheckNoDependents(program, _dropOperator);
-			
+
 			program.CatalogDeviceSession.DropOperator(_dropOperator);
-			
+
 			if (ShouldAffectDerivationTimeStamp)
 			{
 				program.Catalog.UpdateCacheTimeStamp();
-                program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop operator {_operatorSpecifier}");					
+				program.ServerProcess.ServerSession.Server.LogMessage($"Catalog CacheTimeStamp updated to {program.Catalog.CacheTimeStamp}: drop operator {_operatorSpecifier}");
 				program.Catalog.UpdatePlanCacheTimeStamp();
 			}
 			return null;
 		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
 	}
-    
+
 	public class DropConstraintNode : DropObjectNode
 	{		
 		private Schema.CatalogConstraint _constraint;
@@ -3112,20 +3638,37 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			lock (program.Catalog)
 			{
 				CheckNotSystem(program, _constraint);
 				CheckNoDependents(program, _constraint);
-					
+
 				program.ServerProcess.ServerSession.Server.RemoveCatalogConstraintCheck(_constraint);
-				
+
 				program.CatalogDeviceSession.DropConstraint(_constraint);
 
 				return null;
 			}
 		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
 	}
-    
+
 	public class DropReferenceNode : DropObjectNode
 	{		
 		public DropReferenceNode() : base(){}
@@ -3160,6 +3703,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			if (_reference == null)
 				_reference = (Schema.Reference)Compiler.ResolveCatalogIdentifier(program.Plan, _referenceName);
 
@@ -3167,7 +3715,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				CheckNotSystem(program, _reference);
 				CheckNoDependents(program, _reference);
-				
+
 				program.CatalogDeviceSession.DropReference(_reference);
 
 				if (ShouldAffectDerivationTimeStamp)
@@ -3180,8 +3728,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return null;
 			}
 		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
 	}
-    
+
 	public class DropServerNode : DropObjectNode
 	{		
 		private Schema.ServerLink _serverLink;
@@ -3199,21 +3759,38 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			lock (program.Catalog)
 			{
 				// TODO: Prevent dropping when server sessions are active
 				// TODO: Drop server link users
-				
+
 				CheckNotSystem(program, _serverLink);
 				CheckNoDependents(program, _serverLink);
-				
+
 				program.CatalogDeviceSession.DeleteCatalogObject(_serverLink);
 			}
-			
+
 			return null;
 		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
+		}
 	}
-    
+
 	public class DropDeviceNode : DropObjectNode
 	{
 		private Schema.Device _dropDevice;
@@ -3231,20 +3808,37 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override object InternalExecute(Program program)
 		{
+			return InstanceExecute(program);
+		}
+
+		public object InstanceExecute(Program program)
+		{
 			lock (program.Catalog)
 			{
 				program.CatalogDeviceSession.StopDevice(_dropDevice);
-				
+
 				CheckNotSystem(program, _dropDevice);
 				CheckNoBaseTableVarDependents(program, _dropDevice);
 
-				DropDeviceMaps(program, _dropDevice);				
+				DropDeviceMaps(program, _dropDevice);
 				CheckNoDependents(program, _dropDevice);
-				
+
 				program.CatalogDeviceSession.DropDevice(_dropDevice);
 
 				return null;
 			}
+		}
+
+		public override bool CanEmitIL => true;
+
+		public override void InternalEmitIL(NativeMethod m)
+		{
+			m.LoadStatic(this);
+			m.IL.CastClass(GetType());
+			m.LoadProgram();
+
+			var method = GetType().GetMethod("InstanceExecute", new Type[] { typeof(Program) });
+			m.IL.Call(method);
 		}
 	}
 }
