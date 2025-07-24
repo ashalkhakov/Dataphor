@@ -27,7 +27,7 @@ namespace Alphora.Dataphor.DAE.Diagnostics
 	{
 		// Constructors
 		public TestException(string message) : base(message) {}
-		public TestException(string message, params object[] paramsValue) : base(string.Format(message, paramsValue)) {}
+		public TestException(string message, params TaggedValue[] paramsValue) : base(string.Format(message, paramsValue)) {}
 		public TestException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) : base (info, context) {}
 	}
 	

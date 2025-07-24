@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -157,7 +157,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				bool add = true;
 				foreach (Schema.TableVarColumn column in key.Columns)
-					if (((IList)_redefineColumnOffsets).Contains(TableVar.Columns.IndexOfName(column.Name)))
+					if (_redefineColumnOffsets.AsSpan().Contains(TableVar.Columns.IndexOfName(column.Name)))
 					{
 						add = false;
 						break;
@@ -181,7 +181,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				bool add = true;
 				for (int columnIndex = 0; columnIndex < order.Columns.Count; columnIndex++)
-					if (((IList)_redefineColumnOffsets).Contains(TableVar.Columns.IndexOfName(order.Columns[columnIndex].Column.Name)))
+					if (_redefineColumnOffsets.AsSpan().Contains(TableVar.Columns.IndexOfName(order.Columns[columnIndex].Column.Name)))
 					{
 						add = false;
 						break;
@@ -207,7 +207,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			// Exclude any columns from AKey which were included by this node
 			Schema.RowType rowType = new Schema.RowType();
 			foreach (Schema.Column column in row.DataType.Columns)
-				if (!((IList)_redefineColumnOffsets).Contains(_tableVar.DataType.Columns.IndexOfName(column.Name)))
+				if (!_redefineColumnOffsets.AsSpan().Contains(_tableVar.DataType.Columns.IndexOfName(column.Name)))
 					rowType.Columns.Add(column.Copy());
 
 			Row localRow = new Row(program.ValueManager, rowType);
@@ -229,7 +229,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				bool add = true;
 				for (int index = 0; index < SourceNode.Order.Columns.Count; index++)
-					if (((IList)_redefineColumnOffsets).Contains(TableVar.Columns.IndexOfName(SourceNode.Order.Columns[index].Column.Name)))
+					if (_redefineColumnOffsets.AsSpan().Contains(TableVar.Columns.IndexOfName(SourceNode.Order.Columns[index].Column.Name)))
 					{
 						add = false;
 						break;

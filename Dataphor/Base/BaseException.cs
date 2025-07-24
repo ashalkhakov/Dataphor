@@ -85,13 +85,13 @@ namespace Alphora.Dataphor
 
 		// Default constructor
 		public BaseException(Codes errorCode) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, null) {}
-		public BaseException(Codes errorCode, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
+		public BaseException(Codes errorCode, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
 		public BaseException(Codes errorCode, Exception innerException) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, null) {}
-		public BaseException(Codes errorCode, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
+		public BaseException(Codes errorCode, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
 		public BaseException(Codes errorCode, ErrorSeverity severity) : base(_resourceManager, (int)errorCode, severity, null, null) {}
-		public BaseException(Codes errorCode, ErrorSeverity severity, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
+		public BaseException(Codes errorCode, ErrorSeverity severity, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
 		public BaseException(Codes errorCode, ErrorSeverity severity, Exception innerException) : base(_resourceManager, (int)errorCode, severity, innerException, null) {}
-		public BaseException(Codes errorCode, ErrorSeverity severity, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
+		public BaseException(Codes errorCode, ErrorSeverity severity, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
 		public BaseException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) : base(info, context) {}
 		
 		public BaseException(ErrorSeverity severity, int code, string message, string details, string serverContext, DataphorException innerException) 

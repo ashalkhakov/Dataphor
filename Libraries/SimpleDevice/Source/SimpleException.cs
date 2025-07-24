@@ -33,12 +33,12 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 
 		// Constructors
 		public SimpleDeviceException(Codes errorCode) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, null) {}
-		public SimpleDeviceException(Codes errorCode, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
+		public SimpleDeviceException(Codes errorCode, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
 		public SimpleDeviceException(Codes errorCode, Exception innerException) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, null) {}
-		public SimpleDeviceException(Codes errorCode, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
+		public SimpleDeviceException(Codes errorCode, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
 		public SimpleDeviceException(Codes errorCode, ErrorSeverity severity) : base(_resourceManager, (int)errorCode, severity, null, null) {}
-		public SimpleDeviceException(Codes errorCode, ErrorSeverity severity, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
+		public SimpleDeviceException(Codes errorCode, ErrorSeverity severity, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
 		public SimpleDeviceException(Codes errorCode, ErrorSeverity severity, Exception innerException) : base(_resourceManager, (int)errorCode, severity, innerException, null) {}
-		public SimpleDeviceException(Codes errorCode, ErrorSeverity severity, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
+		public SimpleDeviceException(Codes errorCode, ErrorSeverity severity, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
 	}
 }

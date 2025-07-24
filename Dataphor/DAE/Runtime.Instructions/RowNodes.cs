@@ -470,7 +470,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						int columnIndex;
 						for (int index = 0; index < DataType.Columns.Count; index++)
 						{
-							if (!((IList)_redefineColumnOffsets).Contains(index))
+							if (!_redefineColumnOffsets.AsSpan().Contains(index))
 							{
 								columnIndex = sourceRow.DataType.Columns.IndexOfName(DataType.Columns[index].Name);
 								if (sourceRow.HasValue(columnIndex))

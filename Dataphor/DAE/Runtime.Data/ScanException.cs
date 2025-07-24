@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -29,13 +29,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		// Constructors
 		public ScanException(Codes errorCode) : base(_resourceManager, (int)errorCode, ErrorSeverity.System, null, null) {}
-		public ScanException(Codes errorCode, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.System, null, paramsValue) {}
+		public ScanException(Codes errorCode, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.System, null, paramsValue) {}
 		public ScanException(Codes errorCode, Exception innerException) : base(_resourceManager, (int)errorCode, ErrorSeverity.System, innerException, null) {}
-		public ScanException(Codes errorCode, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.System, innerException, paramsValue) {}
+		public ScanException(Codes errorCode, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.System, innerException, paramsValue) {}
 		public ScanException(Codes errorCode, ErrorSeverity severity) : base(_resourceManager, (int)errorCode, severity, null, null) {}
-		public ScanException(Codes errorCode, ErrorSeverity severity, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
+		public ScanException(Codes errorCode, ErrorSeverity severity, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
 		public ScanException(Codes errorCode, ErrorSeverity severity, Exception innerException) : base(_resourceManager, (int)errorCode, severity, innerException, null) {}
-		public ScanException(Codes errorCode, ErrorSeverity severity, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
+		public ScanException(Codes errorCode, ErrorSeverity severity, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
 		
 		public ScanException(ErrorSeverity severity, int code, string message, string details, string serverContext, DataphorException innerException) 
 			: base(severity, code, message, details, serverContext, innerException)

@@ -1100,7 +1100,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		protected static string TransformString(string input)
 		{
-			IList regexChars = (IList)new char[]{'.', '$', '{', '[', '(', '|', ')', '*', '+', '?'};
+			Span<char> regexChars = stackalloc char[]{'.', '$', '{', '[', '(', '|', ')', '*', '+', '?'};
 			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			int index = 0;
 			bool isRegexChar = false;

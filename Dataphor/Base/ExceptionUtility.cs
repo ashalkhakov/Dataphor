@@ -15,8 +15,8 @@ namespace Alphora.Dataphor
 {
 	public class AssertionException : Exception
 	{
-		public AssertionException(string message, params object[] arguments) : base(String.Format(message, arguments)) {}
-		public AssertionException(string message, Exception inner, params object[] arguments) : base(String.Format(message, arguments), inner) {}
+		public AssertionException(string message, params TaggedValue[] arguments) : base(TaggedValue.Format(message, arguments)) {}
+		public AssertionException(string message, Exception inner, params TaggedValue[] arguments) : base(TaggedValue.Format(message, arguments), inner) {}
 	}
 
 	/// <summary> Error handling routines. </summary>
@@ -25,28 +25,28 @@ namespace Alphora.Dataphor
 		/// <summary> Warns the developer of a non-critical condition. </summary>
 		/// <remarks> Warn is only called if DEBUG is defined. </remarks>
 		[System.Diagnostics.Conditional("DEBUG")]
-		public static void Warn(string message, params object[] arguments)
+		public static void Warn(string message, params TaggedValue[] arguments)
 		{
-			System.Diagnostics.Trace.WriteLine(String.Format(message, arguments));
+			System.Diagnostics.Trace.WriteLine(TaggedValue.Format(message, arguments));
 		}
 
 		/// <summary> Throws an "internal error" assertion exception for an unexpected critical condition. </summary>
-		public static void Fail(string message, params object[] arguments)
+		public static void Fail(string message, params TaggedValue[] arguments)
 		{
-			throw new AssertionException("Internal Error: {0}", String.Format(message, arguments));
+			throw new AssertionException("Internal Error: {0}", TaggedValue.Format(message, arguments));
 		}
 
 		/// <summary> Warns the developer of a non-critical condition. </summary>
 		/// <remarks> AssertWarn is only called if DEBUG is defined. </remarks>
 		[System.Diagnostics.Conditional("DEBUG")]
-		public static void AssertWarn(bool condition, string message, params object[] arguments)
+		public static void AssertWarn(bool condition, string message, params TaggedValue[] arguments)
 		{
 			if (!condition)
 				Warn(message, arguments);
 		}
 
 		/// <summary> Throws an "internal error" assertion exception for an unexpected critical condition. </summary>
-		public static void AssertFail(bool condition, string message, params object[] arguments)
+		public static void AssertFail(bool condition, string message, params TaggedValue[] arguments)
 		{
 			if (!condition)
 				Fail(message, arguments);
@@ -55,7 +55,7 @@ namespace Alphora.Dataphor
 		/// <summary> Throws an "internal error" assertion exception for an unexpected critical condition. </summary>
 		/// <remarks> DebugAssertFail is only called if DEBUG is defined. </remarks>
 		[System.Diagnostics.Conditional("DEBUG")]
-		public static void DebugAssertFail(bool condition, string message, params object[] arguments)
+		public static void DebugAssertFail(bool condition, string message, params TaggedValue[] arguments)
 		{
 			if (!condition)
 				Fail(message, arguments);

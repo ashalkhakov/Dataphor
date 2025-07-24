@@ -27,13 +27,13 @@ namespace Alphora.Dataphor.DAE.Store
 
 		// Constructors
 		public StoreException(Codes errorCode) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, null) {}
-		public StoreException(Codes errorCode, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
+		public StoreException(Codes errorCode, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
 		public StoreException(Codes errorCode, Exception innerException) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, null) {}
-		public StoreException(Codes errorCode, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
+		public StoreException(Codes errorCode, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
 		public StoreException(Codes errorCode, ErrorSeverity severity) : base(_resourceManager, (int)errorCode, severity, null, null) {}
-		public StoreException(Codes errorCode, ErrorSeverity severity, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
+		public StoreException(Codes errorCode, ErrorSeverity severity, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
 		public StoreException(Codes errorCode, ErrorSeverity severity, Exception innerException) : base(_resourceManager, (int)errorCode, severity, innerException, null) {}
-		public StoreException(Codes errorCode, ErrorSeverity severity, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
+		public StoreException(Codes errorCode, ErrorSeverity severity, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
 		
 		public StoreException(ErrorSeverity severity, int code, string message, string details, string serverContext, DataphorException innerException) 
 			: base(severity, code, message, details, serverContext, innerException)

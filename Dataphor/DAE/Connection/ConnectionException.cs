@@ -70,20 +70,20 @@ namespace Alphora.Dataphor.DAE.Connection
 
 		// Constructors
 		public ConnectionException(Codes errorCode) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, null) {}
-		public ConnectionException(Codes errorCode, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
+		public ConnectionException(Codes errorCode, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
 		public ConnectionException(Codes errorCode, Exception innerException) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, null) {}
-		public ConnectionException(Codes errorCode, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
+		public ConnectionException(Codes errorCode, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
 		public ConnectionException(Codes errorCode, ErrorSeverity severity) : base(_resourceManager, (int)errorCode, severity, null, null) {}
-		public ConnectionException(Codes errorCode, ErrorSeverity severity, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
+		public ConnectionException(Codes errorCode, ErrorSeverity severity, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
 		public ConnectionException(Codes errorCode, ErrorSeverity severity, Exception innerException) : base(_resourceManager, (int)errorCode, severity, innerException, null) {}
-		public ConnectionException(Codes errorCode, ErrorSeverity severity, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
+		public ConnectionException(Codes errorCode, ErrorSeverity severity, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
 
 		public ConnectionException(Codes errorCode, string statement) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, null) 
 		{
 			_statement = statement;
 		}
 
-		public ConnectionException(Codes errorCode, string statement, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
+		public ConnectionException(Codes errorCode, string statement, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
 		{
 			_statement = statement;
 		}
@@ -93,7 +93,7 @@ namespace Alphora.Dataphor.DAE.Connection
 			_statement = statement;
 		}
 		
-		public ConnectionException(Codes errorCode, Exception innerException, string statement, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) 
+		public ConnectionException(Codes errorCode, Exception innerException, string statement, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) 
 		{
 			_statement = statement;
 		}
@@ -103,7 +103,7 @@ namespace Alphora.Dataphor.DAE.Connection
 			_statement = statement;
 		}
 		
-		public ConnectionException(Codes errorCode, ErrorSeverity severity, string statement, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
+		public ConnectionException(Codes errorCode, ErrorSeverity severity, string statement, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
 		{
 			_statement = statement;
 		}
@@ -113,12 +113,12 @@ namespace Alphora.Dataphor.DAE.Connection
 			_statement = statement;
 		}
 		
-		public ConnectionException(Codes errorCode, ErrorSeverity severity, Exception innerException, string statement, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) 
+		public ConnectionException(Codes errorCode, ErrorSeverity severity, Exception innerException, string statement, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) 
 		{
 			_statement = statement;
 		}
 		
-		protected ConnectionException(ResourceManager resourceManager, int errorCode, ErrorSeverity severity, Exception innerException, params object[] paramsValue) : base(resourceManager, errorCode, severity, innerException, paramsValue) {}
+		protected ConnectionException(ResourceManager resourceManager, int errorCode, ErrorSeverity severity, Exception innerException, params TaggedValue[] paramsValue) : base(resourceManager, errorCode, severity, innerException, paramsValue) {}
 		
 		public override void GetObjectData(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
 		{

@@ -418,7 +418,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 						localDevicePlan.CurrentQueryContext().IsSelectClause = true;
 						for (int columnIndex = 0; columnIndex < tableVar.Columns.Count; columnIndex++)
 						{
-							int redefineIndex = ((IList)redefineNode.RedefineColumnOffsets).IndexOf(columnIndex);
+							int redefineIndex = redefineNode.RedefineColumnOffsets.AsSpan().IndexOf(columnIndex);
 							if (redefineIndex >= 0)
 							{
 								SQLRangeVarColumn rangeVarColumn = localDevicePlan.GetRangeVarColumn(tableVar.Columns[columnIndex].Name, true);

@@ -12281,8 +12281,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 			Schema.ITableType expectedType = (Schema.ITableType)new Schema.TableType();
 			for (int index = 0; index < targetType.Columns.Count; index++)
 			{
-				if (((IList)columnIndexes).Contains(index))
-					expectedType.Columns.Add(new Schema.Column(targetType.Columns[index].Name, operatorValue.Operands[((IList)columnIndexes).IndexOf(index)].DataType));
+				if (columnIndexes.AsSpan().Contains(index))
+					expectedType.Columns.Add(new Schema.Column(targetType.Columns[index].Name, operatorValue.Operands[columnIndexes.AsSpan().IndexOf(index)].DataType));
 				else
 					expectedType.Columns.Add(new Schema.Column(targetType.Columns[index].Name, targetType.Columns[index].DataType));
 			}
@@ -12663,7 +12663,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 								expression.HasByClause = true;
 								for (int index = 0; index < indexerSignature.Length; index++)
 								{
-									Schema.TableVarColumn resolvedKeyColumn = signatureKey.Columns[((IList)permutation).IndexOf(index + 1)];
+									Schema.TableVarColumn resolvedKeyColumn = signatureKey.Columns[permutation.AsSpan().IndexOf(index + 1)];
 									resolvedKey.Columns.Add(resolvedKeyColumn);
 									expression.ByClause.Add(new KeyColumnDefinition(resolvedKeyColumn.Name));
 								}

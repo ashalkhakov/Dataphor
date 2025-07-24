@@ -83,7 +83,7 @@ namespace Alphora.Dataphor
 			}
 		}
 		
-		protected DataphorException(ResourceManager resourceManager, int errorCode, ErrorSeverity severity, Exception innerException, params object[] paramsValue) : base(paramsValue == null ? GetMessage(resourceManager, errorCode) : String.Format(GetMessage(resourceManager, errorCode), paramsValue), innerException)
+		protected DataphorException(ResourceManager resourceManager, int errorCode, ErrorSeverity severity, Exception innerException, params TaggedValue[] paramsValue) : base(paramsValue == null ? GetMessage(resourceManager, errorCode) : TaggedValue.Format(GetMessage(resourceManager, errorCode), paramsValue), innerException)
 		{
 			_code = errorCode;
 			_severity = severity;

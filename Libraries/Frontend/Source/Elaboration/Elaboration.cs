@@ -687,7 +687,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 
 			// Ensure that the detail key columns are preserved, if they are part of this table var
 			foreach (Schema.Column column in _tableVar.DataType.Columns)
-				if (((IList)_elaboratedExpression.DetailKeys).Contains(Schema.ObjectName.Qualify(column.Name, _elaboratedName)) && !_columnNames.Contains(column.Name))
+				if (_elaboratedExpression.DetailKeys.AsSpan().Contains(Schema.ObjectName.Qualify(column.Name, _elaboratedName)) && !_columnNames.Contains(column.Name))
 				{
 					_columnNames.Insert(insertIndex, column.Name);
 					insertIndex++;
@@ -763,7 +763,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 		protected void InsertColumn(ElaboratedReference reference, Schema.TableVarColumn column, bool visible, string groupName, string unqualifiedGroupName, string groupTitle, int index)
 		{
 			string elaboratedName = Schema.ObjectName.Qualify(column.Name, ElaboratedName);
-			visible = visible && !((IList)_elaboratedExpression.RootExpression.DetailKeys).Contains(elaboratedName) && Convert.ToBoolean(DerivationUtility.GetTag(column.MetaData, "Visible", PageType, "True"));
+			visible = visible && !_elaboratedExpression.RootExpression.DetailKeys.AsSpan().Contains(elaboratedName) && Convert.ToBoolean(DerivationUtility.GetTag(column.MetaData, "Visible", PageType, "True"));
 			bool readOnly = column.ReadOnly || DerivationUtility.IsReadOnlyPageType(PageType) || Convert.ToBoolean(DerivationUtility.GetTag(column.MetaData, "ReadOnly", PageType, "False")) || ((ElaboratedReference != null) && (ElaboratedReference.ReferenceType == ReferenceType.Lookup));
 			_elaboratedExpression.RootExpression.EnsureGroups(groupName, unqualifiedGroupName, groupTitle, this, reference);
 			ElaboratedTableVarColumn localColumn = new ElaboratedTableVarColumn(this, reference, column, visible, readOnly, groupName);
@@ -935,7 +935,7 @@ namespace Alphora.Dataphor.Frontend.Server.Elaboration
 									referenceColumnName = Schema.ObjectName.Qualify(_elaboratedReference.Reference.TargetKey.Columns[extensionKeyIndex].Name, _elaboratedReference.TargetElaboratedTableVar.ElaboratedName);
 							}
 							
-							if (((IList)ElaboratedExpression.DetailKeys).Contains(referenceColumnName))
+							if (ElaboratedExpression.DetailKeys.AsSpan().Contains(referenceColumnName))
 								subsetKey.Columns.Add(column);
 						}
 					}

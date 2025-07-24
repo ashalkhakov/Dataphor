@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -153,7 +153,7 @@ namespace Alphora.Dataphor
 
 		#region Insert
 
-		public void Insert(IComparable key, object data)
+		public void Insert(IComparable key, TaggedValue data)
 		{
 			for (;;)
 			{
@@ -231,7 +231,7 @@ namespace Alphora.Dataphor
 
 		/// <summary> Finds the nearest entry to the given key (in the specified direction). </summary>
 		/// <returns> True if an exact match was found. </returns>
-		public bool Find(IComparable key, bool forward, out object nearest)
+		public bool Find(IComparable key, bool forward, out TaggedValue nearest)
 		{
 			return _root.Find(key, forward, out nearest);
 		}
@@ -273,9 +273,9 @@ namespace Alphora.Dataphor
 				return result == 0;
 			}
 
-			public abstract bool Find(IComparable key, bool forward, out object nearest);
+			public abstract bool Find(IComparable key, bool forward, out TaggedValue nearest);
 
-			public abstract bool Insert(IComparable key, object data, IndexList list);
+			public abstract bool Insert(IComparable key, TaggedValue data, IndexList list);
 
 			public abstract bool Delete(IComparable key, IndexList list);
 
@@ -300,7 +300,7 @@ namespace Alphora.Dataphor
 
 			public Node[] _nodes;
 
-			public override bool Find(IComparable key, bool forward, out object nearest)
+			public override bool Find(IComparable key, bool forward, out TaggedValue nearest)
 			{
 				int closestIndex;
 				bool match = Search(0, key, out closestIndex);
@@ -309,7 +309,7 @@ namespace Alphora.Dataphor
 				return _nodes[closestIndex].Find(key, forward, out nearest);
 			}
 
-			public override bool Insert(IComparable key, object data, IndexList list)
+			public override bool Insert(IComparable key, TaggedValue data, IndexList list)
 			{
 				for (;;)
 				{
@@ -458,15 +458,15 @@ namespace Alphora.Dataphor
 			public DataNode()
 			{
 				_keys = new IComparable[Capacity];
-				_entries = new object[Capacity];
+				_entries = new TaggedValue[Capacity];
 			}
 
 			public DataNode _next;
 			public DataNode _prior;
 
-			public object[] _entries;
+			public TaggedValue[] _entries;
 
-			public override bool Find(IComparable key, bool forward, out object nearest)
+			public override bool Find(IComparable key, bool forward, out TaggedValue nearest)
 			{
 				int closestIndex;
 				bool match = Search(0, key, out closestIndex);
@@ -500,7 +500,7 @@ namespace Alphora.Dataphor
 				return match;
 			}
 
-			public override bool Insert(IComparable key, object data, IndexList list)
+			public override bool Insert(IComparable key, TaggedValue data, IndexList list)
 			{
 				int AClosestIndex;
 
@@ -545,7 +545,7 @@ namespace Alphora.Dataphor
 				_count -= count;
 			}
 
-			public void InsertEntry(IComparable key, object entry, int index)
+			public void InsertEntry(IComparable key, TaggedValue entry, int index)
 			{
 				// Slide all entries above the insert index
 				Array.Copy(_keys, index, _keys, index + 1, _count - index);

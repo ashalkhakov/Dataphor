@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -71,7 +71,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			int columnIndex;            
             for (int index = 0; index < Node.DataType.Columns.Count; index++)
             {
-				if (!((IList)Node.RedefineColumnOffsets).Contains(index))
+				if (!Node.RedefineColumnOffsets.AsSpan().Contains(index))
 				{
 					columnIndex = row.DataType.Columns.IndexOfName(DataType.Columns[index].Name);
 					if (columnIndex >= 0)

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -14,7 +14,7 @@ namespace Alphora.Dataphor.DAE
 	public abstract class DAEException : DataphorException
 	{
 		// Constructors
-		protected DAEException(ResourceManager resourceManager, int errorCode, ErrorSeverity severity, Exception innerException, params object[] paramsValue) : base(resourceManager, errorCode, severity, innerException, paramsValue) {}
+		protected DAEException(ResourceManager resourceManager, int errorCode, ErrorSeverity severity, Exception innerException, params TaggedValue[] paramsValue) : base(resourceManager, errorCode, severity, innerException, paramsValue) {}
 		protected DAEException(ErrorSeverity severity, int code, string message, string details, string serverContext, DataphorException innerException) 
 			: base(severity, code, message, details, serverContext, innerException)
 		{

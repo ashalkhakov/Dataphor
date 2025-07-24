@@ -1,10 +1,11 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
 */
 using System.Reflection;
 using System.Collections;
+using System;
 
 namespace Alphora.Dataphor.DAE.Language.D4
 {
@@ -159,8 +160,8 @@ namespace Alphora.Dataphor.DAE.Language.D4
         {
 			if (_instructions == null)
 				PopulateInstructions();
-				
-			return ((IList)_instructions).Contains(identifier);
+
+			return _instructions.AsSpan().Contains(identifier);
         }
 
 		public static bool IsLessInstruction(string instruction)

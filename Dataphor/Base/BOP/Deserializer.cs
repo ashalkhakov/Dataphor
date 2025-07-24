@@ -360,7 +360,7 @@ namespace Alphora.Dataphor.BOP
 										throw new BOPException(BOPException.Codes.InvalidElementName, type.Name);
 								}
 								else
-									throw new BOPException(BOPException.Codes.InvalidAttribute, attribute.Name);
+									throw new BOPException(BOPException.Codes.InvalidAttribute, attribute.Name.ToString());
 							}
 							else
 							{

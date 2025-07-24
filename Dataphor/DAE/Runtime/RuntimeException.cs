@@ -439,12 +439,12 @@ namespace Alphora.Dataphor.DAE.Runtime
 			SetLocator(locator);
 		}
 		
-		public RuntimeException(Codes errorCode, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
-		public RuntimeException(Codes errorCode, PlanNode context, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
+		public RuntimeException(Codes errorCode, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
+		public RuntimeException(Codes errorCode, PlanNode context, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
 		{
 			SetContext(context);
 		}
-		public RuntimeException(Codes errorCode, DebugLocator locator, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
+		public RuntimeException(Codes errorCode, DebugLocator locator, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
 		{
 			SetLocator(locator);
 		}
@@ -459,12 +459,12 @@ namespace Alphora.Dataphor.DAE.Runtime
 			SetLocator(locator);
 		}
 		
-		public RuntimeException(Codes errorCode, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
-		public RuntimeException(Codes errorCode, Exception innerException, PlanNode context, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) 
+		public RuntimeException(Codes errorCode, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
+		public RuntimeException(Codes errorCode, Exception innerException, PlanNode context, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) 
 		{
 			SetContext(context);
 		}
-		public RuntimeException(Codes errorCode, Exception innerException, DebugLocator locator, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) 
+		public RuntimeException(Codes errorCode, Exception innerException, DebugLocator locator, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) 
 		{
 			SetLocator(locator);
 		}
@@ -479,12 +479,12 @@ namespace Alphora.Dataphor.DAE.Runtime
 			SetLocator(locator);
 		}
 		
-		public RuntimeException(Codes errorCode, ErrorSeverity severity, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
-		public RuntimeException(Codes errorCode, ErrorSeverity severity, PlanNode context, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
+		public RuntimeException(Codes errorCode, ErrorSeverity severity, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
+		public RuntimeException(Codes errorCode, ErrorSeverity severity, PlanNode context, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
 		{
 			SetContext(context);
 		}
-		public RuntimeException(Codes errorCode, ErrorSeverity severity, DebugLocator locator, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
+		public RuntimeException(Codes errorCode, ErrorSeverity severity, DebugLocator locator, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
 		{
 			SetLocator(locator);
 		}
@@ -499,12 +499,12 @@ namespace Alphora.Dataphor.DAE.Runtime
 			SetLocator(locator);
 		}
 		
-		public RuntimeException(Codes errorCode, ErrorSeverity severity, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
-		public RuntimeException(Codes errorCode, ErrorSeverity severity, Exception innerException, PlanNode context, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) 
+		public RuntimeException(Codes errorCode, ErrorSeverity severity, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
+		public RuntimeException(Codes errorCode, ErrorSeverity severity, Exception innerException, PlanNode context, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) 
 		{
 			SetContext(context);
 		}
-		public RuntimeException(Codes errorCode, ErrorSeverity severity, Exception innerException, DebugLocator locator, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) 
+		public RuntimeException(Codes errorCode, ErrorSeverity severity, Exception innerException, DebugLocator locator, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) 
 		{
 			SetLocator(locator);
 		}

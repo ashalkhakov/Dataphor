@@ -1821,7 +1821,7 @@ namespace Alphora.Dataphor.DAE.Schema
         // Row level operations are provided as implementation details only, not exposed through the Dataphor language.
         protected virtual void InternalInsertRow(Program program, TableVar table, IRow row, BitArray valueFlags)
         {
-			throw new SchemaException(SchemaException.Codes.CapabilityNotSupported, DeviceCapability.RowLevelInsert, Device.Name);
+			throw new SchemaException(SchemaException.Codes.CapabilityNotSupported, Enum.GetName(DeviceCapability.RowLevelInsert), Device.Name);
         }
 
         public void InsertRow(Program program, TableVar table, IRow row, BitArray valueFlags)
@@ -1845,7 +1845,7 @@ namespace Alphora.Dataphor.DAE.Schema
         
         protected virtual void InternalUpdateRow(Program program, TableVar table, IRow oldRow, IRow newRow, BitArray valueFlags)
         {
-			throw new SchemaException(SchemaException.Codes.CapabilityNotSupported, DeviceCapability.RowLevelUpdate, Device.Name);
+			throw new SchemaException(SchemaException.Codes.CapabilityNotSupported, Enum.GetName(DeviceCapability.RowLevelUpdate), Device.Name);
         }
         
         public void UpdateRow(Program program, TableVar table, IRow oldRow, IRow newRow, BitArray valueFlags)
@@ -1869,7 +1869,7 @@ namespace Alphora.Dataphor.DAE.Schema
         
         protected virtual void InternalDeleteRow(Program program, TableVar table, IRow row)
         {
-			throw new SchemaException(SchemaException.Codes.CapabilityNotSupported, DeviceCapability.RowLevelDelete, Device.Name);
+			throw new SchemaException(SchemaException.Codes.CapabilityNotSupported, Enum.GetName(DeviceCapability.RowLevelDelete), Device.Name);
 		}
         
         public void DeleteRow(Program program, TableVar table, IRow row)

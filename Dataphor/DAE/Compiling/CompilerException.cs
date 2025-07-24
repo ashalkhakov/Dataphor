@@ -658,19 +658,19 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 		}
 		
-		public CompilerException(Codes errorCode, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
-		public CompilerException(Codes errorCode, ErrorSeverity severity, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
-		public CompilerException(Codes errorCode, CompilerErrorLevel errorLevel, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
+		public CompilerException(Codes errorCode, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) {}
+		public CompilerException(Codes errorCode, ErrorSeverity severity, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) {}
+		public CompilerException(Codes errorCode, CompilerErrorLevel errorLevel, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
 		{
 			_errorLevel = errorLevel;
 		}
 
-		public CompilerException(Codes errorCode, ErrorSeverity severity, CompilerErrorLevel errorLevel, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
+		public CompilerException(Codes errorCode, ErrorSeverity severity, CompilerErrorLevel errorLevel, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
 		{
 			_errorLevel = errorLevel;
 		}
 
-		public CompilerException(Codes errorCode, Statement statement, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
+		public CompilerException(Codes errorCode, Statement statement, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
 		{
 			if (statement != null)
 			{
@@ -679,7 +679,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 		}
 		
-		public CompilerException(Codes errorCode, ErrorSeverity severity, Statement statement, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
+		public CompilerException(Codes errorCode, ErrorSeverity severity, Statement statement, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
 		{
 			if (statement != null)
 			{
@@ -688,7 +688,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 		}
 		
-		public CompilerException(Codes errorCode, CompilerErrorLevel errorLevel, Statement statement, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
+		public CompilerException(Codes errorCode, CompilerErrorLevel errorLevel, Statement statement, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, null, paramsValue) 
 		{
 			_errorLevel = errorLevel;
 			if (statement != null)
@@ -698,7 +698,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 		}
 		
-		public CompilerException(Codes errorCode, ErrorSeverity severity, CompilerErrorLevel errorLevel, Statement statement, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
+		public CompilerException(Codes errorCode, ErrorSeverity severity, CompilerErrorLevel errorLevel, Statement statement, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, null, paramsValue) 
 		{
 			_errorLevel = errorLevel;
 			if (statement != null)
@@ -758,19 +758,19 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 		}
 		
-		public CompilerException(Codes errorCode, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
-		public CompilerException(Codes errorCode, ErrorSeverity severity, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
-		public CompilerException(Codes errorCode, CompilerErrorLevel errorLevel, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue)
+		public CompilerException(Codes errorCode, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) {}
+		public CompilerException(Codes errorCode, ErrorSeverity severity, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) {}
+		public CompilerException(Codes errorCode, CompilerErrorLevel errorLevel, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue)
 		{
 			_errorLevel = errorLevel;
 		}
 
-		public CompilerException(Codes errorCode, ErrorSeverity severity, CompilerErrorLevel errorLevel, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue)
+		public CompilerException(Codes errorCode, ErrorSeverity severity, CompilerErrorLevel errorLevel, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue)
 		{
 			_errorLevel = errorLevel;
 		}
 
-		public CompilerException(Codes errorCode, Statement statement, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) 
+		public CompilerException(Codes errorCode, Statement statement, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) 
 		{
 			if (statement != null)
 			{
@@ -779,7 +779,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 		}
 		
-		public CompilerException(Codes errorCode, ErrorSeverity severity, Statement statement, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) 
+		public CompilerException(Codes errorCode, ErrorSeverity severity, Statement statement, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) 
 		{
 			if (statement != null)
 			{
@@ -788,7 +788,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 		}
 		
-		public CompilerException(Codes errorCode, CompilerErrorLevel errorLevel, Statement statement, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) 
+		public CompilerException(Codes errorCode, CompilerErrorLevel errorLevel, Statement statement, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, ErrorSeverity.Application, innerException, paramsValue) 
 		{
 			_errorLevel = errorLevel;
 			if (statement != null)
@@ -798,7 +798,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 			}
 		}
 		
-		public CompilerException(Codes errorCode, ErrorSeverity severity, CompilerErrorLevel errorLevel, Statement statement, Exception innerException, params object[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) 
+		public CompilerException(Codes errorCode, ErrorSeverity severity, CompilerErrorLevel errorLevel, Statement statement, Exception innerException, params TaggedValue[] paramsValue) : base(_resourceManager, (int)errorCode, severity, innerException, paramsValue) 
 		{
 			_errorLevel = errorLevel;
 			if (statement != null)
