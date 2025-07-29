@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -35,10 +35,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
         protected override void InternalOpen()
         {
 			_sourceRow = new Row(Manager, Node.DataType.RowType);
-			_leftTable = (ITable)Node.Nodes[0].Execute(Program);
+			_leftTable = (ITable)Node.Nodes[0].Execute(Program).AsObject;
 			try
 			{
-				_rightTable = (ITable)Node.Nodes[1].Execute(Program);
+				_rightTable = (ITable)Node.Nodes[1].Execute(Program).AsObject;
 			}
 			catch
 			{

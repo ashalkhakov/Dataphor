@@ -17,7 +17,7 @@ namespace Alphora.Dataphor
 	/// <remarks>
 	/// The base implementation performs no validation or notification.
 	/// </remarks>
-	public class ValidatingBaseList<T> : IList<T>, IList
+	public class ValidatingBaseList<T> : IList<T>, ITaggedValueList
 	{
 		public const int DefaultInitialCapacity = 0;
 		public const int MinimumGrowth = 4;
@@ -357,77 +357,77 @@ namespace Alphora.Dataphor
 
 		#region IList Members
 
-		int IList.Add(object tempValue)
+		int ITaggedValueList.Add(TaggedValue tempValue)
 		{
-			return Add((T)tempValue);
+			return Add(TaggedValue.To<T>(tempValue));
 		}
 
-		void IList.Clear()
+		void ITaggedValueList.Clear()
 		{
 			Clear();
 		}
 
-		bool IList.Contains(object tempValue)
+		bool ITaggedValueList.Contains(TaggedValue tempValue)
 		{
-			return Contains((T)tempValue);
+			return Contains(TaggedValue.To<T>(tempValue));
 		}
 
-		int IList.IndexOf(object tempValue)
+		int ITaggedValueList.IndexOf(TaggedValue tempValue)
 		{
-			return IndexOf((T)tempValue);
+			return IndexOf(TaggedValue.To<T>(tempValue));
 		}
 
-		void IList.Insert(int index, object tempValue)
+		void ITaggedValueList.Insert(int index, TaggedValue tempValue)
 		{
-			Insert(index, (T)tempValue);
+			Insert(index, TaggedValue.To<T>(tempValue));
 		}
 
-		bool IList.IsFixedSize
-		{
-			get { return false; }
-		}
-
-		bool IList.IsReadOnly
+		bool ITaggedValueList.IsFixedSize
 		{
 			get { return false; }
 		}
 
-		void IList.Remove(object tempValue)
+		bool ITaggedValueList.IsReadOnly
 		{
-			Remove((T)tempValue);
+			get { return false; }
 		}
 
-		void IList.RemoveAt(int index)
+		void ITaggedValueList.Remove(TaggedValue tempValue)
+		{
+			Remove(TaggedValue.To<T>(tempValue));
+		}
+
+		void ITaggedValueList.RemoveAt(int index)
 		{
 			RemoveAt(index);
 		}
 
-		object IList.this[int index]
+		TaggedValue ITaggedValueList.this[int index]
 		{
-			get { return this[index]; }
-			set { this[index] = (T)value; }
+			get { return TaggedValue.From(this[index]); }
+			set { this[index] = TaggedValue.To<T>(value); }
 		}
 
 		#endregion
 
 		#region ICollection Members
 
-		void ICollection.CopyTo(Array array, int index)
+		void ITaggedValueList.CopyTo(Array array, int index)
 		{
 			((IList<T>)this).CopyTo((T[])array, index);
 		}
 
-		int ICollection.Count
+		int ITaggedValueList.Count
 		{
 			get { return Count; }
 		}
 
-		bool ICollection.IsSynchronized
+		bool ITaggedValueList.IsSynchronized
 		{
 			get { return false; }
 		}
 
-		object ICollection.SyncRoot
+		object ITaggedValueList.SyncRoot
 		{
 			get { throw new NotImplementedException(); }
 		}

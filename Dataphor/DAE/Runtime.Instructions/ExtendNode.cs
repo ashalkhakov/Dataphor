@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -202,7 +202,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				foreach (Schema.TableVarColumn newColumn in key.Columns)
 				{
 					Schema.Key newKey = new Schema.Key();
-					newKey.Columns.AddRange(localKey.Columns);
+					for (var i = 0; i < localKey.Columns.Count; i++)
+						newKey.Columns.Add(localKey.Columns[i]);
 					newKey.Columns.Add(newColumn);
 					result.Add(newKey);
 				}
@@ -314,13 +315,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			ExtendTable table = new ExtendTable(this, program);
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{

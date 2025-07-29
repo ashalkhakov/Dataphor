@@ -525,7 +525,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					else
 					{
 						PrimitiveValue tempValue = _buffer[_buffer.Count - 1][_keyIndexes[index]];
-						object scalar;
+						TaggedValue scalar;
 						if (IsNull(tempValue))
 							scalar = null;
 						else

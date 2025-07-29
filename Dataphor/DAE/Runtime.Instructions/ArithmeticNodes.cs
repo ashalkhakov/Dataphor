@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -47,14 +47,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 		}
 
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return (short)-(short)argument; // Another cast is required because the result of negating a short is an int.
+				return (short)-(short)argument.AsInt16; // Another cast is required because the result of negating a short is an int.
 		}
 
 
@@ -70,14 +70,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iNegate(int) : int </remarks>
     public class IntegerNegateNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return -(int)argument;
+				return -(int)argument.AsInt32;
 		}
 
         public override bool CanEmitIL => true;
@@ -91,14 +91,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iNegate(long) : long </remarks>
 	public class LongNegateNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return -(long)argument;
+				return -(long)argument.AsInt64;
 		}
 
         public override bool CanEmitIL => true;
@@ -128,14 +128,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iNegate(decimal) : decimal </remarks>    
     public class DecimalNegateNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return -(decimal)argument;
+				return -(decimal)argument.AsDecimal;
 		}
 
         public override bool CanEmitIL => true;
@@ -149,18 +149,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iPower(byte, byte) : byte </remarks>
     public class BytePowerNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return
 					(byte)Math.Pow
 					(
-						(byte)argument1, 
-						(byte)argument2
+						(byte)argument1.AsByte, 
+						(byte)argument2.AsByte
 					);
 		}
 
@@ -202,18 +202,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iPower(short, short) : short </remarks>
     public class ShortPowerNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(short)Math.Pow
 					(
-						(short)argument1, 
-						(short)argument2
+						(short)argument1.AsInt16, 
+						(short)argument2.AsInt16
 					);
 		}
 
@@ -255,18 +255,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iPower(integer, integer) : integer </remarks>
 	public class IntegerPowerNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(int)Math.Pow
 					(
-						(int)argument1, 
-						(int)argument2
+						(int)argument1.AsInt32, 
+						(int)argument2.AsInt32
 					);
 		}
 
@@ -308,18 +308,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iPower(long, long) : long </remarks>
 	public class LongPowerNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(long)Math.Pow
 					(
-						(long)argument1, 
-						(long)argument2
+						(long)argument1.AsInt64, 
+						(long)argument2.AsInt64
 					);
 		}
 
@@ -382,18 +382,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iPower(decimal, decimal) : decimal </remarks>
 	public class DecimalPowerNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(decimal)Math.Pow
 					(
-						(double)(decimal)argument1, 
-						(double)(decimal)argument2
+						(double)(decimal)argument1.AsDecimal, 
+						(double)(decimal)argument2.AsDecimal
 					);
 		}
 
@@ -415,10 +415,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMultiplication(byte, byte) : byte </remarks>    
 	public class ByteMultiplicationNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
@@ -427,8 +427,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						(byte)
 						(
-							(byte)argument1 *
-							(byte)argument2
+							(byte)argument1.AsByte *
+							(byte)argument2.AsByte
 						)
 					);
 		}
@@ -466,10 +466,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMultiplication(short, short) : short </remarks>    
 	public class ShortMultiplicationNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
@@ -478,8 +478,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						(short)
 						(
-							(short)argument1 *
-							(short)argument2
+							(short)argument1.AsInt16 *
+							(short)argument2.AsInt16
 						)
 					);
 		}
@@ -517,18 +517,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMultiplication(integer, integer) : integer </remarks>    
 	public class IntegerMultiplicationNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					checked
 					(
-						(int)argument1 *
-						(int)argument2
+						(int)argument1.AsInt32 *
+						(int)argument2.AsInt32
 					);
 		}
 
@@ -564,18 +564,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMultiplication(long, long) : long </remarks>    
 	public class LongMultiplicationNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					checked
 					(
-						(long)argument1 *
-						(long)argument2
+						(long)argument1.AsInt64 *
+						(long)argument2.AsInt64
 					);
 		}
 
@@ -631,14 +631,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMultiplication(decimal, decimal) : decimal </remarks>    
 	public class DecimalMultiplicationNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 * (decimal)argument2;
+				return (decimal)argument1.AsDecimal * (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -652,14 +652,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMultiplication(money, decimal) : money </remarks>    
 	public class MoneyDecimalMultiplicationNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 * (decimal)argument2;
+				return (decimal)argument1.AsDecimal * (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -673,14 +673,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMultiplication(decimal, money) : money </remarks>    
 	public class DecimalMoneyMultiplicationNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 * (decimal)argument2;
+				return (decimal)argument1.AsDecimal * (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -694,14 +694,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMultiplication(money, integer) : money </remarks>    
 	public class MoneyIntegerMultiplicationNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 * (int)argument2;
+				return (decimal)argument1.AsDecimal * (int)argument2.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;
@@ -721,14 +721,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMultiplication(integer, money) : money </remarks>    
 	public class IntegerMoneyMultiplicationNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 * (decimal)argument2;
+				return (int)argument1.AsInt32 * (decimal)argument2.AsDecimal;
 		}
 
 
@@ -749,17 +749,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDivision(byte, byte) : decimal</remarks>    
 	public class ByteDivisionNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(
-						(decimal)(byte)argument1 /
-						(decimal)(byte)argument2
+						(decimal)(byte)argument1.AsByte /
+						(decimal)(byte)argument2.AsByte
 					);
 		}
 
@@ -779,10 +779,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDiv(byte, byte) : byte</remarks>    
 	public class ByteDivNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
@@ -791,8 +791,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						(byte)
 						(
-							(byte)argument1 /
-							(byte)argument2
+							(byte)argument1.AsByte /
+							(byte)argument2.AsByte
 						)
 					);
 		}
@@ -848,17 +848,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDivision(short, short) : decimal</remarks>    
 	public class ShortDivisionNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(
-						(decimal)(short)argument1 /
-						(decimal)(short)argument2
+						(decimal)(short)argument1.AsInt16 /
+						(decimal)(short)argument2.AsInt16
 					);
 		}
 
@@ -878,10 +878,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDiv(short, short) : short </remarks>    
 	public class ShortDivNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
@@ -890,8 +890,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						(short)
 						(
-							(short)argument1 /
-							(short)argument2
+							(short)argument1.AsInt16 /
+							(short)argument2.AsInt16
 						)
 					);
 		}
@@ -949,14 +949,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDivision(integer, integer) : decimal</remarks>    
 	public class IntegerDivisionNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)(int)argument1 / (int)argument2;
+				return (decimal)(int)argument1.AsInt32 / (int)argument2.AsInt32;
 		}
 
         public override bool CanEmitIL => true;
@@ -975,14 +975,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDiv(integer, integer) : integer </remarks>    
 	public class IntegerDivNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 / (int)argument2;
+				return (int)argument1.AsInt32 / (int)argument2.AsInt32;
 		}
 
         public override bool CanEmitIL => true;
@@ -1034,14 +1034,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDivision(long, long) : decimal</remarks>    
 	public class LongDivisionNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)(long)argument1 / (decimal)(long)argument2;
+				return (decimal)(long)argument1.AsInt64 / (decimal)(long)argument2.AsInt64;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1060,18 +1060,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDiv(long, long) : long </remarks>    
 	public class LongDivNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return
 					checked
 					(
-						(long)argument1 /
-						(long)argument2
+						(long)argument1.AsInt64 /
+						(long)argument2.AsInt64
 					);
 		}
 
@@ -1144,14 +1144,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDivision(decimal, decimal) : decimal </remarks>    
 	public class DecimalDivisionNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 / (decimal)argument2;
+				return (decimal)argument1.AsDecimal / (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1165,18 +1165,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDiv(decimal, decimal) : decimal </remarks>    
 	public class DecimalDivNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					Math.Floor
 					(
-						(decimal)argument1 /
-						(decimal)argument2
+						(decimal)argument1.AsDecimal /
+						(decimal)argument2.AsDecimal
 					);
 		}
 
@@ -1192,14 +1192,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDivision(Money, Money) : Decimal </remarks>    
 	public class MoneyDivisionNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 / (decimal)argument2;
+				return (decimal)argument1.AsDecimal / (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1213,14 +1213,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDivision(money, decimal) : money </remarks>    
 	public class MoneyDecimalDivisionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 / (decimal)argument2;
+				return (decimal)argument1.AsDecimal / (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1234,14 +1234,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDivision(decimal, money) : money </remarks>    
 	public class DecimalMoneyDivisionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 / (decimal)argument2;
+				return (decimal)argument1.AsDecimal / (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1255,14 +1255,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDivision(money, integer) : money </remarks>    
 	public class MoneyIntegerDivisionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 / (int)argument2;
+				return (decimal)argument1.AsDecimal / (int)argument2.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1282,14 +1282,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iDivision(integer, money) : money </remarks>    
 	public class IntegerMoneyDivisionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 / (decimal)argument2;
+				return (int)argument1.AsInt32 / (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1309,18 +1309,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMod(byte, byte) : byte </remarks>    
 	public class ByteModNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(byte)
 					(
-						(byte)argument1 %
-						(byte)argument2
+						(byte)argument1.AsByte %
+						(byte)argument2.AsByte
 					);
 		}
 
@@ -1357,18 +1357,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMod(short, short) : short </remarks>    
 	public class ShortModNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(short)
 					(
-						(short)argument1 %
-						(short)argument2
+						(short)argument1.AsInt16 %
+						(short)argument2.AsInt16
 					);
 		}
 
@@ -1405,14 +1405,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMod(integer, integer) : integer </remarks>    
 	public class IntegerModNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 % (int)argument2;
+				return (int)argument1.AsInt32 % (int)argument2.AsInt32;
 		}
 
         public override bool CanEmitIL => true;
@@ -1442,14 +1442,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMod(long, long) : long </remarks>    
 	public class LongModNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 % (long)argument2;
+				return (long)argument1.AsInt64 % (long)argument2.AsInt64;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1495,14 +1495,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iMod(decimal, decimal) : decimal </remarks>    
 	public class DecimalModNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 % (decimal)argument2;
+				return (decimal)argument1.AsDecimal % (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1516,14 +1516,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iAddition(string, string) : string </remarks>    
 	public class StringAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (string)argument1 + (string)argument2;
+				return (string)argument1.AsString + (string)argument2.AsString;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1537,10 +1537,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iAddition(byte, byte) : byte </remarks>    
 	public class ByteAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
@@ -1549,8 +1549,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						(byte)
 						(
-							(byte)argument1 +
-							(byte)argument2
+							(byte)argument1.AsByte +
+							(byte)argument2.AsByte
 						)
 					);
 		}
@@ -1588,10 +1588,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iAddition(short, short) : short </remarks>    
 	public class ShortAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
@@ -1600,8 +1600,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						(short)
 						(
-							(short)argument1 +
-							(short)argument2
+							(short)argument1.AsInt16 +
+							(short)argument2.AsInt16
 						)
 					);
 		}
@@ -1639,14 +1639,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iAddition(integer, integer) : integer </remarks>    
 	public class IntegerAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return checked((int)argument1 + (int)argument2);
+				return checked((int)argument1.AsInt32 + (int)argument2.AsInt32);
 		}
 
         public override bool CanEmitIL => true;
@@ -1680,18 +1680,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iAddition(long, long) : long </remarks>    
 	public class LongAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					checked
 					(
-						(long)argument1 +
-						(long)argument2
+						(long)argument1.AsInt64 +
+						(long)argument2.AsInt64
 					);
 		}
 
@@ -1746,14 +1746,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iAddition(decimal, decimal) : decimal </remarks>    
 	public class DecimalAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 + (decimal)argument2;
+				return (decimal)argument1.AsDecimal + (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1767,14 +1767,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iAddition(money, money) : money </remarks>    
 	public class MoneyAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 + (decimal)argument2;
+				return (decimal)argument1.AsDecimal + (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1788,10 +1788,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iSubtraction(byte, byte) : byte </remarks>
 	public class ByteSubtractionNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
@@ -1800,8 +1800,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						(byte)
 						(
-							(byte)argument1 -
-							(byte)argument2
+							(byte)argument1.AsByte -
+							(byte)argument2.AsByte
 						)
 					);
 		}
@@ -1839,10 +1839,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iSubtraction(short, short) : short </remarks>
 	public class ShortSubtractionNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
@@ -1851,8 +1851,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					(
 						(short)
 						(
-							(short)argument1 -
-							(short)argument2
+							(short)argument1.AsInt16 -
+							(short)argument2.AsInt16
 						)
 					);
 		}
@@ -1890,18 +1890,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iSubtraction(integer, integer) : integer </remarks>
 	public class IntegerSubtractionNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					checked
 					(
-						(int)argument1 -
-						(int)argument2
+						(int)argument1.AsInt32 -
+						(int)argument2.AsInt32
 					);
 		}
 
@@ -1936,18 +1936,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iSubtraction(long, long) : long </remarks>
 	public class LongSubtractionNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					checked
 					(
-						(long)argument1 -
-						(long)argument2
+						(long)argument1.AsInt64 -
+						(long)argument2.AsInt64
 					);
 		}
 
@@ -2002,14 +2002,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iSubtraction(decimal, decimal) : decimal </remarks>
 	public class DecimalSubtractionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 - (decimal)argument2;
+				return (decimal)argument1.AsDecimal - (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -2023,14 +2023,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iSubtraction(money, money) : money </remarks>    
 	public class MoneySubtractionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 - (decimal)argument2;
+				return (decimal)argument1.AsDecimal - (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;

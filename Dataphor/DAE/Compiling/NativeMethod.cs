@@ -67,7 +67,7 @@ namespace Alphora.Dataphor.DAE
             IL.CastClass(type);
         }
 
-		public (string, List<object>, Func<Program, object>) CreateDelegate()
+		public (string, List<object>, Func<Program, TaggedValue>) CreateDelegate()
 		{
 #if IL_USE_METHOD_BUILDER
 			var method = IL.CreateMethod(OptimizationOptions.None);
@@ -79,19 +79,33 @@ namespace Alphora.Dataphor.DAE
 
 			return (instructions, _staticArguments, p =>
 			{
-				return result(_staticArguments, p);
+				return new TaggedValue(result(_staticArguments, p));
 			});
 		}
 		
         public void NativeToPhysical(PlanNode node)
 		{
 			var nativeType = node.NativeType;
+
 			if (nativeType.IsValueType)
 			{
-				if (node.IsNilable)
+				var constructor = typeof(TaggedValue).GetConstructor([nativeType]);
+				if (constructor == null)
+				{
 					IL.Box(nativeType);
-			} else if (nativeType != typeof(object))
-				IL.CastClass(nativeType);
+					IL.NewObject(typeof(TaggedValue), [typeof(object)]);
+				}
+				else
+				{
+					IL.NewObject(typeof(TaggedValue), [nativeType]);
+				}
+			}
+			else
+			{
+				if (nativeType != typeof(object))
+					IL.CastClass(nativeType);
+				IL.NewObject(typeof(TaggedValue), [typeof(object)]);
+			}
 		}
 
 		public void PhysicalToNative(PlanNode node, Label nullLabel, bool leave = false)

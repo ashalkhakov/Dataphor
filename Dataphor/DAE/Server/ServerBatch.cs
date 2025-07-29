@@ -62,7 +62,7 @@ namespace Alphora.Dataphor.DAE.Server
 						if (plan.DataType is Schema.TableType)
 							plan.Close(plan.Open(paramsValue));
 						else
-							DataValue.DisposeValue(this.Script.Process.ValueManager, plan.Evaluate(paramsValue));
+							DataValue.DisposeValue(this.Script.Process.ValueManager, new TaggedValue((object)plan.Evaluate(paramsValue)));
 					}
 					finally
 					{
@@ -188,7 +188,7 @@ namespace Alphora.Dataphor.DAE.Server
 			set
 			{
 				foreach (ServerBatch batch in value)
-					Add(batch);
+					Add(new TaggedValue((object)batch));
 			}
 		}
 	}

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -26,33 +26,33 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public sealed class BooleanUtility
 	{
-		public static object Not(object tempValue)
+		public static TaggedValue Not(TaggedValue tempValue)
 		{
 			#if NILPROPOGATION
-			if (tempValue == null)
+			if (tempValue.IsNull)
 				return null;
 			else
 			#endif
-				return !((bool)tempValue);
+				return !((bool)tempValue.AsBool);
 		}
 
-		public static object And(object leftValue, object rightValue)
+		public static TaggedValue And(TaggedValue leftValue, TaggedValue rightValue)
 		{
 			#if NILPROPOGATION
-			if ((leftValue == null))
+			if ((leftValue.IsNull))
 			{
-				if ((rightValue != null) && !(bool)rightValue)
+				if ((!rightValue.IsNull) && !(bool)rightValue.AsBool)
 					return false;
 				else
 					return null;
 			}
 			else
 			{
-				if ((bool)leftValue)
-					if (rightValue == null)
+				if ((bool)leftValue.AsBool)
+					if (rightValue.IsNull)
 						return null;
 					else
-						return (bool)rightValue;
+						return (bool)rightValue.AsBool;
 				else
 					return false;
 			}
@@ -61,31 +61,31 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#endif
 		}
 		
-		public static object Or(object leftValue, object rightValue)
+		public static TaggedValue Or(TaggedValue leftValue, TaggedValue rightValue)
 		{
 			#if NILPROPOGATION
-			if (leftValue == null)
+			if (leftValue.IsNull)
 			{
-				if ((rightValue != null) && (bool)rightValue)
+				if ((!rightValue.IsNull) && (bool)rightValue.AsBool)
 					return true;
 				else
 					return null;
 			}
 			else
 			{
-				if ((bool)leftValue)
+				if ((bool)leftValue.AsBool)
 					return true;
-				else if (rightValue == null)
+				else if (rightValue.IsNull)
 					return null;
 				else
-					return (bool)rightValue;
+					return (bool)rightValue.AsBool;
 			}
 			#else
 			return new Scalar(AProcess, ADataType, ALeftValue.AsBoolean || ARightValue.AsBoolean);
 			#endif
 		}
 
-		public static object Xor(object leftValue, object rightValue)
+		public static TaggedValue Xor(TaggedValue leftValue, TaggedValue rightValue)
 		{
 			return 
 				Or
@@ -107,7 +107,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.iNot(System.Boolean) : System.Boolean</remarks>	
 	public class BooleanNotNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			return BooleanUtility.Not(argument);
 		}
@@ -126,7 +126,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// </remarks>
 	public class BooleanAndNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			return BooleanUtility.And(argument1, argument2);
 		}
@@ -214,7 +214,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.iOr(System.Boolean, System.Boolean) : System.Boolean</remarks>
 	public class BooleanOrNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			return BooleanUtility.Or(argument1, argument2);
 		}
@@ -302,7 +302,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator System.iXor(System.Boolean, System.Boolean) : System.Boolean</remarks>
     public class BooleanXorNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			return BooleanUtility.Xor(argument1, argument2);
 		}

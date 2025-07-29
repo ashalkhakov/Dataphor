@@ -219,12 +219,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			program.CatalogDeviceSession.CreateTable(_table);
 			return null;
@@ -261,12 +261,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			if (_view.InvocationExpression == null)
 				Error.Fail("Derived table variable invocation expression reference is null");
@@ -325,12 +325,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public Schema.Conversion Conversion;
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			program.CatalogDeviceSession.CreateConversion(Conversion);
 			return null;
@@ -354,12 +354,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public Schema.ScalarType SourceScalarType;
 		public Schema.ScalarType TargetScalarType;
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{
@@ -421,12 +421,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _isEquality = value; }
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{
@@ -466,12 +466,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _sort = value; }
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{
@@ -517,12 +517,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _isUnique = value; }
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{
@@ -562,12 +562,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _role = value; }
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			program.CatalogDeviceSession.InsertRole(_role);
 			return null;
@@ -602,12 +602,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _statement = value; }
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			program.CatalogDeviceSession.AlterMetaData(_role, _statement.AlterMetaData);
 			program.CatalogDeviceSession.UpdateCatalogObject(_role);
@@ -636,12 +636,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _role = value; }
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			program.CatalogDeviceSession.DeleteRole(_role);
 			return null;
@@ -679,12 +679,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			program.CatalogDeviceSession.InsertRight(rightName, user.ID);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			CreateRight(program, _rightName, program.User.ID);
 			return null;
@@ -724,12 +724,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			program.CatalogDeviceSession.DeleteRight(rightName);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			DropRight(program, _rightName);
 			return null;
@@ -768,13 +768,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.CatalogDeviceSession.CreateScalarType(_scalarType);
 			return null;
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			program.CatalogDeviceSession.CreateScalarType(_scalarType);
 			return null;
@@ -838,12 +838,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			program.CatalogDeviceSession.CreateOperator(_createOperator);
 			return null;
@@ -904,11 +904,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if (_constraint.Enforced && !program.ServerProcess.IsLoading() && program.ServerProcess.IsReconciliationEnabled())
 			{
-				object objectValue;
+				TaggedValue objectValue;
 
 				try
 				{
@@ -919,7 +919,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					throw new RuntimeException(RuntimeException.Codes.ErrorValidatingConstraint, E, _constraint.Name);
 				}
 				
-				if ((objectValue != null) && !(bool)objectValue)
+				if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 					throw new RuntimeException(RuntimeException.Codes.ConstraintViolation, _constraint.Name);
 			}
 			
@@ -949,12 +949,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			// Validate the catalog level enforcement constraint
 			if (!program.ServerProcess.ServerSession.Server.IsEngine && _reference.Enforced && !program.ServerProcess.IsLoading() && program.ServerProcess.IsReconciliationEnabled())
 			{
-				object objectValue;
+				TaggedValue objectValue;
 
 				try
 				{
@@ -965,7 +965,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					throw new RuntimeException(RuntimeException.Codes.ErrorValidatingConstraint, E, _reference.Name);
 				}
 				
-				if ((objectValue != null) && !(bool)objectValue)
+				if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 					throw new RuntimeException(RuntimeException.Codes.ReferenceConstraintViolation, _reference.Name);
 			}
 			
@@ -992,12 +992,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			_serverLink.ApplyMetaData();
 			program.CatalogDeviceSession.InsertCatalogObject(_serverLink);
@@ -1032,12 +1032,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			program.CatalogDeviceSession.CreateDevice(_newDevice);
 			return null;
@@ -1086,12 +1086,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _beforeOperatorNames = value; }
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			Schema.TableVar tableVar = _eventSource as Schema.TableVar;
 			if ((tableVar != null) && (!program.ServerProcess.InLoadingContext()))
@@ -1151,12 +1151,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _beforeOperatorNames = value; }
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			Schema.TableVar tableVar = _eventSource as Schema.TableVar;
 			if ((tableVar != null) && (!program.ServerProcess.InLoadingContext()))
@@ -1210,12 +1210,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _eventSourceColumnIndex = value; }
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			Schema.TableVar tableVar = _eventSource as Schema.TableVar;
 			if ((tableVar != null) && (!program.ServerProcess.InLoadingContext()))
@@ -1450,7 +1450,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						)
 					);
 
-				object objectValue;
+				TaggedValue objectValue;
 				try
 				{
 					objectValue = planNode.Execute(program);
@@ -1460,7 +1460,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					throw new RuntimeException(RuntimeException.Codes.ErrorValidatingConstraint, E, constraint.Name);
 				}
 				
-				if ((objectValue != null) && (bool)objectValue)
+				if ((!objectValue.IsNull) && (bool)objectValue.AsBool)
 					throw new RuntimeException(RuntimeException.Codes.ConstraintViolation, constraint.Name);
 			}
 		}
@@ -1719,7 +1719,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					)
 				);
 				
-			object objectValue;
+			TaggedValue objectValue;
 
 			try
 			{
@@ -1730,7 +1730,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				throw new RuntimeException(RuntimeException.Codes.ErrorValidatingConstraint, E, constraint.Name);
 			}
 
-			if ((bool)objectValue)
+			if ((bool)objectValue.AsBool)
 				throw new RuntimeException(RuntimeException.Codes.ConstraintViolation, constraint.Name);
 		}
 		
@@ -1806,7 +1806,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								)
 							);
 							
-						object result;
+						TaggedValue result;
 						try
 						{
 							result = node.Execute(program);
@@ -1816,7 +1816,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							throw new RuntimeException(RuntimeException.Codes.ErrorValidatingColumnConstraint, E, "NotNil", column.Name, table.DisplayName);
 						}
 						
-						if ((result == null) || (bool)result)
+						if ((result.IsNull) || (bool)result.AsBool)
 							throw new RuntimeException(RuntimeException.Codes.NonNilConstraintViolation, column.Name, table.DisplayName);
 					}
 
@@ -1949,12 +1949,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			using (var plan = new Plan(program.ServerProcess))
 			{
@@ -2084,12 +2084,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			using (var plan = new Plan(program.ServerProcess))
 			{
@@ -2216,7 +2216,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									)
 								);
 
-							object result;
+							TaggedValue result;
 							try
 							{
 								result = planNode.Execute(program);
@@ -2226,7 +2226,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								throw new RuntimeException(RuntimeException.Codes.ErrorValidatingConstraint, E, constraint.Name);
 							}
 							
-							if ((bool)result)
+							if ((bool)result.AsBool)
 								throw new RuntimeException(RuntimeException.Codes.ConstraintViolation, constraint.Name);
 						}
 				}
@@ -2571,12 +2571,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			Schema.ScalarType scalarType = (Schema.ScalarType)FindObject(program.Plan, _alterScalarTypeStatement.ScalarTypeName);
 
@@ -2704,12 +2704,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			Schema.Operator operatorValue = FindOperator(program.Plan, _alterOperatorStatement.OperatorSpecifier);
 			program.ServerProcess.ServerSession.Server.ATDevice.ReportOperatorChange(program.ServerProcess, operatorValue);
@@ -2789,12 +2789,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			Schema.Operator operatorValue = FindOperator(program.Plan, _alterAggregateOperatorStatement.OperatorSpecifier);
 			if (!(operatorValue is Schema.AggregateOperator))
@@ -2918,7 +2918,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess (plan);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			Schema.CatalogConstraint constraint = (Schema.CatalogConstraint)FindObject(program.Plan, _alterConstraintStatement.ConstraintName);
 			
@@ -2934,7 +2934,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					// Validate the new constraint
 					if (tempConstraint.Enforced && !program.ServerProcess.IsLoading() && program.ServerProcess.IsReconciliationEnabled())
 					{
-						object objectValue;
+						TaggedValue objectValue;
 						try
 						{
 							objectValue = tempConstraint.Node.Execute(program);
@@ -2944,7 +2944,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							throw new RuntimeException(RuntimeException.Codes.ErrorValidatingConstraint, E, tempConstraint.Name);
 						}
 						
-						if (!(bool)objectValue)
+						if (!(bool)objectValue.AsBool)
 							throw new RuntimeException(RuntimeException.Codes.ConstraintViolation, tempConstraint.Name);
 					}
 					
@@ -2997,12 +2997,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess (plan);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			if (_reference == null)
 				_reference = (Schema.Reference)FindObject(program.Plan, _alterReferenceStatement.ReferenceName);
@@ -3058,12 +3058,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			Schema.ServerLink server = (Schema.ServerLink)FindObject(program.Plan, _alterServerStatement.ServerName);
 
@@ -3122,12 +3122,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			Schema.Device device = (Schema.Device)FindObject(program.Plan, _alterDeviceStatement.DeviceName);
 			program.ServerProcess.EnsureDeviceStarted(device);
@@ -3341,12 +3341,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{
@@ -3411,12 +3411,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{
@@ -3498,12 +3498,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			Compiler.Compile(program.Plan, statement).Execute(program);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{
@@ -3581,12 +3581,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			if (_dropOperator == null)
 				_dropOperator = Compiler.ResolveOperatorSpecifier(program.Plan, _operatorSpecifier);
@@ -3636,12 +3636,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{
@@ -3701,12 +3701,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			if (_reference == null)
 				_reference = (Schema.Reference)Compiler.ResolveCatalogIdentifier(program.Plan, _referenceName);
@@ -3757,12 +3757,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{
@@ -3806,12 +3806,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return InstanceExecute(program);
 		}
 
-		public object InstanceExecute(Program program)
+		public TaggedValue InstanceExecute(Program program)
 		{
 			lock (program.Catalog)
 			{

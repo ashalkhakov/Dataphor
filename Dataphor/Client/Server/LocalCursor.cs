@@ -916,7 +916,7 @@ namespace Alphora.Dataphor.DAE.Server
 						{
 							sourceStream.Close();
 						}
-						targetRow[index] = scalar;
+						targetRow[index] = new TaggedValue((object)scalar);
 					}
 					else
 						targetRow[index] = sourceRow[index];

@@ -15,12 +15,12 @@ namespace Alphora.Dataphor.DAE.Runtime
 	
 	public static class ValueUtility
 	{
-		public static object ValidateValue(Program program, Schema.ScalarType type, object tempValue)
+		public static TaggedValue ValidateValue(Program program, Schema.ScalarType type, TaggedValue tempValue)
 		{
 			return ValidateValue(program, type, tempValue, null);
 		}
 		
-		public static object ValidateValue(Program program, Schema.ScalarType type, object tempValue, Schema.Operator fromOperator)
+		public static TaggedValue ValidateValue(Program program, Schema.ScalarType type, TaggedValue tempValue, Schema.Operator fromOperator)
 		{
 			program.Stack.Push(tempValue);
 			try
@@ -36,7 +36,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 			return tempValue;
 		}
 		
-		public static object DefaultValue(Program program, Schema.ScalarType type)
+		public static TaggedValue DefaultValue(Program program, Schema.ScalarType type)
 		{
 			// ScalarType level default trigger handlers
 			program.Stack.Push(null);
@@ -46,8 +46,8 @@ namespace Alphora.Dataphor.DAE.Runtime
 					foreach (Schema.EventHandler handler in type.EventHandlers)
 						if ((handler.EventType & EventType.Default) != 0)
 						{
-							object result = handler.PlanNode.Execute(program);
-							if ((result != null) && (bool)result)
+							TaggedValue result = handler.PlanNode.Execute(program);
+							if ((result.IsNull) && result.AsBool)
 								return program.Stack.Peek(0);
 						}
 			}

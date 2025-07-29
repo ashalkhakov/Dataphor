@@ -189,14 +189,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							program.Stack.PushWindow(0);
 							try
 							{
-								program.Stack.Push(leftRow);
+								program.Stack.Push(new TaggedValue((object)leftRow));
 								try
 								{
-									program.Stack.Push(rightRow);
+									program.Stack.Push(new TaggedValue((object)rightRow));
 									try
 									{
-										object result = RowEqualNode.Execute(program);
-										if ((result != null) && (bool)result)
+										TaggedValue result = RowEqualNode.Execute(program);
+										if ((!result.IsNull) && (bool)result.AsBool)
 										{
 											hasRow = true;
 											break;
@@ -259,14 +259,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							program.Stack.PushWindow(0);
 							try
 							{
-								program.Stack.Push(leftRow);
+								program.Stack.Push(new TaggedValue((object)leftRow));
 								try
 								{
-									program.Stack.Push(rightRow);
+									program.Stack.Push(new TaggedValue((object)rightRow));
 									try
 									{
-										object result = RowEqualNode.Execute(program);
-										if ((result != null) && (bool)result)
+										TaggedValue result = RowEqualNode.Execute(program);
+										if ((!result.IsNull) && (bool)result.AsBool)
 										{
 											hasRow = true;
 											break;
@@ -306,7 +306,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected TableNode LeftTableNode { get { return (TableNode)Nodes[0]; } }
 		protected TableNode RightTableNode { get { return (TableNode)Nodes[1]; } }
 		protected PlanNode RowEqualNode { get { return _rowEqualNode; } }
-		public override object InternalExecute(Program program, Span<object> arguments) { return null; }
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments) { return null; }
 	}
 	
 	// Table comparison operators
@@ -315,11 +315,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// A = B iff A <= B and A >= B
 	public class TableEqualNode : TableComparisonNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			using (ITable leftTable = (ITable)Nodes[0].Execute(program))
+			using (ITable leftTable = (ITable)Nodes[0].Execute(program).AsObject)
 			{
-				using (ITable rightTable = (ITable)Nodes[1].Execute(program))
+				using (ITable rightTable = (ITable)Nodes[1].Execute(program).AsObject)
 				{
 					#if NILPROPOGATION
 					if ((leftTable == null) || (rightTable == null))
@@ -337,11 +337,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// A != B iff A !<= B or A !>= B
 	public class TableNotEqualNode : TableComparisonNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			using (ITable leftTable = (ITable)Nodes[0].Execute(program))
+			using (ITable leftTable = (ITable)Nodes[0].Execute(program).AsObject)
 			{
-				using (ITable rightTable = (ITable)Nodes[1].Execute(program))
+				using (ITable rightTable = (ITable)Nodes[1].Execute(program).AsObject)
 				{
 					#if NILPROPOGATION
 					if ((leftTable == null) || (rightTable == null))
@@ -360,11 +360,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// A < B iff A <= B and A !>= B
 	public class TableLessNode : TableComparisonNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			using (ITable leftTable = (ITable)Nodes[0].Execute(program))
+			using (ITable leftTable = (ITable)Nodes[0].Execute(program).AsObject)
 			{
-				using (ITable rightTable = (ITable)Nodes[1].Execute(program))
+				using (ITable rightTable = (ITable)Nodes[1].Execute(program).AsObject)
 				{
 					#if NILPROPOGATION
 					if ((leftTable == null) || (rightTable == null))
@@ -383,11 +383,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// A <= B iff each row in A is also in B
 	public class TableInclusiveLessNode : TableComparisonNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			using (ITable leftTable = (ITable)Nodes[0].Execute(program))
+			using (ITable leftTable = (ITable)Nodes[0].Execute(program).AsObject)
 			{
-				using (ITable rightTable = (ITable)Nodes[1].Execute(program))
+				using (ITable rightTable = (ITable)Nodes[1].Execute(program).AsObject)
 				{
 					#if NILPROPOGATION
 					if ((leftTable == null) || (rightTable == null))
@@ -406,11 +406,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// A > B iff A >= B and A !<= B
 	public class TableGreaterNode : TableComparisonNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			using (ITable leftTable = (ITable)Nodes[0].Execute(program))
+			using (ITable leftTable = (ITable)Nodes[0].Execute(program).AsObject)
 			{
-				using (ITable rightTable = (ITable)Nodes[1].Execute(program))
+				using (ITable rightTable = (ITable)Nodes[1].Execute(program).AsObject)
 				{
 					#if NILPROPOGATION
 					if ((leftTable == null) || (rightTable == null))
@@ -429,11 +429,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// A >= B iff each row in B is in A
 	public class TableInclusiveGreaterNode : TableComparisonNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			using (ITable leftTable = (ITable)Nodes[0].Execute(program))
+			using (ITable leftTable = (ITable)Nodes[0].Execute(program).AsObject)
 			{
-				using (ITable rightTable = (ITable)Nodes[1].Execute(program))
+				using (ITable rightTable = (ITable)Nodes[1].Execute(program).AsObject)
 				{
 					#if NILPROPOGATION
 					if ((leftTable == null) || (rightTable == null))

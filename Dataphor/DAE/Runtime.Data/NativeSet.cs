@@ -18,7 +18,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			_listType = listType;
 			_equalitySort = equalitySort;
 			_equalityComparer = new NativeSetEqualityComparer(this);
-			_elements = new HashSet<object>(_equalityComparer);
+			_elements = new HashSet<TaggedValue>(_equalityComparer);
 		}
 
 		private Schema.IListType _listType;
@@ -27,7 +27,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		private Schema.Sort _equalitySort;
 		public Schema.Sort EqualitySort { get { return _equalitySort; } }
 
-		private class NativeSetEqualityComparer : IEqualityComparer<object>
+		private class NativeSetEqualityComparer : IEqualityComparer<TaggedValue>
 		{
 			public NativeSetEqualityComparer(NativeSet nativeSet)
 			{
@@ -36,23 +36,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 			private NativeSet _nativeSet;
 
-			public new bool Equals(object left, object right)
+			public new bool Equals(TaggedValue left, TaggedValue right)
 			{
 				return _nativeSet.CompareEqual(_nativeSet._manager, left, right);
 			}
 
-			public int GetHashCode(object obj)
+			public int GetHashCode(TaggedValue obj)
 			{
 				return obj.GetHashCode();
 			}
 		}
 
 		private NativeSetEqualityComparer _equalityComparer;
-		private HashSet<object> _elements;
+		private HashSet<TaggedValue> _elements;
 		
 		internal IValueManager _manager; // Only used during the Add and Remove calls
 		
-		public bool CompareEqual(IValueManager manager, object index, object compare)
+		public bool CompareEqual(IValueManager manager, TaggedValue index, TaggedValue compare)
 		{
 			// If AIndexKeyRowType is null, the index key must have the structure of an index key,
 			// Otherwise, the IndexKey row could be a subset of the actual index key.
@@ -87,7 +87,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
 		}
 
-		private void InternalAdd(IValueManager manager, object value)
+		private void InternalAdd(IValueManager manager, TaggedValue value)
 		{
 			_manager = manager;
 			try
@@ -100,7 +100,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
 		}
 		
-		private void InternalRemove(IValueManager manager, object value)
+		private void InternalRemove(IValueManager manager, TaggedValue value)
 		{
 			_manager = manager;
 			try
@@ -113,7 +113,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
 		}
 
-		private object InternalGet(IValueManager manager, object value)
+		private TaggedValue InternalGet(IValueManager manager, TaggedValue value)
 		{
 			_manager = manager;
 			try
@@ -131,7 +131,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
 		}
 
-		public HashSet<object>.Enumerator GetEnumerator()
+		public HashSet<TaggedValue>.Enumerator GetEnumerator()
 		{
 			return _elements.GetEnumerator();
 		}
@@ -141,34 +141,34 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			return _elements.Count;
 		}
 
-		public bool Contains(IValueManager manager, object value)
+		public bool Contains(IValueManager manager, TaggedValue value)
 		{
-			return InternalGet(manager, value) != null;
+			return !InternalGet(manager, value).IsNull;
 		}
 
-		public void Insert(IValueManager manager, object value)
+		public void Insert(IValueManager manager, TaggedValue value)
 		{
 			InternalAdd(manager, value);
 		}
 
-		public void Update(IValueManager manager, object oldValue, object newValue)
+		public void Update(IValueManager manager, TaggedValue oldValue, TaggedValue newValue)
 		{
 			DisposeValue(manager, oldValue);
 			InternalRemove(manager, oldValue);
 
-			if (newValue != null)
+			if (!newValue.IsNull)
 			{
 				InternalAdd(manager, newValue);
 			}
 		}
 
-		public void Delete(IValueManager manager, object value)
+		public void Delete(IValueManager manager, TaggedValue value)
 		{
 			DisposeValue(manager, value);
 			InternalRemove(manager, value);
 		}
 
-		public void DisposeValue(IValueManager manager, object value)
+		public void DisposeValue(IValueManager manager, TaggedValue value)
 		{
 			DataValue.DisposeNative(manager, _listType.ElementType, value);
 		}

@@ -277,7 +277,7 @@ namespace Alphora.Dataphor.DAE.Client
 					{
 						field = MasterSource.DataSet.Fields[_masterKey.Columns[index].Name];
 						if (field.HasValue())
-							row[_detailKey.Columns[index].Name] = field.Value;
+							row[_detailKey.Columns[index].Name] = new TaggedValue((object)field.Value);
 					}
 			}
 		}
@@ -309,7 +309,7 @@ namespace Alphora.Dataphor.DAE.Client
 									_oldRow = originalRow;
 									try
 									{						
-										row[detailField.Name] = field.Value;
+										row[detailField.Name] = new TaggedValue((object)field.Value);
 										try
 										{
 											_isModified = InternalColumnChanging(detailField, originalRow, row) || _isModified;

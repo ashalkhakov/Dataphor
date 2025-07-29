@@ -77,11 +77,11 @@ namespace Alphora.Dataphor.DAE.Language.SQL
 		
 		protected override void EmitValueExpression(ValueExpression expression)
 		{
-			if (expression.Value == null)
+			if (expression.Value.IsNull)
 				Append(Keywords.Null);
 			else if (expression.Token == TokenType.Decimal)
 			{
-				decimal tempValue = (decimal)expression.Value;
+				decimal tempValue = (decimal)expression.Value.AsDecimal;
 				if (Decimal.Truncate(tempValue) == tempValue)
 					Append(String.Format(System.Globalization.NumberFormatInfo.InvariantInfo, "{0:F0}.0", tempValue));
 				else

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -173,14 +173,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = _comparisonNode.IsNilable;
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments) { return null; }
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments) { return null; }
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object leftValue = Nodes[0].Execute(program);
-			object rightValue = Nodes[1].Execute(program);
+			TaggedValue leftValue = Nodes[0].Execute(program);
+			TaggedValue rightValue = Nodes[1].Execute(program);
 			
 			#if NILPROPOGATION
-			if ((leftValue == null) || (rightValue == null))
+			if ((leftValue.IsNull) || (rightValue.IsNull))
 				return null;
 			#endif
 
@@ -215,8 +215,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			{
 				RowEqualNode node = new RowEqualNode();
-				node.Nodes.Add(new ValueNode(((IRow)leftValue).DataType, leftValue));
-				node.Nodes.Add(new ValueNode(((IRow)rightValue).DataType, rightValue));
+				node.Nodes.Add(new ValueNode(((IRow)leftValue.AsObject).DataType, leftValue));
+				node.Nodes.Add(new ValueNode(((IRow)rightValue.AsObject).DataType, rightValue));
 				node.DetermineDataType(program.Plan);
 				return node.Execute(program);
 			}
@@ -355,19 +355,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments) { return null; }
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments) { return null; }
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object leftVar = Nodes[0].Execute(program);
-			object rightVar = Nodes[1].Execute(program);
+			TaggedValue leftVar = Nodes[0].Execute(program);
+			TaggedValue rightVar = Nodes[1].Execute(program);
 			
 			#if NILPROPOGATION
-			if ((leftVar == null) || (rightVar == null))
+			if ((leftVar.IsNull) || (rightVar.IsNull))
 				return null;
 			#endif
 			
-			object leftValue = DataValue.FromNative(program.ValueManager, ((Schema.ScalarType)Nodes[0].DataType).CompoundRowType, leftVar);
-			object rightValue = DataValue.FromNative(program.ValueManager, ((Schema.ScalarType)Nodes[1].DataType).CompoundRowType, rightVar);
+			TaggedValue leftValue = new TaggedValue((object)DataValue.FromNative(program.ValueManager, ((Schema.ScalarType)Nodes[0].DataType).CompoundRowType, leftVar));
+			TaggedValue rightValue = new TaggedValue((object)DataValue.FromNative(program.ValueManager, ((Schema.ScalarType)Nodes[1].DataType).CompoundRowType, rightVar));
 			program.Stack.PushWindow(0);
 			try
 			{

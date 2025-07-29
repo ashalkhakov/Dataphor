@@ -34,7 +34,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 
 		#region Execute
 		
-		protected override object InternalExecute(Program program, PlanNode planNode)
+		protected override TaggedValue InternalExecute(Program program, PlanNode planNode)
 		{
 			if ((planNode is BaseTableVarNode) || (planNode is OrderNode))
 			{
@@ -57,7 +57,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					}
 				}
 			}
-			object result = base.InternalExecute(program, planNode);
+			TaggedValue result = base.InternalExecute(program, planNode);
 			if (planNode is CreateTableNode)
 			{
 				Schema.TableVar tableVar = ((CreateTableNode)planNode).Table;
@@ -2803,7 +2803,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		{
 			tableVar.Constraints.Add(constraint);
 			if (constraint is Schema.RowConstraint)
-				tableVar.RowConstraints.Add(constraint);
+				tableVar.RowConstraints.Add((Schema.RowConstraint)constraint);
 			else
 			{
 				Schema.TransitionConstraint transitionConstraint = (Schema.TransitionConstraint)constraint;

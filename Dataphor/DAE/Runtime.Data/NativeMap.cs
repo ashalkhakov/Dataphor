@@ -108,7 +108,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						}
 					}
 
-					Index.Insert(manager, (NativeRow)key.AsNative, (NativeRow)data.AsNative);
+					Index.Insert(manager, (NativeRow)key.AsNative.AsObject, (NativeRow)data.AsNative.AsObject);
 				}
 				finally
 				{
@@ -171,7 +171,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			IRow key = GetIndexData(manager, Index.KeyRowType, new IRow[]{row});
 			try
 			{
-				return Index.ContainsKey(manager, (NativeRow)key.AsNative);
+				return Index.ContainsKey(manager, (NativeRow)key.AsNative.AsObject);
 			}
 			finally
 			{
@@ -190,7 +190,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					Row newData = GetIndexData(manager, Index.DataRowType, new IRow[] { newRow });
 					try
 					{
-						Index.Update(manager, (NativeRow)oldKey.AsNative, (NativeRow)newKey.AsNative, (NativeRow)newData.AsNative);
+						Index.Update(manager, (NativeRow)oldKey.AsNative.AsObject, (NativeRow)newKey.AsNative.AsObject, (NativeRow)newData.AsNative.AsObject);
 						newKey.ValuesOwned = false;
 						newData.ValuesOwned = false;
 					}
@@ -216,7 +216,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			Row key = GetIndexData(manager, Index.KeyRowType, new IRow[]{row});
 			try
 			{
-				Index.Delete(manager, (NativeRow)key.AsNative);
+				Index.Delete(manager, (NativeRow)key.AsNative.AsObject);
 			}
 			finally
 			{	

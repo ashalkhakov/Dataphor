@@ -18,13 +18,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// BooleanAsStringSelectorNode
 	public class BooleanAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return Convert.ToBoolean((string)argument1);
+			return Convert.ToBoolean((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -38,13 +38,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// BooleanAsStringReadAccessorNode
 	public class BooleanAsStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((bool)argument1).ToString().ToLower();
+			return ((bool)argument1.AsBool).ToString().ToLower();
 		}
 
 		public override bool CanEmitIL => true;
@@ -62,13 +62,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// BooleanAsStringWriteAccessorNode
 	public class BooleanAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return Convert.ToBoolean((string)argument2);
+			return Convert.ToBoolean((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -85,13 +85,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// BooleanAsDisplayStringSelectorNode
 	public class BooleanAsDisplayStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return Convert.ToBoolean((string)argument1);
+			return Convert.ToBoolean((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -105,13 +105,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// BooleanAsDisplayStringReadAccessorNode
 	public class BooleanAsDisplayStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((bool)argument1).ToString();
+			return ((bool)argument1.AsBool).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -128,13 +128,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// BooleanAsDisplayStringWriteAccessorNode
 	public class BooleanAsDisplayStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return Convert.ToBoolean((string)argument2);
+			return Convert.ToBoolean((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -151,13 +151,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// ByteAsStringSelectorNode
 	public class ByteAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return Convert.ToByte((string)argument1);
+			return Convert.ToByte((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -174,13 +174,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// ByteAsStringReadAccessorNode
 	public class ByteAsStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((byte)argument1).ToString();
+			return ((byte)argument1.AsByte).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -197,13 +197,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// ByteAsStringWriteAccessorNode
 	public class ByteAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return Convert.ToByte((string)argument2);
+			return Convert.ToByte((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -220,13 +220,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// ShortAsStringSelectorNode
 	public class ShortAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return Convert.ToInt16((string)argument1);
+			return Convert.ToInt16((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -240,13 +240,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// ShortAsStringReadAccessorNode
 	public class ShortAsStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((short)argument1).ToString();
+			return ((short)argument1.AsInt16).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -263,13 +263,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// ShortAsStringWriteAccessorNode
 	public class ShortAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return Convert.ToInt16((string)argument2);
+			return Convert.ToInt16((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -286,13 +286,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// IntegerAsStringSelectorNode
 	public class IntegerAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return Convert.ToInt32((string)argument1);
+			return Convert.ToInt32((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -306,13 +306,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// IntegerAsStringReadAccessorNode
 	public class IntegerAsStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((int)argument1).ToString();
+			return ((int)argument1.AsInt32).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -329,13 +329,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// IntegerAsStringWriteAccessorNode
 	public class IntegerAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return Convert.ToInt32((string)argument2);
+			return Convert.ToInt32((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -352,13 +352,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// LongAsStringSelectorNode
 	public class LongAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return Convert.ToInt64((string)argument1);
+			return Convert.ToInt64((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -372,13 +372,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// LongAsStringReadAccessorNode
 	public class LongAsStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((long)argument1).ToString();
+			return ((long)argument1.AsInt64).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -395,13 +395,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// LongAsStringWriteAccessorNode
 	public class LongAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return Convert.ToInt64((string)argument2);
+			return Convert.ToInt64((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -418,13 +418,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// DecimalAsStringSelectorNode
 	public class DecimalAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return Convert.ToDecimal((string)argument1);
+			return Convert.ToDecimal((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -438,13 +438,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// DecimalAsStringReadAccessorNode
 	public class DecimalAsStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((decimal)argument1).ToString();
+			return ((decimal)argument1.AsDecimal).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -461,13 +461,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// DecimalAsStringWriteAccessorNode
 	public class DecimalAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return Convert.ToDecimal((string)argument2);
+			return Convert.ToDecimal((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -484,13 +484,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// GuidAsStringSelectorNode
 	public class GuidAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return new Guid((string)argument1);
+			return new Guid((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -504,13 +504,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// GuidAsStringReadAccessorNode
 	public class GuidAsStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((Guid)argument1).ToString();
+			return ((Guid)argument1.AsGuid).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -524,13 +524,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// GuidAsStringWriteAccessorNode
 	public class GuidAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return new Guid((string)argument2);
+			return new Guid((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -547,13 +547,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// MoneyAsStringSelectorNode
 	public class MoneyAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return Decimal.Parse((string)argument1, System.Globalization.NumberStyles.Currency);
+			return Decimal.Parse((string)argument1.AsString, System.Globalization.NumberStyles.Currency);
 		}
 
 		public override bool CanEmitIL => true;
@@ -570,13 +570,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     {
 		private const string FormatString = "F";
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((decimal)argument1).ToString(FormatString);
+			return ((decimal)argument1.AsDecimal).ToString(FormatString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -596,13 +596,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     {
 		private const string FormatString = "C";
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((decimal)argument1).ToString(FormatString);
+			return ((decimal)argument1.AsDecimal).ToString(FormatString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -620,13 +620,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// MoneyAsStringWriteAccessorNode
 	public class MoneyAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return Decimal.Parse((string)argument2, System.Globalization.NumberStyles.Currency);
+			return Decimal.Parse((string)argument2.AsString, System.Globalization.NumberStyles.Currency);
 		}
 
 		public override bool CanEmitIL => true;
@@ -644,13 +644,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// DateTimeAsStringSelectorNode
 	public class DateTimeAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return DateTime.Parse((string)argument1);
+			return DateTime.Parse((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -666,13 +666,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     {
 		private const string FormatString = "G";
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((DateTime)argument1).ToString(FormatString);
+			return ((DateTime)argument1.AsDateTime).ToString(FormatString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -690,13 +690,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// DateTimeAsStringWriteAccessorNode
 	public class DateTimeAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return DateTime.Parse((string)argument2);
+			return DateTime.Parse((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -713,13 +713,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// DateAsStringSelectorNode
 	public class DateAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return DateTime.Parse((string)argument1).Date;
+			return DateTime.Parse((string)argument1.AsString).Date;
 		}
 
 		public override bool CanEmitIL => true;
@@ -738,13 +738,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     {
 		private const string FormatString = "d";
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((DateTime)argument1).ToString(FormatString);
+			return ((DateTime)argument1.AsDateTime).ToString(FormatString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -762,13 +762,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// DateAsStringWriteAccessorNode
 	public class DateAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return DateTime.Parse((string)argument2).Date;
+			return DateTime.Parse((string)argument2.AsString).Date;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1085,13 +1085,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return timeSpan.ToString();
 		}
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return StringToTimeSpan((string)argument1);
+			return StringToTimeSpan((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1105,13 +1105,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// TimeSpanAsStringReadAccessorNode
 	public class TimeSpanAsStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return TimeSpanAsStringSelectorNode.TimeSpanToString(((TimeSpan)argument1));
+			return TimeSpanAsStringSelectorNode.TimeSpanToString(((TimeSpan)argument1.AsTimeSpan));
 		}
 
 		public override bool CanEmitIL => true;
@@ -1125,13 +1125,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// TimeSpanAsStringWriteAccessorNode
 	public class TimeSpanAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return TimeSpanAsStringSelectorNode.StringToTimeSpan((string)argument2);
+			return TimeSpanAsStringSelectorNode.StringToTimeSpan((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1148,13 +1148,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// TimeAsStringSelectorNode
 	public class TimeAsStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return new DateTime(DateTime.Parse((string)argument1).TimeOfDay.Ticks);
+			return new DateTime(DateTime.Parse((string)argument1.AsString).TimeOfDay.Ticks);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1175,13 +1175,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     {
 		private const string FormatString = "T";
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ((DateTime)argument1).ToString(FormatString);
+			return ((DateTime)argument1.AsDateTime).ToString(FormatString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1199,13 +1199,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// TimeAsStringWriteAccessorNode
 	public class TimeAsStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-			return new DateTime(DateTime.Parse((string)argument2).TimeOfDay.Ticks);
+			return new DateTime(DateTime.Parse((string)argument2.AsString).TimeOfDay.Ticks);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1227,7 +1227,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// BinaryAsDisplayStringSelectorNode
 	public class BinaryAsDisplayStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			throw new RuntimeException(RuntimeException.Codes.ReadOnlyRepresentation, "AsString", "System.Binary");
 		}
@@ -1236,10 +1236,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // BinaryAsDisplayStringReadAccessorNode
     public class BinaryAsDisplayStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 			return Strings.Get("BinaryAsDisplayStringReadAccessorNode.BinaryData");
@@ -1249,7 +1249,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // BinaryAsDisplayStringWriteAccessorNode
     public class BinaryAsDisplayStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			throw new RuntimeException(RuntimeException.Codes.ReadOnlyRepresentation, "AsString", "System.Binary");
 		}
@@ -1258,7 +1258,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // GraphicAsDisplayStringSelectorNode
     public class GraphicAsDisplayStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			throw new RuntimeException(RuntimeException.Codes.ReadOnlyRepresentation, "AsString", "System.Graphic");
 		}
@@ -1267,10 +1267,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // GraphicAsDisplayStringReadAccessorNode
     public class GraphicAsDisplayStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 			return Strings.Get("GraphicAsDisplayStringReadAccessorNode.GraphicData");
@@ -1280,7 +1280,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // GraphicAsDisplayStringWriteAccessorNode
     public class GraphicAsDisplayStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			throw new RuntimeException(RuntimeException.Codes.ReadOnlyRepresentation, "AsString", "System.Graphic");
 		}
@@ -1289,7 +1289,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // ErrorAsDisplayStringSelectorNode
     public class ErrorAsDisplayStringSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			throw new RuntimeException(RuntimeException.Codes.ReadOnlyRepresentation, "AsDisplayString", "System.Error");
 		}
@@ -1298,20 +1298,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // ErrorAsDisplayStringReadAccessorNode
     public class ErrorAsDisplayStringReadAccessorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-			return ExceptionUtility.BriefDescription((Exception)argument1);
+			return ExceptionUtility.BriefDescription((Exception)argument1.AsObject);
 		}
     }
     
     // ErrorAsDisplayStringWriteAccessorNode
     public class ErrorAsDisplayStringWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			throw new RuntimeException(RuntimeException.Codes.ReadOnlyRepresentation, "AsDisplayString", "System.Error");
 		}

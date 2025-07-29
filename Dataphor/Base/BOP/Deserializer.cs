@@ -401,7 +401,7 @@ namespace Alphora.Dataphor.BOP
 				}
 
 				// read child nodes
-				IList list;
+				ITaggedValueList list;
 				foreach (XElement localNode in node.Elements())
 				{
 					try
@@ -412,16 +412,16 @@ namespace Alphora.Dataphor.BOP
 						// First see if the member instance has a default list attribute and use it if it does
 						string defaultListName = GetDefaultListMemberName(memberInstance.GetType());
 						if (defaultListName == String.Empty)
-							list = memberInstance as IList;
+							list = memberInstance as ITaggedValueList;
 						else // if no default list, assume the member instance IS the list
 							list = ReflectionUtility.GetMemberValue
 							(
 								ReflectionUtility.FindSimpleMember(memberInstance.GetType(), defaultListName),
 								memberInstance
-							) as IList;
+							) as ITaggedValueList;
 						if (list == null)
 							throw new BOPException(BOPException.Codes.DefaultListNotFound, memberInstance.GetType().Name);
-						list.Add(ReadObject(localNode, null));
+						list.Add(new TaggedValue(ReadObject(localNode, null)));
 					}
 					catch (Exception exception)
 					{

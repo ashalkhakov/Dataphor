@@ -546,13 +546,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return expression;
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			AdornTable table = new AdornTable(this, program);
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{

@@ -19,7 +19,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		bool ValuesOwned { get; set; }
 		bool IsNil { get; }
 		bool IsNative { get; }
-		object AsNative { get; set; }
+		TaggedValue AsNative { get; set; }
 		byte[] AsPhysical { get; set; }
 		bool IsPhysicalStreaming { get; }
 		int GetPhysicalSize(bool expandStreams);
@@ -32,8 +32,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		ITable OpenCursor();
 		IDataValue CopyAs(Schema.IDataType dataType);
 		IDataValue Copy();
-		object Copy(IValueManager manager);
-		object CopyNativeAs(Schema.IDataType dataType);
-		object CopyNative();
+		TaggedValue Copy(IValueManager manager);
+		TaggedValue CopyNativeAs(Schema.IDataType dataType);
+		TaggedValue CopyNative();
 	}
 }

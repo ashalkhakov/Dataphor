@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -52,11 +52,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			_equalNode = Compiler.EmitBinaryNode(plan, new StackReferenceNode(Nodes[0].DataType, 1, true), Instructions.Equal, new StackReferenceNode(((Schema.ListType)Nodes[1].DataType).ElementType, 0, true));
 		}
 		
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			ListValue list = (ListValue)argument2;
+			ListValue list = (ListValue)argument2.AsObject;
 			#if NILPROPOGATION
-			if ((list == null) || (argument1 == null))
+			if ((list == null) || (argument1.IsNull))
 				return null;
 			#endif
 			
@@ -66,19 +66,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				program.Stack.Push(null);
 				try
 				{
-					object result = false;
+					TaggedValue result = false;
 					for (int index = 0; index < list.Count(); index++)
 					{
 						program.Stack.Poke(0, list[index]);
-						object tempValue = _equalNode.Execute(program);
+						TaggedValue tempValue = _equalNode.Execute(program);
 						#if NILPROPOGATION
-						if (tempValue == null)
+						if (tempValue.IsNull)
 						{
 							result = null;
 							continue;
 						}
 						#endif
-						if ((bool)tempValue)
+						if ((bool)tempValue.AsBool)
 							return tempValue;
 					}
 					return result;
@@ -145,11 +145,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				_equalNode = Compiler.EmitBinaryNode(plan, new StackReferenceNode(Nodes[0].DataType, 1, true), Instructions.Equal, new StackReferenceNode(((Schema.TableType)Nodes[1].DataType).RowType, 0, true));
 		}
 		
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			ITable table = (ITable)argument2;
+			ITable table = (ITable)argument2.AsObject;
 			#if NILPROPOGATION
-			if ((table == null) || (argument1 == null))
+			if ((table == null) || (argument1.IsNull))
 				return null;
 			#endif
 			program.Stack.Push(argument1);
@@ -158,22 +158,22 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				Row row = new Row(program.ValueManager, table.DataType.RowType);
 				try
 				{
-					program.Stack.Push(row);
+					program.Stack.Push(new TaggedValue((object)row));
 					try
 					{
-						object result = false;
+						TaggedValue result = false;
 						while (table.Next())
 						{
 							table.Select(row);
-							object tempValue = _equalNode.Execute(program);
+							TaggedValue tempValue = _equalNode.Execute(program);
 							#if NILPROPOGATION
-							if (tempValue == null)
+							if (tempValue.IsNull)
 							{
 								result = tempValue;
 								continue;
 							}
 							#endif
-							if ((bool)tempValue)
+							if ((bool)tempValue.AsBool)
 								return tempValue;
 						}
 						return result;

@@ -15,34 +15,34 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		/// <param name="dataType">The target data type for the conversion.</param>
 		/// <param name="value">The source value to be converted.</param>
 		/// <returns>The value in its "Native" representation.</returns>
-		public static object ToNativeOf(IValueManager valueManager, Schema.IDataType dataType, object value)
+		public static TaggedValue ToNativeOf(IValueManager valueManager, Schema.IDataType dataType, TaggedValue value)
 		{
-			if (value != null)
+			if (!value.IsNull)
 			{
 				var scalarType = dataType as Schema.IScalarType;
 				if (scalarType != null)
 				{
-					if (scalarType.Equals(valueManager.DataTypes.SystemString) && !(value is String))
+					if (scalarType.Equals(valueManager.DataTypes.SystemString) && !(value.Tag == TaggedValue.TagKind.String))
 						return value.ToString(); // The usual scenario would be an enumerated type...
 
-					if (scalarType.Equals(valueManager.DataTypes.SystemDateTime) && value is DateTimeOffset)
-						return new DateTime(((DateTimeOffset)value).Ticks);
+					if (scalarType.Equals(valueManager.DataTypes.SystemDateTime) && value.Tag == TaggedValue.TagKind.Object && value.AsObject is DateTimeOffset)
+						return new DateTime(((DateTimeOffset)value.AsObject).Ticks);
 
 					return value; // Otherwise, return the C# representation directly
 				}
 
 				var listType = dataType as Schema.IListType;
-				if (listType != null && value != null)
+				if (listType != null && !value.IsNull)
 				{
-					var listValue = value as ListValue;
+					var listValue = value.AsObject as ListValue;
 					if (listValue != null)
-						return listValue;
+						return new TaggedValue((object)listValue);
 
-					var nativeList = value as NativeList;
+					var nativeList = value.AsObject as NativeList;
 					if (nativeList != null)
-						return nativeList;
+						return new TaggedValue((object)nativeList);
 
-					var iList = value as IList;
+					var iList = value.AsObject as ITaggedValueList;
 					if (iList != null)
 					{
 						var newList = new NativeList();
@@ -52,24 +52,24 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							newList.Values.Add(ToNativeOf(valueManager, listType.ElementType, iList[index]));
 						}
 
-						return newList;
+						return new TaggedValue((object)newList);
 					}
 
 					throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for property: " + value.GetType().FullName);
 				}
 
 				var tableType = dataType as Schema.ITableType;
-				if (tableType != null && value != null)
+				if (tableType != null && !value.IsNull)
 				{
-					var tableValue = value as TableValue;
+					var tableValue = value.AsObject as TableValue;
 					if (tableValue != null)
-						return tableValue;
+						return new TaggedValue((object)tableValue);
 
-					var nativeTable = value as NativeTable;
+					var nativeTable = value.AsObject as NativeTable;
 					if (nativeTable != null)
-						return nativeTable;
+						return new TaggedValue((object)nativeTable);
 
-					var iDictionary = value as IDictionary;
+					var iDictionary = value.AsObject as IDictionary;
 					if (iDictionary != null)
 					{
 						var newTableVar = new Schema.BaseTableVar(tableType);
@@ -82,13 +82,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						{
 							using (Row row = new Row(valueManager, newTableVar.DataType.RowType))
 							{
-								row[0] = ToNativeOf(valueManager, tableType.Columns[0].DataType, entry.Key);
-								row[1] = ToNativeOf(valueManager, tableType.Columns[1].DataType, entry.Value);
+								row[0] = ToNativeOf(valueManager, tableType.Columns[0].DataType, new TaggedValue(entry.Key));
+								row[1] = ToNativeOf(valueManager, tableType.Columns[1].DataType, new TaggedValue(entry.Value));
 								newTable.Insert(valueManager, row);
 							}
 						}
 
-						return newTable;
+						return new TaggedValue((object)newTable);
 					}
 
 					throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for property: " + value.GetType().FullName);
@@ -200,26 +200,26 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						property.SetValue(instance, targetDictionaryValue, null);
 					}
 				}
-				else if (value is IList)
+				else if (value is ITaggedValueList)
 				{
 					// In theory, the only way this is possible is if the source is a ListValue and the target is a native list representation such as List<T> or other IList
-					var sourceListValue = value as IList;
+					var sourceListValue = value as ITaggedValueList;
 					if (sourceListValue == null)
 						throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for source value: " + value.GetType().FullName);
 
-					IList targetListValue = null;
+					ITaggedValueList targetListValue = null;
 
 					if (property.CanWrite)
 					{
 						// If the target property supports assignment, we construct a new list of the type of the property, and perform the assignment
-						targetListValue = Activator.CreateInstance(ResolveInstantiableListType(property.PropertyType)) as IList;
+						targetListValue = Activator.CreateInstance(ResolveInstantiableListType(property.PropertyType)) as ITaggedValueList;
 						if (targetListValue == null)
 							throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for target property: " + property.PropertyType.FullName);
 					}
 					else
 					{
 						// Otherwise, we attempt to clear the current list and then add the elements to it
-						targetListValue = property.GetValue(instance, null) as IList;
+						targetListValue = property.GetValue(instance, null) as ITaggedValueList;
 						if (targetListValue == null)
 							throw new RuntimeException(RuntimeException.Codes.InternalError, "Unexpected type for target property: " + property.PropertyType.FullName);
 
@@ -232,8 +232,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						if (sourceValue is DataValue)
 						{
 							// TODO: This is effectively a reference, it should be a copy....
-							var sourceDataValue = (DataValue)sourceValue;
-							targetListValue.Add(sourceDataValue.IsNil ? null : sourceDataValue.AsNative);
+							var sourceDataValue = (DataValue)sourceValue.AsObject;
+							targetListValue.Add(new TaggedValue(sourceDataValue.IsNil ? null : sourceDataValue.AsNative));
 						}
 						else
 						{

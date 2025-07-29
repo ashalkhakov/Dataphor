@@ -252,63 +252,63 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// </remarks>
 	public class SystemErrorSelectorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			switch (arguments.Length)
 			{
 				case 1 :
 					// (String)
 					#if NILPROPOGATION
-					if (arguments[0] == null)
+					if (arguments[0].IsNull)
 						return null;
 					#endif
 					
-					return StaticExecute((string)arguments[0]);
+					return new TaggedValue((object)StaticExecute((string)arguments[0].AsString));
 				
 				case 2 :
 					// (String, Error)
 					// (Integer, String)
 					// (String, String)
 					#if NILPROPOGATION
-					if (arguments[0] == null || arguments[1] == null)
+					if (arguments[0].IsNull || arguments[1].IsNull)
 						return null;
 					#endif
 
 					if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
 						if (Operator.Operands[1].DataType.Is(program.DataTypes.SystemString))
-							return StaticExecute((string)arguments[0], (string)arguments[1]);
+							return new TaggedValue((object)StaticExecute((string)arguments[0].AsString, (string)arguments[1].AsString));
 						else
-							return StaticExecute((string)arguments[0], (Exception)arguments[1]);
+							return new TaggedValue((object)StaticExecute((string)arguments[0].AsString, (Exception)arguments[1].AsObject));
 
-					return StaticExecute((int)arguments[0], (string)arguments[1]);
+					return new TaggedValue((object)StaticExecute((int)arguments[0].AsInt32, (string)arguments[1].AsString));
 				
 				case 3 :
 					// (Integer, String, Error) (Code, Message, InnerError)
 					// (String, String, Error) (Severity, Message, InnerError)
 					// (String, Integer, String) (Severity, Code, Message)
 					#if NILPROPOGATION
-					if (arguments[0] == null || arguments[1] == null || arguments[2] == null)
+					if (arguments[0].IsNull || arguments[1].IsNull || arguments[2].IsNull)
 						return null;
 					#endif
 					
 					if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
-						return StaticExecute((int)arguments[0], (string)arguments[1], (Exception)arguments[2]);
+						return new TaggedValue((object)StaticExecute((int)arguments[0].AsInt32, (string)arguments[1].AsString, (Exception)arguments[2].AsObject));
 					else
 					{
 						if (Operator.Operands[1].DataType.Is(program.DataTypes.SystemInteger))
-							return StaticExecute((string)arguments[0], (int)arguments[1], (string)arguments[2]);
+							return new TaggedValue((object)StaticExecute((string)arguments[0].AsString, (int)arguments[1].AsInt32, (string)arguments[2].AsString));
 						else
-							return StaticExecute((string)arguments[0], (string)arguments[1], (Exception)arguments[2]);
+							return new TaggedValue((object)StaticExecute((string)arguments[0].AsString, (string)arguments[1].AsString, (Exception)arguments[2].AsObject));
 					}
 				
 				default :
 					// (String Integer, String, Error)
 					#if NILPROPOGATION
-					if (arguments[0] == null || arguments[1] == null || arguments[2] == null || arguments[3] == null)
+					if (arguments[0].IsNull || arguments[1].IsNull || arguments[2].IsNull || arguments[3].IsNull)
 						return null;
 					#endif
 					
-					return StaticExecute((string)arguments[0], (int)arguments[1], (string)arguments[2], (Exception)arguments[3]);
+					return new TaggedValue((object)StaticExecute((string)arguments[0].AsString, (int)arguments[1].AsInt32, (string)arguments[2].AsString, (Exception)arguments[3].AsObject));
 			}
 		}
 
@@ -357,14 +357,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Error.ReadSeverity(const AValue : Error) : String;</remarks>
 	public class SystemErrorReadSeverityNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Exception)arguments[0]);
+			return StaticExecute((Exception)arguments[0].AsObject);
 		}
 
 		public static string StaticExecute(Exception argument)
@@ -377,14 +377,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Error.WriteSeverity(const AValue : Error, const ASeverity : String) : Error;</remarks>
 	public class SystemErrorWriteSeverityNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Exception)arguments[0], (string)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Exception)arguments[0].AsObject, (string)arguments[1].AsString));
 		}
 
 		public static Exception StaticExecute(Exception exception, string argument2)
@@ -400,14 +400,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Error.ReadCode(const AValue : Error) : Integer;</remarks>
 	public class SystemErrorReadCodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Exception)arguments[0]);
+			return StaticExecute((Exception)arguments[0].AsObject);
 		}
 
 		public static int StaticExecute(Exception argument)
@@ -420,14 +420,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Error.WriteCode(const AValue : Error, const ACode : Integer) : Error;</remarks>
 	public class SystemErrorWriteCodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Exception)arguments[0], (int)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Exception)arguments[0].AsObject, (int)arguments[1].AsInt32));
 		}
 
 		public static Exception StaticExecute(Exception argument1, int argument2)
@@ -443,14 +443,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Error.ReadMessage(const AValue : Error) : String;</remarks>
 	public class SystemErrorReadMessageNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Exception)arguments[0]);
+			return StaticExecute((Exception)arguments[0].AsObject);
 		}
 
 		public static string StaticExecute(Exception argument)
@@ -462,14 +462,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Error.WriteMessage(const AValue : Error, const AMessage : String) : Error;</remarks>
 	public class SystemErrorWriteMessageNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Exception)arguments[0], (string)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Exception)arguments[0].AsObject, (string)arguments[1].AsString));
 		}
 
 		public static Exception StaticExecute(Exception argument1, string argument2)
@@ -485,14 +485,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Error.ReadInnerError(const AValue : Error) : Error;</remarks>
 	public class SystemErrorReadInnerErrorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Exception)arguments[0]);
+			return new TaggedValue((object)StaticExecute((Exception)arguments[0].AsObject));
 		}
 
 		public static Exception StaticExecute(Exception argument)
@@ -504,14 +504,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Error.WriteInnerError(const AValue : Error, const AInnerError : Error) : Error;</remarks>
 	public class SystemErrorWriteInnerErrorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Exception)arguments[0], (Exception)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Exception)arguments[0].AsObject, (Exception)arguments[1].AsObject));
 		}
 
 		public static Exception StaticExecute(Exception argument1, Exception argument2)
@@ -527,14 +527,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Diagnostics.GetErrorDescription(const AValue : Error) : String;</remarks>
 	public class SystemGetErrorDescriptionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Exception)arguments[0]);
+			return new TaggedValue((object)StaticExecute((Exception)arguments[0].AsObject));
 		}
 
 		public static string StaticExecute(Exception argument)
@@ -546,14 +546,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Diagnostics.GetDetailedErrorDescription(const AValue : Error) : String;</remarks>
 	public class SystemGetDetailedErrorDescriptionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 
-			return ExceptionUtility.DetailedDescription((Exception)arguments[0]);
+			return ExceptionUtility.DetailedDescription((Exception)arguments[0].AsObject);
 		}
 
 		public static string StaticExecute(Exception argument)
@@ -565,14 +565,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator System.Binary.Binary(AValue : String) : System.Binary </remarks>
     public class SystemBinarySelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return InstanceExecute(program, (string)argument1);
+			return new TaggedValue((object)InstanceExecute(program, (string)argument1.AsString));
 		}
 
 		public StreamID InstanceExecute(Program program, string argument1)
@@ -608,23 +608,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsOrderPreserving = true;
 		}
 		
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 #if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 #endif
 
 			return InstanceExecute(program, argument1);
 		}
 
-		private static string InstanceExecute(Program program, object argument1)
+		private static string InstanceExecute(Program program, TaggedValue argument1)
 		{
 			using
 			(
 				Scalar scalar =
-					(argument1 is StreamID)
-						? new Scalar(program.ValueManager, program.DataTypes.SystemBinary, (StreamID)argument1)
+					(argument1.Tag == TaggedValue.TagKind.Object && argument1.AsObject is StreamID)
+						? new Scalar(program.ValueManager, program.DataTypes.SystemBinary, (StreamID)argument1.AsObject)
 						: new Scalar(program.ValueManager, program.DataTypes.SystemBinary, argument1)
 			)
 			{
@@ -658,14 +658,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // SystemBinaryWriteAccessorNode
     public class SystemBinaryWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 #endif
 
-			return InstanceExecute(program, (StreamID)argument1, (string)argument2);
+			return new TaggedValue((object)InstanceExecute(program, (StreamID)argument1.AsObject, (string)argument2.AsString));
 		}
 
 		public StreamID InstanceExecute(Program program, StreamID argument1, string argument2)
@@ -696,14 +696,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator System.Guid.Guid(AValue : String) : System.Guid </remarks>
 	public class SystemGuidSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return new Guid((string)argument1);
+			return new Guid((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -730,14 +730,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsOrderPreserving = true;
 		}
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return ((Guid)argument1).ToString();
+			return ((Guid)argument1.AsGuid).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -754,14 +754,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// SystemGuidWriteAccessorNode
 	public class SystemGuidWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
 
-			return new Guid((string)argument2);
+			return new Guid((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -775,10 +775,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// ScalarSelectorNode
 	public class ScalarSelectorNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
@@ -797,10 +797,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// ValidatingScalarSelectorNode
 	public class ValidatingScalarSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return ValueUtility.ValidateValue(program, (Schema.ScalarType)DataType, null);
 			#endif
 
@@ -832,10 +832,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsOrderPreserving = true;
 		}
 		
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 			
@@ -854,10 +854,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// ScalarWriteAccessorNode
 	public class ScalarWriteAccessorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
 			
@@ -876,10 +876,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// ValidatingScalarWriteAccessorNode
 	public class ValidatingScalarWriteAccessorNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return ValueUtility.ValidateValue(program, (Schema.ScalarType)DataType, null);
 			#endif
 			
@@ -898,7 +898,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// CompoundScalarSelectorNode
 	public class CompoundScalarSelectorNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			// BTR - 2016-08-16 -> Nil propagation should not affect a compound scalar selector like this, it's perfectly legitimate for a compound scalar to have null properties.
 			#if NILPROPOGATION
@@ -936,17 +936,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				throw new CompilerException(CompilerException.Codes.ExpressionTypeMismatch, plan.CurrentStatement(), ((Schema.ScalarType)Nodes[0].DataType).CompoundRowType.Columns[PropertyName].DataType.Name, _dataType.Name);
 		}
 		
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
-#endif
+			#endif
 
 			return InstanceExecute(program, argument1);
 		}
 
-		public object InstanceExecute(Program program, object argument1)
+		public TaggedValue InstanceExecute(Program program, object argument1)
 		{
 			if (_dataType is Schema.IScalarType)
 				return DataValue.CopyValue(program.ValueManager, ((NativeRow)argument1).Values[_propertyIndex]);
@@ -996,31 +996,31 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				throw new CompilerException(CompilerException.Codes.ExpressionTypeMismatch, plan.CurrentStatement(), ((Schema.ScalarType)Nodes[0].DataType).CompoundRowType.Columns[PropertyName].DataType.Name, _dataType.Name);
 		}
 		
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			// BTR 2016-08-16 -> Same as the selector, it's valid for a property of a compound scalar to be null
 			#if NILPROPOGATION
-			if (argument1 == null) // || argument2 == null)
+			if (argument1.IsNull) // || argument2 == null)
 				return ValueUtility.ValidateValue(program, (Schema.ScalarType)DataType, null);
 			#endif
 			
-			NativeRow result = (NativeRow)DataValue.CopyValue(program.ValueManager, argument1);
+			NativeRow result = (NativeRow)DataValue.CopyValue(program.ValueManager, argument1).AsObject;
 			using (Row row = new Row(program.ValueManager, ((Schema.ScalarType)Nodes[0].DataType).CompoundRowType, result))
 			{
 				row[_propertyIndex] = argument2;
 			}
 
-			return ValueUtility.ValidateValue(program, (Schema.ScalarType)DataType, result);
+			return ValueUtility.ValidateValue(program, (Schema.ScalarType)DataType, new TaggedValue((object)result));
 		}
     }
     
     // ScalarIsSpecialNode
     public class ScalarIsSpecialNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
@@ -1044,9 +1044,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = false;
 		}
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			return argument1 == null;
+			return argument1.IsNull;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1078,14 +1078,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = false;
 		}
 
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return true;
 			#endif
 
-			return !(((IRow)argument1).HasValue((string)argument2));
+			return !(((IRow)argument1.AsObject).HasValue((string)argument2.AsString));
 		}
 
 		public override bool CanEmitIL => true;
@@ -1129,9 +1129,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = false;
 		}
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			return !(argument1 == null);
+			return !(argument1.IsNull);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1161,14 +1161,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = false;
 		}
 
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return false;
 			#endif
 
-			return (((IRow)argument1).HasValue((string)argument2));
+			return (((IRow)argument1.AsObject).HasValue((string)argument2.AsString));
 		}
 
 		public override bool CanEmitIL => true;
@@ -1228,10 +1228,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			_dataType = Nodes[0].DataType;
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object result = Nodes[0].Execute(program);
-			if (result == null)
+			TaggedValue result = Nodes[0].Execute(program);
+			if (result.IsNull)
 				result = Nodes[1].Execute(program);
 			return DataValue.CopyValue(program.ValueManager, result);
 		}
@@ -1264,10 +1264,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Diagnostics.IsSupported(AStatement : String, ADeviceName : Name) : Boolean;</remarks>
 	public class SystemIsSupportedNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string deviceName = (string)arguments[0];
-			string statementString = (string)arguments[1];
+			string deviceName = (string)arguments[0].AsString;
+			string statementString = (string)arguments[1].AsString;
 			return StaticExecute(program, deviceName, statementString);
 		}
 
@@ -1341,7 +1341,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				TableVar.Orders.Add(Order);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -1357,7 +1357,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					string deviceName;
 					
 					if (Nodes.Count > 0)
-						deviceName = (string)Nodes[0].Execute(program);
+						deviceName = (string)Nodes[0].Execute(program).AsString;
 					else
 						deviceName = program.Plan.DefaultDeviceName;
 
@@ -1370,7 +1370,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					ErrorList errorList;
 					if (Nodes.Count == 2)
 					{
-						string tableName = (string)Nodes[1].Execute(program);
+						string tableName = (string)Nodes[1].Execute(program).AsString;
 						Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, tableName, false) as Schema.TableVar;
 						if (tableVar == null)
 							tableVar = new Schema.BaseTableVar(tableName, new Schema.TableType(), device);
@@ -1383,7 +1383,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					for (int index = 0; index < errorList.Count; index++)
 					{
 						row[0] = index;
-						row[1] = errorList[index];
+						row[1] = new TaggedValue((object)errorList[index]);
 						result.Insert(row);
 					}
 				}
@@ -1394,7 +1394,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -1406,9 +1406,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class SystemEnsureDeviceStartedNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			StaticExecute(program, (string)arguments[0]);
+			StaticExecute(program, (string)arguments[0].AsString);
 			return null;
 		}
 
@@ -1437,9 +1437,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class SystemShowPlanNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0].AsString);
 		}
 
 		public static string StaticExecute(Program program, string statementString)
@@ -1487,9 +1487,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Diagnostics.GetRestrictionAlgorithm(AExpression : String) : String;</remarks>
 	public class SystemGetRestrictionAlgorithmNode : InstructionNode    
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0].AsString);
 		}
 
 		public static string StaticExecute(Program program, string expression)
@@ -1526,9 +1526,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Diagnostics.GetJoinAlgorithm(AExpression : String) : String;</remarks>
 	public class SystemGetJoinAlgorithmNode : InstructionNode    
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0].AsString);
 		}
 
 		public static string StaticExecute(Program program, string expression)
@@ -1565,7 +1565,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator StartProcess() : Integer;</remarks>
 	public class SystemStartProcessNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -1615,17 +1615,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
 				ExecuteScript
 				(
-					program.ServerProcess.ServerSession.Processes.GetProcess((int)arguments[0]),
+					program.ServerProcess.ServerSession.Processes.GetProcess((int)arguments[0].AsInt32),
 					program,
 					this,
-					(string)arguments[1],
-					arguments.Length >= 3 ? (IRow)arguments[2] : null,
-					arguments.Length >= 4 ? (IRow)arguments[3] : null,
+					(string)arguments[1].AsString,
+					arguments.Length >= 3 ? (IRow)arguments[2].AsObject : null,
+					arguments.Length >= 4 ? (IRow)arguments[3].AsObject : null,
 					null
 				);
 			else
@@ -1634,9 +1634,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					program.ServerProcess,
 					program,
 					this,
-					(string)arguments[0],
-					arguments.Length >= 2 ? (IRow)arguments[1] : null,
-					arguments.Length >= 3 ? (IRow)arguments[2] : null,
+					(string)arguments[0].AsString,
+					arguments.Length >= 2 ? (IRow)arguments[1].AsObject : null,
+					arguments.Length >= 3 ? (IRow)arguments[2].AsObject : null,
 					null
 				);
 			return null;
@@ -1679,7 +1679,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					outParams[index] = paramsValue[paramsValue.IndexOf(outParams.DataType.Columns[index].Name)].Value;
 		}
 		
-		private object Evaluate(ServerProcess process, Program program, PlanNode node, string expression, IRow inParams, IRow outParams)
+		private TaggedValue Evaluate(ServerProcess process, Program program, PlanNode node, string expression, IRow inParams, IRow outParams)
 		{
 			DataParams paramsValue = ParamsFromRows(program, inParams, outParams);
 			
@@ -1697,7 +1697,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					
 					IDataValue result = plan.Evaluate(paramsValue);
 					UpdateRowFromParams(outParams, paramsValue);
-					return (result == null || result.IsNil) ? null : (result is IScalar ? result.AsNative : result);
+					return (result == null || result.IsNil) ? null : (result is IScalar ? result.AsNative : new TaggedValue((object)result));
 				}
 				finally
 				{
@@ -1710,18 +1710,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
 				return 
 					Evaluate
 					(
-						program.ServerProcess.ServerSession.Processes.GetProcess((int)arguments[0]),
+						program.ServerProcess.ServerSession.Processes.GetProcess((int)arguments[0].AsInt32),
 						program,
 						this,
-						(string)arguments[1],
-						arguments.Length >= 3 ? (IRow)arguments[2] : null,
-						arguments.Length >= 4 ? (IRow)arguments[3] : null
+						(string)arguments[1].AsString,
+						arguments.Length >= 3 ? (IRow)arguments[2].AsObject : null,
+						arguments.Length >= 4 ? (IRow)arguments[3].AsObject : null
 					);
 			else
 				return 
@@ -1730,9 +1730,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						program.ServerProcess, 
 						program,
 						this,
-						(string)arguments[0], 
-						arguments.Length >= 2 ? (IRow)arguments[1] : null, 
-						arguments.Length >= 3 ? (IRow)arguments[2] : null
+						(string)arguments[0].AsString, 
+						arguments.Length >= 2 ? (IRow)arguments[1].AsObject : null, 
+						arguments.Length >= 3 ? (IRow)arguments[2].AsObject : null
 					);
 		}
 	}
@@ -1742,18 +1742,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// create operator ExecuteOn(const AServerName : System.Name, const AStatement : String, const AInParams : row, var AOutParams : row) 
 	public class SystemExecuteOnNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string serverName = (string)arguments[0];
-			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0]);
+			string serverName = (string)arguments[0].AsString;
+			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString);
 			Schema.ServerLink serverLink = objectValue as Schema.ServerLink;
 			if (serverLink == null)
 				throw new CompilerException(CompilerException.Codes.ServerLinkIdentifierExpected);
 				
-			string statement = (string)arguments[1];
+			string statement = (string)arguments[1].AsString;
 			
-			IRow inRow = arguments.Length >= 3 ? (IRow)arguments[2] : null;
-			IRow outRow = arguments.Length >= 4 ? (IRow)arguments[3] : null;
+			IRow inRow = arguments.Length >= 3 ? (IRow)arguments[2].AsObject : null;
+			IRow outRow = arguments.Length >= 4 ? (IRow)arguments[3].AsObject : null;
 			
 			DataParams paramsValue = SystemEvaluateNode.ParamsFromRows(program, inRow, outRow);
 			program.RemoteConnect(serverLink).Execute(statement, paramsValue);
@@ -1768,24 +1768,24 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator EvaluateOn(const AServerName : System.Name, const AExpression : String, const AInParams : row, var AOutParams : row) : generic;</remarks>
 	public class SystemEvaluateOnNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string serverName = (string)arguments[0];
-			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0]);
+			string serverName = (string)arguments[0].AsString;
+			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString);
 			Schema.ServerLink serverLink = objectValue as Schema.ServerLink;
 			if (serverLink == null)
 				throw new CompilerException(CompilerException.Codes.ServerLinkIdentifierExpected);
 				
-			string expression = (string)arguments[1];
+			string expression = (string)arguments[1].AsString;
 
-			IRow inRow = arguments.Length >= 3 ? (IRow)arguments[2] : null;
-			IRow outRow = arguments.Length >= 4 ? (IRow)arguments[3] : null;
+			IRow inRow = arguments.Length >= 3 ? (IRow)arguments[2].AsObject : null;
+			IRow outRow = arguments.Length >= 4 ? (IRow)arguments[3].AsObject : null;
 			
 			DataParams paramsValue = SystemEvaluateNode.ParamsFromRows(program, inRow, outRow);
 			IDataValue dataValue = program.RemoteConnect(serverLink).Evaluate(expression, paramsValue);
 			SystemEvaluateNode.UpdateRowFromParams(outRow, paramsValue);
 			
-			return (dataValue == null || dataValue.IsNil) ? null : (dataValue is IScalar ? dataValue.AsNative : dataValue);
+			return (dataValue == null || dataValue.IsNil) ? null : (dataValue is IScalar ? dataValue.AsNative : new TaggedValue((object)dataValue));
 		}
 	}
 	
@@ -1820,17 +1820,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			ExecuteScript
 			(
 				program.ServerProcess, 
 				program,
 				this,
-				(string)arguments[0], 
-				new SessionInfo((string)arguments[1], (string)arguments[2], program.Plan.CurrentLibrary.Name),
-				arguments.Length >= 4 ? (IRow)arguments[3] : null,
-				arguments.Length >= 5 ? (IRow)arguments[4] : null
+				(string)arguments[0].AsString, 
+				new SessionInfo((string)arguments[1].AsString, (string)arguments[2].AsString, program.Plan.CurrentLibrary.Name)
+				{
+					ShouldEmitIL = false
+				},
+				arguments.Length >= 4 ? (IRow)arguments[3].AsObject : null,
+				arguments.Length >= 5 ? (IRow)arguments[4].AsObject : null
 			);
 			return null;
 		}
@@ -1876,15 +1879,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			var followUpTask = workTask.ContinueWith(_ => ExecuteResults(localScript));
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
 				ExecuteAsync
 				(
-					program.ServerProcess.ServerSession.Processes.GetProcess((int)arguments[0]),
+					program.ServerProcess.ServerSession.Processes.GetProcess((int)arguments[0].AsInt32),
 					program,
-					(string)arguments[1],
-					arguments.Length >= 3 ? (IRow)arguments[2] : null,
+					(string)arguments[1].AsString,
+					arguments.Length >= 3 ? (IRow)arguments[2].AsObject : null,
 					false
 				);
 			else
@@ -1892,8 +1895,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				(
 					((IServerSession)program.ServerProcess.ServerSession).StartProcess(new ProcessInfo(program.ServerProcess.ServerSession.SessionInfo)),
 					program,
-					(string)arguments[0],
-					arguments.Length >= 2 ? (IRow)arguments[1] : null,
+					(string)arguments[0].AsString,
+					arguments.Length >= 2 ? (IRow)arguments[1].AsObject : null,
 					true
 				);
 			return null;
@@ -1938,27 +1941,27 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{	
 			if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
 				ExecuteWithTimeout
 				(
-					program.ServerProcess.ServerSession.Processes.GetProcess((int)arguments[0]),
+					program.ServerProcess.ServerSession.Processes.GetProcess((int)arguments[0].AsInt32),
 					program,
-					(string)arguments[1],
-					(int)arguments[2],
-					arguments.Length >= 4 ? (IRow)arguments[3] : null,
-					arguments.Length >= 5 ? (IRow)arguments[4] : null
+					(string)arguments[1].AsString,
+					(int)arguments[2].AsInt32,
+					arguments.Length >= 4 ? (IRow)arguments[3].AsObject : null,
+					arguments.Length >= 5 ? (IRow)arguments[4].AsObject : null
 				);
 			else
 				ExecuteWithTimeout
 				(
 					((IServerSession)program.ServerProcess.ServerSession).StartProcess(new ProcessInfo(program.ServerProcess.ServerSession.SessionInfo)),
 					program,
-					(string)arguments[0],
-					(int)arguments[1],
-					arguments.Length >= 3 ? (IRow)arguments[2] : null,
-					arguments.Length >= 4 ? (IRow)arguments[3] : null
+					(string)arguments[0].AsString,
+					(int)arguments[1].AsInt32,
+					arguments.Length >= 3 ? (IRow)arguments[2].AsObject : null,
+					arguments.Length >= 4 ? (IRow)arguments[3].AsObject : null
 				);
 			return null;
 		}
@@ -1985,12 +1988,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string statement = (string)arguments[0];
-			int number = (int)arguments[1];
-			string userID = arguments.Length > 2 ? (string)arguments[2] : program.ServerProcess.ServerSession.SessionInfo.UserID;
-			string password = arguments.Length > 3 ? (string)arguments[3] : program.ServerProcess.ServerSession.SessionInfo.Password;
+			string statement = (string)arguments[0].AsString;
+			int number = (int)arguments[1].AsInt32;
+			string userID = arguments.Length > 2 ? (string)arguments[2].AsString : program.ServerProcess.ServerSession.SessionInfo.UserID;
+			string password = arguments.Length > 3 ? (string)arguments[3].AsString : program.ServerProcess.ServerSession.SessionInfo.Password;
 			IServer server = (IServer)program.ServerProcess.ServerSession.Server;
 			IServerSession[] sessions = new IServerSession[number];
 			IServerProcess[] processes = new IServerProcess[number];
@@ -2002,7 +2005,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				_done = false;
 				for (int index = 0; index < number; index++)
 				{
-					sessions[index] = server.Connect(new SessionInfo(userID, password));
+					sessions[index] = server.Connect(new SessionInfo(userID, password)
+					{
+						ShouldEmitIL = false
+					});
 					processes[index] = sessions[index].StartProcess(new ProcessInfo(sessions[index].SessionInfo));
 					plans[index] = processes[index].PrepareStatement(statement, null);
 					delegates[index] = new Task(() => plans[index].Execute(null));
@@ -2041,12 +2047,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator Open(AExpression : System.String): System.Cursor;</remarks>
 	public class SystemOpenNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return InstanceExecute(program, (string)arguments[0]);
+			return InstanceExecute(program, (string)arguments[0].AsString);
 		}
 
-		public object InstanceExecute(Program program, string expression)
+		public TaggedValue InstanceExecute(Program program, string expression)
 		{
 			IServerExpressionPlan plan = ((IServerProcess)program.ServerProcess).PrepareExpression(expression, null);
 			try
@@ -2056,7 +2062,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				if ((IsLiteral && !node.IsLiteral) || (IsFunctional && !node.IsFunctional) || (IsDeterministic && !node.IsDeterministic) || (IsRepeatable && !node.IsRepeatable) || (!IsNilable && node.IsNilable))
 					throw new RuntimeException(RuntimeException.Codes.InvalidCharacteristicOverride, PlanNode.CharacteristicsToString(this), PlanNode.CharacteristicsToString(node));
 
-				return plan.Evaluate(null);
+				return new TaggedValue((object)plan.Evaluate(null));
 			}
 			finally
 			{
@@ -2082,9 +2088,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator Sleep(AMilliseconds : integer);</remarks>
 	public class SystemSleepNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			System.Threading.Thread.Sleep((int)arguments[0]);
+			System.Threading.Thread.Sleep((int)arguments[0].AsInt32);
 			
 			return null;
 		}
@@ -2101,7 +2107,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator NewGuid() : Guid </remarks>
 	public class NewGuidNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return Guid.NewGuid();
 		}
@@ -2118,12 +2124,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator GetDefaultDeviceName(ALibraryName : Name);</remarks>
 	public class SystemGetDefaultDeviceNameNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 0)
 				return program.Plan.DefaultDeviceName;
 			else
-				return program.Plan.GetDefaultDeviceName((string)arguments[0], false);
+				return program.Plan.GetDefaultDeviceName((string)arguments[0].AsString, false);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2150,7 +2156,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator EnableErrorLogging();</remarks>
 	public class SystemEnableErrorLoggingNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			program.ServerProcess.ServerSession.Server.LogErrors = true;
 			return null;
@@ -2180,7 +2186,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator EnableErrorLogging();</remarks>
 	public class SystemDisableErrorLoggingNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			program.ServerProcess.ServerSession.Server.LogErrors = false;
 			return null;
@@ -2199,9 +2205,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.EncryptPassword(const AString : System.String) : System.String;</remarks>
 	public class SystemEncryptPasswordNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute((string)arguments[0]);
+			return StaticExecute((string)arguments[0].AsString);
 		}
 
 		public static string StaticExecute(string argument)
@@ -2213,12 +2219,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator CreateServerLinkUser(AUserID : string, AServerLinkName : System.Name, AServerUserID : string, AServerPassword : string); </remarks>
     public class SystemCreateServerLinkUserNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return InstanceExecute(program, (string)arguments[0], (string)arguments[1], (string)arguments[2], (string)arguments[3]);
+			return InstanceExecute(program, (string)arguments[0].AsString, (string)arguments[1].AsString, (string)arguments[2].AsString, (string)arguments[3].AsString);
 		}
 
-		public object InstanceExecute(Program program, string userID, string serverLinkName, string serverUserID, string serverPassword)
+		public TaggedValue InstanceExecute(Program program, string userID, string serverLinkName, string serverUserID, string serverPassword)
 		{
 			program.Plan.CheckAuthorized(userID);
 			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
@@ -2234,12 +2240,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator CreateServerLinkUserWithEncryptedPassword(AUserID : string, AServerLinkName : System.Name, AServerUserID : string, AEncryptedServerPassword : string); </remarks>
 	public class SystemCreateServerLinkUserWithEncryptedPasswordNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return InstanceExecute(program, (string)arguments[0], (string)arguments[1], (string)arguments[2], (string)arguments[3]);
+			return InstanceExecute(program, (string)arguments[0].AsString, (string)arguments[1].AsString, (string)arguments[2].AsString, (string)arguments[3].AsString);
 		}
 
-		public object InstanceExecute(Program program, string userID, string serverLinkName, string serverUserID, string serverPassword)
+		public TaggedValue InstanceExecute(Program program, string userID, string serverLinkName, string serverUserID, string serverPassword)
 		{
 			program.Plan.CheckAuthorized(userID);
 			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
@@ -2273,12 +2279,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator SetServerLinkUserID(AUserID : string, AServerLinkName : System.Name, AServerUserID : string); </remarks>
 	public class SystemSetServerLinkUserIDNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return InstanceExecute(program, (string)arguments[0], (string)arguments[1], (string)arguments[2]);
+			return InstanceExecute(program, (string)arguments[0].AsString, (string)arguments[1].AsString, (string)arguments[2].AsString);
 		}
 
-		public object InstanceExecute(Program program, string userID, string serverLinkName, string serverUserID)
+		public TaggedValue InstanceExecute(Program program, string userID, string serverLinkName, string serverUserID)
 		{
 			program.Plan.CheckAuthorized(userID);
 			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
@@ -2310,12 +2316,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator SetServerLinkUserPassword(AUserID : string, AServerLinkName : System.Name, APassword : string); </remarks>
 	public class SystemSetServerLinkUserPasswordNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return InstanceExecute(program, (string)arguments[0], (string)arguments[1], (string)arguments[2]);
+			return InstanceExecute(program, (string)arguments[0].AsString, (string)arguments[1].AsString, (string)arguments[2].AsString);
 		}
 
-		public object InstanceExecute(Program program, string userID, string serverLinkName, string password)
+		public TaggedValue InstanceExecute(Program program, string userID, string serverLinkName, string password)
 		{
 			program.Plan.CheckAuthorized(userID);
 			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
@@ -2348,12 +2354,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ChangeServerLinkUserPassword(AServerLinkName : System.Name, AOldPassword : string, APassword : string); </remarks>
 	public class SystemChangeServerLinkUserPasswordNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return InstanceExecute(program, (string)arguments[0], (string)arguments[1], (string)arguments[2]);
+			return InstanceExecute(program, (string)arguments[0].AsString, (string)arguments[1].AsString, (string)arguments[2].AsString);
 		}
 
-		public object InstanceExecute(Program program, string serverLinkName, string oldPassword, string password)
+		public TaggedValue InstanceExecute(Program program, string serverLinkName, string oldPassword, string password)
 		{
 			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
 			if (!(objectValue is Schema.ServerLink))
@@ -2387,12 +2393,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator DropServerLinkUser(AUserID : string, AServerLinkName : System.Name); </remarks>
 	public class SystemDropServerLinkUserNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return InstanceExecute(program, (string)arguments[0], (string)arguments[1]);
+			return InstanceExecute(program, (string)arguments[0].AsString, (string)arguments[1].AsString);
 		}
 
-		public object InstanceExecute(Program program, string userID, string serverLinkName)
+		public TaggedValue InstanceExecute(Program program, string userID, string serverLinkName)
 		{
 			program.Plan.CheckAuthorized(userID);
 			Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, serverLinkName);
@@ -2429,9 +2435,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ServerLinkUserExists(AUserID : string, AServerLinkName : System.Name) : Boolean;</remarks>
 	public class SystemServerLinkUserExistsNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return InstanceExecute(program, (string)arguments[0], (string)arguments[1]);
+			return InstanceExecute(program, (string)arguments[0].AsString, (string)arguments[1].AsString);
 		}
 
 		public bool InstanceExecute(Program program, string userID, string serverLinkName)
@@ -2463,12 +2469,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class SystemStopProcessNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (int)arguments[0]);
+			return StaticExecute(program, (int)arguments[0].AsInt32);
 		}
 
-		public static object StaticExecute(Program program, int argument)
+		public static TaggedValue StaticExecute(Program program, int argument)
 		{
 			// Only the Admin and System user can stop a process that was started on a different session
 			if (program.ServerProcess.ServerSession.User.IsAdminUser())
@@ -2483,12 +2489,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
     public class SystemCloseSessionNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (int)arguments[0]);
+			return StaticExecute(program, (int)arguments[0].AsInt32);
 		}
 
-		public static object StaticExecute(Program program, int argument)
+		public static TaggedValue StaticExecute(Program program, int argument)
 		{
 			program.ServerProcess.ServerSession.Server.CloseSession(argument);
 			return null;
@@ -2499,21 +2505,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemBeginTransactionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 0)
 				return StaticExecute(program);
 
-			return StaticExecute(program, (string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0].AsString);
 		}
 
-		public static object StaticExecute(Program program)
+		public static TaggedValue StaticExecute(Program program)
 		{
 			program.ServerProcess.BeginTransaction(program.ServerProcess.DefaultIsolationLevel);
 			return null;
 		}
 
-		public static object StaticExecute(Program program, string argument)
+		public static TaggedValue StaticExecute(Program program, string argument)
 		{
 			program.ServerProcess.BeginTransaction(Enum.Parse<IsolationLevel>(argument, true));
 			return null;
@@ -2524,12 +2530,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemPrepareTransactionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
 
-		public static object StaticExecute(Program program)
+		public static TaggedValue StaticExecute(Program program)
 		{
 			program.ServerProcess.PrepareTransaction();
 			return null;
@@ -2540,12 +2546,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemCommitTransactionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
 
-		public static object StaticExecute(Program program)
+		public static TaggedValue StaticExecute(Program program)
 		{
 			program.ServerProcess.CommitTransaction();
 			return null;
@@ -2556,12 +2562,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class SystemRollbackTransactionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
 
-		public static object StaticExecute(Program program)
+		public static TaggedValue StaticExecute(Program program)
 		{
 			program.ServerProcess.RollbackTransaction();
 			return null;
@@ -2572,7 +2578,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemTransactionCountNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -2587,7 +2593,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemInTransactionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -2602,12 +2608,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class SystemCollectNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute();
 		}
 
-		public static object StaticExecute()
+		public static TaggedValue StaticExecute()
 		{
 			GC.Collect();
 			return null;
@@ -2616,7 +2622,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemGetTotalMemoryNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return StaticExecute();
 		}
@@ -2629,7 +2635,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemGetPlanCountNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return StaticExecute(program);
 		}
@@ -2645,7 +2651,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator ServerName() : System.Name;
 	public class SystemServerNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -2661,7 +2667,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator UserID() : string;
 	public class SystemUserIDNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -2677,7 +2683,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator UserName() : string;
 	public class SystemUserNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -2693,7 +2699,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SessionID() : integer;	
 	public class SystemSessionIDNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -2709,7 +2715,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator ProcessID() : integer;
 	public class SystemProcessIDNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -2725,12 +2731,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SetLanguage(ALanguage : string);
 	public class SystemSetLanguageNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0].AsString);
 		}
 
-		public static object StaticExecute(Program program, string argument)
+		public static TaggedValue StaticExecute(Program program, string argument)
 		{
 			program.ServerProcess.ProcessInfo.Language = Enum.Parse<QueryLanguage>(argument, true);
 			return null;
@@ -2742,12 +2748,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SetDefaultIsolationLevel(const AIsolationLevel : String);
 	public class SystemSetDefaultIsolationLevelNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0].AsString);
 		}
 
-		public static object StaticExecute(Program program, string argument)
+		public static TaggedValue StaticExecute(Program program, string argument)
 		{
 			program.ServerProcess.ServerSession.SessionInfo.DefaultIsolationLevel = Enum.Parse<IsolationLevel>(argument, true);
 			return null;
@@ -2759,12 +2765,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SetIsolationLevel(const AIsolationLevel : String);
 	public class SystemSetIsolationLevelNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0].AsString);
 		}
 
-		public static object StaticExecute(Program program, string argument)
+		public static TaggedValue StaticExecute(Program program, string argument)
 		{
 			program.ServerProcess.DefaultIsolationLevel = Enum.Parse<IsolationLevel>(argument, true);
 			return null;
@@ -2776,12 +2782,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SetDefaultMaxStackDepth(const ADefaultMaxStackDepth : Integer);
 	public class SystemSetDefaultMaxStackDepthNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (int)arguments[0]);
+			return StaticExecute(program, (int)arguments[0].AsInt32);
 		}
 
-		public static object StaticExecute(Program program, int argument)
+		public static TaggedValue StaticExecute(Program program, int argument)
 		{
 			program.ServerProcess.ServerSession.SessionInfo.DefaultMaxStackDepth = argument;
 			return null;
@@ -2793,12 +2799,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SetDefaultMaxCallDepth(const ADefaultMaxCallDepth : Integer);
 	public class SystemSetDefaultMaxCallDepthNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (int)arguments[0]);
+			return StaticExecute(program, (int)arguments[0].AsInt32);
 		}
 
-		public static object StaticExecute(Program program, int argument)
+		public static TaggedValue StaticExecute(Program program, int argument)
 		{
 			program.ServerProcess.ServerSession.SessionInfo.DefaultMaxCallDepth = argument;
 			return null;
@@ -2810,12 +2816,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SetMaxStackDepth(const AMaxStackDepth : Integer);
 	public class SystemSetMaxStackDepthNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (int)arguments[0]);
+			return StaticExecute(program, (int)arguments[0].AsInt32);
 		}
 
-		public static object StaticExecute(Program program, int argument)
+		public static TaggedValue StaticExecute(Program program, int argument)
 		{
 			program.Stack.MaxStackDepth = argument;
 			return null;
@@ -2827,12 +2833,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SetMaxCallDepth(const AMaxCallDepth : Integer);
 	public class SystemSetMaxCallDepthNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (int)arguments[0]);
+			return StaticExecute(program, (int)arguments[0].AsInt32);
 		}
 
-		public static object StaticExecute(Program program, int argument)
+		public static TaggedValue StaticExecute(Program program, int argument)
 		{
 			program.Stack.MaxCallDepth = argument;
 			return null;
@@ -2844,12 +2850,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SetDefaultUseImplicitTransactions(const ADefaultUseImplicitTransactions : Boolean);
 	public class SystemSetDefaultUseImplicitTransactionsNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (bool)arguments[0]);
+			return StaticExecute(program, (bool)arguments[0].AsBool);
 		}
 
-		public static object StaticExecute(Program program, bool argument)
+		public static TaggedValue StaticExecute(Program program, bool argument)
 		{
 			program.ServerProcess.ServerSession.SessionInfo.DefaultUseImplicitTransactions = argument;
 			return null;
@@ -2861,12 +2867,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SetUseImplicitTransactions(const AUseImplicitTransactions : Boolean);
 	public class SystemSetUseImplicitTransactionsNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (bool)arguments[0]);
+			return StaticExecute(program, (bool)arguments[0].AsBool);
 		}
 
-		public static object StaticExecute(Program program, bool argument)
+		public static TaggedValue StaticExecute(Program program, bool argument)
 		{
 			program.ServerProcess.UseImplicitTransactions = argument;
 			return null;
@@ -2878,12 +2884,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator PushNonLoggedContext()
 	public class SystemPushNonLoggedContextNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
 
-		public static object StaticExecute(Program program)
+		public static TaggedValue StaticExecute(Program program)
 		{
 			program.ServerProcess.NonLogged = true;
 			return null;
@@ -2895,12 +2901,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator PopNonLoggedContext()
 	public class SystemPopNonLoggedContextNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
 
-		public static object StaticExecute(Program program)
+		public static TaggedValue StaticExecute(Program program)
 		{
 			program.ServerProcess.NonLogged = false;
 			return null;
@@ -2912,7 +2918,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IsNonLoggedContext() : Boolean
 	public class SystemIsNonLoggedContextNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return program.ServerProcess.NonLogged;
 		}
@@ -2928,12 +2934,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator DisableReconciliation()
 	public class SystemDisableReconciliationNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
 
-		public static object StaticExecute(Program program)
+		public static TaggedValue StaticExecute(Program program)
 		{
 			program.ServerProcess.DisableReconciliation();
 			return null;
@@ -2945,12 +2951,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator EnableReconciliation()
 	public class SystemEnableReconciliationNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
 
-		public static object StaticExecute(Program program)
+		public static TaggedValue StaticExecute(Program program)
 		{
 			program.ServerProcess.EnableReconciliation();
 			return null;
@@ -2962,7 +2968,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IsReconciliationEnabled() : Boolean
 	public class SystemIsReconciliationEnabledNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -2978,12 +2984,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.Diagnostics.LogError(const AError : Error);
 	public class SystemLogErrorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static object StaticExecute(Program program, object argument)
+		public static TaggedValue StaticExecute(Program program, object argument)
 		{
 			program.ServerProcess.ServerSession.Server.LogError((Exception)argument);
 			return null;
@@ -2995,12 +3001,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.Diagnostics.LogMessage(const AMessage : String);
 	public class SystemLogMessageNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0].AsString);
 		}
 
-		public static object StaticExecute(Program program, string argument)
+		public static TaggedValue StaticExecute(Program program, string argument)
 		{
 			program.ServerProcess.ServerSession.Server.LogMessage(argument);
 			return null;
@@ -3011,7 +3017,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
     public class TableAsNode : UnaryTableNode
     {
-        public override object InternalExecute(Program program)
+        public override TaggedValue InternalExecute(Program program)
         {
             return SourceNode.Execute(program);
         }
@@ -3068,9 +3074,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = Nodes[0].IsNilable;
 		}
 		
-		public static bool CanCastNative(Program program, object tempValue, Schema.IDataType dataType)
+		public static bool CanCastNative(Program program, TaggedValue tempValue, Schema.IDataType dataType)
 		{
-			if (tempValue == null)
+			if (tempValue.IsNull)
 				return true;
 				
 			if ((dataType.Equals(program.DataTypes.SystemScalar)) || (dataType.Equals(program.DataTypes.SystemGeneric)))
@@ -3081,7 +3087,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				if (scalarType.IsCompound)
 				{
-					NativeRow nativeRow = tempValue as NativeRow;
+					NativeRow nativeRow = tempValue.Tag == TaggedValue.TagKind.Object ? tempValue.AsObject as NativeRow : null;
 					if ((nativeRow != null) && (scalarType.CompoundRowType.Columns.Count == nativeRow.Values.Length))
 					{
 						for (int index = 0; index < nativeRow.Values.Length; index++)
@@ -3092,22 +3098,22 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					}
 				}
 				else
-					return ((scalarType.NativeType != null) && (scalarType.NativeType.IsAssignableFrom(tempValue.GetType())));
+					return ((scalarType.NativeType != null) && (scalarType.NativeType.IsAssignableFrom(tempValue.GetStoredType())));
 			}
 			
 			return false;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object objectValue = Nodes[0].Execute(program);
+			TaggedValue objectValue = Nodes[0].Execute(program);
 
-			DataValue tempValue = objectValue as DataValue;
+			DataValue tempValue = objectValue.Tag == TaggedValue.TagKind.Object ? objectValue.AsObject as DataValue : null;
 			if (tempValue != null) 
 			{
 				if (!tempValue.DataType.Is(_dataType))
 					throw new RuntimeException(RuntimeException.Codes.InvalidCast, tempValue.DataType.Name, _dataType.Name);
-				return tempValue;
+				return objectValue;
 			}
 			
 			if (!CanCastNative(program, objectValue, _dataType))
@@ -3155,10 +3161,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = false;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object objectValue = Nodes[0].Execute(program);
-			DataValue tempValue = objectValue as DataValue;
+			TaggedValue objectValue = Nodes[0].Execute(program);
+			DataValue tempValue = objectValue.Tag == TaggedValue.TagKind.Object ? objectValue.AsObject as DataValue : null;
 			if (tempValue != null)
 				return tempValue.DataType.Is(_targetType);
 				
@@ -3175,13 +3181,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	//		class "Alphora.Dataphor.DAE.Runtime.Instructions.SystemBenchmarkStreamAllocationNode,Alphora.Dataphor.DAE";
 	public class SystemBenchmarkStreamAllocationNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			DateTime startTime = DateTime.Now;
 
-			int count = (int)arguments[0];
+			int count = (int)arguments[0].AsInt32;
 			StreamID[] streamIDs = null;
-			bool stepped = (bool)arguments[1];
+			bool stepped = (bool)arguments[1].AsBool;
 			if (stepped)
 				streamIDs = new StreamID[count];
 
@@ -3202,11 +3208,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class SystemBenchmarkParserNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			DateTime startTime = DateTime.Now;
 
-			Statement statement = new Parser().ParseScript(((string)arguments[0]).AsMemory(), null);
+			Statement statement = new Parser().ParseScript(((string)arguments[0].AsString).AsMemory(), null);
 						
 			return DateTime.Now.Subtract(startTime);
 		}
@@ -3214,7 +3220,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class SystemBenchmarkCompilerNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			long startTicks = TimingUtility.CurrentTicks;
 			#if ACCUMULATOR
@@ -3223,7 +3229,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			Plan plan = new Plan(program.ServerProcess);
 			try
 			{
-				PlanNode node = Compiler.Compile(plan, new Parser().ParseScript(((string)arguments[0]).AsMemory(), null));
+				PlanNode node = Compiler.Compile(plan, new Parser().ParseScript(((string)arguments[0].AsString).AsMemory(), null));
 				#if ACCUMULATOR
 				accumulator = plan.Accumulator;
 				#endif
@@ -3243,7 +3249,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemBenchmarkBindingNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			long startTicks = TimingUtility.CurrentTicks;
 			#if ACCUMULATOR
@@ -3252,7 +3258,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			Plan plan = new Plan(program.ServerProcess);
 			try
 			{
-				PlanNode node = Compiler.Compile(plan, (string)arguments[0]);
+				PlanNode node = Compiler.Compile(plan, (string)arguments[0].AsString);
 				#if ACCUMULATOR
 				accumulator = plan.Accumulator;
 				#endif
@@ -3272,19 +3278,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemBenchmarkExecuteNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			long startTicks = TimingUtility.CurrentTicks;
-			SystemExecuteNode.ExecuteScript(program.ServerProcess, program, this, (string)arguments[0], null);
+			SystemExecuteNode.ExecuteScript(program.ServerProcess, program, this, (string)arguments[0].AsString, null);
 			return new TimeSpan((long)((((double)(TimingUtility.CurrentTicks - startTicks)) / TimingUtility.TicksPerSecond) * TimeSpan.TicksPerSecond));
 		}
 	}
 	
 	public class SystemLoadStringFromFileNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0].AsString);
 		}
 
 		public static string StaticExecute(Program program, string argument)
@@ -3303,7 +3309,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemStreamCountNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -3318,7 +3324,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemLockCountNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			// TODO: Restore lock management
 			return 0;
@@ -3327,7 +3333,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemRowCountNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if USEROWMANAGER
 			return AProgram.ServerProcess.RowManager.RowCount;
@@ -3339,7 +3345,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemUsedRowCountNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if USEROWMANAGER
 			return AProgram.ServerProcess.RowManager.UsedRowCount;
@@ -3351,12 +3357,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class SystemSetLibraryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return StaticExecute(program, (string)arguments[0]);
+			return StaticExecute(program, (string)arguments[0].AsString);
 		}
 
-		public static object StaticExecute(Program program, string argument)
+		public static TaggedValue StaticExecute(Program program, string argument)
 		{
 			program.ServerProcess.ServerSession.CurrentLibrary = program.CatalogDeviceSession.ResolveLoadedLibrary(argument);
 			return null;
@@ -3368,7 +3374,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// create operator System.StreamsOpen() : System.String class "System.SystemStreamsOpenNode";
 	public class SystemStreamsOpenNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
@@ -3384,7 +3390,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// create operator System.LockEvents() : System.String class "System.SystemLockEventsNode";
 	public class SystemLockEventsNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			// TODO: implement once a lock manager is reintroduced
 			return "";
@@ -3394,12 +3400,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// create operator ClearOperatorResolutionCache();
 	public class SystemClearOperatorResolutionCacheNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
 
-		public static object StaticExecute(Program program)
+		public static TaggedValue StaticExecute(Program program)
 		{
 			if (program.ServerProcess.ServerSession.User.ID != program.ServerProcess.ServerSession.Server.AdminUser.ID)
 				throw new ServerException(ServerException.Codes.UnauthorizedUser, ErrorSeverity.Environment, program.ServerProcess.ServerSession.User.ID);
@@ -3413,12 +3419,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// create operator ClearConversionPathCache();
 	public class SystemClearConversionPathCacheNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program);
 		}
 
-		public static object StaticExecute(Program program)
+		public static TaggedValue StaticExecute(Program program)
 		{
 			if (program.ServerProcess.ServerSession.User.ID != program.ServerProcess.ServerSession.Server.AdminUser.ID)
 				throw new ServerException(ServerException.Codes.UnauthorizedUser, ErrorSeverity.Environment, program.ServerProcess.ServerSession.User.ID);
@@ -3432,14 +3438,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// create operator GetInstanceSize(const AReference : String, const AMode : String) : Integer;
 	public class SystemGetInstanceSizeNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 #endif
 
-			return StaticExecute(program, (string)argument1, (string)argument2);
+			return StaticExecute(program, (string)argument1.AsString, (string)argument2.AsString);
 		}
 
 		public static int StaticExecute(Program program, string argument1, string argument2)
@@ -3501,7 +3507,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				TableVar.Orders.Add(Order);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -3530,10 +3536,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						(
 							ReflectionUtility.ResolveReference
 							(
-								(string)Nodes[0].Execute(program),
+								(string)Nodes[0].Execute(program).AsString,
 								slice
 							),
-							Enum.Parse<TraversalMode>((string)Nodes[1].Execute(program), true)
+							Enum.Parse<TraversalMode>((string)Nodes[1].Execute(program).AsString, true)
 						);
 					}
 					finally
@@ -3557,7 +3563,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{

@@ -19,12 +19,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		StreamID GetNonNativeStreamID(int index);
 		IDataValue GetValue(int index);
 		void SetValue(int index, IDataValue value);
-		object GetNativeValue(int index);
-		object this[int index] { get; set; }
+		TaggedValue GetNativeValue(int index);
+		TaggedValue this[int index] { get; set; }
 		void BeginModifiedContext();
 		BitArray EndModifiedContext();
 		int IndexOfColumn(string columnName);
-		object this[string columnName] { get; set; }
+		TaggedValue this[string columnName] { get; set; }
 		IDataValue GetValue(string columnName);
 		void SetValue(string columnName, IDataValue value);
 		bool HasValue(int index);

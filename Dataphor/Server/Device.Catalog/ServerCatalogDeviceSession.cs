@@ -42,7 +42,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 		
 		#region Execute
 		
-		protected override object InternalExecute(Program program, PlanNode planNode)
+		protected override TaggedValue InternalExecute(Program program, PlanNode planNode)
 		{
 			var catalogDevicePlanNode = planNode.DeviceNode as CatalogDevicePlanNode;
 			if (catalogDevicePlanNode != null)
@@ -51,7 +51,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				try
 				{
 					table.Open();
-					return table;
+					return new TaggedValue((object)table);
 				}
 				catch
 				{
@@ -618,10 +618,10 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				program,
 				new Schema.Library
 				(
-					(string)row[0],
-					(string)row[1],
-					(VersionNumber)row[2],
-					(string)row[3]
+					(string)row[0].AsString,
+					(string)row[1].AsString,
+					(VersionNumber)row[2].AsObject,
+					(string)row[3].AsString
 				),
 				false,
 				true
@@ -630,111 +630,111 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 
 		protected void UpdateLibrary(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
-			string AOldName = (string)oldRow[0];
-			string ANewName = (string)newRow[0];
-			VersionNumber ANewVersion = (VersionNumber)newRow[2];
+			string AOldName = (string)oldRow[0].AsString;
+			string ANewName = (string)newRow[0].AsString;
+			VersionNumber ANewVersion = (VersionNumber)newRow[2].AsObject;
 			SystemRenameLibraryNode.RenameLibrary(program, Schema.ObjectName.EnsureRooted(AOldName), ANewName, true);
 			SystemSetLibraryDescriptorNode.ChangeLibraryVersion(program, Schema.ObjectName.EnsureRooted(ANewName), ANewVersion, false);
-			SystemSetLibraryDescriptorNode.SetLibraryDefaultDeviceName(program, Schema.ObjectName.EnsureRooted(ANewName), (string)newRow[3], false);
+			SystemSetLibraryDescriptorNode.SetLibraryDefaultDeviceName(program, Schema.ObjectName.EnsureRooted(ANewName), (string)newRow[3].AsString, false);
 		}
 
 		protected void DeleteLibrary(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			LibraryUtility.DropLibrary(program, Schema.ObjectName.EnsureRooted((string)row[0]), true);
+			LibraryUtility.DropLibrary(program, Schema.ObjectName.EnsureRooted((string)row[0].AsString), true);
 		}
 
 		protected void InsertLibraryRequisite(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.AddLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)row[0]), new LibraryReference((string)row[1], (VersionNumber)row[2]));
+			SystemSetLibraryDescriptorNode.AddLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)row[0].AsString), new LibraryReference((string)row[1].AsString, (VersionNumber)row[2].AsObject));
 		}
 
 		protected void UpdateLibraryRequisite(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
-			if (String.Compare((string)oldRow[0], (string)newRow[0]) != 0)
+			if (String.Compare((string)oldRow[0].AsString, (string)newRow[0].AsString) != 0)
 			{
-				SystemSetLibraryDescriptorNode.RemoveLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)oldRow[0]), new LibraryReference((string)oldRow[1], (VersionNumber)oldRow[2]));
-				SystemSetLibraryDescriptorNode.AddLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)newRow[0]), new LibraryReference((string)newRow[1], (VersionNumber)newRow[2]));
+				SystemSetLibraryDescriptorNode.RemoveLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)oldRow[0].AsString), new LibraryReference((string)oldRow[1].AsString, (VersionNumber)oldRow[2].AsObject));
+				SystemSetLibraryDescriptorNode.AddLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)newRow[0].AsString), new LibraryReference((string)newRow[1].AsString, (VersionNumber)newRow[2].AsObject));
 			}
 			else
 				SystemSetLibraryDescriptorNode.UpdateLibraryRequisite
 				(
 					program,
-					Schema.ObjectName.EnsureRooted((string)oldRow[0]),
-					new LibraryReference((string)oldRow[1], (VersionNumber)oldRow[2]),
-					new LibraryReference((string)newRow[1], (VersionNumber)newRow[2])
+					Schema.ObjectName.EnsureRooted((string)oldRow[0].AsString),
+					new LibraryReference((string)oldRow[1].AsString, (VersionNumber)oldRow[2].AsObject),
+					new LibraryReference((string)newRow[1].AsString, (VersionNumber)newRow[2].AsObject)
 				);
 		}
 
 		protected void DeleteLibraryRequisite(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.RemoveLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)row[0]), new LibraryReference((string)row[1], (VersionNumber)row[2]));
+			SystemSetLibraryDescriptorNode.RemoveLibraryRequisite(program, Schema.ObjectName.EnsureRooted((string)row[0].AsString), new LibraryReference((string)row[1].AsString, (VersionNumber)row[2].AsObject));
 		}
 
 		protected void InsertLibrarySetting(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.AddLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)row[0]), new Tag((string)row[1], (string)row[2]));
+			SystemSetLibraryDescriptorNode.AddLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)row[0].AsString), new Tag((string)row[1].AsString, (string)row[2].AsString));
 		}
 
 		protected void UpdateLibrarySetting(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
-			if (String.Compare((string)oldRow[0], (string)newRow[0]) != 0)
+			if (String.Compare((string)oldRow[0].AsString, (string)newRow[0].AsString) != 0)
 			{
-				SystemSetLibraryDescriptorNode.RemoveLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)oldRow[0]), new Tag((string)oldRow[1], (string)oldRow[2]));
-				SystemSetLibraryDescriptorNode.AddLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)newRow[0]), new Tag((string)newRow[1], (string)newRow[2]));
+				SystemSetLibraryDescriptorNode.RemoveLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)oldRow[0].AsString), new Tag((string)oldRow[1].AsString, (string)oldRow[2].AsString));
+				SystemSetLibraryDescriptorNode.AddLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)newRow[0].AsString), new Tag((string)newRow[1].AsString, (string)newRow[2].AsString));
 			}
 			else
 				SystemSetLibraryDescriptorNode.UpdateLibrarySetting
 				(
 					program,
-					Schema.ObjectName.EnsureRooted((string)oldRow[0]),
-					new Tag((string)oldRow[1], (string)oldRow[2]),
-					new Tag((string)newRow[1], (string)newRow[2])
+					Schema.ObjectName.EnsureRooted((string)oldRow[0].AsString),
+					new Tag((string)oldRow[1].AsString, (string)oldRow[2].AsString),
+					new Tag((string)newRow[1].AsString, (string)newRow[2].AsString)
 				);
 		}
 
 		protected void DeleteLibrarySetting(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.RemoveLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)row[0]), new Tag((string)row[1], (string)row[2]));
+			SystemSetLibraryDescriptorNode.RemoveLibrarySetting(program, Schema.ObjectName.EnsureRooted((string)row[0].AsString), new Tag((string)row[1].AsString, (string)row[2].AsString));
 		}
 
 		protected void InsertLibraryFile(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.AddLibraryFile(program, Schema.ObjectName.EnsureRooted((string)row[0]), new FileReference((string)row[1], (bool)row[2]));
+			SystemSetLibraryDescriptorNode.AddLibraryFile(program, Schema.ObjectName.EnsureRooted((string)row[0].AsString), new FileReference((string)row[1].AsString, (bool)row[2].AsBool));
 		}
 		
 		protected void UpdateLibraryFile(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
 			if 
 			(
-				((string)oldRow[0] != (string)newRow[0])
-					|| ((string)oldRow[1] != (string)newRow[1])
-					|| ((bool)oldRow[2] != (bool)newRow[2])
+				((string)oldRow[0].AsString != (string)newRow[0].AsString)
+					|| ((string)oldRow[1].AsString != (string)newRow[1].AsString)
+					|| ((bool)oldRow[2].AsBool != (bool)newRow[2].AsBool)
 			)
 			{
-				SystemSetLibraryDescriptorNode.RemoveLibraryFile(program, Schema.ObjectName.EnsureRooted((string)oldRow[0]), new FileReference((string)oldRow[1], (bool)oldRow[2]));
-				SystemSetLibraryDescriptorNode.AddLibraryFile(program, Schema.ObjectName.EnsureRooted((string)newRow[0]), new FileReference((string)newRow[1], (bool)newRow[2]));
+				SystemSetLibraryDescriptorNode.RemoveLibraryFile(program, Schema.ObjectName.EnsureRooted((string)oldRow[0].AsString), new FileReference((string)oldRow[1].AsString, (bool)oldRow[2].AsBool));
+				SystemSetLibraryDescriptorNode.AddLibraryFile(program, Schema.ObjectName.EnsureRooted((string)newRow[0].AsString), new FileReference((string)newRow[1].AsString, (bool)newRow[2].AsBool));
 			}
 		}
 
 		protected void DeleteLibraryFile(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.RemoveLibraryFile(program, Schema.ObjectName.EnsureRooted((string)row[0]), new FileReference((string)row[1], (bool)row[2]));
+			SystemSetLibraryDescriptorNode.RemoveLibraryFile(program, Schema.ObjectName.EnsureRooted((string)row[0].AsString), new FileReference((string)row[1].AsString, (bool)row[2].AsBool));
 		}
 		
 		protected void InsertLibraryFileEnvironment(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.AddLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)row[0]), (string)row[1], (string)row[2]);
+			SystemSetLibraryDescriptorNode.AddLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)row[0].AsString), (string)row[1].AsString, (string)row[2].AsString);
 		}
 		
 		protected void UpdateLibraryFileEnvironment(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
-			SystemSetLibraryDescriptorNode.RemoveLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)oldRow[0]), (string)oldRow[1], (string)oldRow[2]);
-			SystemSetLibraryDescriptorNode.AddLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)newRow[0]), (string)newRow[1], (string)newRow[2]);
+			SystemSetLibraryDescriptorNode.RemoveLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)oldRow[0].AsString), (string)oldRow[1].AsString, (string)oldRow[2].AsString);
+			SystemSetLibraryDescriptorNode.AddLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)newRow[0].AsString), (string)newRow[1].AsString, (string)newRow[2].AsString);
 		}
 		
 		protected void DeleteLibraryFileEnvironment(Program program, Schema.TableVar tableVar, IRow row)
 		{
-			SystemSetLibraryDescriptorNode.RemoveLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)row[0]), (string)row[1], (string)row[2]);
+			SystemSetLibraryDescriptorNode.RemoveLibraryFileEnvironment(program, Schema.ObjectName.EnsureRooted((string)row[0].AsString), (string)row[1].AsString, (string)row[2].AsString);
 		}
 
 		protected internal void SelectLibraryVersions(Program program, NativeTable nativeTable, IRow row)
@@ -747,7 +747,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 					while (cursor.Next())
 					{
 						row[0] = (string)cursor[0];
-						row[1] = VersionNumber.Parse((string)cursor[1]);
+						row[1] = new TaggedValue((object)VersionNumber.Parse((string)cursor[1]));
 						nativeTable.Insert(program.ValueManager, row);
 					}
 				}
@@ -763,7 +763,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			AcquireCatalogStoreConnection(true);
 			try
 			{
-				CatalogStoreConnection.InsertLibraryVersion((string)row[0], (VersionNumber)row[1]);
+				CatalogStoreConnection.InsertLibraryVersion((string)row[0].AsString, (VersionNumber)row[1].AsObject);
 			}
 			finally
 			{
@@ -776,13 +776,13 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			AcquireCatalogStoreConnection(true);
 			try
 			{
-				if ((string)oldRow[0] != (string)newRow[0])
+				if ((string)oldRow[0].AsString != (string)newRow[0].AsString)
 				{
-					CatalogStoreConnection.DeleteLibraryVersion((string)oldRow[0]);
-					CatalogStoreConnection.InsertLibraryVersion((string)newRow[0], (VersionNumber)newRow[1]);
+					CatalogStoreConnection.DeleteLibraryVersion((string)oldRow[0].AsString);
+					CatalogStoreConnection.InsertLibraryVersion((string)newRow[0].AsString, (VersionNumber)newRow[1].AsObject);
 				}
 				else
-					CatalogStoreConnection.UpdateLibraryVersion((string)oldRow[0], (VersionNumber)newRow[1]);
+					CatalogStoreConnection.UpdateLibraryVersion((string)oldRow[0].AsString, (VersionNumber)newRow[1].AsObject);
 			}
 			finally
 			{
@@ -795,7 +795,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			AcquireCatalogStoreConnection(true);
 			try
 			{
-				CatalogStoreConnection.DeleteLibraryVersion((string)row[0]);
+				CatalogStoreConnection.DeleteLibraryVersion((string)row[0].AsString);
 			}
 			finally
 			{
@@ -829,7 +829,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			AcquireCatalogStoreConnection(true);
 			try
 			{
-				CatalogStoreConnection.InsertLibraryOwner((string)row[0], (string)row[1]);
+				CatalogStoreConnection.InsertLibraryOwner((string)row[0].AsString, (string)row[1].AsString);
 			}
 			finally
 			{
@@ -842,13 +842,13 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			AcquireCatalogStoreConnection(true);
 			try
 			{
-				if ((string)oldRow[0] != (string)newRow[0])
+				if ((string)oldRow[0].AsString != (string)newRow[0].AsString)
 				{
-					CatalogStoreConnection.DeleteLibraryOwner((string)oldRow[0]);
-					CatalogStoreConnection.InsertLibraryOwner((string)newRow[0], (string)newRow[1]);
+					CatalogStoreConnection.DeleteLibraryOwner((string)oldRow[0].AsString);
+					CatalogStoreConnection.InsertLibraryOwner((string)newRow[0].AsString, (string)newRow[1].AsString);
 				}
 				else
-					CatalogStoreConnection.UpdateLibraryOwner((string)oldRow[0], (string)newRow[1]);
+					CatalogStoreConnection.UpdateLibraryOwner((string)oldRow[0].AsString, (string)newRow[1].AsString);
 			}
 			finally
 			{
@@ -861,7 +861,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			AcquireCatalogStoreConnection(true);
 			try
 			{
-				CatalogStoreConnection.DeleteLibraryOwner((string)row[0]);
+				CatalogStoreConnection.DeleteLibraryOwner((string)row[0].AsString);
 			}
 			finally
 			{
@@ -2490,88 +2490,88 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 
 		protected void UpdateServerSettings(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
-			if ((bool)oldRow["LogErrors"] ^ (bool)newRow["LogErrors"])
-				ServerProcess.ServerSession.Server.LogErrors = (bool)newRow["LogErrors"];
+			if ((bool)oldRow["LogErrors"].AsBool ^ (bool)newRow["LogErrors"].AsBool)
+				ServerProcess.ServerSession.Server.LogErrors = (bool)newRow["LogErrors"].AsBool;
 
-			if ((int)oldRow["MaxConcurrentProcesses"] != (int)newRow["MaxConcurrentProcesses"])
-				ServerProcess.ServerSession.Server.MaxConcurrentProcesses = (int)newRow["MaxConcurrentProcesses"];
+			if ((int)oldRow["MaxConcurrentProcesses"].AsInt32 != (int)newRow["MaxConcurrentProcesses"].AsInt32)
+				ServerProcess.ServerSession.Server.MaxConcurrentProcesses = (int)newRow["MaxConcurrentProcesses"].AsInt32;
 
-			if ((TimeSpan)oldRow["ProcessWaitTimeout"] != (TimeSpan)newRow["ProcessWaitTimeout"])
-				ServerProcess.ServerSession.Server.ProcessWaitTimeout = (TimeSpan)newRow["ProcessWaitTimeout"];
+			if ((TimeSpan)oldRow["ProcessWaitTimeout"].AsTimeSpan != (TimeSpan)newRow["ProcessWaitTimeout"].AsTimeSpan)
+				ServerProcess.ServerSession.Server.ProcessWaitTimeout = (TimeSpan)newRow["ProcessWaitTimeout"].AsTimeSpan;
 
-			if ((TimeSpan)oldRow["ProcessTerminateTimeout"] != (TimeSpan)newRow["ProcessTerminateTimeout"])
-				ServerProcess.ServerSession.Server.ProcessTerminationTimeout = (TimeSpan)newRow["ProcessTerminateTimeout"];
+			if ((TimeSpan)oldRow["ProcessTerminateTimeout"].AsTimeSpan != (TimeSpan)newRow["ProcessTerminateTimeout"].AsTimeSpan)
+				ServerProcess.ServerSession.Server.ProcessTerminationTimeout = (TimeSpan)newRow["ProcessTerminateTimeout"].AsTimeSpan;
 
-			if ((int)oldRow["PlanCacheSize"] != (int)newRow["PlanCacheSize"])
-				ServerProcess.ServerSession.Server.PlanCacheSize = (int)newRow["PlanCacheSize"];
+			if ((int)oldRow["PlanCacheSize"].AsInt32 != (int)newRow["PlanCacheSize"].AsInt32)
+				ServerProcess.ServerSession.Server.PlanCacheSize = (int)newRow["PlanCacheSize"].AsInt32;
 
 			SaveServerSettings(ServerProcess.ServerSession.Server);
 		}
 
 		protected void UpdateSessions(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
-			ServerSession session = ServerProcess.ServerSession.Server.Sessions.GetSession((int)newRow["ID"]);
+			ServerSession session = ServerProcess.ServerSession.Server.Sessions.GetSession((int)newRow["ID"].AsInt32);
 
 			if (session.SessionID != ServerProcess.ServerSession.SessionID)
 				CheckUserHasRight(ServerProcess.ServerSession.User.ID, Schema.RightNames.MaintainUserSessions);
 
-			if ((string)oldRow["Current_Library_Name"] != (string)newRow["Current_Library_Name"])
-				session.CurrentLibrary = ServerProcess.CatalogDeviceSession.ResolveLoadedLibrary((string)newRow["Current_Library_Name"]);
+			if ((string)oldRow["Current_Library_Name"].AsString != (string)newRow["Current_Library_Name"].AsString)
+				session.CurrentLibrary = ServerProcess.CatalogDeviceSession.ResolveLoadedLibrary((string)newRow["Current_Library_Name"].AsString);
 
-			if ((string)oldRow["DefaultIsolationLevel"] != (string)newRow["DefaultIsolationLevel"])
-				session.SessionInfo.DefaultIsolationLevel = Enum.Parse<IsolationLevel>((string)newRow["DefaultIsolationLevel"], true);
+			if ((string)oldRow["DefaultIsolationLevel"].AsString != (string)newRow["DefaultIsolationLevel"].AsString)
+				session.SessionInfo.DefaultIsolationLevel = Enum.Parse<IsolationLevel>((string)newRow["DefaultIsolationLevel"].AsString, true);
 
-			if ((bool)oldRow["DefaultUseDTC"] ^ (bool)newRow["DefaultUseDTC"])
-				session.SessionInfo.DefaultUseDTC = (bool)newRow["DefaultUseDTC"];
+			if ((bool)oldRow["DefaultUseDTC"].AsBool ^ (bool)newRow["DefaultUseDTC"].AsBool)
+				session.SessionInfo.DefaultUseDTC = (bool)newRow["DefaultUseDTC"].AsBool;
 
-			if ((bool)oldRow["DefaultUseImplicitTransactions"] ^ (bool)newRow["DefaultUseImplicitTransactions"])
-				session.SessionInfo.DefaultUseImplicitTransactions = (bool)newRow["DefaultUseImplicitTransactions"];
+			if ((bool)oldRow["DefaultUseImplicitTransactions"].AsBool ^ (bool)newRow["DefaultUseImplicitTransactions"].AsBool)
+				session.SessionInfo.DefaultUseImplicitTransactions = (bool)newRow["DefaultUseImplicitTransactions"].AsBool;
 
-			if ((string)oldRow["Language"] != (string)newRow["Language"])
-				session.SessionInfo.Language = Enum.Parse<QueryLanguage>((string)newRow["Language"], true);
+			if ((string)oldRow["Language"].AsString != (string)newRow["Language"].AsString)
+				session.SessionInfo.Language = Enum.Parse<QueryLanguage>((string)newRow["Language"].AsString, true);
 
-			if ((int)oldRow["DefaultMaxStackDepth"] != (int)newRow["DefaultMaxStackDepth"])
-				session.SessionInfo.DefaultMaxStackDepth = (int)newRow["DefaultMaxStackDepth"];
+			if ((int)oldRow["DefaultMaxStackDepth"].AsInt32 != (int)newRow["DefaultMaxStackDepth"].AsInt32)
+				session.SessionInfo.DefaultMaxStackDepth = (int)newRow["DefaultMaxStackDepth"].AsInt32;
 
-			if ((int)oldRow["DefaultMaxCallDepth"] != (int)newRow["DefaultMaxCallDepth"])
-				session.SessionInfo.DefaultMaxCallDepth = (int)newRow["DefaultMaxCallDepth"];
+			if ((int)oldRow["DefaultMaxCallDepth"].AsInt32 != (int)newRow["DefaultMaxCallDepth"].AsInt32)
+				session.SessionInfo.DefaultMaxCallDepth = (int)newRow["DefaultMaxCallDepth"].AsInt32;
 
-			if ((bool)oldRow["UsePlanCache"] ^ (bool)newRow["UsePlanCache"])
-				session.SessionInfo.UsePlanCache = (bool)newRow["UsePlanCache"];
+			if ((bool)oldRow["UsePlanCache"].AsBool ^ (bool)newRow["UsePlanCache"].AsBool)
+				session.SessionInfo.UsePlanCache = (bool)newRow["UsePlanCache"].AsBool;
 
-			if ((bool)oldRow["ShouldEmitIL"] ^ (bool)newRow["ShouldEmitIL"])
-				session.SessionInfo.ShouldEmitIL = (bool)newRow["ShouldEmitIL"];
+			if ((bool)oldRow["ShouldEmitIL"].AsBool ^ (bool)newRow["ShouldEmitIL"].AsBool)
+				session.SessionInfo.ShouldEmitIL = (bool)newRow["ShouldEmitIL"].AsBool;
 
-			if ((bool)oldRow["ShouldElaborate"] ^ (bool)newRow["ShouldElaborate"])
-				session.SessionInfo.ShouldElaborate = (bool)newRow["ShouldElaborate"];
+			if ((bool)oldRow["ShouldElaborate"].AsBool ^ (bool)newRow["ShouldElaborate"].AsBool)
+				session.SessionInfo.ShouldElaborate = (bool)newRow["ShouldElaborate"].AsBool;
 		}
 
 		protected void UpdateProcesses(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
-			ServerSession session = ServerProcess.ServerSession.Server.Sessions.GetSession((int)newRow["Session_ID"]);
+			ServerSession session = ServerProcess.ServerSession.Server.Sessions.GetSession((int)newRow["Session_ID"].AsInt32);
 
 			if (session.SessionID != ServerProcess.ServerSession.SessionID)
 				CheckUserHasRight(ServerProcess.ServerSession.User.ID, Schema.RightNames.MaintainUserSessions);
 
-			ServerProcess process = session.Processes.GetProcess((int)newRow["ID"]);
+			ServerProcess process = session.Processes.GetProcess((int)newRow["ID"].AsInt32);
 
-			if ((string)oldRow["DefaultIsolationLevel"] != (string)newRow["DefaultIsolationLevel"])
-				process.DefaultIsolationLevel = Enum.Parse<IsolationLevel>((string)newRow["DefaultIsolationLevel"], true);
+			if ((string)oldRow["DefaultIsolationLevel"].AsString != (string)newRow["DefaultIsolationLevel"].AsString)
+				process.DefaultIsolationLevel = Enum.Parse<IsolationLevel>((string)newRow["DefaultIsolationLevel"].AsString, true);
 
-			if ((bool)oldRow["UseDTC"] ^ (bool)newRow["UseDTC"])
-				process.UseDTC = (bool)newRow["UseDTC"];
+			if ((bool)oldRow["UseDTC"].AsBool ^ (bool)newRow["UseDTC"].AsBool)
+				process.UseDTC = (bool)newRow["UseDTC"].AsBool;
 
-			if ((bool)oldRow["UseImplicitTransactions"] ^ (bool)newRow["UseImplicitTransactions"])
-				process.UseImplicitTransactions = (bool)newRow["UseImplicitTransactions"];
+			if ((bool)oldRow["UseImplicitTransactions"].AsBool ^ (bool)newRow["UseImplicitTransactions"].AsBool)
+				process.UseImplicitTransactions = (bool)newRow["UseImplicitTransactions"].AsBool;
 
-			if ((string)oldRow["Language"] != (string)newRow["Language"])
-				process.ProcessInfo.Language = Enum.Parse<QueryLanguage>((string)newRow["Language"], true);
+			if ((string)oldRow["Language"].AsString != (string)newRow["Language"].AsString)
+				process.ProcessInfo.Language = Enum.Parse<QueryLanguage>((string)newRow["Language"].AsString, true);
 
-			if ((int)oldRow["MaxStackDepth"] != (int)newRow["MaxStackDepth"])
-				process.MaxStackDepth = (int)newRow["MaxStackDepth"];
+			if ((int)oldRow["MaxStackDepth"].AsInt32 != (int)newRow["MaxStackDepth"].AsInt32)
+				process.MaxStackDepth = (int)newRow["MaxStackDepth"].AsInt32;
 
-			if ((int)oldRow["MaxCallDepth"] != (int)newRow["MaxCallDepth"])
-				process.MaxCallDepth = (int)newRow["MaxCallDepth"];
+			if ((int)oldRow["MaxCallDepth"].AsInt32 != (int)newRow["MaxCallDepth"].AsInt32)
+				process.MaxCallDepth = (int)newRow["MaxCallDepth"].AsInt32;
 		}
 
 		#endregion

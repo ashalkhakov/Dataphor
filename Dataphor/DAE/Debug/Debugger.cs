@@ -172,7 +172,7 @@ namespace Alphora.Dataphor.DAE.Debug
 			lock (_syncHandle)
 			{
 				process.SetDebuggedBy(this);
-				_processes.Add(process);
+				_processes.Add(new TaggedValue((object)process));
 			}
 		}
 
@@ -204,7 +204,7 @@ namespace Alphora.Dataphor.DAE.Debug
 			lock (_syncHandle)
 			{
 				session.SetDebuggedByID(DebuggerID);
-				_sessions.Add(session);
+				_sessions.Add(new TaggedValue((object)session));
 				lock (session.Processes)
 					foreach (ServerProcess process in session.Processes)
 						Attach(process);
@@ -406,7 +406,7 @@ namespace Alphora.Dataphor.DAE.Debug
 							IsPaused = process.IsRunning && isPaused,
 							Location = (process.IsRunning && isPaused) ? process.ExecutingProgram.SafeGetCurrentLocation() : null,
 							DidBreak = _brokenProcesses.Contains(process),
-							Error = (process.IsRunning && isPaused) ? process.ExecutingProgram.Stack.ErrorVar as Exception : null
+							Error = (process.IsRunning && isPaused) ? process.ExecutingProgram.Stack.ErrorVar.AsObject as Exception : null
 						}
 					);
 			}
@@ -611,7 +611,7 @@ namespace Alphora.Dataphor.DAE.Debug
 					{
 						if (ShouldBreak(process, node))
 						{
-							_brokenProcesses.Add(process);
+							_brokenProcesses.Add(new TaggedValue((object)process));
 							InternalPause();
 						}
 

@@ -103,7 +103,9 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 			{
 				var rowType = new RowType();
 
-				rowType.Columns.AddRange(ParseColumnTypes(dataTypes, nativeDataTypeName.Slice(4, nativeDataTypeName.Length - 5)));
+				var collection = ParseColumnTypes(dataTypes, nativeDataTypeName.Slice(4, nativeDataTypeName.Length - 5));
+				foreach (var obj in collection)
+					rowType.Columns.Add(obj);
 
 				return rowType;
 			}
@@ -111,7 +113,9 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 			{
 				var tableType = new TableType();
 
-				tableType.Columns.AddRange(ParseColumnTypes(dataTypes, nativeDataTypeName.Slice(6, nativeDataTypeName.Length - 7)));
+				var collection = ParseColumnTypes(dataTypes, nativeDataTypeName.Slice(6, nativeDataTypeName.Length - 7));
+				foreach (var obj in collection)
+					tableType.Columns.Add(obj);
 
 				return tableType;
 			}
@@ -262,7 +266,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 		{
 			NativeScalarValue nativeScalar = nativeValue as NativeScalarValue;
 			if (nativeScalar != null)
-				return new Scalar(process.ValueManager, (IScalarType)NativeTypeNameToDataType(process.DataTypes, nativeScalar.DataTypeName), nativeScalar.Value);
+				return new Scalar(process.ValueManager, (IScalarType)NativeTypeNameToDataType(process.DataTypes, nativeScalar.DataTypeName), new TaggedValue((object)nativeScalar.Value));
 			
 			NativeListValue nativeList = nativeValue as NativeListValue;
 			if (nativeList != null)
@@ -272,7 +276,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 				if (nativeList.Elements != null && nativeList.Elements.Length > 0)
 				{
 					for (int index = 0; index < nativeList.Elements.Length; index++)
-						list.Add(NativeValueToDataValue(process, nativeList.Elements[index]));
+						list.Add(new TaggedValue((object)NativeValueToDataValue(process, nativeList.Elements[index])));
 				}
 
 				return list;
@@ -287,7 +291,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 				else
 				{
 					for (int index = 0; index < nativeRow.Values.Length; index++)
-						row[index] = NativeValueToDataValue(process, nativeRow.Values[index]);
+						row[index] = new TaggedValue(NativeValueToDataValue(process, nativeRow.Values[index]));
 				}
 				return row;
 			}
@@ -312,9 +316,9 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 						{
 							for (int columnIndex = 0; columnIndex < nativeTable.Rows[index].Length; columnIndex++)
 								if (valueTypes[columnIndex])
-									row[columnIndex] = nativeTable.Rows[index][columnIndex];
+									row[columnIndex] = new TaggedValue(nativeTable.Rows[index][columnIndex]);
 								else
-									row[columnIndex] = NativeValueToDataValue(process, (NativeValue)nativeTable.Rows[index][columnIndex]);
+									row[columnIndex] = new TaggedValue(NativeValueToDataValue(process, (NativeValue)nativeTable.Rows[index][columnIndex]));
 
 							internalTable.Insert(process.ValueManager, row);
 						}
@@ -566,7 +570,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 			var listType = dataParam.DataType as IListType;
 			if (listType != null)
 			{
-				var listValue = dataParam.Value as ListValue;
+				var listValue = dataParam.Value.AsObject as ListValue;
 				NativeListValue nativeList = new NativeListValue();
 				if (listValue != null)
 				{
@@ -580,7 +584,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 			var rowType = dataParam.DataType as IRowType;
 			if (rowType != null)
 			{
-				var rowValue = dataParam.Value as IRow;
+				var rowValue = dataParam.Value.AsObject as IRow;
 				NativeRowValue nativeRow = new NativeRowValue();
 				nativeRow.Columns = ColumnsToNativeColumns(process.DataTypes, rowType.Columns);
 
@@ -596,7 +600,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 			var tableType = dataParam.DataType as ITableType;
 			if (tableType != null)
 			{
-				var tableValue = dataParam.Value as ITable;
+				var tableValue = dataParam.Value.AsObject as ITable;
 				NativeTableValue nativeTable = new NativeTableValue();
 				nativeTable.Columns = ColumnsToNativeColumns(process.DataTypes, tableType.Columns);
 
@@ -644,7 +648,7 @@ namespace Alphora.Dataphor.DAE.NativeCLI
 							nativeParam.Name, 
 							value.DataType, 
 							NativeCLIUtility.NativeModifierToModifier(nativeParam.Modifier), 
-							value.IsNil ? null : (value is IScalar ? value.AsNative : value)
+							value.IsNil ? null : (value is IScalar ? value.AsNative : new TaggedValue(value))
 						);
 					dataParams.Add(dataParam);
 				}

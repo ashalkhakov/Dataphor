@@ -33,13 +33,13 @@ namespace Alphora.Dataphor.DAE.Runtime
 		bool OrderIncludesKey(Schema.Order AIncludingOrder, Schema.Key AIncludedKey);
 		bool OrderIncludesOrder(Schema.Order AIncludingOrder, Schema.Order AIncludedOrder);
 		Schema.Sort GetUniqueSort(Schema.IDataType ADataType);
-		int EvaluateSort(Schema.OrderColumn AOrderColumn, object AIndexValue, object ACompareValue);
+		int EvaluateSort(Schema.OrderColumn AOrderColumn, TaggedValue AIndexValue, TaggedValue ACompareValue);
 		Schema.Sort GetEqualitySort(Schema.IDataType ADataType);
-		bool EvaluateEqualitySort(Schema.Sort ASort, object AIndexValue, object ACompareValue);
-		IDataValue GetAsDataValue(Schema.Representation ARepresentation, object AValue);
-		object GetAsNative(Schema.Representation ARepresentation, object AValue);
-		object SetAsNative(Schema.Representation ARepresentation, object AValue, object ANewValue);
-		Schema.IDataType GetRuntimeType(object AValue);
+		bool EvaluateEqualitySort(Schema.Sort ASort, TaggedValue AIndexValue, TaggedValue ACompareValue);
+		IDataValue GetAsDataValue(Schema.Representation ARepresentation, TaggedValue AValue);
+		TaggedValue GetAsNative(Schema.Representation ARepresentation, TaggedValue AValue);
+		TaggedValue SetAsNative(Schema.Representation ARepresentation, TaggedValue AValue, TaggedValue ANewValue);
+		Schema.IDataType GetRuntimeType(TaggedValue AValue);
 	}
 	
 	/// <summary>
@@ -111,7 +111,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 			return Compiler.GetEqualitySort(_plan, type);
 		}
 		
-		public int EvaluateSort(Schema.OrderColumn orderColumn, object indexValue, object compareValue)
+		public int EvaluateSort(Schema.OrderColumn orderColumn, TaggedValue indexValue, TaggedValue compareValue)
 		{
 #if USEICOMPARABLE
 			IComparable indexComparable = AIndexValue as IComparable;
@@ -131,7 +131,7 @@ namespace Alphora.Dataphor.DAE.Runtime
                 program.Stack.Push(compareValue);
                 try
 				{
-					return ((int)orderColumn.Sort.CompareNode.Execute(program)) * (orderColumn.Ascending ? 1 : -1);
+					return ((int)orderColumn.Sort.CompareNode.Execute(program).AsInt32) * (orderColumn.Ascending ? 1 : -1);
 				}
 				finally
 				{
@@ -148,7 +148,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 			#endif
 		}
 
-		public bool EvaluateEqualitySort(Schema.Sort sort, object indexValue, object compareValue)
+		public bool EvaluateEqualitySort(Schema.Sort sort, TaggedValue indexValue, TaggedValue compareValue)
 		{
 			// NOTE: Use currently executing program because the whole point is that this is inner loop sort code.
 			// We don't want to have to use a new program, or
@@ -160,7 +160,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 				program.Stack.Push(compareValue);
 				try
 				{
-					return (bool)sort.CompareNode.Execute(program);
+					return (bool)sort.CompareNode.Execute(program).AsBool;
 				}
 				finally
 				{
@@ -193,7 +193,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 			}
         }
         
-        public IDataValue GetAsDataValue(Schema.Representation representation, object tempValue)
+        public IDataValue GetAsDataValue(Schema.Representation representation, TaggedValue tempValue)
         {
 			EnsureReadNode(_plan, representation);
 			Program program = _serverProcess.ExecutingProgram;
@@ -208,7 +208,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 			}
         }
         
-        public object GetAsNative(Schema.Representation representation, object tempValue)
+        public TaggedValue GetAsNative(Schema.Representation representation, TaggedValue tempValue)
         {
 			EnsureReadNode(_plan, representation);
 			Program program = _serverProcess.ExecutingProgram;
@@ -250,7 +250,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 			}
         }
         
-        public object SetAsNative(Schema.Representation representation, object tempValue, object newValue)
+        public TaggedValue SetAsNative(Schema.Representation representation, TaggedValue tempValue, TaggedValue newValue)
         {
 			EnsureWriteNode(_plan, representation);
 			Program program = _serverProcess.ExecutingProgram;
@@ -273,18 +273,18 @@ namespace Alphora.Dataphor.DAE.Runtime
 			}
         }
 
-		public Schema.IDataType GetRuntimeType(object tempValue)
+		public Schema.IDataType GetRuntimeType(TaggedValue tempValue)
 		{
-			if (tempValue == null)
+			if (tempValue.IsNull)
 				return _plan.Catalog.DataTypes.SystemScalar;
 
-			if (tempValue is DataValue)
-				return ((DataValue)tempValue).DataType;
+			if (tempValue.Tag == TaggedValue.TagKind.Object && tempValue.AsObject is DataValue)
+				return ((DataValue)tempValue.AsObject).DataType;
 
-			var type = _plan.Catalog.GetRuntimeType(tempValue.GetType());
-			if (type == null) 
+			var type = _plan.Catalog.GetRuntimeType((tempValue).GetStoredType());
+			if (type == null)
 			{
-				type = (Schema.ScalarType)NativeTypeToScalarType(tempValue.GetType());
+				type = (Schema.ScalarType)NativeTypeToScalarType(tempValue.GetStoredType());
 			}
 
 			return type;

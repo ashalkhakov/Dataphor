@@ -143,7 +143,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		/// <summary>
 		/// Used to evaluate literal arguments at compile-time. The given node must be literal, or an exception is raised.
 		/// </summary>
-		public object EvaluateLiteralArgument(PlanNode node, string argumentName)
+		public TaggedValue EvaluateLiteralArgument(PlanNode node, string argumentName)
 		{
 			if (!node.IsLiteral)
 				throw new CompilerException(CompilerException.Codes.LiteralArgumentRequired, CompilerErrorLevel.NonFatal, argumentName);
@@ -154,7 +154,7 @@ namespace Alphora.Dataphor.DAE.Compiling
 		/// <summary>
 		/// Used to execute arbitrary plan nodes at compile-time.
 		/// </summary>
-		public object ExecuteNode(PlanNode node)
+		public TaggedValue ExecuteNode(PlanNode node)
 		{
 			var program = new Program(_serverProcess);
 			program.Code = node;

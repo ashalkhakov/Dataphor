@@ -211,7 +211,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		protected DifferenceAlgorithmKind _differenceAlgorithm;
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			DifferenceTable table;
 			switch (_differenceAlgorithm)
@@ -225,7 +225,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{

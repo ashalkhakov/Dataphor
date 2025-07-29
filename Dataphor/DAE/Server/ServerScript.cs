@@ -37,10 +37,10 @@ namespace Alphora.Dataphor.DAE.Server
 				Block block = (Block)_script;
 						
 				for (int index = 0; index < block.Statements.Count; index++)
-					_batches.Add(new ServerBatch(this, block.Statements[index]));
+					_batches.Add(new TaggedValue((object)new ServerBatch(this, block.Statements[index])));
 			}
 			else
-				_batches.Add(new ServerBatch(this, _script));
+				_batches.Add(new TaggedValue((object)new ServerBatch(this, _script)));
 		}
 		
 		protected void UnprepareBatches()

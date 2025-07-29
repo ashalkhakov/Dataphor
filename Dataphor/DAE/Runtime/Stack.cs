@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -13,7 +13,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 	using Alphora.Dataphor.DAE.Debug;
 	using Alphora.Dataphor.DAE.Runtime.Instructions;
 
-	public class Stack : Stack<object>
+	public class Stack : Stack<TaggedValue>
 	{
 		public Stack() : base() { }
 		public Stack(int maxStackDepth, int maxCallDepth) : base(maxStackDepth, maxCallDepth) { }
@@ -28,8 +28,8 @@ namespace Alphora.Dataphor.DAE.Runtime
 			_windows.Push(new RuntimeStackWindow(_count - count, originator, locator));
 		}
 		
-		protected object _errorVar;
-		public object ErrorVar
+		protected TaggedValue _errorVar;
+		public TaggedValue ErrorVar
 		{
 			get { return _errorVar; }
 			set { _errorVar = value; }

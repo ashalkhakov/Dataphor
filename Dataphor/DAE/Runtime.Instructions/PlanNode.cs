@@ -127,7 +127,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			// TODO: remove this once all nodes are prepared before execution
 
 			//// Prepare temporary execution shim that ensures that the node is prepared
-			Func<Program, object> executor = null;
+			Func<Program, TaggedValue> executor = null;
 			executor =
 				p =>
 				{
@@ -677,7 +677,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public object TestExecute(Program program)
+		public TaggedValue TestExecute(Program program)
 		{
 			return Nodes[0].Execute(program);
 		}
@@ -685,9 +685,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		// BeforeExecute        
 		protected Action<Program> InternalBeforeExecute;
 
-		public Func<Program, object> Execute;
+		public Func<Program, TaggedValue> Execute;
 
-        public object WrapRuntimeExceptions(Program program, Func<Program, object> execute)
+        public TaggedValue WrapRuntimeExceptions(Program program, Func<Program, TaggedValue> execute)
 		{
 			#if WRAPRUNTIMEEXCEPTIONS
 			try
@@ -761,7 +761,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#endif
 		}
 
-		public object DefaultExecute(Program program)
+		public TaggedValue DefaultExecute(Program program)
 		{
 			if (IsBreakable)
 				program.Yield(this, false);
@@ -776,7 +776,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public void Prepare()
 		{
-			Func<Program, object> innerExecute;
+			Func<Program, TaggedValue> innerExecute;
 			if (ShouldEmitIL())
 			{
 				var emitter = GetEmitter();
@@ -809,12 +809,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		private bool ShouldEmitIL()
 		{
+			return false;
+			/*
             return CanEmitIL && !DeviceSupported
                 // Only emit IL if at least one sub-node also emits IL
                 && (Nodes.Count == 0 || Nodes.Any(n => n.CanEmitIL));
+			*/
         }
 
-		public abstract object InternalExecute(Program program);
+		public abstract TaggedValue InternalExecute(Program program);
 
         #endregion
 
@@ -860,7 +863,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		// TODO: IL debugging
 
-        private (string, List<object>, Func<Program, object>) EmitMethod(NativeEmitter emitter)
+        private (string, List<object>, Func<Program, TaggedValue>) EmitMethod(NativeEmitter emitter)
         {
             var method = emitter.CreateMethod();
 

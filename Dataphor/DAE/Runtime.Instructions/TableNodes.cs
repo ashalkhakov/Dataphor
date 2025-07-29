@@ -501,16 +501,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if (program.ServerProcess.IsReconciliationEnabled())
 			{
 				// Open a table for the source expression
 				// Open a table for the target expression
 				// Insert each row of the source expression into the target expression
-				object source = Nodes[0].Execute(program);
+				TaggedValue source = Nodes[0].Execute(program);
 
-				object target;
+				TaggedValue target;
 				bool saveIsInsert = program.ServerProcess.IsInsert; 
 				bool saveIsOpeningInsertCursor = program.ServerProcess.IsOpeningInsertCursor; 
 				program.ServerProcess.IsInsert = true; // To indicate to application transactions that data should not be populated
@@ -525,11 +525,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					program.ServerProcess.IsOpeningInsertCursor = saveIsOpeningInsertCursor;
 				}
 
-				if (source is IRow)
+				if (source.AsObject is IRow)
 				{
-					using (IRow row = (IRow)source)
+					using (IRow row = (IRow)source.AsObject)
 					{
-						using (ITable targetTable = (ITable)target)
+						using (ITable targetTable = (ITable)target.AsObject)
 						{
 							if (InsertedUpdate)
 							{
@@ -588,11 +588,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				}
 				else
 				{
-					using (ITable sourceTable = ((ITable)source))
+					using (ITable sourceTable = ((ITable)source.AsObject))
 					{
 						using (Row row = new Row(program.ValueManager, sourceTable.DataType.RowType))
 						{
-							using (ITable targetTable = ((ITable)target))
+							using (ITable targetTable = ((ITable)target.AsObject))
 							{
 								// TODO: Make sure LSource is static if it is referenced by the expression of LTarget
 								if (InsertedUpdate)
@@ -712,7 +712,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public string ColumnName;
 		#endif
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return Nodes[0].Execute(program);
 		}
@@ -821,13 +821,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				Nodes[index].BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if (program.ServerProcess.IsReconciliationEnabled())
 			{
 				// Open a table for the expression
 				// for each row in the table, update the value of each column to the given expression
-				using (ITable table = (ITable)Nodes[0].Execute(program))
+				using (ITable table = (ITable)Nodes[0].Execute(program).AsObject)
 				{
 					Row oldRow = new Row(program.ValueManager, table.DataType.RowType);
 					try
@@ -850,12 +850,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								{
 									table.Select(oldRow);
 									table.Select(newRow);
-									program.Stack.Push(oldRow);
+									program.Stack.Push(new TaggedValue((object)oldRow));
 									try
 									{
 										for (int index = 1; index < Nodes.Count; index++)
 										{
-											object objectValue = Nodes[index].Execute(program);
+											TaggedValue objectValue = Nodes[index].Execute(program);
 											try
 											{
 												#if USECOLUMNLOCATIONBINDING
@@ -1001,17 +1001,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				base.InternalBindingTraversal(plan, visitor);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if (!IsGeneric)
 			{
-				IRow target = (IRow)program.Stack.Peek(((StackReferenceNode)Nodes[0]).Location);
-				program.Stack.Push(target);
+				IRow target = (IRow)program.Stack.Peek(((StackReferenceNode)Nodes[0]).Location).AsObject;
+				program.Stack.Push(new TaggedValue((object)target));
 				try
 				{
 					for (int index = 1; index < Nodes.Count; index++)
 					{
-						object objectValue = Nodes[index].Execute(program);
+						TaggedValue objectValue = Nodes[index].Execute(program);
 						try
 						{
 							#if USECOLUMNLOCATIONBINDING
@@ -1033,7 +1033,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 			else
 			{
-				IRow target = (IRow)program.Stack.Peek(((StackReferenceNode)Nodes[0]).Location);
+				IRow target = (IRow)program.Stack.Peek(((StackReferenceNode)Nodes[0]).Location).AsObject;
 				UpdateColumnNode[] columnNodes = new UpdateColumnNode[_columnExpressions.Count];
 				program.Plan.EnterRowContext();
 				try
@@ -1064,12 +1064,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					program.Plan.ExitRowContext();
 				}
 				
-				program.Stack.Push(target);
+				program.Stack.Push(new TaggedValue((object)target));
 				try
 				{
 					for (int index = 0; index < _columnExpressions.Count; index++)
 					{
-						object objectValue = columnNodes[index].Execute(program);
+						TaggedValue objectValue = columnNodes[index].Execute(program);
 						try
 						{
 							target[columnNodes[index].ColumnName] = objectValue;
@@ -1155,13 +1155,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if (program.ServerProcess.IsReconciliationEnabled())
 			{
 				// Open a table for the expression
 				// delete all the rows
-				using (ITable table = (ITable)Nodes[0].Execute(program))
+				using (ITable table = (ITable)Nodes[0].Execute(program).AsObject)
 				{
 					if (table.Next())
 					{
@@ -1170,7 +1170,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							table.Delete(Unchecked);
 							if (table.CursorType == CursorType.Static)
 								table.Next();
-								
+
 							if (table.EOF())
 								break;
 						}
@@ -1228,7 +1228,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			Order = Compiler.OrderFromKey(plan, Compiler.FindClusteringKey(plan, _tableVar));
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable table = new LocalTable(this, program);
 			try
@@ -1237,7 +1237,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				// Insert each row from the arguments into this new table
 				for (int index = 0; index < NodeCount; index++)
 				{
-					IRow row = (IRow)Nodes[index].Execute(program);
+					IRow row = (IRow)Nodes[index].Execute(program).AsObject;
 					try
 					{
 						table._nativeTable.Insert(program.ValueManager, row); // Insert directly into the native table value to avoid the updatable capability check
@@ -1249,7 +1249,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				}
 
 				table.First();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{
@@ -1318,13 +1318,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			_dataType = SourceNode.DataType;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{	
-			ITable table = (ITable)SourceNode.Execute(program);
+			ITable table = (ITable)SourceNode.Execute(program).AsObject;
 			table.Open();
 			try
 			{
-				return new TableValue(program.ValueManager, table.DataType, (NativeTable)table.CopyNative());
+				return new TaggedValue((object)new TableValue(program.ValueManager, table.DataType, (NativeTable)table.CopyNative().AsObject));
 			}
 			finally
 			{
@@ -1384,11 +1384,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			Order = Compiler.FindClusteringOrder(plan, _tableVar);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			TableScan table = new TableValueScan(this, (TableValue)Nodes[0].Execute(program));
+			TableScan table = new TableValueScan(this, (TableValue)Nodes[0].Execute(program).AsObject);
 			table.Open();
-			return table;
+			return new TaggedValue((object)table);
 		}
 		
 		public override Statement EmitStatement(EmitMode mode)
@@ -1401,9 +1401,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			StackReferenceNode node = Nodes[0] as StackReferenceNode;
 			if (node != null)
 			{
-				TableValue tableValue = program.Stack.Peek(node.Location) as TableValue;
+				var variable = program.Stack.Peek(node.Location);
+				TableValue tableValue = variable.Tag == TaggedValue.TagKind.Object ? variable.AsObject as TableValue : null;
 				if (tableValue != null)
-					return tableValue.AsNative as NativeTable;
+					return tableValue.AsNative.AsObject as NativeTable;
 			}
 			return null;
 		}
@@ -1874,7 +1875,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		}
 		
 		// Execute		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			throw new RuntimeException(RuntimeException.Codes.NoSupportingDevice, _device == null ? "<no device>" : _device.Name, _tableVar == null ? "<no table>" : _tableVar.DisplayName);
 		}
@@ -2042,7 +2043,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (_tableVar.SourceTableName != null)
 			{
 				EnsureJoinATNode(program.Plan, (Schema.RowType)row.DataType);
-				program.Stack.Push(row);
+				program.Stack.Push(new TaggedValue((object)row));
 				try
 				{
 					_joinATNode.Execute(program);
@@ -2233,7 +2234,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return Nodes[0].Execute(program);
 		}
@@ -2555,13 +2556,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return result;
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable table = new LocalTable(this, program, (TableValue)program.RemoteConnect(_serverLink).Evaluate(_expression, new DataParams()));
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{

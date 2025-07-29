@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -38,15 +38,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
         protected override void InternalOpen()
         {
-			_sourceTable = (ITable)Node.Nodes[0].Execute(Program);
+			_sourceTable = (ITable)Node.Nodes[0].Execute(Program).AsObject;
 			try
 			{
 				_compareRow = new Row(Manager, new Schema.RowType(Node.Order.Columns));
 				_lastCompareRow = new Row(Manager, _compareRow.DataType);
 				_hasLastCompareRow = false;
-				object objectValue = Node.Nodes[1].Execute(Program);
+				TaggedValue objectValue = Node.Nodes[1].Execute(Program);
 				#if NILPROPOGATION
-				_sourceCount = objectValue == null ? 0 : (int)objectValue;
+				_sourceCount = objectValue.IsNull ? 0 : (int)objectValue.AsInt32;
 				#else
 				if (objectValue == null)
 					throw new RuntimeException(RuntimeException.Codes.NilEncountered, Node);
@@ -106,14 +106,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 					if (_hasLastCompareRow)
 					{		            
-						Program.Stack.Push(_compareRow);
+						Program.Stack.Push(new TaggedValue((object)_compareRow));
 						try
 						{
-							Program.Stack.Push(_lastCompareRow);
+							Program.Stack.Push(new TaggedValue((object)_lastCompareRow));
 							try
 							{
-								object result = Node.EqualNode.Execute(Program);
-								if ((result == null) || !(bool)result)
+								TaggedValue result = Node.EqualNode.Execute(Program);
+								if ((result.IsNull) || !(bool)result.AsBool)
 								{
 									_sourceCounter++;
 									_compareRow.CopyTo(_lastCompareRow);

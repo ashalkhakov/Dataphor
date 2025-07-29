@@ -21,14 +21,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.Ticks(ATicks : Long) : TimeSpan;</remarks>
 	public class SystemTimeSpanTicksSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return new TimeSpan((long)argument);
+				return new TimeSpan((long)argument.AsInt64);
 		}
 
 		public override bool CanEmitIL => true;
@@ -42,14 +42,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.Milliseconds(AMilliseconds : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanMillisecondsSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return TimeSpan.FromMilliseconds((double)(decimal)argument);
+				return TimeSpan.FromMilliseconds((double)(decimal)argument.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -64,14 +64,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.Seconds(ASeconds : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanSecondsSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return TimeSpan.FromSeconds((double)(decimal)argument);
+				return TimeSpan.FromSeconds((double)(decimal)argument.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -86,14 +86,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.Minutes(AMinutes : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanMinutesSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return TimeSpan.FromMinutes((double)(decimal)argument);
+				return TimeSpan.FromMinutes((double)(decimal)argument.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -108,14 +108,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.Hours(AMinutes : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanHoursSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return TimeSpan.FromHours((double)(decimal)argument);
+				return TimeSpan.FromHours((double)(decimal)argument.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -130,14 +130,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.Days(ADays : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanDaysSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return TimeSpan.FromDays((double)(decimal)argument);
+				return TimeSpan.FromDays((double)(decimal)argument.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -152,16 +152,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpan(ADays : Integer, AHours : Integer, AMinutes : Integer, ASeconds : Integer, AMilliseconds : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanTimeSpanMillisecondsSelectorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(arguments[0] == null) ||
-				(arguments[1] == null) ||
-				(arguments[2] == null) ||
-				(arguments[3] == null) ||
-				(arguments[4] == null)
+				(arguments[0].IsNull) ||
+				(arguments[1].IsNull) ||
+				(arguments[2].IsNull) ||
+				(arguments[3].IsNull) ||
+				(arguments[4].IsNull)
 			)
 				return null;
 			else
@@ -169,11 +169,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return 
 					new TimeSpan
 					(
-						(int)arguments[0],
-						(int)arguments[1],
-						(int)arguments[2],
-						(int)arguments[3]
-					).Add(TimeSpan.FromTicks((long)(TimeSpan.TicksPerMillisecond * (double)(decimal)arguments[4])));
+						(int)arguments[0].AsInt32,
+						(int)arguments[1].AsInt32,
+						(int)arguments[2].AsInt32,
+						(int)arguments[3].AsInt32
+					).Add(TimeSpan.FromTicks((long)(TimeSpan.TicksPerMillisecond * (double)(decimal)arguments[4].AsDecimal)));
 		}
 
 		public override bool CanEmitIL => true;
@@ -201,15 +201,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpan(ADays : Integer, AHours : Integer, AMinutes : Integer, ASeconds : Integer) : TimeSpan;</remarks>
 	public class SystemTimeSpanTimeSpanSecondsSelectorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(arguments[0] == null) ||
-				(arguments[1] == null) ||
-				(arguments[2] == null) ||
-				(arguments[3] == null)
+				(arguments[0].IsNull) ||
+				(arguments[1].IsNull) ||
+				(arguments[2].IsNull) ||
+				(arguments[3].IsNull)
 			)
 				return null;
 			else
@@ -217,10 +217,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return 
 					new TimeSpan
 					(
-						(int)arguments[0],
-						(int)arguments[1],
-						(int)arguments[2],
-						(int)arguments[3]
+						(int)arguments[0].AsInt32,
+						(int)arguments[1].AsInt32,
+						(int)arguments[2].AsInt32,
+						(int)arguments[3].AsInt32
 					);
 		}
 
@@ -235,14 +235,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpan(ADays : Integer, AHours : Integer, AMinutes : Integer) : TimeSpan;</remarks>
 	public class SystemTimeSpanTimeSpanMinutesSelectorNode : TernaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(argument1 == null) ||
-				(argument2 == null) ||
-				(argument3 == null)
+				(argument1.IsNull) ||
+				(argument2.IsNull) ||
+				(argument3.IsNull)
 			)
 				return null;
 			else
@@ -250,9 +250,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return 
 					new TimeSpan
 					(
-						(int)argument1,
-						(int)argument2,
-						(int)argument3,
+						(int)argument1.AsInt32,
+						(int)argument2.AsInt32,
+						(int)argument3.AsInt32,
 						0
 					);
 		}
@@ -269,13 +269,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpan(ADays : Integer, AHours : Integer) : TimeSpan;</remarks>
 	public class SystemTimeSpanTimeSpanHoursSelectorNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(argument1 == null) ||
-				(argument2 == null)
+				(argument1.IsNull) ||
+				(argument2.IsNull)
 			)
 				return null;
 			else
@@ -283,8 +283,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return 
 					new TimeSpan
 					(
-						(int)argument1,
-						(int)argument2,
+						(int)argument1.AsInt32,
+						(int)argument2.AsInt32,
 						0,
 						0
 					);
@@ -303,12 +303,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpan(ADays : Integer) : TimeSpan;</remarks>
 	public class SystemTimeSpanTimeSpanDaysSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(argument == null)
+				(argument.IsNull)
 			)
 				return null;
 			else
@@ -316,7 +316,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return 
 					new TimeSpan
 					(
-						(int)argument,
+						(int)argument.AsInt32,
 						0,
 						0,
 						0,
@@ -339,14 +339,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TicksReadTicks(AValue : TimeSpan) : Long;</remarks>
 	public class SystemTimeSpanTicksReadTicksNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return ((TimeSpan)argument).Ticks;
+				return ((TimeSpan)argument.AsTimeSpan).Ticks;
 		}
 
 		public override bool CanEmitIL => true;
@@ -363,14 +363,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TicksWriteTicks(AValue : TimeSpan, ATicks : Long) : TimeSpan;</remarks>
 	public class SystemTimeSpanTicksWriteTicksNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			else
 			#endif
-				return new TimeSpan((long)argument2);
+				return new TimeSpan((long)argument2.AsInt64);
 		}
 
 		public override bool CanEmitIL => true;
@@ -389,14 +389,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.MillisecondsReadMilliseconds(AValue : TimeSpan) : Decimal;</remarks>
 	public class SystemTimeSpanMillisecondsReadMillisecondsNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)((TimeSpan)argument).TotalMilliseconds;
+				return (decimal)((TimeSpan)argument.AsTimeSpan).TotalMilliseconds;
 		}
 
 		public override bool CanEmitIL => true;
@@ -414,14 +414,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.MillisecondsWriteMilliseconds(AValue : TimeSpan, AMilliseconds : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanMillisecondsWriteMillisecondsNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			else
 			#endif
-				return TimeSpan.FromTicks((long)((decimal)argument2 * TimeSpan.TicksPerMillisecond));
+				return TimeSpan.FromTicks((long)((decimal)argument2.AsDecimal * TimeSpan.TicksPerMillisecond));
 		}
 
 		public override bool CanEmitIL => true;
@@ -444,14 +444,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.SecondsReadSeconds(AValue : TimeSpan) : Decimal;</remarks>
 	public class SystemTimeSpanSecondsReadSecondsNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return (decimal)((TimeSpan)argument).TotalSeconds;
+				return (decimal)((TimeSpan)argument.AsTimeSpan).TotalSeconds;
 		}
 
 		public override bool CanEmitIL => true;
@@ -469,14 +469,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.SecondsWriteSeconds(AValue : TimeSpan, ASeconds : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanSecondsWriteSecondsNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			else
 			#endif
-				return TimeSpan.FromSeconds((double)(decimal)argument2);
+				return TimeSpan.FromSeconds((double)(decimal)argument2.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -496,14 +496,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.MinutesReadMinutes(AValue : TimeSpan) : Decimal;</remarks>
 	public class SystemTimeSpanMinutesReadMinutesNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return (decimal)((TimeSpan)argument).TotalMinutes;
+				return (decimal)((TimeSpan)argument.AsTimeSpan).TotalMinutes;
 		}
 
 		public override bool CanEmitIL => true;
@@ -521,14 +521,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.MinutesWriteMinutes(AValue : TimeSpan, AMinutes : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanMinutesWriteMinutesNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			else
 			#endif
-				return TimeSpan.FromMinutes((double)(decimal)argument2);
+				return TimeSpan.FromMinutes((double)(decimal)argument2.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -548,14 +548,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.HoursReadHours(AValue : TimeSpan) : Decimal;</remarks>
 	public class SystemTimeSpanHoursReadHoursNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return (decimal)((TimeSpan)argument).TotalHours;
+				return (decimal)((TimeSpan)argument.AsTimeSpan).TotalHours;
 		}
 
 		public override bool CanEmitIL => true;
@@ -573,14 +573,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.HoursWriteHours(AValue : TimeSpan, AHours : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanHoursWriteHoursNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			else
 			#endif
-				return TimeSpan.FromHours((double)(decimal)argument2);
+				return TimeSpan.FromHours((double)(decimal)argument2.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -600,14 +600,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.DaysReadDays(AValue : TimeSpan) : Decimal;</remarks>
 	public class SystemTimeSpanDaysReadDaysNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return (decimal)((TimeSpan)argument).TotalDays;
+				return (decimal)((TimeSpan)argument.AsTimeSpan).TotalDays;
 		}
 
 		public override bool CanEmitIL => true;
@@ -625,14 +625,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.DaysWriteDays(AValue : TimeSpan, ADays : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanDaysWriteDaysNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			else
 			#endif
-				return TimeSpan.FromDays((double)(decimal)argument2);
+				return TimeSpan.FromDays((double)(decimal)argument2.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -652,14 +652,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpanReadDay(AValue : TimeSpan) : Integer;</remarks>
 	public class SystemTimeSpanTimeSpanReadDayNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((TimeSpan)argument).Days;
+				return ((TimeSpan)argument.AsTimeSpan).Days;
 		}
 
 		public override bool CanEmitIL => true;
@@ -676,14 +676,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpanWriteDay(AValue : TimeSpan, ADay : Integer) : TimeSpan;</remarks>
 	public class SystemTimeSpanTimeSpanWriteDayNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((TimeSpan)argument1, (int)argument2);
+				return StaticExecute((TimeSpan)argument1.AsTimeSpan, (int)argument2.AsInt32);
 		}
 
 		public static TimeSpan StaticExecute(TimeSpan timeSpan, int day)
@@ -702,14 +702,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpanReadHour(AValue : TimeSpan) : Integer;</remarks>
 	public class SystemTimeSpanTimeSpanReadHourNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((TimeSpan)argument).Hours;
+				return ((TimeSpan)argument.AsTimeSpan).Hours;
 		}
 
 		public override bool CanEmitIL => true;
@@ -726,14 +726,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpanWriteHour(AValue : TimeSpan, AHour : Integer) : TimeSpan;</remarks>
 	public class SystemTimeSpanTimeSpanWriteHourNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((TimeSpan)argument1, (int)argument2);
+				return StaticExecute((TimeSpan)argument1.AsTimeSpan, (int)argument2.AsInt32);
 		}
 
 		public static TimeSpan StaticExecute(TimeSpan timeSpan, int hour)
@@ -752,14 +752,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpanReadMinute(AValue : TimeSpan) : Integer;</remarks>
 	public class SystemTimeSpanTimeSpanReadMinuteNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((TimeSpan)argument).Minutes;
+				return ((TimeSpan)argument.AsTimeSpan).Minutes;
 		}
 
 		public override bool CanEmitIL => true;
@@ -776,14 +776,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpanWriteMinute(AValue : TimeSpan, AMinute : Integer) : TimeSpan;</remarks>
 	public class SystemTimeSpanTimeSpanWriteMinuteNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((TimeSpan)argument1, (int)argument2);
+				return StaticExecute((TimeSpan)argument1.AsTimeSpan, (int)argument2.AsInt32);
 		}
 
 		public static TimeSpan StaticExecute(TimeSpan timeSpan, int minute)
@@ -802,14 +802,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpanReadSecond(AValue : TimeSpan) : Integer;</remarks>
 	public class SystemTimeSpanTimeSpanReadSecondNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((TimeSpan)argument).Seconds;
+				return ((TimeSpan)argument.AsTimeSpan).Seconds;
 		}
 
 		public override bool CanEmitIL => true;
@@ -826,14 +826,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpanWriteSecond(AValue : TimeSpan, ASecond : Integer) : TimeSpan;</remarks>
 	public class SystemTimeSpanTimeSpanWriteSecondNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((TimeSpan)argument1, (int)argument2);
+				return StaticExecute((TimeSpan)argument1.AsTimeSpan, (int)argument2.AsInt32);
 		}
 
 		public static TimeSpan StaticExecute(TimeSpan timeSpan, int second)
@@ -852,14 +852,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpanReadMillisecond(AValue : TimeSpan) : Decimal;</remarks>
 	public class SystemTimeSpanTimeSpanReadMillisecondNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((TimeSpan)argument);
+				return StaticExecute((TimeSpan)argument.AsTimeSpan);
 		}
 
 		public static decimal StaticExecute(TimeSpan argument1)
@@ -871,14 +871,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.TimeSpan.TimeSpanWriteMillisecond(AValue : TimeSpan, AMillisecond : Decimal) : TimeSpan;</remarks>
 	public class SystemTimeSpanTimeSpanWriteMillisecondNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((TimeSpan)argument1, (decimal)argument2);
+				return StaticExecute((TimeSpan)argument1.AsTimeSpan, (decimal)argument2.AsDecimal);
 		}
 
 		public static TimeSpan StaticExecute(TimeSpan timeSpan, decimal millisecond)
@@ -898,14 +898,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.Ticks(ATicks : Long) : DateTime;</remarks>
 	public class SystemDateTimeTicksSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((long)argument);
+				return StaticExecute((long)argument.AsInt64);
 		}
 
 		public static DateTime StaticExecute(long ticks)
@@ -917,18 +917,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTime(AYears : Integer, AMonths : Integer, ADays : Integer, AHours : Integer, AMinutes : Integer, ASeconds : Integer, AMilliseconds : Integer) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeSelectorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(arguments[0] == null) ||
-				(arguments[1] == null) ||
-				(arguments[2] == null) ||
-				(arguments[3] == null) ||
-				(arguments[4] == null) ||
-				(arguments[5] == null) ||
-				(arguments[6] == null)
+				(arguments[0].IsNull) ||
+				(arguments[1].IsNull) ||
+				(arguments[2].IsNull) ||
+				(arguments[3].IsNull) ||
+				(arguments[4].IsNull) ||
+				(arguments[5].IsNull) ||
+				(arguments[6].IsNull)
 			)
 				return null;
 			else
@@ -936,13 +936,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return 
 					new DateTime
 					(
-						(int)arguments[0],
-						(int)arguments[1],
-						(int)arguments[2],
-						(int)arguments[3],
-						(int)arguments[4],
-						(int)arguments[5],
-						(int)arguments[6]
+						(int)arguments[0].AsInt32,
+						(int)arguments[1].AsInt32,
+						(int)arguments[2].AsInt32,
+						(int)arguments[3].AsInt32,
+						(int)arguments[4].AsInt32,
+						(int)arguments[5].AsInt32,
+						(int)arguments[6].AsInt32
 					);
 		}
 
@@ -957,17 +957,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTime(AYears : Integer, AMonths : Integer, ADays : Integer, AHours : Integer, AMinutes : Integer, ASeconds : Integer) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeSecondsSelectorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(arguments[0] == null) ||
-				(arguments[1] == null) ||
-				(arguments[2] == null) ||
-				(arguments[3] == null) ||
-				(arguments[4] == null) ||
-				(arguments[5] == null)
+				(arguments[0].IsNull) ||
+				(arguments[1].IsNull) ||
+				(arguments[2].IsNull) ||
+				(arguments[3].IsNull) ||
+				(arguments[4].IsNull) ||
+				(arguments[5].IsNull)
 			)
 				return null;
 			else
@@ -975,12 +975,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return 
 					new DateTime
 					(
-						(int)arguments[0],
-						(int)arguments[1],
-						(int)arguments[2],
-						(int)arguments[3],
-						(int)arguments[4],
-						(int)arguments[5]
+						(int)arguments[0].AsInt32,
+						(int)arguments[1].AsInt32,
+						(int)arguments[2].AsInt32,
+						(int)arguments[3].AsInt32,
+						(int)arguments[4].AsInt32,
+						(int)arguments[5].AsInt32
 					);
 		}
 
@@ -995,16 +995,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTime(AYears : Integer, AMonths : Integer, ADays : Integer, AHours : Integer, AMinutes : Integer) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeMinutesSelectorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(arguments[0] == null) ||
-				(arguments[1] == null) ||
-				(arguments[2] == null) ||
-				(arguments[3] == null) ||
-				(arguments[4] == null)
+				(arguments[0].IsNull) ||
+				(arguments[1].IsNull) ||
+				(arguments[2].IsNull) ||
+				(arguments[3].IsNull) ||
+				(arguments[4].IsNull)
 			)
 				return null;
 			else
@@ -1012,11 +1012,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return 
 					new DateTime
 					(
-						(int)arguments[0],
-						(int)arguments[1],
-						(int)arguments[2],
-						(int)arguments[3],
-						(int)arguments[4],
+						(int)arguments[0].AsInt32,
+						(int)arguments[1].AsInt32,
+						(int)arguments[2].AsInt32,
+						(int)arguments[3].AsInt32,
+						(int)arguments[4].AsInt32,
 						0,
 						0
 					);
@@ -1035,14 +1035,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTime(AYears : Integer, AMonths : Integer, ADays : Integer) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeDaysSelectorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(arguments[0] == null) ||
-				(arguments[1] == null) ||
-				(arguments[2] == null)
+				(arguments[0].IsNull) ||
+				(arguments[1].IsNull) ||
+				(arguments[2].IsNull)
 			)
 				return null;
 			else
@@ -1050,9 +1050,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return 
 					new DateTime
 					(
-						(int)arguments[0],
-						(int)arguments[1],
-						(int)arguments[2]
+						(int)arguments[0].AsInt32,
+						(int)arguments[1].AsInt32,
+						(int)arguments[2].AsInt32
 					);
 		}
 
@@ -1068,14 +1068,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTime(ATimeSpan : TimeSpan) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((TimeSpan)argument);
+				return StaticExecute((TimeSpan)argument.AsTimeSpan);
 		}
 
 		public static DateTime StaticExecute(TimeSpan timeSpan)
@@ -1089,14 +1089,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.TicksReadTicks(AValue : DateTime) : Long;</remarks>
 	public class SystemDateTimeTicksReadTicksNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Ticks;
+				return ((DateTime)argument.AsDateTime).Ticks;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1113,14 +1113,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.TicksWriteTicks(AValue : DateTime, ATicks : Long) : DateTime;</remarks>
 	public class SystemDateTimeTicksWriteTicksNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			else
 			#endif
-				return StaticExecute((long)argument2);
+				return StaticExecute((long)argument2.AsInt64);
 		}
 
 		public static DateTime StaticExecute(long ticks)
@@ -1144,14 +1144,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeReadYear(AValue : DateTime) : Integer;</remarks>
 	public class SystemDateTimeDateTimeReadYearNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Year;
+				return ((DateTime)argument.AsDateTime).Year;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1168,14 +1168,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeWriteYear(AValue : DateTime, AYear : Integer) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeWriteYearNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (int)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (int)argument2.AsInt32);
 		}
 
 		public static DateTime StaticExecute(DateTime dateTime, int year)
@@ -1192,14 +1192,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeReadMonth(AValue : DateTime) : Integer;</remarks>
 	public class SystemDateTimeDateTimeReadMonthNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Month;
+				return ((DateTime)argument.AsDateTime).Month;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1216,14 +1216,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeWriteMonth(AValue : DateTime, AMonth : Integer) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeWriteMonthNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (int)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (int)argument2.AsInt32);
 		}
 
 		public static DateTime StaticExecute(DateTime dateTime, int month)
@@ -1240,14 +1240,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeReadDay(AValue : DateTime) : Integer;</remarks>
 	public class SystemDateTimeDateTimeReadDayNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Day;
+				return ((DateTime)argument.AsDateTime).Day;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1264,14 +1264,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeWriteDay(AValue : DateTime, ADay : Integer) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeWriteDayNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (int)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (int)argument2.AsInt32);
 		}
 
 		public static DateTime StaticExecute(DateTime dateTime, int day)
@@ -1288,14 +1288,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeReadHour(AValue : DateTime) : Integer;</remarks>
 	public class SystemDateTimeDateTimeReadHourNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Hour;
+				return ((DateTime)argument.AsDateTime).Hour;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1312,14 +1312,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeWriteHour(AValue : DateTime, AHour : Integer) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeWriteHourNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (int)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (int)argument2.AsInt32);
 		}
 
 		public static DateTime StaticExecute(DateTime dateTime, int hour)
@@ -1338,14 +1338,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeReadMinute(AValue : DateTime) : Integer;</remarks>
 	public class SystemDateTimeDateTimeReadMinuteNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Minute;
+				return ((DateTime)argument.AsDateTime).Minute;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1362,14 +1362,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeWriteMinute(AValue : DateTime, AMinute : Integer) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeWriteMinuteNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (int)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (int)argument2.AsInt32);
 		}
 
 		public static DateTime StaticExecute(DateTime dateTime, int minute)
@@ -1388,14 +1388,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeReadSecond(AValue : DateTime) : Integer;</remarks>
 	public class SystemDateTimeDateTimeReadSecondNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Second;
+				return ((DateTime)argument.AsDateTime).Second;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1412,14 +1412,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeWriteSecond(AValue : DateTime, ASecond : Integer) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeWriteSecondNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (int)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (int)argument2.AsInt32);
 		}
 
 		public static DateTime StaticExecute(DateTime dateTime, int second)
@@ -1438,14 +1438,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeReadMillisecond(AValue : DateTime) : Decimal;</remarks>
 	public class SystemDateTimeDateTimeReadMillisecondNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument);
+				return StaticExecute((DateTime)argument.AsDateTime);
 		}
 
 		public static decimal StaticExecute(DateTime dateTime)
@@ -1457,14 +1457,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.DateTime.DateTimeWriteMillisecond(AValue : DateTime, AMillisecond : Decimal) : DateTime;</remarks>
 	public class SystemDateTimeDateTimeWriteMillisecondNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return ExecuteStatic((DateTime)argument1, (decimal)argument2);
+				return ExecuteStatic((DateTime)argument1.AsDateTime, (decimal)argument2.AsDecimal);
 		}
 
 		public static DateTime ExecuteStatic(DateTime dateTime, decimal millisecond)
@@ -1480,14 +1480,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Date.Ticks(ATicks : Long) : Date;</remarks>
 	public class SystemDateTicksSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((long)argument);
+				return StaticExecute((long)argument.AsInt64);
 		}
 
 		public static DateTime StaticExecute(long ticks)
@@ -1499,14 +1499,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Date.TicksReadTicks(AValue : Date) : Long;</remarks>
 	public class SystemDateTicksReadTicksNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Ticks;
+				return ((DateTime)argument.AsDateTime).Ticks;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1523,14 +1523,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Date.TicksWriteTicks(AValue : Date, ATicks : Long) : Date;</remarks>
 	public class SystemDateTicksWriteTicksNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			else
 			#endif
-				return StaticExecute((long)argument2);
+				return StaticExecute((long)argument2.AsInt64);
 		}
 
 		public static DateTime StaticExecute(long ticks)
@@ -1554,14 +1554,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.Ticks(ATicks : Long) : Time;</remarks>
 	public class SystemTimeTicksSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((long)argument);
+				return StaticExecute((long)argument.AsInt64);
 		}
 
 		public static DateTime StaticExecute(long ticks)
@@ -1574,15 +1574,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.Time(AHours : Integer, AMinutes : Integer, ASeconds : Integer, AMilliseconds : Decimal) : Time;</remarks>
 	public class SystemTimeTimeMillisecondsSelectorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(arguments[0] == null) ||
-				(arguments[1] == null) ||
-				(arguments[2] == null) ||
-				(arguments[3] == null)
+				(arguments[0].IsNull) ||
+				(arguments[1].IsNull) ||
+				(arguments[2].IsNull) ||
+				(arguments[3].IsNull)
 			)
 				return null;
 			else
@@ -1593,10 +1593,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						1,
 						1,
 						1,
-						(int)arguments[0],
-						(int)arguments[1],
-						(int)arguments[2]
-					).Add(TimeSpan.FromTicks((long)(TimeSpan.TicksPerMillisecond * (double)(decimal)arguments[3])));
+						(int)arguments[0].AsInt32,
+						(int)arguments[1].AsInt32,
+						(int)arguments[2].AsInt32
+					).Add(TimeSpan.FromTicks((long)(TimeSpan.TicksPerMillisecond * (double)(decimal)arguments[3].AsDecimal)));
 		}
 
 		public override bool CanEmitIL => true;
@@ -1626,14 +1626,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.Time(AHours : Integer, AMinutes : Integer, ASeconds : Integer) : Time;</remarks>
 	public class SystemTimeTimeSecondsSelectorNode : TernaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(argument1 == null) ||
-				(argument2 == null) ||
-				(argument3 == null)
+				(argument1.IsNull) ||
+				(argument2.IsNull) ||
+				(argument3.IsNull)
 			)
 				return null;
 			else
@@ -1644,9 +1644,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						1,
 						1,
 						1,
-						(int)argument1,
-						(int)argument2,
-						(int)argument3,
+						(int)argument1.AsInt32,
+						(int)argument2.AsInt32,
+						(int)argument3.AsInt32,
 						0
 					);
 		}
@@ -1671,13 +1671,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.Time(AHours : Integer, AMinutes : Integer) : Time;</remarks>
 	public class SystemTimeTimeMinutesSelectorNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
 			if 
 			(
-				(argument1 == null) ||
-				(argument2 == null)
+				(argument1.IsNull) ||
+				(argument2.IsNull)
 			)
 				return null;
 			else
@@ -1688,8 +1688,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						1,
 						1,
 						1,
-						(int)argument1,
-						(int)argument2,
+						(int)argument1.AsInt32,
+						(int)argument2.AsInt32,
 						0,
 						0
 					);
@@ -1716,14 +1716,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.TicksReadTicks(AValue : Time) : Long;</remarks>
 	public class SystemTimeTicksReadTicksNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Ticks;
+				return ((DateTime)argument.AsDateTime).Ticks;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1740,14 +1740,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.TicksWriteTicks(AValue : Time, ATicks : Long) : Time;</remarks>
 	public class SystemTimeTicksWriteTicksNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			else
 			#endif
-				return StaticExecute((long)argument2);
+				return StaticExecute((long)argument2.AsInt64);
 		}
 
 		public static DateTime StaticExecute(long ticks)
@@ -1772,14 +1772,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.TimeReadHour(AValue : Time) : Integer;</remarks>
 	public class SystemTimeTimeReadHourNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Hour;
+				return ((DateTime)argument.AsDateTime).Hour;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1796,14 +1796,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.TimeWriteHour(AValue : Time, AHour : Integer) : Time;</remarks>
 	public class SystemTimeTimeWriteHourNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (int)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (int)argument2.AsInt32);
 		}
 
 		public static DateTime StaticExecute(DateTime time, int hour)
@@ -1822,14 +1822,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.TimeReadMinute(AValue : Time) : Integer;</remarks>
 	public class SystemTimeTimeReadMinuteNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Minute;
+				return ((DateTime)argument.AsDateTime).Minute;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1846,14 +1846,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.TimeWriteMinute(AValue : Time, AMinute : Integer) : Time;</remarks>
 	public class SystemTimeTimeWriteMinuteNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (int)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (int)argument2.AsInt32);
 		}
 
 		public static DateTime StaticExecute(DateTime time, int minute)
@@ -1872,14 +1872,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.TimeReadSecond(AValue : Time) : Integer;</remarks>
 	public class SystemTimeTimeReadSecondNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Second;
+				return ((DateTime)argument.AsDateTime).Second;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1896,14 +1896,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.TimeWriteSecond(AValue : Time, ASecond : Integer) : Time;</remarks>
 	public class SystemTimeTimeWriteSecondNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (int)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (int)argument2.AsInt32);
 		}
 
 		public static DateTime StaticExecute(DateTime time, int second)
@@ -1922,14 +1922,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.TimeReadMillisecond(AValue : Time) : Decimal;</remarks>
 	public class SystemTimeTimeReadMillisecondNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument);
+				return StaticExecute((DateTime)argument.AsDateTime);
 		}
 
 		public static decimal StaticExecute(DateTime time)
@@ -1941,14 +1941,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator System.Time.TimeWriteMillisecond(AValue : Time, AMillisecond : Decimal) : Time;</remarks>
 	public class SystemTimeTimeWriteMillisecondNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (decimal)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (decimal)argument2.AsDecimal);
 		}
 
 		public static DateTime StaticExecute(DateTime time, decimal millisecond)
@@ -1965,14 +1965,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ToTimeSpan(AString : String) : TimeSpan;</remarks>
 	public class StringToTimeSpanNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return TimeSpanAsStringSelectorNode.StringToTimeSpan((String)argument);
+				return TimeSpanAsStringSelectorNode.StringToTimeSpan((String)argument.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1986,14 +1986,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ToDateTime(AString : string) : DateTime;</remarks>
 	public class StringToDateTimeNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((String)argument);
+				return StaticExecute((String)argument.AsString);
 		}
 
 		public static DateTime StaticExecute(string ticksString)
@@ -2006,14 +2006,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ToDate(AString : string) : Date;</remarks>
 	public class StringToDateNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return DateTime.Parse((string)argument).Date;
+				return DateTime.Parse((string)argument.AsString).Date;
 		}
 
 		public override bool CanEmitIL => true;
@@ -2030,14 +2030,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ToTime(AString : string) : Time;</remarks>
 	public class StringToTimeNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((String)argument);
+				return StaticExecute((String)argument.AsString);
 		}
 
 		public static DateTime StaticExecute(string argument1)
@@ -2051,14 +2051,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ToString(ATimeSpan : TimeSpan) : String;</remarks>
 	public class TimeSpanToStringNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return TimeSpanAsStringSelectorNode.TimeSpanToString((TimeSpan)argument);
+				return TimeSpanAsStringSelectorNode.TimeSpanToString((TimeSpan)argument.AsTimeSpan);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2074,14 +2074,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		private const string FormatString = "G";
 
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).ToString(FormatString);
+				return ((DateTime)argument.AsDateTime).ToString(FormatString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2101,14 +2101,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		private const string FormatString = "T";
 
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).ToString(FormatString);
+				return ((DateTime)argument.AsDateTime).ToString(FormatString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2128,14 +2128,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		private const string FormatString = "d";
 
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).ToString(FormatString);
+				return ((DateTime)argument.AsDateTime).ToString(FormatString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2153,14 +2153,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator DatePart(ADateTime : DateTime) : DateTime;</remarks>
 	public class DatePartNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).Date;
+				return ((DateTime)argument.AsDateTime).Date;
 		}
 
 		public override bool CanEmitIL => true;
@@ -2177,14 +2177,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator TimePart(ADateTime : DateTime) : DateTime;</remarks>
 	public class TimePartNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument);
+				return StaticExecute((DateTime)argument.AsDateTime);
 		}
 
 		public static DateTime StaticExecute(DateTime argument1)
@@ -2197,7 +2197,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator DateTime() : DateTime;</remarks>
 	public class DateTimeNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return StaticExecute(program);
 		}
@@ -2220,7 +2220,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ActualDateTime() : DateTime;</remarks>
 	public class ActualDateTimeNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return StaticExecute();
 		}
@@ -2235,7 +2235,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator Date() : Date;</remarks>
 	public class DateNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return StaticExecute(program);
 		}
@@ -2256,7 +2256,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ActualDate() : Date;</remarks>
 	public class ActualDateNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return DateTime.Today;
 		}
@@ -2272,7 +2272,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator Time() : Time; </remarks>
 	public class TimeNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return StaticExecute(program);
 		}
@@ -2295,7 +2295,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ActualTime() : Time; </remarks>
 	public class ActualTimeNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return StaticExecute();
 		}
@@ -2310,14 +2310,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator DayOfWeek(ADateTime : DateTime) : Integer;</remarks>
 	public class DayOfWeekNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return (int)((DateTime)argument).DayOfWeek;
+				return (int)((DateTime)argument.AsDateTime).DayOfWeek;
 		}
 
 		public override bool CanEmitIL => true;
@@ -2334,14 +2334,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator DayOfYear(ADateTime : DateTime) : Integer;</remarks>
 	public class DayOfYearNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument).DayOfYear;
+				return ((DateTime)argument.AsDateTime).DayOfYear;
 		}
 
 		public override bool CanEmitIL => true;
@@ -2358,14 +2358,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator DaysInMonth(AYear : Integer, AMonth : Integer) : Integer;</remarks>
 	public class DaysInMonthNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return DateTime.DaysInMonth((int)argument1, (int)argument2);
+				return DateTime.DaysInMonth((int)argument1.AsInt32, (int)argument2.AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2379,14 +2379,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator IsLeapYear(AYear : Integer) : Boolean;</remarks>
 	public class IsLeapYearNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return DateTime.IsLeapYear((int)argument);
+				return DateTime.IsLeapYear((int)argument.AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2400,14 +2400,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator Duration(ATimeSpan : TimeSpan) : TimeSpan;</remarks>
 	public class DurationNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return ((TimeSpan)argument).Duration();
+				return ((TimeSpan)argument.AsTimeSpan).Duration();
 		}
 
 		public override bool CanEmitIL => true;
@@ -2424,14 +2424,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator AddMonths(ADateTime : DateTime, AMonths : integer) : DateTime;</remarks>
 	public class DateTimeAddMonthsNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument1).AddMonths((int)argument2);
+				return ((DateTime)argument1.AsDateTime).AddMonths((int)argument2.AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2449,14 +2449,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator MonthsBetween(AStartDateTime : DateTime, AEndDateTime : DateTime) : Integer;</remarks>
 	public class DateTimeMonthsBetweenNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (DateTime)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (DateTime)argument2.AsDateTime);
 		}
 
 		public static int StaticExecute(DateTime startDate, DateTime endDate)
@@ -2468,14 +2468,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator AddYears(ADateTime : DateTime, AYears : integer) : DateTime;</remarks>
 	public class DateTimeAddYearsNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument1).AddYears((int)argument2);
+				return ((DateTime)argument1.AsDateTime).AddYears((int)argument2.AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2493,16 +2493,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator YearsBetween(AStartDateTime : DateTime, AEndDateTime : DateTime) : Integer;</remarks>
 	public class DateTimeYearsBetweenNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
 			{
-				DateTime startDate = (DateTime)argument1;
-				DateTime endDate = (DateTime)argument2;
+				DateTime startDate = (DateTime)argument1.AsDateTime;
+				DateTime endDate = (DateTime)argument2.AsDateTime;
 				return (endDate.Year - startDate.Year);
 			}
 		}
@@ -2524,14 +2524,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator AddMonths(ADate : Date, AMonths : integer) : Date;</remarks>
 	public class DateAddMonthsNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument1).AddMonths((int)argument2);
+				return ((DateTime)argument1.AsDateTime).AddMonths((int)argument2.AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2549,14 +2549,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator AddYears(ADate : Date, AYears : integer) : Date;</remarks>
 	public class DateAddYearsNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return ((DateTime)argument1).AddYears((int)argument2);
+				return ((DateTime)argument1.AsDateTime).AddYears((int)argument2.AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2575,14 +2575,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iNegate(AValue : TimeSpan) : TimeSpan;</remarks>
 	public class TimeSpanNegateNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if ((argument == null))
+			if ((argument.IsNull))
 				return null;
 			else
 			#endif
-				return -(TimeSpan)argument;
+				return -(TimeSpan)argument.AsTimeSpan;
 		}
 
 		public override bool CanEmitIL => true;
@@ -2596,14 +2596,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iAddition(ALeftValue : TimeSpan, ARightValue : TimeSpan) : TimeSpan;</remarks>
 	public class TimeSpanAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (TimeSpan)argument1 + (TimeSpan)argument2;
+				return (TimeSpan)argument1.AsTimeSpan + (TimeSpan)argument2.AsTimeSpan;
 		}
 
 		public override bool CanEmitIL => true;
@@ -2617,14 +2617,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iAddition(ALeftValue : DateTime, ARightValue : TimeSpan) : DateTime;</remarks>
 	public class DateTimeTimeSpanAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (TimeSpan)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (TimeSpan)argument2.AsTimeSpan);
 		}
 
 		public static DateTime StaticExecute(DateTime dateTime, TimeSpan timeSpan)
@@ -2637,14 +2637,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iAddition(ALeftValue : Date, ARightValue : TimeSpan) : Date;</remarks>
 	public class DateTimeSpanAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (TimeSpan)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (TimeSpan)argument2.AsTimeSpan);
 		}
 
 		public static DateTime StaticExecute(DateTime dateTime, TimeSpan timeSpan)
@@ -2657,14 +2657,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iAddition(ALeftValue : Time, ARightValue : TimeSpan) : DateTime;</remarks>
 	public class TimeTimeSpanAdditionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (TimeSpan)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (TimeSpan)argument2.AsTimeSpan);
 		}
 
 		public static DateTime StaticExecute(DateTime time, TimeSpan timeSpan)
@@ -2677,14 +2677,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iSubtraction(ALeftValue : TimeSpan, ARightValue : TimeSpan) : TimeSpan;</remarks>
 	public class TimeSpanSubtractionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (TimeSpan)argument1 - (TimeSpan)argument2;
+				return (TimeSpan)argument1.AsTimeSpan - (TimeSpan)argument2.AsTimeSpan;
 		}
 
 		public override bool CanEmitIL => true;
@@ -2698,14 +2698,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iSubtraction(ALeftValue : DateTime, ARightValue : DateTime) : TimeSpan;</remarks>
 	public class DateTimeSubtractionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return new TimeSpan(((DateTime)argument1).Ticks - ((DateTime)argument2).Ticks);
+				return new TimeSpan(((DateTime)argument1.AsDateTime).Ticks - ((DateTime)argument2.AsDateTime).Ticks);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2731,14 +2731,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iSubtraction(ALeftValue : Date, ARightValue : Date) : TimeSpan;</remarks>
 	public class DateSubtractionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return new TimeSpan(((DateTime)argument1).Ticks - ((DateTime)argument2).Ticks);
+				return new TimeSpan(((DateTime)argument1.AsDateTime).Ticks - ((DateTime)argument2.AsDateTime).Ticks);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2754,14 +2754,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iSubtraction(ALeftValue : Time, ARightValue : Time) : TimeSpan;</remarks>
 	public class TimeSubtractionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return new TimeSpan(((DateTime)argument1).Ticks - ((DateTime)argument2).Ticks);
+				return new TimeSpan(((DateTime)argument1.AsDateTime).Ticks - ((DateTime)argument2.AsDateTime).Ticks);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2777,14 +2777,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iSubtraction(ALeftValue : DateTime, ARightValue : TimeSpan) : DateTime;</remarks>
 	public class DateTimeTimeSpanSubtractionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (TimeSpan)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (TimeSpan)argument2.AsTimeSpan);
 		}
 
 		public static DateTime StaticExecute(DateTime dateTime, TimeSpan timeSpan)
@@ -2797,15 +2797,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iSubtraction(ALeftValue : Date, ARightValue : TimeSpan) : Date;</remarks>
 	public class DateTimeSpanSubtractionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
 			{
-				long ticks = ((DateTime)argument1).Ticks - ((TimeSpan)argument2).Ticks;
+				long ticks = ((DateTime)argument1.AsDateTime).Ticks - ((TimeSpan)argument2.AsTimeSpan).Ticks;
 				return new DateTime(ticks - (ticks % TimeSpan.TicksPerDay));
 			}
 		}
@@ -2821,14 +2821,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iSubtraction(ALeftValue : Time, ARightValue : TimeSpan) : DateTime;</remarks>
 	public class TimeTimeSpanSubtractionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((DateTime)argument1, (TimeSpan)argument2);
+				return StaticExecute((DateTime)argument1.AsDateTime, (TimeSpan)argument2.AsTimeSpan);
 		}
 
 		public static DateTime StaticExecute(DateTime time, TimeSpan timeSpan)
@@ -2841,14 +2841,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iMultiplication(ALeftValue : TimeSpan, ARightValue : Integer) : TimeSpan;</remarks>
 	public class TimeSpanIntegerMultiplicationNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return new TimeSpan(((TimeSpan)argument1).Ticks * (int)argument2);
+				return new TimeSpan(((TimeSpan)argument1.AsTimeSpan).Ticks * (int)argument2.AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2869,14 +2869,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iMultiplication(ALeftValue : Integer, ARightValue : TimeSpan) : DateTime;</remarks>
 	public class IntegerTimeSpanMultiplicationNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return new TimeSpan((int)argument1 * ((TimeSpan)argument2).Ticks);
+				return new TimeSpan((int)argument1.AsInt32 * ((TimeSpan)argument2.AsTimeSpan).Ticks);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2897,14 +2897,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iMultiplication(ALeftValue : TimeSpan, ARightValue : Decimal) : TimeSpan;</remarks>
 	public class TimeSpanDecimalMultiplicationNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((TimeSpan)argument1, (decimal)argument2);
+				return StaticExecute((TimeSpan)argument1.AsTimeSpan, (decimal)argument2.AsDecimal);
 		}
 
 		public static TimeSpan StaticExecute(TimeSpan timeSpan, decimal factor)
@@ -2916,14 +2916,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iMultiplication(ALeftValue : Decimal, ARightValue : TimeSpan) : DateTime;</remarks>
 	public class DecimalTimeSpanMultiplicationNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((decimal)argument1, (TimeSpan)argument2);
+				return StaticExecute((decimal)argument1.AsDecimal, (TimeSpan)argument2.AsTimeSpan);
 		}
 
 		public static TimeSpan StaticExecute(decimal factor, TimeSpan timeSpan)
@@ -2935,14 +2935,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iDivision(ALeftValue : TimeSpan, ARightValue : Integer) : TimeSpan;</remarks>
 	public class TimeSpanIntegerDivisionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return new TimeSpan(((TimeSpan)argument1).Ticks / (int)argument2);
+				return new TimeSpan(((TimeSpan)argument1.AsTimeSpan).Ticks / (int)argument2.AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2963,14 +2963,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iDivision(ALeftValue : Integer, ARightValue : TimeSpan) : TimeSpan;</remarks>
 	public class IntegerTimeSpanDivisionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return new TimeSpan((int)argument1 / ((TimeSpan)argument2).Ticks);
+				return new TimeSpan((int)argument1.AsInt32 / ((TimeSpan)argument2.AsTimeSpan).Ticks);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2991,14 +2991,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iDivision(ALeftValue : TimeSpan, ARightValue : Decimal) : TimeSpan;</remarks>
 	public class TimeSpanDecimalDivisionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((TimeSpan)argument1, (decimal)argument2);
+				return StaticExecute((TimeSpan)argument1.AsTimeSpan, (decimal)argument2.AsDecimal);
 		}
 
 		public static TimeSpan StaticExecute(TimeSpan left, decimal right)
@@ -3010,14 +3010,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iDivision(ALeftValue : Decimal, ARightValue : TimeSpan) : TimeSpan;</remarks>
 	public class DecimalTimeSpanDivisionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((decimal)argument1, (TimeSpan)argument2);
+				return StaticExecute((decimal)argument1.AsDecimal, (TimeSpan)argument2.AsTimeSpan);
 		}
 
 		public static TimeSpan StaticExecute(decimal left, TimeSpan right)
@@ -3029,14 +3029,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iDivision(ALeftValue : TimeSpan, ARightValue : TimeSpan) : Decimal;</remarks>
 	public class TimeSpanTimeSpanDivisionNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return StaticExecute((TimeSpan)argument1, (TimeSpan)argument2);
+				return StaticExecute((TimeSpan)argument1.AsTimeSpan, (TimeSpan)argument2.AsTimeSpan);
 		}
 
 		public static decimal StaticExecute(TimeSpan left, TimeSpan right)
@@ -3048,14 +3048,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iEqual(ALeftValue : TimeSpan, ARightValue : TimeSpan) : Boolean;</remarks>
 	public class TimeSpanEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (TimeSpan)argument1 == (TimeSpan)argument2;
+				return (TimeSpan)argument1.AsTimeSpan == (TimeSpan)argument2.AsTimeSpan;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3068,14 +3068,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateTimeEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 == (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime == (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3088,14 +3088,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 == (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime == (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3108,14 +3108,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 == (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime == (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3129,14 +3129,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iNotEqual(ALeftValue : TimeSpan, ARightValue : TimeSpan) : Boolean;</remarks>
 	public class TimeSpanNotEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (TimeSpan)argument1 != (TimeSpan)argument2;
+				return (TimeSpan)argument1.AsTimeSpan != (TimeSpan)argument2.AsTimeSpan;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3149,14 +3149,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateTimeNotEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 != (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime != (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3169,14 +3169,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateNotEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 != (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime != (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3189,14 +3189,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeNotEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 != (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime != (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3210,14 +3210,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iGreater(ALeftValue : TimeSpan, ARightValue : TimeSpan) : Boolean;</remarks>
 	public class TimeSpanGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (TimeSpan)argument1 > (TimeSpan)argument2;
+				return (TimeSpan)argument1.AsTimeSpan > (TimeSpan)argument2.AsTimeSpan;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3230,14 +3230,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateTimeGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 > (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime > (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3250,14 +3250,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 > (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime > (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3270,14 +3270,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 > (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime > (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3291,14 +3291,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iInclusiveGreater(ALeftValue : TimeSpan, ARightValue : TimeSpan) : Boolean;</remarks>
 	public class TimeSpanInclusiveGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (TimeSpan)argument1 >= (TimeSpan)argument2;
+				return (TimeSpan)argument1.AsTimeSpan >= (TimeSpan)argument2.AsTimeSpan;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3311,14 +3311,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateTimeInclusiveGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 >= (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime >= (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3331,14 +3331,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateInclusiveGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 >= (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime >= (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3351,14 +3351,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeInclusiveGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 >= (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime >= (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3372,14 +3372,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iLess(ALeftValue : DateTime, ARightValue : DateTime) : Boolean;</remarks>
 	public class DateTimeLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 < (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime < (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3393,14 +3393,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iLess(ALeftValue : TimeSpan, ARightValue : TimeSpan) : Boolean;</remarks>
 	public class TimeSpanLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (TimeSpan)argument1 < (TimeSpan)argument2;
+				return (TimeSpan)argument1.AsTimeSpan < (TimeSpan)argument2.AsTimeSpan;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3413,14 +3413,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 < (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime < (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3433,14 +3433,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 < (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime < (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3454,14 +3454,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iInclusiveLess(ALeftValue : TimeSpan, ARightValue : TimeSpan) : Boolean;</remarks>
 	public class TimeSpanInclusiveLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (TimeSpan)argument1 <= (TimeSpan)argument2;
+				return (TimeSpan)argument1.AsTimeSpan <= (TimeSpan)argument2.AsTimeSpan;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3474,14 +3474,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateTimeInclusiveLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 <= (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime <= (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3494,14 +3494,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateInclusiveLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 <= (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime <= (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3514,14 +3514,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeInclusiveLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			else
 			#endif
-				return (DateTime)argument1 <= (DateTime)argument2;
+				return (DateTime)argument1.AsDateTime <= (DateTime)argument2.AsDateTime;
 		}
 
 		public override bool CanEmitIL => true;
@@ -3534,7 +3534,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeSpanInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3551,7 +3551,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateTimeInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3568,7 +3568,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3585,20 +3585,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeSpanSumAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
+			if (!program.Stack[0].IsNull)
 				program.Stack[1] = 
-					(program.Stack[1] == null) ? 
-						(TimeSpan)program.Stack[0] : 
-						((TimeSpan)program.Stack[1] + (TimeSpan)program.Stack[0]);
+					(program.Stack[1].IsNull) ? 
+						(TimeSpan)program.Stack[0].AsTimeSpan : 
+						((TimeSpan)program.Stack[1].AsTimeSpan + (TimeSpan)program.Stack[0].AsTimeSpan);
 			return null;
 		}
 	}
 	
 	public class TimeSpanMinInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3615,7 +3615,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateTimeMinInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3632,7 +3632,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeMinInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3649,7 +3649,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateMinInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3666,10 +3666,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeSpanMinAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if ((program.Stack[1] == null) || ((TimeSpan)program.Stack[0] < (TimeSpan)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if ((program.Stack[1].IsNull) || ((TimeSpan)program.Stack[0].AsTimeSpan < (TimeSpan)program.Stack[1].AsTimeSpan))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -3677,10 +3677,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class DateTimeMinAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if ((program.Stack[1] == null) || ((DateTime)program.Stack[0] < (DateTime)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if ((program.Stack[1].IsNull) || ((DateTime)program.Stack[0].AsDateTime < (DateTime)program.Stack[1].AsDateTime))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -3688,10 +3688,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeMinAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if ((program.Stack[1] == null) || ((DateTime)program.Stack[0] < (DateTime)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if ((program.Stack[1].IsNull) || ((DateTime)program.Stack[0].AsDateTime < (DateTime)program.Stack[1].AsDateTime))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -3699,10 +3699,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class DateMinAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if ((program.Stack[1] == null) || ((DateTime)program.Stack[0] < (DateTime)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if (program.Stack[1].IsNull || ((DateTime)program.Stack[0].AsDateTime < (DateTime)program.Stack[1].AsDateTime))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -3710,7 +3710,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class TimeSpanMaxInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3727,7 +3727,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateTimeMaxInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3744,7 +3744,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeMaxInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3761,7 +3761,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateMaxInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -3778,10 +3778,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeSpanMaxAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if ((program.Stack[1] == null) || ((TimeSpan)program.Stack[0] > (TimeSpan)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if ((program.Stack[1].IsNull) || ((TimeSpan)program.Stack[0].AsTimeSpan > (TimeSpan)program.Stack[1].AsTimeSpan))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -3789,10 +3789,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class DateTimeMaxAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if ((program.Stack[1] == null) || ((DateTime)program.Stack[0] > (DateTime)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if ((program.Stack[1].IsNull) || ((DateTime)program.Stack[0].AsDateTime > (DateTime)program.Stack[1].AsDateTime))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -3800,10 +3800,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class TimeMaxAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if ((program.Stack[1] == null) || ((DateTime)program.Stack[0] > (DateTime)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if ((program.Stack[1].IsNull) || ((DateTime)program.Stack[0].AsDateTime > (DateTime)program.Stack[1].AsDateTime))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -3811,10 +3811,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class DateMaxAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if ((program.Stack[1] == null) || ((DateTime)program.Stack[0] > (DateTime)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if ((program.Stack[1].IsNull) || ((DateTime)program.Stack[0].AsDateTime > (DateTime)program.Stack[1].AsDateTime))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -3827,7 +3827,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			plan.Symbols.Push(new Symbol("LCounter", plan.DataTypes.SystemInteger));
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack.Push(0);
 			program.Stack[1] = TimeSpan.Zero;
@@ -3837,12 +3837,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class TimeSpanAvgAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
+			if (!program.Stack[0].IsNull)
 			{
-				program.Stack[1] = checked((int)program.Stack[1] + 1);
-				program.Stack[2] = (TimeSpan)program.Stack[2] + (TimeSpan)program.Stack[0];
+				program.Stack[1] = checked((int)program.Stack[1].AsInt32 + 1);
+				program.Stack[2] = (TimeSpan)program.Stack[2].AsTimeSpan + (TimeSpan)program.Stack[0].AsTimeSpan;
 			}
 			return null;
 		}
@@ -3850,12 +3850,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class TimeSpanAvgFinalizationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if ((int)program.Stack[0] == 0)
+			if ((int)program.Stack[0].AsInt32 == 0)
 				program.Stack[1] = null;
 			else
-				program.Stack[1] = new TimeSpan(((TimeSpan)program.Stack[1]).Ticks / (int)program.Stack[0]);
+				program.Stack[1] = new TimeSpan(((TimeSpan)program.Stack[1].AsTimeSpan).Ticks / (int)program.Stack[0].AsInt32);
 			return null;
 		}
 	}

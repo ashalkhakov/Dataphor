@@ -468,28 +468,28 @@ namespace Alphora.Dataphor.DAE.Client
             DAE.Runtime.DataParams localParamsValue = new DAE.Runtime.DataParams();
             for (int i = 0; i < paramsValue.Length; i++)
             {
-                object objectValue = paramsValue[i];
-                if (objectValue is DBNull)
+                TaggedValue objectValue = paramsValue[i];
+                if (objectValue.Tag == TaggedValue.TagKind.Object && objectValue.AsObject is DBNull)
 					objectValue = null;
-                if (objectValue is Double)
-					objectValue = Convert.ToDecimal((double)objectValue);
-                localParamsValue.Add(DAE.Runtime.DataParam.Create(process, "A" + i.ToString(), objectValue, ScalarTypeFromNativeType(process, objectValue == null ? null : objectValue.GetType())));
+                if (objectValue.Tag == TaggedValue.TagKind.Double)
+					objectValue = Convert.ToDecimal((double)objectValue.AsDouble);
+                localParamsValue.Add(DAE.Runtime.DataParam.Create(process, "A" + i.ToString(), objectValue, ScalarTypeFromNativeType(process, objectValue.IsNull ? null : objectValue.GetStoredType())));
             }
             return localParamsValue;
 		}
 		
 		/// <summary>Constructs a DataParams from the given parameter names and native value arrays.</summary>
-        public static DAE.Runtime.DataParams DataParamsFromNativeParams(IServerProcess process, string[] paramNames, object[] paramsValue)
+        public static DAE.Runtime.DataParams DataParamsFromNativeParams(IServerProcess process, string[] paramNames, TaggedValue[] paramsValue)
         {
             DAE.Runtime.DataParams localParamsValue = new DAE.Runtime.DataParams();
             for (int i = 0; i < paramsValue.Length; i++)
             {
-                object objectValue = paramsValue[i];
-                if (objectValue is DBNull)
+                TaggedValue objectValue = paramsValue[i];
+                if (objectValue.Tag == TaggedValue.TagKind.Object && objectValue.AsObject is DBNull)
 					objectValue = null;
-                if (objectValue is Double)
-					objectValue = Convert.ToDecimal((double)objectValue);
-                localParamsValue.Add(DAE.Runtime.DataParam.Create(process, paramNames[i], objectValue, ScalarTypeFromNativeType(process, objectValue == null ? null : objectValue.GetType())));
+                if (objectValue.Tag == TaggedValue.TagKind.Double)
+					objectValue = Convert.ToDecimal((double)objectValue.AsDouble);
+                localParamsValue.Add(DAE.Runtime.DataParam.Create(process, paramNames[i], objectValue, ScalarTypeFromNativeType(process, objectValue.IsNull ? null : objectValue.GetStoredType())));
             }
             return localParamsValue;
         }
@@ -595,7 +595,7 @@ namespace Alphora.Dataphor.DAE.Client
         }
         
         /// <summary> Executes the given statement on the given process and using the given parameter names and values. </summary>
-        public void Execute(IServerProcess process, string expression, string[] paramNames, object[] paramsValue)
+        public void Execute(IServerProcess process, string expression, string[] paramNames, TaggedValue[] paramsValue)
         {
             if (process == null)
                 process = UtilityProcess;
@@ -644,7 +644,7 @@ namespace Alphora.Dataphor.DAE.Client
         }
         
 		/// <summary>Evaluates the given expression on the given process using the given parameter names and values and returns the result as a scalar.</summary>
-		public DAE.Runtime.Data.Scalar Evaluate(IServerProcess process, string expression, string[] paramNames, object[] paramsValue)
+		public DAE.Runtime.Data.Scalar Evaluate(IServerProcess process, string expression, string[] paramNames, TaggedValue[] paramsValue)
 		{
 			return (DAE.Runtime.Data.Scalar)EvaluateRaw(process, expression, paramNames, paramsValue);
 		}
@@ -690,7 +690,7 @@ namespace Alphora.Dataphor.DAE.Client
         }
         
 		/// <summary>EvaluateRows the given expression on the given process using the given parameter names and values and returns the result as a row.</summary>
-		public DAE.Runtime.Data.Row EvaluateRow(IServerProcess process, string expression, string[] paramNames, object[] paramsValue)
+		public DAE.Runtime.Data.Row EvaluateRow(IServerProcess process, string expression, string[] paramNames, TaggedValue[] paramsValue)
 		{
 			return (DAE.Runtime.Data.Row)EvaluateRaw(process, expression, paramNames, paramsValue);
 		}
@@ -736,7 +736,7 @@ namespace Alphora.Dataphor.DAE.Client
         }
         
 		/// <summary>EvaluateLists the given expression on the given process using the given parameter names and values and returns the result as a list.</summary>
-		public DAE.Runtime.Data.ListValue EvaluateList(IServerProcess process, string expression, string[] paramNames, object[] paramsValue)
+		public DAE.Runtime.Data.ListValue EvaluateList(IServerProcess process, string expression, string[] paramNames, TaggedValue[] paramsValue)
 		{
 			return (DAE.Runtime.Data.ListValue)EvaluateRaw(process, expression, paramNames, paramsValue);
 		}
@@ -782,7 +782,7 @@ namespace Alphora.Dataphor.DAE.Client
         }
         
 		/// <summary>EvaluateTables the given expression on the given process using the given parameter names and values and returns the result as a table.</summary>
-		public DAE.Runtime.Data.Table EvaluateTable(IServerProcess process, string expression, string[] paramNames, object[] paramsValue)
+		public DAE.Runtime.Data.Table EvaluateTable(IServerProcess process, string expression, string[] paramNames, TaggedValue[] paramsValue)
 		{
 			return (DAE.Runtime.Data.Table)EvaluateRaw(process, expression, paramNames, paramsValue);
 		}
@@ -844,7 +844,7 @@ namespace Alphora.Dataphor.DAE.Client
 		}
 
 		/// <summary>Evaluates the given expression on the given process using the given parameter names and values and returns the result.</summary>
-		public DAE.Runtime.Data.IDataValue EvaluateRaw(IServerProcess process, string expression, string[] paramNames, object[] paramsValue)
+		public DAE.Runtime.Data.IDataValue EvaluateRaw(IServerProcess process, string expression, string[] paramNames, TaggedValue[] paramsValue)
 		{
 			if (process == null)
 				process = UtilityProcess;
@@ -907,7 +907,7 @@ namespace Alphora.Dataphor.DAE.Client
 			return OpenCursor(process, expression, DataParamsFromNativeParams(process, paramsValue));
 		}
 		
-		public IServerCursor OpenCursor(IServerProcess process, string expression, string[] paramNames, object[] paramsValue)
+		public IServerCursor OpenCursor(IServerProcess process, string expression, string[] paramNames, TaggedValue[] paramsValue)
 		{
 			if (process == null)
 				process = UtilityProcess;

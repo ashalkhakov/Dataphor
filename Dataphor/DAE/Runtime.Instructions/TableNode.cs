@@ -1317,8 +1317,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 			if (row != null)
 			{
-				Row localRow = new Row(program.ValueManager, DataType.RowType, (NativeRow)row.AsNative);
-				program.Stack.Push(localRow);
+				Row localRow = new Row(program.ValueManager, DataType.RowType, (NativeRow)row.AsNative.AsObject);
+				program.Stack.Push(new TaggedValue((object)localRow));
 			}
 			else
 				program.Stack.Push(null);
@@ -1327,26 +1327,26 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public void PushNewRow(Program program, IRow row)
 		{
 			#if USENAMEDROWVARIABLES
-			Row localRow = new Row(program.ValueManager, DataType.RowType, (NativeRow)row.AsNative);
+			Row localRow = new Row(program.ValueManager, DataType.RowType, (NativeRow)row.AsNative.AsObject);
 			#else
 			Row localRow = new Row(AProgram.ValueManager, DataType.NewRowType, (NativeRow)ARow.AsNative);
 			#endif
-			program.Stack.Push(localRow);
+			program.Stack.Push(new TaggedValue((object)localRow));
 		}
 		
 		public void PushOldRow(Program program, IRow row)
 		{
 			#if USENAMEDROWVARIABLES
-			Row oldRow = new Row(program.ValueManager, DataType.RowType, (NativeRow)row.AsNative);
+			Row oldRow = new Row(program.ValueManager, DataType.RowType, (NativeRow)row.AsNative.AsObject);
 			#else
 			Row oldRow = new Row(AProgram.ValueManager, DataType.OldRowType, (NativeRow)ARow.AsNative);
 			#endif
-			program.Stack.Push(oldRow);
+			program.Stack.Push(new TaggedValue((object)oldRow));
 		}
 
 		public void PopRow(Program program)
 		{
-			IRow localRow = (IRow)program.Stack.Pop();
+			IRow localRow = (IRow)program.Stack.Pop().AsObject;
 			if (localRow != null)
 				localRow.Dispose();
 		}
@@ -1363,10 +1363,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (_symbols != null)
 			{
 				EnsureSelectNode(program);
-				program.Stack.Push(row);
+				program.Stack.Push(new TaggedValue((object)row));
 				try
 				{
-					using (ITable table = (ITable)_selectNode.Execute(program))
+					using (ITable table = (ITable)_selectNode.Execute(program).AsObject)
 					{
 						if (table.Next())
 							return table.Select();
@@ -1391,10 +1391,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (_symbols != null)
 			{
 				EnsureSelectAllNode(program);
-				program.Stack.Push(row);
+				program.Stack.Push(new TaggedValue((object)row));
 				try
 				{
-					using (ITable table = (ITable)_selectAllNode.Execute(program))
+					using (ITable table = (ITable)_selectAllNode.Execute(program).AsObject)
 					{
 						while (table.Next())
 							result.Add(table.Select());
@@ -1421,10 +1421,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (_symbols != null)
 			{
 				EnsureFullSelectNode(program);
-				program.Stack.Push(row);
+				program.Stack.Push(new TaggedValue((object)row));
 				try
 				{
-					using (ITable table = (ITable)_fullSelectNode.Execute(program))
+					using (ITable table = (ITable)_fullSelectNode.Execute(program).AsObject)
 					{
 						if (table.Next())
 							return table.Select();
@@ -1457,8 +1457,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			#if !USENATIVECONCURRENCYCOMPARE
 			EnsureConcurrencyNodes(AProcess);
 			#endif
-			object oldValue;
-			object currentValue;
+			TaggedValue oldValue;
+			TaggedValue currentValue;
 			
 			bool rowsEqual = true;
 			int columnIndex;
@@ -1618,7 +1618,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				PushRow(program, row);
 				try
 				{
-					object performVar = perform;
+					TaggedValue performVar = perform;
 					program.Stack.Push(performVar);
 					try
 					{
@@ -1643,7 +1643,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					{
 						performVar = program.Stack.Pop();
 					}
-					perform = (performVar != null) && (bool)performVar;
+					perform = (!performVar.IsNull) && (bool)performVar.AsBool;
 				}
 				finally
 				{
@@ -1745,7 +1745,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					PushRow(program, newRow);
 					try
 					{
-						object performVar = perform;
+						TaggedValue performVar = perform;
 						program.Stack.Push(performVar);
 						try
 						{
@@ -1770,7 +1770,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						{
 							performVar = program.Stack.Pop();
 						}
-						perform = (performVar != null) && (bool)performVar;
+						perform = (!performVar.IsNull) && (bool)performVar.AsBool;
 					}
 					finally
 					{
@@ -1877,7 +1877,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				PushRow(program, row);
 				try
 				{
-					object performVar = perform;
+					TaggedValue performVar = perform;
 					program.Stack.Push(performVar);
 					try
 					{
@@ -1887,7 +1887,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					{
 						performVar = program.Stack.Pop();
 					}
-					perform = (performVar != null) && (bool)performVar;
+					perform = (!performVar.IsNull) && (bool)performVar.AsBool;
 				}
 				finally
 				{
@@ -2224,8 +2224,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							foreach (Schema.EventHandler handler in tableVar.Columns[index].EventHandlers)
 								if ((handler.EventType & EventType.Default) != 0)
 								{
-									object result = handler.PlanNode.Execute(program);
-									if ((result != null) && (bool)result)
+									TaggedValue result = handler.PlanNode.Execute(program);
+									if ((!result.IsNull) && (bool)result.AsBool)
 									{
 										row[rowIndex] = program.Stack.Peek(0);
 										if (valueFlags != null)
@@ -2259,8 +2259,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								foreach (Schema.EventHandler handler in scalarType.EventHandlers)
 									if ((handler.EventType & EventType.Default) != 0)
 									{
-										object result = handler.PlanNode.Execute(program);
-										if ((result != null) && (bool)result)
+										TaggedValue result = handler.PlanNode.Execute(program);
+										if ((!result.IsNull) && (bool)result.AsBool)
 										{
 											row[rowIndex] = program.Stack.Peek(0);
 											if (valueFlags != null)
@@ -2294,8 +2294,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			foreach (Schema.EventHandler eventHandler in handlers)
 				if ((eventHandler.EventType & EventType.Change) != 0)
 				{
-					object result = eventHandler.PlanNode.Execute(program);
-					changed = ((result != null) && (bool)result) || changed;
+					TaggedValue result = eventHandler.PlanNode.Execute(program);
+					changed = ((!result.IsNull) && (bool)result.AsBool) || changed;
 				}
 			return changed;
 		}
@@ -2318,10 +2318,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (columnName != String.Empty)
 			{
 				int rowIndex = newRow.DataType.Columns.IndexOfName(columnName);
-				program.Stack.Push(oldRow);
+				program.Stack.Push(new TaggedValue((object)oldRow));
 				try
 				{
-					program.Stack.Push(newRow);
+					program.Stack.Push(new TaggedValue((object)newRow));
 					try
 					{
 						bool changed = false;
@@ -2333,13 +2333,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								if (ExecuteChangeHandlers(program, tableVar.Columns[tableVar.Columns.IndexOfName(columnName)].EventHandlers))
 									changed = true;
 								
-							if (changed && (!Object.ReferenceEquals(newRow, program.Stack.Peek(0))))
+							if (changed && (!Object.ReferenceEquals(newRow, program.Stack.Peek(0).AsObject)))
 							{
-								IRow row = (IRow)program.Stack.Peek(0);
+								IRow row = (IRow)program.Stack.Peek(0).AsObject;
 								row.CopyTo(newRow);
 								row.ValuesOwned = false;
 								row.Dispose();
-								program.Stack.Poke(0, newRow);
+								program.Stack.Poke(0, new TaggedValue((object)newRow));
 							}
 						}
 						finally
@@ -2398,7 +2398,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				int rowIndex;
 				bool changed = false;
-				program.Stack.Push(newRow);
+				program.Stack.Push(new TaggedValue((object)newRow));
 				try
 				{
 					foreach (Schema.TableVarColumn column in tableVar.Columns)
@@ -2417,13 +2417,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								if (columnChanged)
 								{
 									changed = true;
-									if (!Object.ReferenceEquals(newRow, program.Stack.Peek(0)))
+									if (!Object.ReferenceEquals(newRow, program.Stack.Peek(0).AsObject))
 									{
-										IRow row = (IRow)program.Stack.Peek(0);
+										IRow row = (IRow)program.Stack.Peek(0).AsObject;
 										row.CopyTo(newRow);
 										row.ValuesOwned = false;
 										row.Dispose();
-										program.Stack.Poke(0, newRow);
+										program.Stack.Poke(0, new TaggedValue((object)newRow));
 									}
 								}
 							}
@@ -2488,8 +2488,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			foreach (Schema.EventHandler eventHandler in handlers)
 				if (((eventHandler.EventType & EventType.Validate) != 0) && ((fromOperator == null) || (fromOperator.Name != eventHandler.Operator.Name)))
 				{
-					object result = eventHandler.PlanNode.Execute(program);
-					changed = ((result != null) && (bool)result) || changed;
+					TaggedValue result = eventHandler.PlanNode.Execute(program);
+					changed = ((!result.IsNull) && (bool)result.AsBool) || changed;
 				}
 			return changed;
 		}
@@ -2520,10 +2520,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				int rowIndex = newRow.DataType.Columns.IndexOfName(columnName);
 				if (newRow.HasValue(rowIndex))
 				{
-					program.Stack.Push(oldRow);
+					program.Stack.Push(new TaggedValue((object)oldRow));
 					try
 					{
-						program.Stack.Push(newRow);
+						program.Stack.Push(new TaggedValue((object)newRow));
 						try
 						{
 							bool changed = false;
@@ -2580,10 +2580,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			{
 				// If there is no column name, this call is the validation for an insert, and should only be allowed to have no value if the column is nilable
 				int rowIndex;
-				program.Stack.Push(oldRow);
+				program.Stack.Push(new TaggedValue((object)oldRow));
 				try
 				{
-					program.Stack.Push(newRow);
+					program.Stack.Push(new TaggedValue((object)newRow));
 					try
 					{
 						bool changed = false;
@@ -2752,7 +2752,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected virtual void ValidateInsertConstraints(Program program)
 		{
 			if (program.ServerProcess.InTransaction && TableVar.HasDeferredConstraints())
-				program.ServerProcess.AddInsertTableVarCheck(TableVar, (IRow)program.Stack.Peek(0));
+				program.ServerProcess.AddInsertTableVarCheck(TableVar, (IRow)program.Stack.Peek(0).AsObject);
 
 			#if !USENAMEDROWVARIABLES
 			PushRow(AProgram, (IRow)AProgram.Stack.Peek(0));
@@ -2795,7 +2795,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected virtual void ValidateUpdateConstraints(Program program, BitArray valueFlags)
 		{
 			if (program.ServerProcess.InTransaction && TableVar.HasDeferredConstraints(valueFlags, Schema.Transition.Update))
-				program.ServerProcess.AddUpdateTableVarCheck(TableVar, (IRow)program.Stack.Peek(1), (IRow)program.Stack.Peek(0), valueFlags);
+				program.ServerProcess.AddUpdateTableVarCheck(TableVar, (IRow)program.Stack.Peek(1).AsObject, (IRow)program.Stack.Peek(0).AsObject, valueFlags);
 			
 			#if !USENAMEDROWVARIABLES
 			PushRow(AProgram, (IRow)program.Stack.Peek(0));
@@ -2838,7 +2838,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected virtual void ValidateDeleteConstraints(Program program)
 		{
 			if (program.ServerProcess.InTransaction && TableVar.HasDeferredConstraints())
-				program.ServerProcess.AddDeleteTableVarCheck(TableVar, (IRow)program.Stack.Peek(0));
+				program.ServerProcess.AddDeleteTableVarCheck(TableVar, (IRow)program.Stack.Peek(0).AsObject);
 
 			if (TableVar.HasDeleteConstraints())
 				foreach (Schema.Constraint constraint in TableVar.DeleteConstraints)
@@ -2870,9 +2870,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								if (handler.IsDeferred && program.ServerProcess.InTransaction)
 									switch (eventType)
 									{
-										case EventType.AfterInsert : program.ServerProcess.CurrentTransaction.AddInsertHandler(handler, (IRow)program.Stack.Peek(0)); invoked = true; break;
-										case EventType.AfterUpdate : program.ServerProcess.CurrentTransaction.AddUpdateHandler(handler, (IRow)program.Stack.Peek(1), (IRow)program.Stack.Peek(0)); invoked = true; break;
-										case EventType.AfterDelete : program.ServerProcess.CurrentTransaction.AddDeleteHandler(handler, (IRow)program.Stack.Peek(0)); invoked = true; break;
+										case EventType.AfterInsert : program.ServerProcess.CurrentTransaction.AddInsertHandler(handler, (IRow)program.Stack.Peek(0).AsObject); invoked = true; break;
+										case EventType.AfterUpdate : program.ServerProcess.CurrentTransaction.AddUpdateHandler(handler, (IRow)program.Stack.Peek(1).AsObject, (IRow)program.Stack.Peek(0).AsObject); invoked = true; break;
+										case EventType.AfterDelete : program.ServerProcess.CurrentTransaction.AddDeleteHandler(handler, (IRow)program.Stack.Peek(0).AsObject); invoked = true; break;
 										default : break; // only after handlers should be deferred to transaction commit
 									}
 
@@ -2930,8 +2930,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 										newRow.BeginModifiedContext();
 									try
 									{
-										object objectValue = handler.PlanNode.Execute(program);
-										if ((objectValue != null) && (bool)objectValue)
+										TaggedValue objectValue = handler.PlanNode.Execute(program);
+										if ((!objectValue.IsNull) && (bool)objectValue.AsBool)
 											changed = true;
 									}
 									finally
@@ -2984,8 +2984,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									row.BeginModifiedContext();
 								try
 								{
-									object result = handler.PlanNode.Execute(program);
-									if ((result != null) && (bool)result)
+									TaggedValue result = handler.PlanNode.Execute(program);
+									if ((!result.IsNull) && (bool)result.AsBool)
 										changed = true;
 								}
 								finally
@@ -3036,8 +3036,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 										newRow.BeginModifiedContext();
 									try
 									{
-										object result = handler.PlanNode.Execute(program);
-										if ((result != null) && (bool)result)
+										TaggedValue result = handler.PlanNode.Execute(program);
+										if ((!result.IsNull) && (bool)result.AsBool)
 											changed = true;
 									}
 									finally
@@ -3187,7 +3187,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 			try
 			{
-				program.Stack.Push(oldRow);
+				program.Stack.Push(new TaggedValue((object)oldRow));
 				try
 				{
 					// Execute the Update Statement
@@ -3212,7 +3212,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			CheckModifySupported();
 			EnsureModifyNodes(program.Plan);
 			
-			program.Stack.Push(row);
+			program.Stack.Push(new TaggedValue((object)row));
 			try
 			{
 				program.DeviceExecute(_device, _deleteNode);

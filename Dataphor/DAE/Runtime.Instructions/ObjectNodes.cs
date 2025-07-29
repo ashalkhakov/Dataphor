@@ -31,10 +31,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			_classType = plan.CreateType(new ClassDefinition(ClassName));
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			var result = Activator.CreateInstance(_classType);
-			var row = arguments[0] as IRow;
+			var row = arguments[0].AsObject as IRow;
 			if (row != null)
 			{
 				for (int i = 0; i < row.DataType.Columns.Count; i++)
@@ -48,7 +48,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					ObjectMarshal.SetHostProperty(result, property, row[i]);
 				}
 			}
-			return result;
+			return new TaggedValue((object)result);
 		}
 	}
 	
@@ -57,11 +57,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public string PropertyName { get; set; }
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			var instance = Nodes[0].Execute(program);
 			#if NILPROPOGATION
-			if (instance == null)
+			if (instance.IsNull)
 				return null;
 			#endif
 
@@ -69,7 +69,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 			var result = ObjectMarshal.GetHostProperty(instance, property);
 
-			return ObjectMarshal.ToNativeOf(program.ValueManager, DataType, result);
+			return ObjectMarshal.ToNativeOf(program.ValueManager, DataType, new TaggedValue(result));
 		}
 
 		public override Statement EmitStatement(EmitMode mode)
@@ -83,11 +83,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		public string PropertyName { get; set; }
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			var instance = Nodes[0].Execute(program);
 			#if NILPROPOGATION
-			if (instance == null)
+			if (instance.IsNull)
 				return null;
 			#endif
 			var value = Nodes[1].Execute(program);
@@ -107,10 +107,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator ReadAsString<T>(AInstance : T) : String
     public class ObjectAsStringReadAccessorNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 			

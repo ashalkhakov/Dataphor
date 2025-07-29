@@ -28,7 +28,7 @@ namespace Alphora.Dataphor.DAE.Client.Tests.CLI
 					{
 						using (IRow LRow = LCursor.Select())
 						{
-							LCounter += (int)LRow[0];
+							LCounter += (int)LRow[0].AsInt32;
 						}
 					}
 					
@@ -43,7 +43,7 @@ namespace Alphora.Dataphor.DAE.Client.Tests.CLI
 						using (IRow LRow = LCursor.Select())
 						{
 							LCounter++;
-							if (LCounter != (int)LRow[0])
+							if (LCounter != (int)LRow[0].AsInt32)
 								throw new Exception("Select failed");
 						}
 					}
@@ -62,7 +62,7 @@ namespace Alphora.Dataphor.DAE.Client.Tests.CLI
 					
 					using (IRow LRow = LCursor.Select())
 					{
-						if ((int)LRow[0] != -1)
+						if ((int)LRow[0].AsInt32 != -1)
 							throw new Exception("Update failed");
 					}
 					
@@ -70,7 +70,7 @@ namespace Alphora.Dataphor.DAE.Client.Tests.CLI
 					
 					using (IRow LRow = LCursor.Select())
 					{
-						if ((int)LRow[0] != 1)
+						if ((int)LRow[0].AsInt32 != 1)
 							throw new Exception("Delete failed");
 							
 						LRow[0] = 2;
@@ -79,7 +79,7 @@ namespace Alphora.Dataphor.DAE.Client.Tests.CLI
 					
 					using (IRow LRow = LCursor.Select())
 					{
-						if ((int)LRow[0] != 2)
+						if ((int)LRow[0].AsInt32 != 2)
 							throw new Exception("Insert failed");
 					}
 					
@@ -102,7 +102,7 @@ namespace Alphora.Dataphor.DAE.Client.Tests.CLI
 						
 					using (IRow LRow = LCursor.Select())
 					{
-						if ((int)LRow[0] != 5)
+						if ((int)LRow[0].AsInt32 != 5)
 							throw new Exception("GotoBookmark failed");
 					}
 					
@@ -125,7 +125,7 @@ namespace Alphora.Dataphor.DAE.Client.Tests.CLI
 					{
 						using (IRow LRow = LCursor.Select())
 						{
-							LCounter += (int)LRow[0];
+							LCounter += (int)LRow[0].AsInt32;
 						}
 					}
 					
@@ -140,7 +140,7 @@ namespace Alphora.Dataphor.DAE.Client.Tests.CLI
 						using (IRow LRow = LCursor.Select())
 						{
 							LCounter++;
-							if (LCounter != (int)LRow[0])
+							if (LCounter != (int)LRow[0].AsInt32)
 								throw new Exception("Select failed");
 						}
 					}

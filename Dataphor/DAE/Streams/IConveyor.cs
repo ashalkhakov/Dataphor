@@ -21,12 +21,12 @@ namespace Alphora.Dataphor.DAE.Streams
 		/// <summary>
 		/// Returns the size in bytes required to store the given value.
 		/// </summary>		
-		int GetSize(object tempValue);
+		int GetSize(TaggedValue tempValue);
 
 		/// <summary>
 		/// Returns the physical representation of the value stored in the buffer given by buffer, beginning at the given offset.
 		/// </summary>
-		object Read(byte[] buffer, int offset);
+		TaggedValue Read(byte[] buffer, int offset);
 
 		int ReadInt(byte[] buffer, int offset);
 
@@ -37,7 +37,7 @@ namespace Alphora.Dataphor.DAE.Streams
 		/// <summary>
 		/// Writes the physical representation of tempValue into the buffer given by buffer beginning at the given offset.
 		/// </summary>		
-		void Write(object tempValue, byte[] buffer, int offset);
+		void Write(TaggedValue tempValue, byte[] buffer, int offset);
 
 		void WriteInt(int tempValue, byte[] buffer, int offset);
 
@@ -48,11 +48,11 @@ namespace Alphora.Dataphor.DAE.Streams
 		/// <summary>
 		/// Returns the physical representation of the value stored in the given stream.
 		/// </summary>
-		object Read(Stream stream);
+		TaggedValue Read(Stream stream);
 
 		/// <summary>
 		/// Writes the physical representation of the value given by tempValue into the given stream.
 		/// </summary>
-		void Write(object tempValue, Stream stream);
+		void Write(TaggedValue tempValue, Stream stream);
 	}
 }

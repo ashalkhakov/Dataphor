@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -33,9 +33,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
         protected override void InternalOpen()
         {
-			_leftTable = (ITable)Node.Nodes[0].Execute(Program);
+			_leftTable = (ITable)Node.Nodes[0].Execute(Program).AsObject;
 			_leftRow = new Row(Manager, new Schema.RowType(Node.LeftKey.Columns));
-			_rightTable = (ITable)Node.Nodes[1].Execute(Program);
+			_rightTable = (ITable)Node.Nodes[1].Execute(Program).AsObject;
 			_rightRow = new Row(Manager, new Schema.RowType(Node.RightKey.Columns));
         }
         
@@ -117,11 +117,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			return CompareKeys(_leftRow, _rightRow) == 0;
         }
 
-        protected int CompareKeyValues(object keyValue1, object keyValue2, PlanNode compareNode)
+        protected int CompareKeyValues(TaggedValue keyValue1, TaggedValue keyValue2, PlanNode compareNode)
         {
 			Program.Stack.Push(keyValue1);
 			Program.Stack.Push(keyValue2);
-			int result = (int)compareNode.Execute(Program);
+			int result = (int)compareNode.Execute(Program).AsInt32;
 			Program.Stack.Pop();
 			Program.Stack.Pop();
 			return result;

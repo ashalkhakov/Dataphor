@@ -42,7 +42,10 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 			FServer = FServerConfigurationManager.GetServer();
 			FServer.Start();
 			
-			IServerSession LSession = FServer.Connect(new SessionInfo("Admin", ""));
+			IServerSession LSession = FServer.Connect(new SessionInfo("Admin", "")
+			{
+				ShouldEmitIL = false
+			});
 			try
 			{
 				IServerProcess LProcess = LSession.StartProcess(new ProcessInfo(LSession.SessionInfo));
@@ -73,7 +76,10 @@ namespace Alphora.Dataphor.DAE.Server.Tests
 		[SetUp]
 		public void SetUp()
 		{
-			FSession = FServer.Connect(new SessionInfo("Admin", ""));
+			FSession = FServer.Connect(new SessionInfo("Admin", "")
+			{
+				ShouldEmitIL = false
+			});
 			FProcess = FSession.StartProcess(new ProcessInfo(FSession.SessionInfo));
 		}
 		

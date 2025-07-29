@@ -1191,7 +1191,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 	public class Hashtables : BaseList<Dictionary<string, IntegerList>> { }
 
-    public class BaseObjects<T> : System.Object, IList where T : ObjectBase
+    public class BaseObjects<T> : System.Object, ITaggedValueList where T : ObjectBase
     {
 		private const int DefaultInitialCapacity = 0;
 		private const int DefaultLowerBoundGrowth = 1;
@@ -1477,7 +1477,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			return IndexOf(item) >= 0;
 		}
 		
-		public int Add(object item)
+		public int Add(T item)
 		{
 			lock (this)
 			{
@@ -1487,13 +1487,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			}
 		}
 		
-		public void AddRange(ICollection collection)
-		{
-			foreach (object lObject in collection)
-				Add(lObject);
-		}
-		
-		protected void InternalInsert(int index, object item)
+		protected void InternalInsert(int index, T item)
 		{
 			T objectValue = item as T;
 			if (objectValue == null)
@@ -1516,7 +1510,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			Adding(objectValue, index);
 		}
 		
-		public void Insert(int index, object item)
+		public void Insert(int index, T item)
 		{
 			lock (this)
 			{
@@ -1817,15 +1811,17 @@ namespace Alphora.Dataphor.DAE.Schema
 			}
 		}
 		
-		// IList
-		object IList.this[int index] { get { return this[index]; } set { this[index] = (T)value; } }
-		int IList.IndexOf(object item) { return (item is T) ? IndexOf((T)item) : -1; }
-		bool IList.Contains(object item) { return (item is T) ? Contains((T)item) : false; }
-		void IList.Remove(object item) { RemoveAt(IndexOf((T)item)); }
-		bool IList.IsFixedSize { get { return false; } }
-		bool IList.IsReadOnly { get { return false; } }
+		// ITaggedValueList
+		TaggedValue ITaggedValueList.this[int index] { get { return TaggedValue.From<T>(this[index]); } set { this[index] = TaggedValue.To<T>(value); } }
+		int ITaggedValueList.IndexOf(TaggedValue item) { return (item is T) ? IndexOf(TaggedValue.To<T>(item)) : -1; }
+		bool ITaggedValueList.Contains(TaggedValue item) { return (item is T) ? Contains(TaggedValue.To<T>(item)) : false; }
+		void ITaggedValueList.Remove(TaggedValue item) { RemoveAt(IndexOf(TaggedValue.To<T>(item))); }
+		int ITaggedValueList.Add(Alphora.Dataphor.TaggedValue value) { return Add(TaggedValue.To<T>(value)); }
+		void ITaggedValueList.Insert(int index, Alphora.Dataphor.TaggedValue value) { Insert(index, TaggedValue.To<T>(value)); }
+		bool ITaggedValueList.IsFixedSize { get { return false; } }
+		bool ITaggedValueList.IsReadOnly { get { return false; } }
 		
-		// ICollection
+		// ITaggedValueList
 		public int Count { get { return _count; } }
 		public bool IsSynchronized { get { return false; } }
 		public object SyncRoot { get { return this; } }

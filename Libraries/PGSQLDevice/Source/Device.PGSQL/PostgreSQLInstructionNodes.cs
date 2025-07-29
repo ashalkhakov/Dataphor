@@ -68,9 +68,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
             }
         }
 
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return Compare(program, argument1, argument2);
@@ -79,9 +79,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 
     public class PostgreSQLPostgreSQLBinaryEqualNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return PostgreSQLPostgreSQLBinaryCompareNode.Compare(program, argument1, argument2) == 0;
@@ -90,9 +90,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 
     public class PostgreSQLPostgreSQLBinaryNotEqualNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return PostgreSQLPostgreSQLBinaryCompareNode.Compare(program, argument1, argument2) != 0;
@@ -101,9 +101,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 
     public class PostgreSQLPostgreSQLBinaryLessNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return PostgreSQLPostgreSQLBinaryCompareNode.Compare(program, argument1, argument2) < 0;
@@ -112,9 +112,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 
     public class PostgreSQLPostgreSQLBinaryInclusiveLessNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return PostgreSQLPostgreSQLBinaryCompareNode.Compare(program, argument1, argument2) <= 0;
@@ -123,9 +123,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 
     public class PostgreSQLPostgreSQLBinaryGreaterNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return PostgreSQLPostgreSQLBinaryCompareNode.Compare(program, argument1, argument2) > 0;
@@ -134,9 +134,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 
     public class PostgreSQLPostgreSQLBinaryInclusiveGreaterNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return PostgreSQLPostgreSQLBinaryCompareNode.Compare(program, argument1, argument2) >= 0;

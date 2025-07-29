@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -32,8 +32,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
         
         protected override void InternalOpen()
         {
-			_leftTable = (ITable)Node.Nodes[0].Execute(Program);
-			_rightTable = (ITable)Node.Nodes[1].Execute(Program);
+			_leftTable = (ITable)Node.Nodes[0].Execute(Program).AsObject;
+			_rightTable = (ITable)Node.Nodes[1].Execute(Program).AsObject;
 			_bOF = true;
         }
         
@@ -183,14 +183,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
         
         protected bool RowsEqual()
         {
-			Program.Stack.Push(_rightRow);
+			Program.Stack.Push(new TaggedValue((object)_rightRow));
 			try
 			{
-				Program.Stack.Push(_leftRow);
+				Program.Stack.Push(new TaggedValue((object)_leftRow));
 				try
 				{
-					object objectValue = Node.EqualNode.Execute(Program);
-					return (objectValue != null) && (bool)objectValue;
+					TaggedValue objectValue = Node.EqualNode.Execute(Program);
+					return (!objectValue.IsNull) && (bool)objectValue.AsBool;
 				}
 				finally
 				{

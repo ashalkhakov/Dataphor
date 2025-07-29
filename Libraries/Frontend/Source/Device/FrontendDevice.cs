@@ -1272,7 +1272,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			}
 		}
 
-		protected override object InternalExecute(Program program, PlanNode planNode)
+		protected override TaggedValue InternalExecute(Program program, PlanNode planNode)
 		{
 			if ((planNode is BaseTableVarNode) || (planNode is OrderNode))
 			{
@@ -1284,7 +1284,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 				if (tableVar != null)
 					PopulateTableVar(program, tableVar);
 			}
-			object result = base.InternalExecute(program, planNode);
+			TaggedValue result = base.InternalExecute(program, planNode);
 			if (planNode is CreateTableNode)
 			{
 				Schema.TableVar tableVar = ((CreateTableNode)planNode).Table;
@@ -1303,9 +1303,9 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 		protected void InsertDocumentType(Schema.TableVar tableVar, IRow row)
 		{
 			DocumentType documentType = new DocumentType();
-			documentType.ID = (string)row["ID"];
-			documentType.Description = (string)row["Description"];
-			documentType.DataType = (string)row["DataType"];
+			documentType.ID = (string)row["ID"].AsString;
+			documentType.Description = (string)row["Description"].AsString;
+			documentType.DataType = (string)row["DataType"].AsString;
 			Device.AcquireDirectoryLock();
 			try
 			{
@@ -1323,10 +1323,10 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.AcquireDirectoryLock();
 			try
 			{
-				DocumentType documentType = Device.DocumentTypes[(string)oldRow["ID"]];
+				DocumentType documentType = Device.DocumentTypes[(string)oldRow["ID"].AsString];
 				Device.DocumentTypes.Remove(documentType.ID);
-				documentType.ID = (string)newRow["ID"];
-				documentType.DataType = (string)newRow["DataType"];
+				documentType.ID = (string)newRow["ID"].AsString;
+				documentType.DataType = (string)newRow["DataType"].AsString;
 				Device.DocumentTypes.Add(documentType);
 				Device.SaveDocumentTypes();
 			}
@@ -1341,7 +1341,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.AcquireDirectoryLock();
 			try
 			{
-				DocumentType documentType = Device.DocumentTypes[(string)row["ID"]];
+				DocumentType documentType = Device.DocumentTypes[(string)row["ID"].AsString];
 				Device.DocumentTypes.Remove(documentType.ID);
 				Device.SaveDocumentTypes();
 			}
@@ -1354,9 +1354,9 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 		protected void InsertDesigner(Schema.TableVar tableVar, IRow row)
 		{
 			Designer designer = new Designer();
-			designer.ID = (string)row["ID"];
-			designer.Description = (string)row["Description"];
-			designer.ClassName = (string)row["ClassName"];
+			designer.ID = (string)row["ID"].AsString;
+			designer.Description = (string)row["Description"].AsString;
+			designer.ClassName = (string)row["ClassName"].AsString;
 			Device.AcquireDirectoryLock();
 			try
 			{
@@ -1374,14 +1374,14 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.AcquireDirectoryLock();
 			try
 			{
-				Designer designer = Device.Designers[(string)oldRow["ID"]];
-				string newDesignerID = (string)newRow["ID"];
+				Designer designer = Device.Designers[(string)oldRow["ID"].AsString];
+				string newDesignerID = (string)newRow["ID"].AsString;
 				if ((designer.ID != newDesignerID) && Device.HasDocumentTypeDesigners(designer.ID))
 					throw new FrontendDeviceException(FrontendDeviceException.Codes.DesignerIsAssociatedWithDocumentTypes, designer.ID);
 				Device.Designers.Remove(designer.ID);
 				designer.ID = newDesignerID;
-				designer.Description = (string)newRow["Description"];
-				designer.ClassName = (string)newRow["ClassName"];
+				designer.Description = (string)newRow["Description"].AsString;
+				designer.ClassName = (string)newRow["ClassName"].AsString;
 				Device.Designers.Add(designer);
 				Device.SaveDesigners();
 			}
@@ -1396,7 +1396,7 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.AcquireDirectoryLock();
 			try
 			{
-				Designer designer = Device.Designers[(string)row["ID"]];
+				Designer designer = Device.Designers[(string)row["ID"].AsString];
 				if (Device.HasDocumentTypeDesigners(designer.ID))
 					throw new FrontendDeviceException(FrontendDeviceException.Codes.DesignerIsAssociatedWithDocumentTypes, designer.ID);
 				Device.Designers.Remove(designer.ID);
@@ -1413,8 +1413,8 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.AcquireDirectoryLock();
 			try
 			{
-				DocumentType documentType = Device.DocumentTypes[(string)row["DocumentType_ID"]];
-				Designer designer = Device.Designers[(string)row["Designer_ID"]];
+				DocumentType documentType = Device.DocumentTypes[(string)row["DocumentType_ID"].AsString];
+				Designer designer = Device.Designers[(string)row["Designer_ID"].AsString];
 				documentType.Designers.Add(designer.ID);
 				Device.SaveDocumentTypes();
 			}
@@ -1429,10 +1429,10 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.AcquireDirectoryLock();
 			try
 			{
-				DocumentType oldDocumentType = Device.DocumentTypes[(string)oldRow["DocumentType_ID"]];
-				DocumentType newDocumentType = Device.DocumentTypes[(string)newRow["DocumentType_ID"]];
-				Designer oldDesigner = Device.Designers[(string)oldRow["Designer_ID"]];
-				Designer newDesigner = Device.Designers[(string)newRow["Designer_ID"]];
+				DocumentType oldDocumentType = Device.DocumentTypes[(string)oldRow["DocumentType_ID"].AsString];
+				DocumentType newDocumentType = Device.DocumentTypes[(string)newRow["DocumentType_ID"].AsString];
+				Designer oldDesigner = Device.Designers[(string)oldRow["Designer_ID"].AsString];
+				Designer newDesigner = Device.Designers[(string)newRow["Designer_ID"].AsString];
 				oldDocumentType.Designers.Remove(oldDesigner.ID);
 				newDocumentType.Designers.Add(newDesigner.ID);
 				Device.SaveDocumentTypes();
@@ -1448,8 +1448,8 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.AcquireDirectoryLock();
 			try
 			{
-				DocumentType documentType = Device.DocumentTypes[(string)row["DocumentType_ID"]];
-				Designer designer = Device.Designers[(string)row["Designer_ID"]];
+				DocumentType documentType = Device.DocumentTypes[(string)row["DocumentType_ID"].AsString];
+				Designer designer = Device.Designers[(string)row["Designer_ID"].AsString];
 				documentType.Designers.Remove(designer.ID);
 				Device.SaveDocumentTypes();
 			}
@@ -1469,21 +1469,21 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.CreateDocument
 			(
 				program, 
-				Schema.ObjectName.EnsureRooted((string)row["Library_Name"]), 
-				(string)row["Name"],
-				(string)row["Type_ID"],
+				Schema.ObjectName.EnsureRooted((string)row["Library_Name"].AsString), 
+				(string)row["Name"].AsString,
+				(string)row["Type_ID"].AsString,
 				false
 			);
 		}
 		
 		protected void UpdateDocument(Program program, Schema.TableVar tableVar, IRow oldRow, IRow newRow)
 		{
-			string oldLibraryName = (string)oldRow["Library_Name"];
-			string newLibraryName = (string)newRow["Library_Name"];
-			string oldName = (string)oldRow["Name"];
-			string newName = (string)newRow["Name"];
-			string oldTypeID = (string)oldRow["Type_ID"];
-			string newTypeID = (string)newRow["Type_ID"];
+			string oldLibraryName = (string)oldRow["Library_Name"].AsString;
+			string newLibraryName = (string)newRow["Library_Name"].AsString;
+			string oldName = (string)oldRow["Name"].AsString;
+			string newName = (string)newRow["Name"].AsString;
+			string oldTypeID = (string)oldRow["Type_ID"].AsString;
+			string newTypeID = (string)newRow["Type_ID"].AsString;
 			if (oldTypeID != newTypeID)
 				throw new ServerException(ServerException.Codes.CannotChangeDocumentType);
 			if ((oldLibraryName != newLibraryName) || (oldName != newName))
@@ -1503,8 +1503,8 @@ namespace Alphora.Dataphor.Frontend.Server.Device
 			Device.DeleteDocument
 			(
 				program, 
-				Schema.ObjectName.EnsureRooted((string)row["Library_Name"]), 
-				Schema.ObjectName.EnsureRooted((string)row["Name"]), 
+				Schema.ObjectName.EnsureRooted((string)row["Library_Name"].AsString), 
+				Schema.ObjectName.EnsureRooted((string)row["Name"].AsString), 
 				false
 			);
 		}

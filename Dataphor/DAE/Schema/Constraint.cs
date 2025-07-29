@@ -118,7 +118,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				PlanNode node = GetViolationMessageNode(program, transition);
 				if (node != null)
 				{
-					string message = (string)node.Execute(program);
+					string message = (string)node.Execute(program).AsString;
 					if ((message != String.Empty) && (message[message.Length - 1] != '.'))
 						message = message + '.';
 					return message;
@@ -237,7 +237,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public override void Validate(Program program, Transition transition)
 		{
-			object objectValue;
+			TaggedValue objectValue;
 			try
 			{
 				objectValue = Node.Execute(program);
@@ -247,7 +247,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				throw new RuntimeException(RuntimeException.Codes.ErrorValidatingTypeConstraint, E, Name, _scalarType.Name);
 			}
 				
-			if ((objectValue != null) && !(bool)objectValue)
+			if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 			{
 				string message = GetViolationMessage(program, transition);
 				if (message != String.Empty)
@@ -334,7 +334,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public override void Validate(Program program, Transition transition)
 		{
-			object objectValue;
+			TaggedValue objectValue;
 			try
 			{
 				objectValue = Node.Execute(program);
@@ -344,7 +344,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				throw new RuntimeException(RuntimeException.Codes.ErrorValidatingColumnConstraint, E, Name, TableVarColumn.Name, TableVarColumn.TableVar.DisplayName);
 			}
 			
-			if ((objectValue != null) && !(bool)objectValue)
+			if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 			{
 				string message = GetViolationMessage(program, transition);
 				if (message != String.Empty)
@@ -479,7 +479,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public override void Validate(Program program, Transition transition)
 		{
-			object objectValue;
+			TaggedValue objectValue;
 			try
 			{
 				objectValue = Node.Execute(program);
@@ -489,7 +489,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				throw new RuntimeException(RuntimeException.Codes.ErrorValidatingRowConstraint, E, Name, TableVar.DisplayName);
 			}
 
-			if ((objectValue != null) && !(bool)objectValue)
+			if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 			{
 				string message = GetViolationMessage(program, transition);
 				if (message != String.Empty)
@@ -675,7 +675,7 @@ namespace Alphora.Dataphor.DAE.Schema
 
 		public override void Validate(Program program, Transition transition)
 		{
-			object objectValue;
+			TaggedValue objectValue;
 			switch (transition)
 			{
 				case Transition.Insert :
@@ -688,7 +688,7 @@ namespace Alphora.Dataphor.DAE.Schema
 						throw new RuntimeException(RuntimeException.Codes.ErrorValidatingInsertConstraint, E, Name, TableVar.DisplayName);
 					}
 					
-					if ((objectValue != null) && !(bool)objectValue)
+					if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 					{
 						string message = GetViolationMessage(program, transition);
 						if (message != String.Empty)
@@ -708,7 +708,7 @@ namespace Alphora.Dataphor.DAE.Schema
 						throw new RuntimeException(RuntimeException.Codes.ErrorValidatingUpdateConstraint, E, Name, TableVar.DisplayName);
 					}
 
-					if ((objectValue != null) && !(bool)objectValue)
+					if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 					{
 						string message = GetViolationMessage(program, transition);
 						if (message != String.Empty)
@@ -728,7 +728,7 @@ namespace Alphora.Dataphor.DAE.Schema
 						throw new RuntimeException(RuntimeException.Codes.ErrorValidatingDeleteConstraint, E, Name, TableVar.DisplayName);
 					}
 					
-					if ((objectValue != null) && !(bool)objectValue)
+					if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 					{
 						string message = GetViolationMessage(program, transition);
 						if (message != String.Empty)
@@ -981,7 +981,7 @@ namespace Alphora.Dataphor.DAE.Schema
 			{
 				if (_violationMessageNode != null)
 				{
-					string message = (string)_violationMessageNode.Execute(program);
+					string message = (string)_violationMessageNode.Execute(program).AsString;
 					if ((message != String.Empty) && (message[message.Length - 1] != '.'))
 						message = message + '.';
 					return message;
@@ -996,7 +996,7 @@ namespace Alphora.Dataphor.DAE.Schema
 		
 		public void Validate(Program program)
 		{
-			object objectValue;
+			TaggedValue objectValue;
 			try
 			{
 				objectValue = Node.Execute(program);
@@ -1006,7 +1006,7 @@ namespace Alphora.Dataphor.DAE.Schema
 				throw new RuntimeException(RuntimeException.Codes.ErrorValidatingCatalogConstraint, E, Name);
 			}
 			
-			if ((objectValue != null) && !(bool)objectValue)
+			if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 			{
 				string message = GetViolationMessage(program);
 				if (message != String.Empty)

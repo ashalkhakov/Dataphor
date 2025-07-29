@@ -355,7 +355,7 @@ namespace Alphora.Dataphor.DAE.Server
 					while (cursor.Next())
 					{
 						cursor.Select(row);
-						Schema.Device device = process.CatalogDeviceSession.ResolveCatalogObject((int)row[0/*"ID"*/]) as Schema.Device;
+						Schema.Device device = process.CatalogDeviceSession.ResolveCatalogObject((int)row[0/*"ID"*/].AsInt32) as Schema.Device;
 						if ((device != null) && (device.ClassDefinition.Attributes.Count > 0))
 							block.Statements.Add(SaveSystemDeviceSettings(device));
 					}
@@ -386,7 +386,7 @@ namespace Alphora.Dataphor.DAE.Server
 					while (cursor.Next())
 					{
 						cursor.Select(row);
-						switch ((string)row[0/*"ID"*/])
+						switch ((string)row[0/*"ID"*/].AsString)
 						{
 							case Engine.SystemUserID: break;
 							case Engine.AdminUserID:
@@ -395,7 +395,7 @@ namespace Alphora.Dataphor.DAE.Server
 								break;
 
 							default:
-								Schema.User user = process.CatalogDeviceSession.ResolveUser((string)row[0/*"ID"*/]);
+								Schema.User user = process.CatalogDeviceSession.ResolveUser((string)row[0/*"ID"*/].AsString);
 								result.AppendFormat("CreateUserWithEncryptedPassword('{0}', '{1}', '{2}');\r\n", user.ID, user.Name, user.Password);
 								break;
 						}
@@ -419,8 +419,8 @@ namespace Alphora.Dataphor.DAE.Server
 					while (cursor.Next())
 					{
 						cursor.Select(row);
-						Schema.User user = process.CatalogDeviceSession.ResolveUser((string)row[0/*"User_ID"*/]);
-						Schema.Device device = (Schema.Device)process.CatalogDeviceSession.ResolveCatalogObject((int)row[1/*"Device_ID"*/]);
+						Schema.User user = process.CatalogDeviceSession.ResolveUser((string)row[0/*"User_ID"*/].AsString);
+						Schema.Device device = (Schema.Device)process.CatalogDeviceSession.ResolveCatalogObject((int)row[1/*"Device_ID"*/].AsInt32);
 						Schema.DeviceUser deviceUser = process.CatalogDeviceSession.ResolveDeviceUser(device, user);
 						result.AppendFormat("CreateDeviceUserWithEncryptedPassword('{0}', '{1}', '{2}', '{3}', '{4}');\r\n", deviceUser.User.ID, deviceUser.Device.Name, deviceUser.DeviceUserID, deviceUser.DevicePassword, deviceUser.ConnectionParameters);
 					}
@@ -444,7 +444,7 @@ namespace Alphora.Dataphor.DAE.Server
 					{
 						cursor.Select(row);
 
-						result.AppendFormat("AddUserToRole('{0}', '{1}');\r\n", (string)row[0/*"User_ID"*/], (string)row[1/*"Role_Name"*/]);
+						result.AppendFormat("AddUserToRole('{0}', '{1}');\r\n", (string)row[0/*"User_ID"*/].AsString, (string)row[1/*"Role_Name"*/].AsString);
 					}
 				}
 			}
@@ -466,10 +466,10 @@ namespace Alphora.Dataphor.DAE.Server
 					{
 						cursor.Select(row);
 
-						if ((bool)row[2/*"IsGranted"*/])
-							result.AppendFormat("GrantRightToUser('{0}', '{1}');\r\n", (string)row[1/*"Right_Name"*/], (string)row[0/*"User_ID"*/]);
+						if ((bool)row[2/*"IsGranted"*/].AsBool)
+							result.AppendFormat("GrantRightToUser('{0}', '{1}');\r\n", (string)row[1/*"Right_Name"*/].AsString, (string)row[0/*"User_ID"*/].AsString);
 						else
-							result.AppendFormat("RevokeRightFromUser('{0}', '{1}');\r\n", (string)row[1/*"Right_Name"*/], (string)row[0/*"User_ID"*/]);
+							result.AppendFormat("RevokeRightFromUser('{0}', '{1}');\r\n", (string)row[1/*"Right_Name"*/].AsString, (string)row[0/*"User_ID"*/].AsString);
 					}
 				}
 			}

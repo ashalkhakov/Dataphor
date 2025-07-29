@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -294,35 +294,35 @@ namespace Alphora.Dataphor.DAE.Language
     public class ValueExpression : Expression
     {
         public ValueExpression() : base(){}
-        public ValueExpression(object tempValue) : base()
+        public ValueExpression(TaggedValue tempValue) : base()
         {
             Value = tempValue;
-            if (tempValue is decimal)
+            if (tempValue.Tag == TaggedValue.TagKind.Decimal)
 				Token = TokenType.Decimal;
-			else if (tempValue is long)
+			else if (tempValue.Tag == TaggedValue.TagKind.Int64)
 				Token = TokenType.Integer;
-			else if (tempValue is int)
+			else if (tempValue.Tag == TaggedValue.TagKind.Int32)
 			{
-				Value = Convert.ToInt64(tempValue);
+				Value = Convert.ToInt64(tempValue.AsInt32);
 				Token = TokenType.Integer;
 			}
-			else if (tempValue is double)
+			else if (tempValue.Tag == TaggedValue.TagKind.Double)
 				Token = TokenType.Float;
-			else if (tempValue is bool)
+			else if (tempValue.Tag == TaggedValue.TagKind.Boolean)
 				Token = TokenType.Boolean;
-			else if (tempValue is string)
+			else if (tempValue.Tag == TaggedValue.TagKind.String)
 				Token = TokenType.String;
         }
         
-        public ValueExpression(object tempValue, TokenType token) : base()
+        public ValueExpression(TaggedValue tempValue, TokenType token) : base()
         {
 			Value = tempValue;
 			Token = token;
         }
         
         // Value
-        private object _value;
-        public object Value
+        private TaggedValue _value;
+        public TaggedValue Value
         {
             get { return _value; }
             set { _value = value; }

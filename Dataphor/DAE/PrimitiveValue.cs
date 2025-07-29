@@ -274,6 +274,27 @@ namespace Alphora.Dataphor.DAE
 				throw new NotSupportedException(nameof(value));
 		}
 
+		public TaggedValue ToTaggedValue()
+		{
+			if (_tag == Tag.Null) return null;
+			return _tag switch
+			{
+				Tag.Bool => _union.Bool,
+				Tag.Byte => _union.Byte,
+				Tag.Short => _union.Short,
+				Tag.Int => _union.Int,
+				Tag.Long => _union.Long,
+				Tag.Decimal => _union.Decimal,
+				Tag.TimeSpan => new TimeSpan(_union.TimeSpanTicks),
+				Tag.DateTime => new DateTime(_union.DateTimeTicks),
+				Tag.Guid => _union.Guid,
+				Tag.String => ((string)_ref),
+				Tag.ByteArray => new TaggedValue(_ref),
+				_ => null
+			};
+		}
+
+
 		public static implicit operator PrimitiveValue(bool value) => new PrimitiveValue(value);
 		public static implicit operator PrimitiveValue(byte value) => new PrimitiveValue(value);
 		public static implicit operator PrimitiveValue(short value) => new PrimitiveValue(value);

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -26,12 +26,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator SetDefaultDeviceName(ALibraryName : Name, ADeviceName : Name);</remarks>
     public class SystemSetDefaultDeviceNameNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 2)
-				SystemSetLibraryDescriptorNode.SetLibraryDefaultDeviceName(program, (string)arguments[0], (string)arguments[1], true);
+				SystemSetLibraryDescriptorNode.SetLibraryDefaultDeviceName(program, (string)arguments[0].AsString, (string)arguments[1].AsString, true);
 			else
-				SystemSetLibraryDescriptorNode.SetLibraryDefaultDeviceName(program, program.ServerProcess.ServerSession.CurrentLibrary.Name, (string)arguments[0], true);
+				SystemSetLibraryDescriptorNode.SetLibraryDefaultDeviceName(program, program.ServerProcess.ServerSession.CurrentLibrary.Name, (string)arguments[0].AsString, true);
 			return null;
 		}
     }
@@ -40,9 +40,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.Diagnostics.ShowLog(const ALogIndex : Integer) : String
 	public class SystemShowLogNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return ((Server)program.ServerProcess.ServerSession.Server).ShowLog(arguments.Length == 0 ? 0 : (int)arguments[0]);
+			return ((Server)program.ServerProcess.ServerSession.Server).ShowLog(arguments.Length == 0 ? 0 : (int)arguments[0].AsInt32);
 		}
 	}
 	
@@ -71,7 +71,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				TableVar.Orders.Add(Order);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -98,7 +98,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -111,9 +111,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.SetMaxConcurrentProcesses(const AMaxConcurrentProcesses : System.Integer);
 	public class SystemSetMaxConcurrentProcessesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			program.ServerProcess.ServerSession.Server.MaxConcurrentProcesses = (int)arguments[0];
+			program.ServerProcess.ServerSession.Server.MaxConcurrentProcesses = (int)arguments[0].AsInt32;
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SaveServerSettings(program.ServerProcess.ServerSession.Server);
 			return null;
 		}
@@ -122,9 +122,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.SetProcessWaitTimeout(const AProcessWaitTimeout : System.TimeSpan);
 	public class SystemSetProcessWaitTimeoutNode: InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			program.ServerProcess.ServerSession.Server.ProcessWaitTimeout = ((TimeSpan)arguments[0]);
+			program.ServerProcess.ServerSession.Server.ProcessWaitTimeout = ((TimeSpan)arguments[0].AsTimeSpan);
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SaveServerSettings(program.ServerProcess.ServerSession.Server);
 			return null;
 		}
@@ -133,7 +133,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator MachineName() : String;</remarks>
 	public class SystemMachineNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return System.Environment.MachineName;
 		}
@@ -142,7 +142,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator HostName() : String;</remarks>
 	public class SystemHostNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return program.ServerProcess.ServerSession.SessionInfo.HostName;
 		}

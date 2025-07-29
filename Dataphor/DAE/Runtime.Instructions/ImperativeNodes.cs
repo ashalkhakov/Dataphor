@@ -33,7 +33,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			for (int index = 0; index < NodeCount; index++)
 				Nodes[index].Execute(program);
@@ -81,7 +81,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			for (int index = 0; index < NodeCount; index++)
 				Nodes[index].Execute(program);
@@ -137,7 +137,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack.PushFrame();
 			try
@@ -186,9 +186,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			Nodes.Add(node);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object objectValue = Nodes[0].Execute(program);
+			TaggedValue objectValue = Nodes[0].Execute(program);
 			DataValue.DisposeValue(program.ValueManager, objectValue);
 			return null;
 		}
@@ -238,7 +238,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			throw new ExitError();
 		}
@@ -265,14 +265,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			try
 			{
 				while (true)
 				{
-					object objectValue = Nodes[0].Execute(program);
-					if ((objectValue == null) || !(bool)objectValue)
+					TaggedValue objectValue = Nodes[0].Execute(program);
+					if ((objectValue.IsNull) || !objectValue.AsBool)
 						break;
 							
 					try
@@ -343,7 +343,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			try
 			{
@@ -352,8 +352,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					try
 					{
 						Nodes[0].Execute(program);
-						object objectValue = Nodes[1].Execute(program);
-						if ((objectValue == null) || !(bool)objectValue)
+						TaggedValue objectValue = Nodes[1].Execute(program);
+						if ((objectValue.IsNull) || !objectValue.AsBool)
 							break;
 					}
 					catch (ContinueError){}
@@ -513,11 +513,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if (Nodes[0].DataType is Schema.ICursorType)
 			{
-				CursorValue cursorValue = (CursorValue)Nodes[0].Execute(program);
+				CursorValue cursorValue = (CursorValue)Nodes[0].Execute(program).AsObject;
 				Cursor cursor = program.CursorManager.GetCursor(cursorValue.ID);
 				try
 				{
@@ -530,7 +530,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					{
 						using (Row row = new Row(program.ValueManager, (Schema.IRowType)_variableType))
 						{
-							program.Stack.Poke(stackIndex, row);
+							program.Stack.Poke(stackIndex, new TaggedValue((object)row));
 							try
 							{
 								while (CursorNext(program, cursor))
@@ -564,7 +564,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 			else
 			{
-				IList tempValue = (IList)Nodes[0].Execute(program);
+				ITaggedValueList tempValue = (ITaggedValueList)Nodes[0].Execute(program).AsObject;
 				if (tempValue != null)
 				{
 					try
@@ -631,7 +631,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			throw new BreakError();
 		}
@@ -663,7 +663,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			throw new ContinueError();
 		}
@@ -690,14 +690,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if (NodeCount > 0)
 				program.Stack.ErrorVar = Nodes[0].Execute(program);
-			if (program.Stack.ErrorVar == null)
+			if (program.Stack.ErrorVar.IsNull)
 				throw new RuntimeException(RuntimeException.Codes.NilEncountered);
 			program.ReportThrow();
-			throw (Exception)program.Stack.ErrorVar;
+			throw (Exception)program.Stack.ErrorVar.AsObject;
 		}
 
 		public override bool CanEmitIL => true;
@@ -749,7 +749,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			try
 			{
@@ -834,7 +834,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack.PushFrame();
 			try
@@ -891,7 +891,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return GetErrorHandlerNode(node.Nodes[0]);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			try
 			{
@@ -909,11 +909,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			// TODO: IL emission of this - flatten nodes
 
 			// if this is a host exception, set the error variable
-			if (program.Stack.ErrorVar == null)
-				program.Stack.ErrorVar = exception;
+			if (program.Stack.ErrorVar.IsNull)
+				program.Stack.ErrorVar = new TaggedValue((object)exception);
 
 			ErrorHandlerNode node;
-			object errorVar = program.Stack.ErrorVar;
+			TaggedValue errorVar = program.Stack.ErrorVar;
 			for (int index = 1; index < NodeCount; index++)
 			{
 				node = GetErrorHandlerNode(Nodes[index]);
@@ -969,16 +969,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object objectValue = Nodes[0].Execute(program);
+			TaggedValue objectValue = Nodes[0].Execute(program);
 			bool tempValue = false;
 			#if NILPROPOGATION
-			if ((objectValue == null))
+			if ((objectValue.IsNull))
 				tempValue = false;
 			else
 			#endif
-				tempValue = (bool)objectValue;
+				tempValue = objectValue.AsBool;
 			if (tempValue)
 				Nodes[1].Execute(program);
 			else
@@ -1036,20 +1036,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			foreach (CaseItemNode node in Nodes)
 			{
 				if (node.Nodes.Count == 2)
 				{
 					bool tempValue = false;
-					object objectValue = node.Nodes[0].Execute(program);
+					TaggedValue objectValue = node.Nodes[0].Execute(program);
 					#if NILPROPOGATION
-					if ((objectValue == null))
+					if ((objectValue.IsNull))
 						tempValue = false;
 					else
 					#endif
-						tempValue = (bool)objectValue;
+						tempValue = objectValue.AsBool;
 					
 					if (tempValue)
 					{
@@ -1151,9 +1151,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object selector = Nodes[0].Execute(program);
+			TaggedValue selector = Nodes[0].Execute(program);
 			try
 			{
 				program.Stack.Push(selector);
@@ -1165,7 +1165,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						if (node.Nodes.Count == 2)
 						{
 							bool tempValue = false;
-							object whenVar = node.Nodes[0].Execute(program);
+							TaggedValue whenVar = node.Nodes[0].Execute(program);
 							try
 							{
 								program.Stack.Push(whenVar);
@@ -1173,11 +1173,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								{
 									var isMatch = Nodes[1].Execute(program);
 									#if NILPROPOGATION
-									if (isMatch == null)
+									if (isMatch.IsNull)
 										tempValue = false;
 									else
 									#endif
-										tempValue = (bool)isMatch;
+										tempValue = isMatch.AsBool;
 								}
 								finally
 								{
@@ -1324,7 +1324,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsBreakable = true;
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return null;
 		}
@@ -1342,7 +1342,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = false;
 		}
 
-		public ValueNode(Schema.IDataType dataType, object tempValue) : base()
+		public ValueNode(Schema.IDataType dataType, TaggedValue tempValue) : base()
 		{
 			_dataType = dataType;
 			_value = tempValue;
@@ -1350,7 +1350,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsFunctional = true;
 			IsDeterministic = true;
 			IsRepeatable = true;
-			IsNilable = _value == null;
+			IsNilable = _value.IsNull;
 		}
 
 		public override Type NativeType =>
@@ -1364,19 +1364,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemStringName) ? typeof(string) :
 			typeof(object);
 
-		protected object _value;
-		public object Value
+		protected TaggedValue _value;
+		public TaggedValue Value
 		{
 			get { return _value; }
 			set 
 			{ 
 				_value = value; 
-				IsNilable = _value == null;
+				IsNilable = _value.IsNull;
 			}
 		}
 
 		// Execute
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return _value;		 
 		}
@@ -1400,31 +1400,31 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 		public override void InternalEmitIL(NativeMethod m)
 		{
-			if (_value == null)
+			if (_value.IsNull)
 				m.IL.LoadNull();
 			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemBooleanName))
-				m.IL.LoadConstant((bool)_value ? 1 : 0);
+				m.IL.LoadConstant(_value.AsBool ? 1 : 0);
 			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemIntegerName))
-				m.IL.LoadConstant((int)_value);
+				m.IL.LoadConstant(_value.AsInt32);
 			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemByteName))
 			{
-				m.IL.LoadConstant((int)_value);
+				m.IL.LoadConstant((int)_value.AsByte);
 				m.IL.Convert<byte>();
 			}
 			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemShortName))
 			{
-				m.IL.LoadConstant((int)_value);
+				m.IL.LoadConstant((int)_value.AsInt16);
 				m.IL.Convert<short>();
 			}
 			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemLongName))
 			{
-				m.IL.LoadConstant((long)_value);
+				m.IL.LoadConstant((long)_value.AsInt64);
 				m.IL.Convert<long>();   // According to ILGen in Linq.Expressions, this is needed
 			}
 			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemDecimalName)
 			|| Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemMoneyName))
 			{
-				var bits = Decimal.GetBits((decimal)_value);
+				var bits = Decimal.GetBits((decimal)_value.AsDecimal);
 				m.IL.LoadConstant(bits[0]);
 				m.IL.LoadConstant(bits[1]);
 				m.IL.LoadConstant(bits[2]);
@@ -1433,7 +1433,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				m.IL.NewObject(typeof(decimal).GetConstructor(new[] { typeof(int), typeof(int), typeof(int), typeof(bool), typeof(byte) }));
 			}
 			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemStringName))
-				m.IL.LoadConstant((string)_value);
+				m.IL.LoadConstant((string)_value.AsString);
 			else
 				throw new RuntimeException(RuntimeException.Codes.UnsupportedValueType, _dataType.Name);
 
@@ -1443,7 +1443,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		// EmitStatement
 		public override Statement EmitStatement(EmitMode mode)
 		{
-			if (_value == null)
+			if (_value.IsNull)
 				return new ValueExpression(null, TokenType.Nil);
 			else if (Schema.ObjectName.NamesEqual(_dataType.Name, Schema.DataTypes.SystemBooleanName))
 				return new ValueExpression(_value, TokenType.Boolean);
@@ -1534,7 +1534,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return Nodes[0].Execute(program);
 		}
@@ -1629,7 +1629,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			for (int index = 0; index < Operator.Operands.Count; index++)
 				program.Stack.Push(arguments[index]);
@@ -1891,14 +1891,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		}
 
 		// Note that initialization is more efficient than the equivalent declaration / assignment construct 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack.Push(null);
 
 			if (NodeCount > 0)
 			{
 				int stackDepth = program.Stack.Count;
-				object tempValue = Nodes[0].Execute(program);
+				TaggedValue tempValue = Nodes[0].Execute(program);
 				if (Nodes[0].DataType is Schema.ScalarType)
 					tempValue = ValueUtility.ValidateValue(program, (Schema.ScalarType)Nodes[0].DataType, tempValue);
 				program.Stack.Poke(program.Stack.Count - stackDepth, tempValue);
@@ -1976,7 +1976,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			plan.Symbols.Pop();
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack.Pop();
 			return null;
@@ -2004,7 +2004,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		public int Location;
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			DataValue.DisposeValue(program.ValueManager, program.Stack[Location]);
 			return null;
@@ -2030,7 +2030,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return null;
 		}
@@ -2072,9 +2072,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			plan.Symbols.SetIsModified(location);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object objectValue = Nodes[1].Execute(program);
+			TaggedValue objectValue = Nodes[1].Execute(program);
 			if (Nodes[1].DataType is Schema.ScalarType)
 				objectValue = ValueUtility.ValidateValue(program, (Schema.ScalarType)Nodes[1].DataType, objectValue);
 			program.Stack.Poke(((StackReferenceNode)Nodes[0]).Location, objectValue);
@@ -2170,16 +2170,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         }
 
         // Execute
-        public override object InternalExecute(Program program)
+        public override TaggedValue InternalExecute(Program program)
 		{
 			bool tempValue = false;
-			object objectValue = Nodes[0].Execute(program);
+			TaggedValue objectValue = Nodes[0].Execute(program);
 			#if NILPROPOGATION
-			if ((objectValue == null))
+			if ((objectValue.IsNull))
 				tempValue = false;
 			else
 			#endif
-				tempValue = (bool)objectValue;
+				tempValue = (bool)objectValue.AsBool;
 
 			if (tempValue)
 				return Nodes[1].Execute(program);
@@ -2256,20 +2256,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
             }
         }
 
-        public override object InternalExecute(Program program)
+        public override TaggedValue InternalExecute(Program program)
 		{
 			foreach (ConditionedCaseItemNode node in Nodes)
 			{
 				if (node.Nodes.Count == 2)
 				{
 					bool tempValue = false;
-					object objectValue = node.Nodes[0].Execute(program);
+					TaggedValue objectValue = node.Nodes[0].Execute(program);
 					#if NILPROPOGATION
-					if ((objectValue == null))
+					if ((objectValue.IsNull))
 						tempValue = false;
 					else
 					#endif
-						tempValue = (bool)objectValue;
+						tempValue = (bool)objectValue.AsBool;
 					
 					if (tempValue)
 						return node.Nodes[1].Execute(program);
@@ -2393,9 +2393,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
                 IsNilable = IsNilable || Nodes[index].IsNilable;
         }
 
-        public override object InternalExecute(Program program)
+        public override TaggedValue InternalExecute(Program program)
 		{
-			object selector = Nodes[0].Execute(program);
+			TaggedValue selector = Nodes[0].Execute(program);
 			try
 			{
 				for (int index = 2; index < Nodes.Count; index++)
@@ -2404,7 +2404,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					if (node.Nodes.Count == 2)
 					{
 						bool tempValue = false;
-						object whenVar = node.Nodes[0].Execute(program);
+						TaggedValue whenVar = node.Nodes[0].Execute(program);
 						try
 						{
 							program.Stack.Push(selector);
@@ -2413,13 +2413,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 								program.Stack.Push(whenVar);
 								try
 								{
-									object objectValue = Nodes[1].Execute(program);
+									TaggedValue objectValue = Nodes[1].Execute(program);
 									#if NILPROPOGATION
-									if ((objectValue == null))
+									if ((objectValue.IsNull))
 										tempValue = false;
 									else
 									#endif
-										tempValue = (bool)objectValue;
+										tempValue = (bool)objectValue.AsBool;
 								}
 								finally
 								{
@@ -2574,7 +2574,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
             IsNilable = Nodes.Count == 1 ? Nodes[0].IsNilable : Nodes[1].IsNilable;
         }
 
-        public override object InternalExecute(Program program)
+        public override TaggedValue InternalExecute(Program program)
 		{
 			return null;
 		}
@@ -2690,7 +2690,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		}
 
 		// Execute
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if (ByReference)
 				return program.Stack[Location];
@@ -2835,9 +2835,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		}
 
 		// Execute
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			IRow row = (IRow)program.Stack[Location];
+			IRow row = (IRow)program.Stack[Location].AsObject;
 			#if NILPROPOGATION
 			if ((row == null) || row.IsNil)
 				return null;
@@ -3004,7 +3004,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _propertyIndex = value; }
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			throw new RuntimeException(RuntimeException.Codes.PropertyRefNodeExecuted);
 		}

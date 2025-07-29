@@ -25,14 +25,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	///  <para>Note: Decrypt is deterministic and repeatable because it always yields the same result.</para> </remarks>
 	public class SystemDecryptStringNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((String)arguments[0]);
+			return StaticExecute((String)arguments[0].AsString);
 		}
 
 		public static string StaticExecute(string argument)
@@ -45,14 +45,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	///  <para>Note: Encrypt is not deterministic or repeatable because it includes a random SALT in the result.</para> </remarks>
 	public class SystemEncryptStringNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((string)arguments[0]);
+			return StaticExecute((string)arguments[0].AsString);
 		}
 
 		public static string StaticExecute(string argument)

@@ -25,14 +25,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseNot(byte) : byte </remarks>
 	public class ByteBitwiseNotNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (byte)~(byte)argument1;
+				return (byte)~(byte)argument1.AsByte;
 		}
 
 		public override bool CanEmitIL => true;
@@ -63,14 +63,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseNot(short) : short </remarks>
 	public class ShortBitwiseNotNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (short)~(short)argument1;
+				return (short)~(short)argument1.AsInt16;
 		}
 
 		public override bool CanEmitIL => true;
@@ -101,14 +101,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseNot(int) : int </remarks>
 	public class IntegerBitwiseNotNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return ~(int)argument1;
+				return ~(int)argument1.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;
@@ -138,14 +138,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseNot(long) : long </remarks>
 	public class LongBitwiseNotNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return ~(long)argument1;
+				return ~(long)argument1.AsInt64;
 		}
 
 		public override bool CanEmitIL => true;
@@ -176,18 +176,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseAnd(byte, byte) : byte </remarks>
 	public class ByteBitwiseAndNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(byte)
 					(
-						(byte)argument1 &
-						(byte)argument2
+						(byte)argument1.AsByte &
+						(byte)argument2.AsByte
 					);
 		}
 
@@ -224,18 +224,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseAnd(short, short) : short </remarks>
 	public class ShortBitwiseAndNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(short)
 					(
-						(short)argument1 &
-						(short)argument2
+						(short)argument1.AsInt16 &
+						(short)argument2.AsInt16
 					);
 		}
 
@@ -272,14 +272,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseAnd(integer, integer) : integer </remarks>
 	public class IntegerBitwiseAndNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 & (int)argument2;
+				return (int)argument1.AsInt32 & (int)argument2.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;
@@ -309,14 +309,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseAnd(long, long) : long </remarks>
 	public class LongBitwiseAndNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 & (long)argument2;
+				return (long)argument1.AsInt64 & (long)argument2.AsInt64;
 		}
 
 		public override bool CanEmitIL => true;
@@ -351,18 +351,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseOr(byte, byte) : byte </remarks>
 	public class ByteBitwiseOrNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(byte)
 					(
-						(byte)argument1 |
-						(byte)argument2
+						(byte)argument1.AsByte |
+						(byte)argument2.AsByte
 					);
 		}
 
@@ -399,18 +399,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseOr(short, short) : short </remarks>
 	public class ShortBitwiseOrNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(short)
 					(
-						(ushort)(short)argument1 |
-						(ushort)(short)argument2
+						(ushort)(short)argument1.AsInt16 |
+						(ushort)(short)argument2.AsInt16
 					);
 		}
 
@@ -447,14 +447,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseOr(integer, integer) : integer </remarks>
 	public class IntegerBitwiseOrNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 | (int)argument2;
+				return (int)argument1.AsInt32 | (int)argument2.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;
@@ -488,14 +488,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBitwiseOr(long, long) : long </remarks>
 	public class LongBitwiseOrNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 | (long)argument2;
+				return (long)argument1.AsInt64 | (long)argument2.AsInt64;
 		}
 
 		public override bool CanEmitIL => true;
@@ -530,18 +530,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iBitwiseXor(byte, byte) : byte </remarks>
 	public class ByteBitwiseXorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(byte)
 					(
-						(byte)argument1 ^
-						(byte)argument2
+						(byte)argument1.AsByte ^
+						(byte)argument2.AsByte
 					);
 		}
 
@@ -578,18 +578,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iBitwiseXor(short, short) : short </remarks>
 	public class ShortBitwiseXorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(short)
 					(
-						(short)argument1 ^
-						(short)argument2
+						(short)argument1.AsInt16 ^
+						(short)argument2.AsInt16
 					);
 		}
 
@@ -626,14 +626,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iBitwiseXor(integer, integer) : integer </remarks>
 	public class IntegerBitwiseXorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 ^ (int)argument2;
+				return (int)argument1.AsInt32 ^ (int)argument2.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;
@@ -667,14 +667,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator iBitwiseXor(long, long) : long </remarks>
 	public class LongBitwiseXorNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 ^ (long)argument2;
+				return (long)argument1.AsInt64 ^ (long)argument2.AsInt64;
 		}
 
 		public override bool CanEmitIL => true;
@@ -709,18 +709,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iLeftShift(byte, integer) : byte </remarks>
 	public class ByteShiftLeftNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(byte)
 					(
-						(byte)argument1 <<
-						(int)argument2
+						(byte)argument1.AsByte <<
+						(int)argument2.AsInt32
 					);
 		}
 
@@ -757,18 +757,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iLeftShift(short, integer) : short </remarks>
 	public class ShortShiftLeftNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(short)
 					(
-						(short)argument1 <<
-						(int)argument2
+						(short)argument1.AsInt16 <<
+						(int)argument2.AsInt32
 					);
 		}
 
@@ -805,14 +805,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iLeftShift(integer, integer) : integer </remarks>
 	public class IntegerShiftLeftNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 << (int)argument2;
+				return (int)argument1.AsInt32 << (int)argument2.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;
@@ -846,14 +846,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iLeftShift(long, integer) : long </remarks>
 	public class LongShiftLeftNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 << (int)argument2;
+				return (long)argument1.AsInt64 << (int)argument2.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;
@@ -888,18 +888,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator >>(byte, integer) : byte </remarks>
 	public class ByteShiftRightNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(byte)
 					(
-						(byte)argument1 >>
-						(int)argument2
+						(byte)argument1.AsByte >>
+						(int)argument2.AsInt32
 					);
 		}
 
@@ -936,18 +936,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator >>(short, integer) : short </remarks>
 	public class ShortShiftRightNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 				return 
 					(short)
 					(
-						(short)argument1 >>
-						(int)argument2
+						(short)argument1.AsInt16 >>
+						(int)argument2.AsInt32
 					);
 		}
 
@@ -984,14 +984,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator >>(integer, integer) : integer </remarks>
 	public class IntegerShiftRightNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 >> (int)argument2;
+				return (int)argument1.AsInt32 >> (int)argument2.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1026,14 +1026,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator >>(long, integer) : long </remarks>
 	public class LongShiftRightNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 >> (int)argument2;
+				return (long)argument1.AsInt64 >> (int)argument2.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;

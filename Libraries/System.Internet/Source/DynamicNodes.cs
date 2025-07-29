@@ -24,130 +24,130 @@ namespace Alphora.Dataphor.Libraries.System.Internet
     /// <remarks> operator iEqual(Dynamic, Dynamic) : bool </remarks>
     public class DynamicEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return JToken.DeepEquals((JToken)argument1, (JToken)argument2);
+				return JToken.DeepEquals((JToken)argument1.AsObject, (JToken)argument2.AsObject);
 		}
 	}
 
 	// operator FHIR.Dynamic(const ARow : row { Content : String }) : FHIR.Dynamic
 	public class DynamicContentSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			var content = (String)((IRow)argument1)["Content"];
+			var content = ((IRow)argument1.AsObject)["Content"].AsString;
 			#if NILPROPOGATION
 			if (content == null)
 				return null;
 			#endif
 
-			return JsonConvert.DeserializeObject(content);
+			return new TaggedValue(JsonConvert.DeserializeObject(content));
 		}
 	}
 	
 	// operator FHIR.Dynamic(const Content : String) : FHIR.Dynamic
 	public class DynamicSelectorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return JsonConvert.DeserializeObject((string)argument1);
+			return new TaggedValue(JsonConvert.DeserializeObject((string)argument1.AsString));
 		}
 	}
 
 	// operator FHIR.Dynamic.ReadContent(const AValue : FHIR.Dynamic) : String
 	public class DynamicContentReadAccessorNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return JsonConvert.SerializeObject((JToken)argument1);
+			return JsonConvert.SerializeObject((JToken)argument1.AsObject);
 		}
 	}
 	
 	// operator FHIR.Dynamic.WriteContent(const AInstance : FHIR.Dynamic, const AContent : String) : FHIR.Dynamic
 	public class DynamicContentWriteAccessorNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
 
-			return JsonConvert.DeserializeObject((string)argument2);
+			return new TaggedValue((object)JsonConvert.DeserializeObject((string)argument2.AsObject));
 		}
 	}
 
 	// operator Get(const AInstance : Dynamic, const AKey : scalar) : Dynamic
 	public class DynamicGetNode: BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			#endif
 
-			return ((JToken)argument1)[argument2];
+			return new TaggedValue((object)((JToken)argument1.AsObject)[argument2]);
 		}
 	}
 
 	// operator GetType(const AInstance : Dynamic) : String
 	public class DynamicGetTypeNode: UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			#endif
 
-			return ((JToken)argument).Type.ToString();
+			return ((JToken)argument.AsObject).Type.ToString();
 		}
 	}
 
 	// operator Set(const AInstance : Dynamic, const AKey : scalar, const AValue : Dynamic) : Dynamic
 	public class DynamicSetNode : TernaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null))
+			if ((argument1.IsNull) || (argument2.IsNull))
 				return null;
 			#endif
 
-			var instance = ((JToken)argument1).DeepClone();
+			var instance = ((JToken)argument1.AsObject).DeepClone();
 			var jObject = instance as JObject;
 			if (jObject != null)
 			{
-				jObject[(string)argument2] = (JToken)argument3;
-				return instance;
+				jObject[(string)argument2.AsString] = (JToken)argument3.AsObject;
+				return new TaggedValue((object)instance);
 			}
 
 			var jArray = instance as JArray;
 			if (jArray != null)
 			{
-				jArray[(int)argument2] = (JToken)argument3;
-				return instance;
+				jArray[(int)argument2.AsInt32] = (JToken)argument3.AsObject;
+				return new TaggedValue((object)instance);
 			}
 
 			// TODO: Throw a runtime exception
@@ -157,20 +157,20 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 
 	public class DynamicToListNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
 			ListValue listValue = new ListValue(program.ValueManager, (IListType)DataType);
-			foreach (var value in (JArray)argument1)
+			foreach (var value in (JArray)argument1.AsObject)
 			{
 				listValue.Add(value);
 			}
 
-			return listValue;
+			return new TaggedValue((object)listValue);
 
 			//return (JArray)argument1;
 		}
@@ -178,95 +178,95 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 
 	public class DynamicToBooleanNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return (bool)((JValue)argument1);
+			return (bool)((JValue)argument1.AsObject);
 		}
 	}
 
 	public class DynamicToByteNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return (byte)((JValue)argument1);
+			return (byte)((JValue)argument1.AsObject);
 		}
 	}
 
 	public class DynamicToShortNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return (short)((JValue)argument1);
+			return (short)((JValue)argument1.AsObject);
 		}
 	}
 
 	public class DynamicToIntegerNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return (int)((JValue)argument1);
+			return (int)((JValue)argument1.AsObject);
 		}
 	}
 
 	public class DynamicToLongNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return (long)((JValue)argument1);
+			return (long)((JValue)argument1.AsObject);
 		}
 	}
 
 	public class DynamicToDecimalNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return (decimal)((JValue)argument1);
+			return (decimal)((JValue)argument1.AsObject);
 		}
 	}
 
 	public class DynamicToStringNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
             Type t = argument1.GetType();
             RegexOptions options = RegexOptions.None;
             Regex regex = new Regex("[ ]{2,}", options);
             if (t.Equals(typeof(JArray)))
             {
-                JArray argument = (JArray)argument1;
+                JArray argument = (JArray)argument1.AsObject;
                 String str = "";
                 for (int i = 0; i < argument.Count; i++)
                 {
@@ -277,7 +277,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
                 return str;
             }else if (t.Equals(typeof(JObject)))
             {
-                JObject argument = (JObject)argument1;
+                JObject argument = (JObject)argument1.AsObject;
                 String str = argument.ToString();
                 str = str.Replace(Environment.NewLine, "");
                 str = regex.Replace(str, " ");
@@ -285,33 +285,33 @@ namespace Alphora.Dataphor.Libraries.System.Internet
             }
 
             #endif
-            return (string)((JValue)argument1);
+            return (string)((JValue)argument1.AsObject);
 		}
 	}
 
 	public class DynamicToTimeSpanNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return (TimeSpan)((JValue)argument1);
+			return (TimeSpan)((JValue)argument1.AsObject);
 		}
 	}
 
 	public class DynamicToDateTimeNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return (DateTime)((JValue)argument1);
+			return (DateTime)((JValue)argument1.AsObject);
 		}
 	}
 }

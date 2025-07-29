@@ -249,7 +249,7 @@ namespace Alphora.Dataphor.DAE
 		private bool _shouldEmitIL = false;
 		/// <summary>Detetrmines whether or not the compiler will emit IL instructions for the nodes that support IL compilation.</summary>
 		[System.ComponentModel.DefaultValue(false)]
-		[System.ComponentModel.Description("Detetrmines whether or not the compiler will emit IL instructions for the nodes that support IL compilation.")]
+		[System.ComponentModel.Description("Determines whether or not the compiler will emit IL instructions for the nodes that support IL compilation.")]
 		[DataMember]
 		public bool ShouldEmitIL
 		{

@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Alphora Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -521,7 +521,7 @@ namespace Alphora.Dataphor.DAE
     
 	/// <summary> Exposes the representation of a list of IServerBatch instances. </summary>
 	/// <remarks> IServerBatches is used by <see cref="IServerScript"/> to represent it's batch list. </remarks>
-    public interface IServerBatches : IList
+    public interface IServerBatches : ITaggedValueList
     {
 		new IServerBatch this[int AIndex] { get; set; }
     }

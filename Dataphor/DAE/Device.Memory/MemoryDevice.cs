@@ -411,7 +411,7 @@ namespace Alphora.Dataphor.DAE.Device.Memory
 			}
 		}
 
-		protected override object InternalExecute(Program program, PlanNode planNode)
+		protected override TaggedValue InternalExecute(Program program, PlanNode planNode)
 		{
 			if (planNode is BaseTableVarNode)
 			{
@@ -421,7 +421,7 @@ namespace Alphora.Dataphor.DAE.Device.Memory
 					scan.NativeTable = EnsureNativeTable(((BaseTableVarNode)planNode).TableVar);
 					scan.Key = scan.NativeTable.ClusteredIndex.Key;
 					scan.Open();
-					return scan;
+					return new TaggedValue((object)scan);
 				}
 				catch
 				{
@@ -439,7 +439,7 @@ namespace Alphora.Dataphor.DAE.Device.Memory
 					scan.Direction = ((OrderNode)planNode).ScanDirection;
 					scan.Node.Order = ((OrderNode)planNode).Order;
 					scan.Open();
-					return scan;
+					return new TaggedValue((object)scan);
 				}
 				catch
 				{

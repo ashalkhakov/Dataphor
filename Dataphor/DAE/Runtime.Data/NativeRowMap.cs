@@ -53,7 +53,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 				for (int i = 0; i < row.Values.Count(); i++)
 				{
-					result = result + ((row.Values[i] == null ? 0 : row.Values[i].GetHashCode()) * (changeMultiplier ? 43 : 47));
+					result = result + ((row.Values[i].IsNull ? 0 : row.Values[i].GetHashCode()) * (changeMultiplier ? 43 : 47));
 					changeMultiplier = !changeMultiplier;
 				}
 
@@ -89,7 +89,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					return false;
 				}
 					
-				if ((indexKey.Values[index] != null) && (compareKey.Values[index] != null))
+				if ((!indexKey.Values[index].IsNull) && (!compareKey.Values[index].IsNull))
 				{
 					if (_keyRowType.Columns[index].DataType is Schema.ScalarType)
 					{
@@ -104,7 +104,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						{
 							using (var compareValue = DataValue.FromNative(manager, compareKey.DataTypes[index], compareKey.Values[index]))
 							{
-								if (!manager.EvaluateEqualitySort(GetEqualitySort(Key.Columns[index].Name), indexValue, compareValue))
+								if (!manager.EvaluateEqualitySort(GetEqualitySort(Key.Columns[index].Name), new TaggedValue((object)indexValue), new TaggedValue((object)compareValue)))
 								{
 									return false;
 								}
@@ -112,11 +112,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						}
 					}
 				}
-				else if (indexKey.Values[index] != null)
+				else if (!indexKey.Values[index].IsNull)
 				{
 					return false;
 				}
-				else if (compareKey.Values[index] != null)
+				else if (!compareKey.Values[index].IsNull)
 				{
 					return false;
 				}

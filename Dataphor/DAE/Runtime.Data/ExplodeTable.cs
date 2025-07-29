@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -62,9 +62,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			if (currentRow == null)
 			{
 				// Open the root expression, if it is not empty, save it on the cursor stack
-				_rootTable = (ITable)Node.Nodes[1].Execute(Program);
+				_rootTable = (ITable)Node.Nodes[1].Execute(Program).AsObject;
 				if (!_rootTable.IsEmpty())
-					_sourceTables.Push(_rootTable);
+					_sourceTables.Push(new TaggedValue((object)_rootTable));
 				else
 					_rootTable.Dispose();
 			}
@@ -72,16 +72,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			{
 				// Otherwise, use the given row to build a parent row and open a new cursor for the child expression with that row to parameterize it
 				IRow parentRow = NewParentRow(currentRow);
-				Program.Stack.Push(parentRow);
+				Program.Stack.Push(new TaggedValue((object)parentRow));
 				try
 				{
-					ITable table = (ITable)Node.Nodes[2].Execute(Program);
+					ITable table = (ITable)Node.Nodes[2].Execute(Program).AsObject;
 					
 					// If it is not empty, save it on the cursor stack, and save the parent row on the parent row stack
 					if (!table.IsEmpty())
 					{
-						_sourceTables.Push(table);
-						_parentRows.Push(parentRow);
+						_sourceTables.Push(new TaggedValue((object)table));
+						_parentRows.Push(new TaggedValue((object)parentRow));
 					}
 					else
 					{
@@ -98,9 +98,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
 		protected void PopSourceTable()
 		{
-			ITable table = (ITable)_sourceTables.Pop();
+			ITable table = (ITable)_sourceTables.Pop().AsObject;
 			if (table != _rootTable)
-				((IRow)_parentRows.Pop()).Dispose();
+				((IRow)_parentRows.Pop().AsObject).Dispose();
 			else
 				_rootTable = null;
 
@@ -208,7 +208,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				while (_sourceTables.Count > 0)
 				{
 					// Retrieve the current cursor to be iterated
-					table = (ITable)_sourceTables[0];
+					table = (ITable)_sourceTables[0].AsObject;
 					bool contextPopped = false;
 					bool contextPushed = false;
 					if (_sourceTables.Count > 1)

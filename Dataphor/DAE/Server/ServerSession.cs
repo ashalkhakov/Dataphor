@@ -430,7 +430,7 @@ namespace Alphora.Dataphor.DAE.Server
 			try
 			{
 				ServerProcess process = new ServerProcess(this, processInfo);
-				_processes.Add(process); // Is protected by a latch in the ServerChildObjects collection
+				_processes.Add(new TaggedValue((object)process)); // Is protected by a latch in the ServerChildObjects collection
 				return process;
 			}
 			catch (Exception E)

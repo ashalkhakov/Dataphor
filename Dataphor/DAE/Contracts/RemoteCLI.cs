@@ -184,7 +184,7 @@ namespace Alphora.Dataphor.DAE.Contracts
 	/// <nodoc/>    
 	/// <summary> Exposes the representation of a list of IRemoteServerBatch instances. </summary>
 	/// <remarks> IRemoteServerBatches is used by <see cref="IRemoteServerScript"/> to represent it's batch list. </remarks>
-    public interface IRemoteServerBatches : IList
+    public interface IRemoteServerBatches : ITaggedValueList
     {
 		new IRemoteServerBatch this[int AIndex] { get; set; }
     }

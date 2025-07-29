@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -17,10 +17,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		private int _iD;
 		public int ID { get { return _iD; } }
 		
-		public override object AsNative
+		public override TaggedValue AsNative
 		{
 			get { return _iD; }
-			set { _iD = (int)value; }
+			set { _iD = (int)value.AsInt32; }
 		}
 		
 		public override bool IsNil { get { return false; } }
@@ -62,7 +62,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		#endif
 		
-		public override object CopyNativeAs(Schema.IDataType dataType)
+		public override TaggedValue CopyNativeAs(Schema.IDataType dataType)
 		{
 			return _iD;
 		}

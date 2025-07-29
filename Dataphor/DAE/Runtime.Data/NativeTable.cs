@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -250,7 +250,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						}
 					}
 
-					index.Insert(manager, (NativeRow)key.AsNative, (NativeRow)data.AsNative);
+					index.Insert(manager, (NativeRow)key.AsNative.AsObject, (NativeRow)data.AsNative.AsObject);
 				}
 				finally
 				{
@@ -335,7 +335,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				using (RowTreeSearchPath searchPath = new RowTreeSearchPath())
 				{
 					int entryNumber;
-					return ClusteredIndex.FindKey(manager, ClusteredIndex.KeyRowType, (NativeRow)key.AsNative, searchPath, out entryNumber);
+					return ClusteredIndex.FindKey(manager, ClusteredIndex.KeyRowType, (NativeRow)key.AsNative.AsObject, searchPath, out entryNumber);
 				}
 			}
 			finally
@@ -361,7 +361,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					using (RowTreeSearchPath searchPath = new RowTreeSearchPath())
 					{
 						int entryNumber;
-						bool result = ClusteredIndex.FindKey(manager, ClusteredIndex.KeyRowType, (NativeRow)oldClusteredKey.AsNative, searchPath, out entryNumber);
+						bool result = ClusteredIndex.FindKey(manager, ClusteredIndex.KeyRowType, (NativeRow)oldClusteredKey.AsNative.AsObject, searchPath, out entryNumber);
 						if (!result)
 							throw new IndexException(IndexException.Codes.KeyNotFound);
 							
@@ -390,18 +390,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 												
 											if (isIndexAffected && isClusteredIndexKeyAffected)
 											{
-												tree.Update(manager, (NativeRow)oldIndexKey.AsNative, (NativeRow)newIndexKey.AsNative, (NativeRow)newIndexData.AsNative);
+												tree.Update(manager, (NativeRow)oldIndexKey.AsNative.AsObject, (NativeRow)newIndexKey.AsNative.AsObject, (NativeRow)newIndexData.AsNative.AsObject);
 												newIndexKey.ValuesOwned = false;
 												newIndexData.ValuesOwned = false;
 											}
 											else if (isIndexAffected)
 											{
-												tree.Update(manager, (NativeRow)oldIndexKey.AsNative, (NativeRow)newIndexKey.AsNative);
+												tree.Update(manager, (NativeRow)oldIndexKey.AsNative.AsObject, (NativeRow)newIndexKey.AsNative.AsObject);
 												newIndexKey.ValuesOwned = false;
 											}
 											else if (isClusteredIndexKeyAffected)
 											{
-												tree.Update(manager, (NativeRow)oldIndexKey.AsNative, (NativeRow)oldIndexKey.AsNative, (NativeRow)newIndexData.AsNative);
+												tree.Update(manager, (NativeRow)oldIndexKey.AsNative.AsObject, (NativeRow)oldIndexKey.AsNative.AsObject, (NativeRow)newIndexData.AsNative.AsObject);
 												newIndexData.ValuesOwned = false;
 											}
 										}
@@ -435,18 +435,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 					if (isClusteredIndexKeyAffected && isClusteredIndexDataAffected)
 					{
-						ClusteredIndex.Update(manager, (NativeRow)oldClusteredKey.AsNative, (NativeRow)newClusteredKey.AsNative, (NativeRow)newClusteredData.AsNative);
+						ClusteredIndex.Update(manager, (NativeRow)oldClusteredKey.AsNative.AsObject, (NativeRow)newClusteredKey.AsNative.AsObject, (NativeRow)newClusteredData.AsNative.AsObject);
 						newClusteredKey.ValuesOwned = false;
 						newClusteredData.ValuesOwned = false;
 					}				
 					else if (isClusteredIndexKeyAffected)
 					{
-						ClusteredIndex.Update(manager, (NativeRow)oldClusteredKey.AsNative, (NativeRow)newClusteredKey.AsNative);
+						ClusteredIndex.Update(manager, (NativeRow)oldClusteredKey.AsNative.AsObject, (NativeRow)newClusteredKey.AsNative.AsObject);
 						newClusteredKey.ValuesOwned = false;
 					}
 					else if (isClusteredIndexDataAffected)
 					{
-						ClusteredIndex.Update(manager, (NativeRow)oldClusteredKey.AsNative, (NativeRow)oldClusteredKey.AsNative, (NativeRow)newClusteredData.AsNative);
+						ClusteredIndex.Update(manager, (NativeRow)oldClusteredKey.AsNative.AsObject, (NativeRow)oldClusteredKey.AsNative.AsObject, (NativeRow)newClusteredData.AsNative.AsObject);
 						newClusteredData.ValuesOwned = false;
 					}
 				}
@@ -474,7 +474,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				using (RowTreeSearchPath searchPath = new RowTreeSearchPath())
 				{
 					int entryNumber;
-					bool result = ClusteredIndex.FindKey(manager, ClusteredIndex.KeyRowType, (NativeRow)clusteredKey.AsNative, searchPath, out entryNumber);
+					bool result = ClusteredIndex.FindKey(manager, ClusteredIndex.KeyRowType, (NativeRow)clusteredKey.AsNative.AsObject, searchPath, out entryNumber);
 					if (!result)
 						throw new IndexException(IndexException.Codes.KeyNotFound);
 						
@@ -486,7 +486,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							Row key = GetIndexData(manager, bufferIndex.KeyRowType, new IRow[]{clusteredKey, clusteredData});
 							try
 							{
-								bufferIndex.Delete(manager, (NativeRow)key.AsNative);
+								bufferIndex.Delete(manager, (NativeRow)key.AsNative.AsObject);
 							}
 							finally
 							{
@@ -500,7 +500,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					}
 				}
 
-				ClusteredIndex.Delete(manager, (NativeRow)clusteredKey.AsNative);
+				ClusteredIndex.Delete(manager, (NativeRow)clusteredKey.AsNative.AsObject);
 			}
 			finally
 			{	

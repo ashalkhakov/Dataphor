@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -24,18 +24,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Length(const ABinary : Binary) : Long
 	public class BinaryLengthNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			if (argument1 is byte[])
-				return (long)((byte[])argument1).Length;
-			if (argument1 is StreamID)
+			if (argument1.Tag == TaggedValue.TagKind.Object && argument1.AsObject is byte[])
+				return (long)((byte[])argument1.AsObject).Length;
+			if (argument1.Tag == TaggedValue.TagKind.Object && argument1.AsObject is StreamID)
 			{
-				Stream stream = program.StreamManager.Open((StreamID)argument1, LockMode.Exclusive);
+				Stream stream = program.StreamManager.Open((StreamID)argument1.AsObject, LockMode.Exclusive);
 				try
 				{
 					return stream.Length;
@@ -67,18 +67,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iEqual(Binary, Binary) : Boolean; </remarks>
 	public class BinaryEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
 			{
-				if ((argument1 is byte[]) && (argument2 is byte[]))
+				if ((argument1.Tag == TaggedValue.TagKind.Object && argument1.AsObject is byte[]) && (argument2.Tag == TaggedValue.TagKind.Object && argument2.AsObject is byte[]))
 				{
-					byte[] leftByteArray = (byte[])argument1;
-					byte[] rightByteArray = (byte[])argument2;
+					byte[] leftByteArray = (byte[])argument1.AsObject;
+					byte[] rightByteArray = (byte[])argument2.AsObject;
 					
 					if (leftByteArray.Length != rightByteArray.Length)
 						return false;
@@ -93,14 +93,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				Stream leftStream = null;
 				Stream rightStream = null;
 				
-				if (argument1 is StreamID)
-					leftStream = program.StreamManager.Open((StreamID)argument1, LockMode.Exclusive);
+				if (argument1.Tag == TaggedValue.TagKind.Object && argument1.AsObject is StreamID)
+					leftStream = program.StreamManager.Open((StreamID)argument1.AsObject, LockMode.Exclusive);
 				else
 					leftStream = ((IScalar)DataValue.FromNative(program.ValueManager, Nodes[0].DataType, argument1)).OpenStream();
 				try
 				{
-					if (argument2 is StreamID)
-						rightStream = program.StreamManager.Open((StreamID)argument2, LockMode.Exclusive);
+					if (argument2.Tag == TaggedValue.TagKind.Object && argument2.AsObject is StreamID)
+						rightStream = program.StreamManager.Open((StreamID)argument2.AsObject, LockMode.Exclusive);
 					else
 						rightStream = ((IScalar)DataValue.FromNative(program.ValueManager, Nodes[0].DataType, argument2)).OpenStream();
 					try
@@ -146,18 +146,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ToBase64String(ABinary : Binary) : string </remarks>
 	public class BinaryToBase64StringNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			if (argument1 is byte[])
-				return Convert.ToBase64String(((byte[])argument1));
-			if (argument1 is StreamID)
+			if (argument1.Tag == TaggedValue.TagKind.Object && argument1.AsObject is byte[])
+				return Convert.ToBase64String(((byte[])argument1.AsObject));
+			if (argument1.Tag == TaggedValue.TagKind.Object && argument1.AsObject is StreamID)
 			{
-				Stream stream = program.StreamManager.Open((StreamID)argument1, LockMode.Exclusive);				 				
+				Stream stream = program.StreamManager.Open((StreamID)argument1.AsObject, LockMode.Exclusive);				 				
 				try
 				{
 					byte[] buffer = new byte[stream.Length];

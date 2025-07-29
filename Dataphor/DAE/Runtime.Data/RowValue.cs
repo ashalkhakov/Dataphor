@@ -39,7 +39,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			#if USEDATATYPESINNATIVEROW
 			_dataTypes = new Schema.IDataType[columnCount];
 			#endif
-			_values = new object[columnCount];
+			_values = new TaggedValue[columnCount];
 		}
 		
 		#if USEDATATYPESINNATIVEROW
@@ -47,8 +47,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		public Schema.IDataType[] DataTypes { get { return _dataTypes; } }
 		#endif
 		
-		private object[] _values;
-		public object[] Values { get { return _values; } }
+		private TaggedValue[] _values;
+		public TaggedValue[] Values { get { return _values; } }
 		
 		public BitArray ModifiedFlags;
 	}
@@ -92,14 +92,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
 		private NativeRow _row;
 		
-		public override object AsNative
+		public override TaggedValue AsNative
 		{
-			get { return _row; }
+			get { return new TaggedValue((object)_row); }
 			set 
 			{
 				if (_row != null)
 					ClearValues();
-				_row = (NativeRow)value; 
+				_row = (NativeRow)value.AsObject;
 			}
 		}
 		
@@ -159,7 +159,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				for (int index = 0; index < _writeList.Length; index++)
 				{
 					size += sizeof(byte); // write a value indicator
-					if (_row.Values[index] != null)
+					if (!_row.Values[index].IsNull)
 					{
 						#if USEDATATYPESINNATIVEROW
 						if (!DataType.Columns[index].DataType.Equals(_row.DataTypes[index]))
@@ -179,15 +179,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						#endif
 						if ((scalarType != null) && !scalarType.IsCompound)
 						{
-							if (_row.Values[index] is StreamID)
+							if (_row.Values[index].Tag == TaggedValue.TagKind.Object && _row.Values[index].AsObject is StreamID)
 							{
 								// If this is a non-native scalar
-								streamID = (StreamID)_row.Values[index];
+								streamID = (StreamID)_row.Values[index].AsObject;
 								if (expandStreams)
 								{
 									if (streamID != StreamID.Null)
 									{
-										stream = Manager.StreamManager.Open((StreamID)_row.Values[index], LockMode.Exclusive);
+										stream = Manager.StreamManager.Open((StreamID)_row.Values[index].AsObject, LockMode.Exclusive);
 										_writeList[index] = stream;
 										size += sizeof(int) + (int)stream.Length;
 									}
@@ -262,7 +262,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				IDataValue element;
 				for (int index = 0; index < _writeList.Length; index++)
 				{
-					if (_row.Values[index] == null)
+					if (_row.Values[index].IsNull)
 					{
 						buffer[offset] = (byte)0; // Write the native nil indicator
 						offset++;
@@ -276,10 +276,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						#endif
 						if ((scalarType != null) && !scalarType.IsCompound)
 						{
-							if (_row.Values[index] is StreamID)
+							if (_row.Values[index].Tag == TaggedValue.TagKind.Object && _row.Values[index].AsObject is StreamID)
 							{
 								// If this is a non-native scalar
-								streamID = (StreamID)_row.Values[index];
+								streamID = (StreamID)_row.Values[index].AsObject;
 								if (streamID == StreamID.Null)
 								{
 									buffer[offset] = (byte)1; // Write the non-native nil indicator
@@ -446,7 +446,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							#if USEDATATYPESINNATIVEROW
 							_row.DataTypes[index] = DataType.Columns[index].DataType;
 							#endif
-							_row.Values[index] = StreamID.Null;
+							_row.Values[index] = new TaggedValue((object)StreamID.Null);
 						break;
 						
 						case 2 : // native standard value
@@ -507,7 +507,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									#if USEDATATYPESINNATIVEROW
 									_row.DataTypes[index] = scalarType;
 									#endif
-									_row.Values[index] = streamID;
+									_row.Values[index] = new TaggedValue((object)streamID);
 									offset += elementSize;
 								}
 								else
@@ -515,7 +515,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									#if USEDATATYPESINNATIVEROW
 									_row.DataTypes[index] = scalarType;
 									#endif
-									_row.Values[index] = new StreamID(Convert.ToUInt64(int64Conveyor.ReadLong(buffer, offset)));
+									_row.Values[index] = new TaggedValue((object)new StreamID(Convert.ToUInt64(int64Conveyor.ReadLong(buffer, offset))));
 									offset += sizeof(long);
 								}
 							}
@@ -586,13 +586,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									stream.Write(buffer, offset, elementSize);
 									stream.Close();
 									_row.DataTypes[index] = scalarType;
-									_row.Values[index] = streamID;
+									_row.Values[index] = new TaggedValue((object)streamID);
 									offset += elementSize;
 								}
 								else
 								{
 									_row.DataTypes[index] = scalarType;
-									_row.Values[index] = new StreamID(Convert.ToUInt64(int64Conveyor.ReadLong(buffer, offset)));
+									_row.Values[index] = new TaggedValue((object)new StreamID(Convert.ToUInt64(int64Conveyor.ReadLong(buffer, offset))));
 									offset += sizeof(long);
 								}
 							}
@@ -620,7 +620,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
 		public StreamID GetNonNativeStreamID(int index)
 		{
-			return (StreamID)_row.Values[index];
+			return (StreamID)_row.Values[index].AsObject;
 		}
 		
 		/// <summary>This is a by-reference access of the value, changes made to the resulting DataValue will be refelected in the actual row.</summary>
@@ -631,13 +631,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
 		public void SetValue(int index, IDataValue tempValue)
 		{
-			this[index] = tempValue;
+			this[index] = new TaggedValue((object)tempValue);
 		}
 		
 		/// <summary>
 		/// Returns the native representation if the value is stored in non-native form (as a StreamID)
 		/// </summary>
-		public object GetNativeValue(int index)
+		public TaggedValue GetNativeValue(int index)
 		{
 			// TODO: This should recursively ensure that no contained values are non-native
 			if (HasNonNativeValue(index))
@@ -647,28 +647,32 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		}
 
 		/// <summary>This is a by-reference access of the value, changes made to the resulting DataValue will be refelected in the actual row.</summary>
-		public object this[int index]
+		public TaggedValue this[int index]
 		{
 			get 
 			{
 				#if USEDATATYPESINNATIVEROW
+				if (_row == null)
+				{
+					throw new Exception("whats up");
+				}
 				if (_row.DataTypes[index] is Schema.IScalarType)
 				#else
 				if (DataType.Columns[AIndex].DataType is Schema.IScalarType)
 				#endif
 					return _row.Values[index];
-				return FromNativeRow(Manager, DataType, _row, index); 
+				return new TaggedValue(FromNativeRow(Manager, DataType, _row, index)); 
 			}
 			set
 			{
-				if (_row.Values[index] != null)
+				if (!_row.Values[index].IsNull)
 					#if USEDATATYPESINNATIVEROW
 					DataValue.DisposeNative(Manager, _row.DataTypes[index], _row.Values[index]);
 					#else
 					DataValue.DisposeNative(Manager, DataType.Columns[AIndex].DataType, FRow.Values[AIndex]);
 					#endif
 					
-				IDataValue tempValue = value as IDataValue;
+				IDataValue tempValue = value.Tag == TaggedValue.TagKind.Object ? value.AsObject as IDataValue : null;
 				if (tempValue != null)
 				{
 					#if USEDATATYPESINNATIVEROW
@@ -676,11 +680,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					#endif
 					_row.Values[index] = tempValue.CopyNative();
 				}
-				else if (value != null)
+				else if (!value.IsNull)
 				{
 					#if USEDATATYPESINNATIVEROW
 					if ((DataType.Columns[index].DataType.Equals(Manager.DataTypes.SystemGeneric)) || (DataType.Columns[index].DataType.Equals(Manager.DataTypes.SystemScalar)))
-						_row.DataTypes[index] = Manager.GetRuntimeType(value.GetType());
+						_row.DataTypes[index] = Manager.GetRuntimeType(value);
 					else
 						_row.DataTypes[index] = DataType.Columns[index].DataType;
 					_row.Values[index] = DataValue.CopyNative(Manager, _row.DataTypes[index], value);
@@ -737,7 +741,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			return DataType.Columns.GetIndexOfColumn(columnName);
 		}
 		
-		public object this[string columnName]
+		public TaggedValue this[string columnName]
 		{
 			get { return this[GetIndexOfColumn(columnName)]; }
 			set { this[GetIndexOfColumn(columnName)] = value; }
@@ -755,7 +759,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public bool HasValue(int index)
 		{
-			return _row != null && _row.Values[index] != null;
+			return _row != null && !_row.Values[index].IsNull;
 		}
 		
 		public bool HasValue(string columnName)
@@ -791,7 +795,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public void ClearValue(int index)
 		{
-			if (_row.Values[index] != null)
+			if (!_row.Values[index].IsNull)
 			{
 				if (ValuesOwned)
 					#if USEDATATYPESINNATIVEROW
@@ -827,7 +831,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			return valueFlags;
 		}
 		
-		public override object CopyNativeAs(Schema.IDataType dataType)
+		public override TaggedValue CopyNativeAs(Schema.IDataType dataType)
 		{
 			if (_row == null)
 				return null;
@@ -845,7 +849,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						newRow.Values[index] = CopyNative(Manager, DataType.Columns[index].DataType, FRow.Values[index]);
 						#endif
 					}
-				return newRow;
+				return new TaggedValue((object)newRow);
 			}
 			else
 			{
@@ -862,7 +866,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						newRow.Values[newIndex] = CopyNative(Manager, DataType.Columns[index].DataType, FRow.Values[index]);
 						#endif
 					}
-				return newRow;
+				return new TaggedValue((object)newRow);
 			}
 		}
 

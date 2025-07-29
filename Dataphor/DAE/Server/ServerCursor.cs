@@ -144,7 +144,7 @@ namespace Alphora.Dataphor.DAE.Server
 
 				CursorNode cursorNode = _plan.CursorNode;
 				//LCursorNode.EnsureApplicationTransactionJoined(FPlan.ServerProcess);
-				_sourceTable = (ITable)_plan.CursorNode.SourceNode.Execute(_program);
+				_sourceTable = (ITable)_plan.CursorNode.SourceNode.Execute(_program).AsObject;
 				_sourceTable.Open();
 				_sourceRowType = _sourceTable.DataType.RowType;
 				

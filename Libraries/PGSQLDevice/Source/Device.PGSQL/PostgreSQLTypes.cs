@@ -26,25 +26,25 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		//public PostgreSQLBoolean(ScalarType AScalarType, D4.ClassDefinition AClassDefinition) : base(AScalarType, AClassDefinition){}
 		//public PostgreSQLBoolean(ScalarType AScalarType, D4.ClassDefinition AClassDefinition, bool AIsSystem) : base(AScalarType, AClassDefinition, AIsSystem){}
 
-		public override string ToLiteral(IValueManager AManager, object AValue)
+		public override string ToLiteral(IValueManager AManager, TaggedValue AValue)
 		{
-			if (AValue == null)
+			if (AValue.IsNull)
 				return ZString.Format("cast(null as {0})", DomainName());
 
-			return ZString.Format("cast({0} as {1})", (bool)AValue ? "1" : "0", DomainName());
+			return ZString.Format("cast({0} as {1})", (bool)AValue.AsBool ? "1" : "0", DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
+		public override TaggedValue ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			if (AValue.ValueTag == PrimitiveValue.Tag.Bool)
-				return (bool)AValue;
+				return (bool)AValue.AsBool();
 			else
-				return (int)AValue == 0 ? false : true;
+				return (int)AValue.AsInt() == 0 ? false : true;
 		}
 
-		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, TaggedValue AValue)
 		{
-			return (bool)AValue;
+			return (bool)AValue.AsBool;
 		}
 
 		public override SQLType GetSQLType(MetaData AMetaData)
@@ -69,16 +69,16 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		{
 		}
 
-		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
+		public override TaggedValue ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			// According to the docs for the SQLOLEDB provider this is supposed to come back as a byte, but
 			// it is coming back as a short, I don't know why, maybe interop?
 			return Convert.ToByte(AValue);
 		}
 
-		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, TaggedValue AValue)
 		{
-			return (byte)AValue;
+			return (byte)AValue.AsByte;
 		}
 
 		public override SQLType GetSQLType(MetaData AMetaData)
@@ -103,14 +103,14 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 		{
 		}
 
-		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
+		public override TaggedValue ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			return Convert.ToDecimal(AValue);
 		}
 
-		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, TaggedValue AValue)
 		{
-			return (decimal)AValue;
+			return (decimal)AValue.AsDecimal;
 		}
 
 		public override SQLType GetSQLType(MetaData AMetaData)
@@ -141,22 +141,22 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 			get { return FDateTimeFormat;}
 		}
 		
-		public override string ToLiteral(IValueManager AManager, object AValue)
+		public override string ToLiteral(IValueManager AManager, TaggedValue AValue)
 		{
-			if (AValue == null)
+			if (AValue.IsNull)
 				return ZString.Format("cast(null as {0})", DomainName());
 			
-			return ZString.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(DateTimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
+			return ZString.Format("cast('{0}' as {1})", ((DateTime)AValue.AsDateTime).ToString(DateTimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 	   
-	    public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
+	    public override TaggedValue ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			return (DateTime)AValue;
 		}
 		
-		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, TaggedValue AValue)
 		{
-			return (DateTime)AValue;
+			return (DateTime)AValue.AsDateTime;
 		}
 		
 		public override SQLType GetSQLType(MetaData AMetaData)
@@ -188,22 +188,22 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 			get { return FDateFormat;}
 		}
 		
-		public override string ToLiteral(IValueManager AManager, object AValue)
+		public override string ToLiteral(IValueManager AManager, TaggedValue AValue)
 		{
-			if (AValue == null)
+			if (AValue.IsNull)
 				return ZString.Format("cast(null as {0})", DomainName());
 			
-			return ZString.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(DateFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
+			return ZString.Format("cast('{0}' as {1})", ((DateTime)AValue.AsDateTime).ToString(DateFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
+		public override TaggedValue ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			return (DateTime)AValue;
 		}
 		
-		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, TaggedValue AValue)
 		{
-			return (DateTime)AValue;
+			return (DateTime)AValue.AsDateTime;
 		}
 		
 		public override SQLType GetSQLType(MetaData AMetaData)
@@ -235,23 +235,23 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 			get { return FTimeFormat; }
 		}
 		
-		public override string ToLiteral(IValueManager AManager, object AValue)
+		public override string ToLiteral(IValueManager AManager, TaggedValue AValue)
 		{
-			if (AValue == null)
+			if (AValue.IsNull)
 				return ZString.Format("cast(null as {0})", DomainName());
 			
-			return ZString.Format("cast('{0}' as {1})", ((DateTime)AValue).ToString(TimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
+			return ZString.Format("cast('{0}' as {1})", ((DateTime)AValue.AsDateTime).ToString(TimeFormat, DateTimeFormatInfo.InvariantInfo), DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
+		public override TaggedValue ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			DateTime LDateTime = (DateTime)AValue;
 			return new DateTime(1, 1, 1, LDateTime.Hour, LDateTime.Minute, LDateTime.Second, LDateTime.Millisecond);
 		}
 		
-		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, TaggedValue AValue)
 		{
-			return (DateTime)AValue;
+			return (DateTime)AValue.AsDateTime;
 		}
 		
 		public override SQLType GetSQLType(MetaData AMetaData)
@@ -274,15 +274,15 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 	{
 		public PostgreSQLGuid(int AID, string AName) : base(AID, AName) { }
 
-		public override string ToLiteral(IValueManager AManager, object AValue)
+		public override string ToLiteral(IValueManager AManager, TaggedValue AValue)
 		{
-			if (AValue == null)
+			if (AValue.IsNull)
 				return ZString.Format("cast(null as {0})", DomainName());
 
-			return ZString.Format("cast('{0}' as {1})", (Guid)AValue, DomainName());
+			return ZString.Format("cast('{0}' as {1})", (Guid)AValue.AsGuid, DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
+		public override TaggedValue ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
 			if (AValue.ValueTag == PrimitiveValue.Tag.String)
 				return new Guid((string)AValue);
@@ -290,9 +290,9 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 				return (Guid)AValue;
 		}
 
-		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, TaggedValue AValue)
 		{
-			return (Guid)AValue;
+			return (Guid)AValue.AsGuid;
 		}
 
 		public override SQLType GetSQLType(MetaData AMetaData)
@@ -365,22 +365,22 @@ namespace Alphora.Dataphor.DAE.Device.PGSQL
 	{
         public PostgreSQLMSSQLBinary(int AID, string AName) : base(AID, AName) { }
 
-		public override string ToLiteral(IValueManager AManager, object AValue)
+		public override string ToLiteral(IValueManager AManager, TaggedValue AValue)
 		{
-			if (AValue == null)
+			if (AValue.IsNull)
 				return ZString.Format("cast(null as {0})", DomainName());
 
-			return ZString.Format("cast('{0}' as {1})", Convert.ToBase64String((byte[])AValue), DomainName());
+			return ZString.Format("cast('{0}' as {1})", Convert.ToBase64String((byte[])AValue.AsObject), DomainName());
 		}
 
-		public override object ToScalar(IValueManager AManager, PrimitiveValue AValue)
+		public override TaggedValue ToScalar(IValueManager AManager, PrimitiveValue AValue)
 		{
-			return (byte[])AValue;
+			return new TaggedValue((object)(byte[])AValue);
 		}
 
-		public override PrimitiveValue FromScalar(IValueManager AManager, object AValue)
+		public override PrimitiveValue FromScalar(IValueManager AManager, TaggedValue AValue)
 		{
-			return (byte[])AValue;
+			return (byte[])AValue.AsObject;
 		}
 
 		protected int GetLength(MetaData AMetaData)

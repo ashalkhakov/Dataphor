@@ -807,7 +807,8 @@ namespace Alphora.Dataphor.DAE.Client
 										foreach (Schema.Key key in dataView.TableVar.Keys)
 										{
 											Schema.Key masterKey = new Schema.Key();
-											masterKey.Columns.AddRange(key.Columns);
+											foreach (var obj in key.Columns)
+												masterKey.Columns.Add(obj);
 											if (dataView.IsMasterSetup() && dataView.IsMasterEnlisted())
 												foreach (Schema.TableVarColumn keyColumn in dataView.DetailKey.Columns)
 													if (!masterKey.Columns.Contains(keyColumn))

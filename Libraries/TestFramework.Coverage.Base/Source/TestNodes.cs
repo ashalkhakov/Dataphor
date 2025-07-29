@@ -67,7 +67,7 @@ namespace Alphora.Dataphor.DAE.Diagnostics
 	// operator System.Diagnostics.TestCatalog();
 	public class TestCatalogNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			Schema.Objects objects = new Schema.Objects();
 			for (int index = 0; index < 100; index++)
@@ -165,7 +165,7 @@ namespace Alphora.Dataphor.DAE.Diagnostics
 	// operator System.Diagnostics.TestStreams();
 	public class TestStreamsNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			// Test the DeferredWriteStream
 			Stream stream = new MemoryStream();
@@ -1377,7 +1377,7 @@ drop table Testing;
 			}
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			// Create and populate a test data set
 			PrepareTestData(program.ServerProcess);
@@ -1399,7 +1399,7 @@ drop table Testing;
 							try
 							{
 								bookmarks[counter] = cursor.GetBookmark();
-								if ((int)row[0] != counter)
+								if ((int)row[0].AsInt32 != counter)
 									throw new RuntimeException(RuntimeException.Codes.SetNotOrdered);
 							
 								counter++;
@@ -1479,15 +1479,15 @@ drop table Testing;
 							IRow selectRow = cursor.Select();
 							try
 							{
-								if ((int)selectRow[0] != (int)newRow[0])
+								if ((int)selectRow[0].AsInt32 != (int)newRow[0].AsInt32)
 									throw new TestException("Insert failed to refresh to proper row");
 									
 								newRow[1] = 101;
 								cursor.Update(newRow);
 								cursor.Select(selectRow);
-								if ((int)selectRow[0] != (int)newRow[0])
+								if ((int)selectRow[0].AsInt32 != (int)newRow[0].AsInt32)
 									throw new TestException("Update failed to refresh to proper row");
-								if ((int)selectRow[1] != (int)newRow[1])
+								if ((int)selectRow[1].AsInt32 != (int)newRow[1].AsInt32)
 									throw new TestException("Update failed");
 			
 								IRow oldRow = cursor.GetKey();						
@@ -1951,14 +1951,14 @@ drop table Testing;
 		
 		protected bool RowsSame(Program program, IRow row, IRow expectedRow, PlanNode rowEqualNode)
 		{
-			program.Stack.Push(row);
+			program.Stack.Push(new TaggedValue((object)row));
 			try
 			{
-				program.Stack.Push(expectedRow);
+				program.Stack.Push(new TaggedValue((object)expectedRow));
 				try
 				{
-					object result = rowEqualNode.Execute(program);
-					if (result == null)
+					TaggedValue result = rowEqualNode.Execute(program);
+					if (result.IsNull)
 					{
 						bool same = true;
 						for (int index = 0; index < row.DataType.Columns.Count; index++)
@@ -1970,7 +1970,7 @@ drop table Testing;
 						return same;
 					}
 					else
-						return (bool)result;
+						return (bool)result.AsBool;
 				}
 				finally
 				{
@@ -1983,16 +1983,16 @@ drop table Testing;
 			}
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string AExpression = (string)arguments[0];
-			string AExpectedExpression = (string)arguments[1];
+			string AExpression = (string)arguments[0].AsString;
+			string AExpectedExpression = (string)arguments[1].AsString;
 			CursorNode node = (CursorNode)Compiler.Compile(program.Plan, AExpression, true);
-			ITable table = (ITable)node.SourceNode.Execute(program);
+			ITable table = (ITable)node.SourceNode.Execute(program).AsObject;
 			try
 			{
 				CursorNode expectedNode = (CursorNode)Compiler.Compile(program.Plan, AExpectedExpression, true);
-				ITable expectedTable = (ITable)expectedNode.SourceNode.Execute(program);
+				ITable expectedTable = (ITable)expectedNode.SourceNode.Execute(program).AsObject;
 				try
 				{
 					Row row = new Row(program.ValueManager, table.DataType.CreateRowType());
@@ -2235,9 +2235,9 @@ drop table Testing;
 	// operator TestParserEmitter(AScript : String);
 	public class TestParserEmitterNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string source = (string)arguments[0];
+			string source = (string)arguments[0].AsString;
 			Parser parser = new Parser();
 			D4TextEmitter emitter = new D4TextEmitter();
 			Statement statement = parser.ParseScript(source.AsMemory(), null);
@@ -2252,13 +2252,13 @@ drop table Testing;
 	
 	public class TestOperatorTextNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			// Emit the text of the operator, then attempt to re-parse it
 			Schema.Object operatorValue = 
 				(Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					? Compiler.ResolveCatalogObjectSpecifier(program.Plan, ((string)argument1).AsMemory())
-					: Compiler.ResolveCatalogIdentifier(program.Plan, (string)argument1);
+					? Compiler.ResolveCatalogObjectSpecifier(program.Plan, ((string)argument1.AsString).AsMemory())
+					: Compiler.ResolveCatalogIdentifier(program.Plan, (string)argument1.AsString);
 					
 			new Parser().ParseStatement(new D4TextEmitter().Emit(operatorValue.EmitStatement(EmitMode.ForCopy)).AsMemory(), null);
 			
@@ -2268,7 +2268,7 @@ drop table Testing;
 
 	public class TestIsPlanCachedNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return program.IsCached;
 		}
@@ -2277,9 +2277,9 @@ drop table Testing;
 	// operator ConjunctiveNormalForm(AExpression : String) : String;
 	public class ConjunctiveNormalFormNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			string expression = (string)argument1;
+			string expression = (string)argument1.AsString;
 			var statement = new Parser().ParseExpression(expression.AsMemory());
 			var plan = new Plan(program.ServerProcess);
 			try
@@ -2298,9 +2298,9 @@ drop table Testing;
 	// operator DisjunctiveNormalForm(AExpression : String) : String;
 	public class DisjunctiveNormalFormNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			string expression = (string)argument1;
+			string expression = (string)argument1.AsString;
 			var statement = new Parser().ParseExpression(expression.AsMemory());
 			var plan = new Plan(program.ServerProcess);
 			try

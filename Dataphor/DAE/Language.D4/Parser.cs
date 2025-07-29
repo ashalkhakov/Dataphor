@@ -1373,10 +1373,10 @@ namespace Alphora.Dataphor.DAE.Language.D4
 								case TokenType.Decimal:
 								case TokenType.Float:
 								case TokenType.Money:
-									valueSubExpression.Value = -(Decimal)valueSubExpression.Value;
+									valueSubExpression.Value = -(Decimal)valueSubExpression.Value.AsDecimal;
 									return valueSubExpression;
 								case TokenType.Integer:
-									valueSubExpression.Value = -(long)valueSubExpression.Value;
+									valueSubExpression.Value = -(long)valueSubExpression.Value.AsInt64;
 									return valueSubExpression;
 							}
 						}

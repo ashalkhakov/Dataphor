@@ -235,10 +235,10 @@ namespace Alphora.Dataphor.DAE.Schema
         }
         
 		/// <summary>Override this method to provide transformation services to the device for a particular data type.</summary>
-		public abstract object ToScalar(IValueManager manager, PrimitiveValue tempValue);
+		public abstract TaggedValue ToScalar(IValueManager manager, PrimitiveValue tempValue);
 		
 		/// <summary>Override this method to provide transformation services to the device for a particular data type.</summary>
-		public abstract PrimitiveValue FromScalar(IValueManager manager, object tempValue);
+		public abstract PrimitiveValue FromScalar(IValueManager manager, TaggedValue tempValue);
 		
 		/// <summary>Override this method to provide transformation services to the device for stream access data types.</summary>
 		public virtual Stream GetStreamAdapter(IValueManager manager, Stream stream)
@@ -946,7 +946,7 @@ namespace Alphora.Dataphor.DAE.Schema
 						{
 							using (IRow row = cursor.Select())
 							{
-								serverCatalog.Add(process.CatalogDeviceSession.ResolveCatalogObject((int)row[0]));
+								serverCatalog.Add(process.CatalogDeviceSession.ResolveCatalogObject((int)row[0].AsInt32));
 							}
 						}
 					}
@@ -1791,12 +1791,12 @@ namespace Alphora.Dataphor.DAE.Schema
         }
         
         // Execute
-        protected virtual object InternalExecute(Program program, PlanNode planNode)
+        protected virtual TaggedValue InternalExecute(Program program, PlanNode planNode)
         {
 			throw new DAE.Device.DeviceException(DAE.Device.DeviceException.Codes.InvalidExecuteRequest, Device.Name, planNode.GetType().Name);
         }
         
-        public object Execute(Program program, PlanNode planNode)
+        public TaggedValue Execute(Program program, PlanNode planNode)
         {
 			var dropTableNode = planNode as DropTableNode;
 			if (dropTableNode != null)

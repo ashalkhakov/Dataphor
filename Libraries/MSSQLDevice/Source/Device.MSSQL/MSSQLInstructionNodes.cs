@@ -65,9 +65,9 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
             }
         }
 
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return Compare(program, argument1, argument2);
@@ -76,9 +76,9 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 
     public class MSSQLMSSQLBinaryEqualNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return MSSQLMSSQLBinaryCompareNode.Compare(program, argument1, argument2) == 0;
@@ -87,9 +87,9 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 
     public class MSSQLMSSQLBinaryNotEqualNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return MSSQLMSSQLBinaryCompareNode.Compare(program, argument1, argument2) != 0;
@@ -98,9 +98,9 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 
     public class MSSQLMSSQLBinaryLessNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return MSSQLMSSQLBinaryCompareNode.Compare(program, argument1, argument2) < 0;
@@ -109,9 +109,9 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 
     public class MSSQLMSSQLBinaryInclusiveLessNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return MSSQLMSSQLBinaryCompareNode.Compare(program, argument1, argument2) <= 0;
@@ -120,9 +120,9 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 
     public class MSSQLMSSQLBinaryGreaterNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return MSSQLMSSQLBinaryCompareNode.Compare(program, argument1, argument2) > 0;
@@ -131,9 +131,9 @@ namespace Alphora.Dataphor.DAE.Device.MSSQL
 
     public class MSSQLMSSQLBinaryInclusiveGreaterNode : BinaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
         {
-            if ((argument1 == null) || (argument2 == null))
+            if ((argument1.IsNull) || (argument2.IsNull))
                 return null;
             else
                 return MSSQLMSSQLBinaryCompareNode.Compare(program, argument1, argument2) >= 0;

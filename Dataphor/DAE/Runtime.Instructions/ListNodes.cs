@@ -42,12 +42,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		}
 		
 		// Evaluate
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			ListValue list = new ListValue(program.ValueManager, ListType);
 			for (int index = 0; index < NodeCount; index++)
 				list.Add(Nodes[index].Execute(program));
-			return list;
+			return new TaggedValue((object)list);
 		}
 		
 		public override Statement EmitStatement(EmitMode mode)
@@ -72,17 +72,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			_dataType = ((Schema.ListType)Nodes[0].DataType).ElementType;
 		}
 		
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
 			
 			if (ByReference)
-				return ((IList)argument1)[(int)argument2];
+				return ((ITaggedValueList)argument1.AsObject)[argument2.AsInt32];
 
-			return DataValue.CopyValue(program.ValueManager, ((IList)argument1)[(int)argument2]);
+			return DataValue.CopyValue(program.ValueManager, ((ITaggedValueList)argument1.AsObject)[(int)argument2.AsInt32]);
 		}
 
 		public override Statement EmitStatement(EmitMode mode)
@@ -106,23 +106,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Count(const AList : list) : integer;	
 	public class ListCountNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 			
-			return ((IList)argument1).Count;
+			return ((ITaggedValueList)argument1.AsObject).Count;
 		}
 	}
 	
 	// operator Clear(var AList : list);
 	public class ListClearNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			((IList)argument1).Clear();
+			((ITaggedValueList)argument1.AsObject).Clear();
 			return null;
 		}
 	}
@@ -143,9 +143,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.DetermineDataType(plan);
 		}
 		
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			return ((IList)argument1).Add(argument2);
+			return new TaggedValue(((ITaggedValueList)argument1.AsObject).Add(argument2));
 		}
 	}
 	
@@ -165,9 +165,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.DetermineDataType(plan);
 		}
 		
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
-			((IList)argument1).Insert((int)argument3, argument2);
+			((ITaggedValueList)argument1.AsObject).Insert((int)argument3.AsInt32, argument2);
 			return null;
 		}
 	}
@@ -175,9 +175,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator RemoveAt(var AList : list, const AIndex : integer);
 	public class ListRemoveAtNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			((IList)argument1).RemoveAt((int)argument2);
+			((ITaggedValueList)argument1.AsObject).RemoveAt((int)argument2.AsInt32);
 			return null;
 		}
 	}
@@ -234,7 +234,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		protected object InternalSearch(Program program, IList list, object tempValue, int startIndex, int length, int incrementor)
+		protected TaggedValue InternalSearch(Program program, ITaggedValueList list, TaggedValue tempValue, int startIndex, int length, int incrementor)
 		{
 			if (length < 0)
 				throw new RuntimeException(RuntimeException.Codes.InvalidLength, ErrorSeverity.Application);
@@ -253,8 +253,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					program.Stack.Push(list[index]);
 					try
 					{
-						object localTempValue = _equalNode.Execute(program);
-						if ((localTempValue != null) && (bool)localTempValue)
+						TaggedValue localTempValue = _equalNode.Execute(program);
+						if ((!localTempValue.IsNull) && (bool)localTempValue.AsBool)
 							return index;
 					}
 					finally
@@ -287,14 +287,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IndexOf(const AList : list, const AValue : generic);
 	public class ListIndexOfNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			IList list = (IList)arguments[0];
+			ITaggedValueList list = (ITaggedValueList)arguments[0].AsObject;
 			return InternalSearch(program, list, arguments[1], 0, list.Count, 1);
 		}
 	}
@@ -302,43 +302,43 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IndexOf(const AList : list, const AValue : generic, const AStartIndex : Integer);
 	public class ListIndexOfStartNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || arguments[2] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull || arguments[2].IsNull)
 				return null;
 			#endif
 			
-			IList list = (IList)arguments[0];
-			return InternalSearch(program, list, arguments[1], (int)arguments[2], list.Count, 1);
+			ITaggedValueList list = (ITaggedValueList)arguments[0].AsObject;
+			return InternalSearch(program, list, arguments[1], (int)arguments[2].AsInt32, list.Count, 1);
 		}
 	}
 
 	// operator IndexOf(const AList : list, const AValue : generic, const AStartIndex : Integer, const ALength : Integer);
 	public class ListIndexOfStartLengthNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || arguments[2] == null || arguments[3] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull || arguments[2].IsNull || arguments[3].IsNull)
 				return null;
 			#endif
 			
-			return InternalSearch(program, (IList)arguments[0], arguments[1], (int)arguments[2], (int)arguments[3], 1);
+			return InternalSearch(program, (ITaggedValueList)arguments[0].AsObject, arguments[1], (int)arguments[2].AsInt32, (int)arguments[3].AsInt32, 1);
 		}
 	}
 
 	// operator LastIndexOf(const AList : list, const AValue : generic);
 	public class ListLastIndexOfNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			IList list = (IList)arguments[0];
+			ITaggedValueList list = (ITaggedValueList)arguments[0].AsObject;
 			return InternalSearch(program, list, arguments[1], list.Count - 1, list.Count, -1);
 		}
 	}
@@ -346,29 +346,29 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LastIndexOf(const AList : list, const AValue : generic, const AStartIndex : Integer);
 	public class ListLastIndexOfStartNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || arguments[2] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull || arguments[2].IsNull)
 				return null;
 			#endif
 			
-			IList list = (IList)arguments[0];
-			return InternalSearch(program, list, arguments[1], (int)arguments[2], list.Count, -1);
+			ITaggedValueList list = (ITaggedValueList)arguments[0].AsObject;
+			return InternalSearch(program, list, arguments[1], (int)arguments[2].AsInt32, list.Count, -1);
 		}
 	}
 
 	// operator LastIndexOf(const AList : list, const AValue : generic, const AStartIndex : Integer, const ALength : Integer);
 	public class ListLastIndexOfStartLengthNode : BaseListIndexOfNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || arguments[2] == null || arguments[3] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull || arguments[2].IsNull || arguments[3].IsNull)
 				return null;
 			#endif
 			
-			return InternalSearch(program, (IList)arguments[0], arguments[1], (int)arguments[2], (int)arguments[3], -1);
+			return InternalSearch(program, (ITaggedValueList)arguments[0].AsObject, arguments[1], (int)arguments[2].AsInt32, (int)arguments[3].AsInt32, -1);
 		}
 	}
 
@@ -425,9 +425,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			IList list = (IList)argument1;
+			ITaggedValueList list = (ITaggedValueList)argument1.AsObject;
 			int listIndex = -1;
 			program.Stack.Push(argument2);
 			try
@@ -437,8 +437,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					program.Stack.Push(list[index]);
 					try
 					{
-						object tempValue = _equalNode.Execute(program);
-						if ((tempValue != null) && (bool)tempValue)
+						TaggedValue tempValue = _equalNode.Execute(program);
+						if ((!tempValue.IsNull) && (bool)tempValue.AsBool)
 						{
 							listIndex = index;
 							break;
@@ -524,10 +524,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			IList leftList = (IList)argument1;
-			IList rightList = (IList)argument2;
+			ITaggedValueList leftList = (ITaggedValueList)argument1.AsObject;
+			ITaggedValueList rightList = (ITaggedValueList)argument2.AsObject;
 			#if NILPROPOGATION
 			if ((leftList == null) || (rightList == null))
 				return null;
@@ -544,13 +544,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						program.Stack.Push(rightList[index]);
 						try
 						{
-							object tempValue = _equalNode.Execute(program);
+							TaggedValue tempValue = _equalNode.Execute(program);
 							#if NILPROPOGATION
-							if ((tempValue == null))
+							if ((tempValue.IsNull))
 								return null;
 							#endif
 
-							listsEqual = (bool)tempValue;
+							listsEqual = (bool)tempValue.AsBool;
 							if (!listsEqual)
 								break;
 						}
@@ -612,7 +612,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				string columnName = DefaultColumnName;
 				if (Nodes.Count >= 2)
 				{
-					columnName = (string)plan.EvaluateLiteralArgument(Nodes[1], "AColumnName");
+					columnName = (string)plan.EvaluateLiteralArgument(Nodes[1], "AColumnName").AsString;
 					SystemNameSelectorNode.CheckValidName(columnName);
 				}
 				
@@ -623,7 +623,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			string sequenceName = DefaultSequenceName;
 			if (Nodes.Count == 3)
 			{
-				sequenceName = (string)plan.EvaluateLiteralArgument(Nodes[2], "ASequenceName");
+				sequenceName = (string)plan.EvaluateLiteralArgument(Nodes[2], "ASequenceName").AsString;
 				SystemNameSelectorNode.CheckValidName(sequenceName);
 			}
 			
@@ -649,14 +649,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return sequenceName + (sequencePrefix == 0 ? "" : sequencePrefix.ToString());
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
 			{
 				result.Open();
 				
-				IList listValue = Nodes[0].Execute(program) as IList;
+				ITaggedValueList listValue = Nodes[0].Execute(program).AsObject as ITaggedValueList;
 				try
 				{
 					if (_isListOfRows)
@@ -664,7 +664,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						for (int index = 0; index < listValue.Count; index++)
 						{
 							IRow row = new Row(program.ValueManager, DataType.RowType);
-							(listValue[index] as IRow).CopyTo(row);
+							(listValue[index].AsObject as IRow).CopyTo(row);
 							row[DataType.RowType.Columns.Count - 1] = index;
 							result.Insert(row);
 						}
@@ -688,7 +688,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -716,9 +716,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			plan.AttachDependency(_equalitySort);
 		}
 		
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			IList sourceList = (IList)argument1;
+			ITaggedValueList sourceList = (ITaggedValueList)argument1.AsObject;
 			#if NILPROPOGATION
 			if (sourceList == null)
 				return null;
@@ -752,7 +752,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				throw;
 			}
 
-			return result;
+			return new TaggedValue((object)result);
 		}
 
 		protected override void InternalClone(PlanNode newNode)
@@ -808,18 +808,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if (Nodes[0].DataType is Schema.CursorType)
 			{
-				Cursor cursor = program.CursorManager.GetCursor(((CursorValue)Nodes[0].Execute(program)).ID);
+				Cursor cursor = program.CursorManager.GetCursor(((CursorValue)Nodes[0].Execute(program).AsObject).ID);
 				try
 				{
 					ListValue listValue = new ListValue(program.ValueManager, (Schema.IListType)_dataType);
 					while (CursorNext(program, cursor))
-						listValue.Add(CursorSelect(program, cursor));
+						listValue.Add(new TaggedValue((object)CursorSelect(program, cursor)));
 
-					return listValue;
+					return new TaggedValue((object)listValue);
 				}
 				finally
 				{
@@ -829,24 +829,24 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			{
 				var source = Nodes[0].Execute(program);
-				var sourceTable = source as ITable;
+				var sourceTable = source.Tag == TaggedValue.TagKind.Object ? source.AsObject as ITable : null;
 				if (sourceTable == null)
-					sourceTable = ((TableValue)source).OpenCursor();
+					sourceTable = ((TableValue)source.AsObject).OpenCursor();
 
 				try
 				{
 					ListValue listValue = new ListValue(program.ValueManager, (Schema.IListType)_dataType);
 					while (sourceTable.Next())
 					{
-						listValue.Add(sourceTable.Select());
+						listValue.Add(new TaggedValue((object)sourceTable.Select()));
 					}
-					return listValue;
+					return new TaggedValue((object)listValue);
 				}
 				finally
 				{
 					sourceTable.Close();
-					if (source is TableValue)
-						((TableValue)source).Dispose();
+					if (source.Tag == TaggedValue.TagKind.Object && source.AsObject is TableValue)
+						((TableValue)source.AsObject).Dispose();
 				}
 			}
 		}
@@ -975,12 +975,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			ListValue listValue = new ListValue(program.ValueManager, (Schema.IListType)_dataType);
 			if (Nodes[0].DataType is Schema.ICursorType)
 			{
-				CursorValue cursorValue = (CursorValue)Nodes[0].Execute(program);
+				CursorValue cursorValue = (CursorValue)Nodes[0].Execute(program).AsObject;
 				Cursor cursor = program.CursorManager.GetCursor(cursorValue.ID);
 				try
 				{
@@ -993,7 +993,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					{
 						using (Row row = new Row(program.ValueManager, (Schema.IRowType)_variableType))
 						{
-							program.Stack.Poke(stackIndex, row);
+							program.Stack.Poke(stackIndex, new TaggedValue((object)row));
 							try
 							{
 								while (CursorNext(program, cursor))
@@ -1003,15 +1003,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 										// Select row...
 										CursorSelect(program, cursor, row);
 										var returnResult = Nodes[1].Execute(program);
-										if (returnResult != null)
+										if (!returnResult.IsNull)
 										{
-											if (returnResult is IList)
+											if (returnResult.Tag == TaggedValue.TagKind.Object && returnResult.AsObject is ITaggedValueList)
 											{
 												try
 												{
-													for (int resultIndex = 0; resultIndex < ((IList)returnResult).Count; resultIndex++)
+													for (int resultIndex = 0; resultIndex < ((ITaggedValueList)returnResult.AsObject).Count; resultIndex++)
 													{
-														listValue.Add(DataValue.CopyValue(program.ValueManager, ((IList)returnResult)[resultIndex]));
+														listValue.Add(DataValue.CopyValue(program.ValueManager, ((ITaggedValueList)returnResult.AsObject)[resultIndex]));
 													}
 												}
 												finally
@@ -1048,7 +1048,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 			else
 			{
-				IList tempValue = (IList)Nodes[0].Execute(program);
+				ITaggedValueList tempValue = (ITaggedValueList)Nodes[0].Execute(program).AsObject;
 				if (tempValue != null)
 				{
 					try
@@ -1068,15 +1068,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									// Select iteration value
 									program.Stack.Poke(stackIndex, tempValue[index]);
 									var returnResult = Nodes[1].Execute(program);
-									if (returnResult != null)
+									if (!returnResult.IsNull)
 									{
-										if (returnResult is IList)
+										if (returnResult.Tag == TaggedValue.TagKind.Object && returnResult.AsObject is ITaggedValueList)
 										{
 											try
 											{
-												for (int resultIndex = 0; resultIndex < ((IList)returnResult).Count; resultIndex++)
+												for (int resultIndex = 0; resultIndex < ((ITaggedValueList)returnResult.AsObject).Count; resultIndex++)
 												{
-													listValue.Add(DataValue.CopyValue(program.ValueManager, ((IList)returnResult)[resultIndex]));
+													listValue.Add(DataValue.CopyValue(program.ValueManager, ((ITaggedValueList)returnResult.AsObject)[resultIndex]));
 												}
 											}
 											finally
@@ -1103,7 +1103,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				}
 			}
 
-			return listValue;
+			return new TaggedValue((object)listValue);
 		}
 		
 		public override Statement EmitStatement(EmitMode mode)
@@ -1256,7 +1256,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		}
 
 		// TODO: Convert this to pipelined execution when possible...
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -1265,7 +1265,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				if (Nodes[0].DataType is Schema.ICursorType)
 				{
-					CursorValue cursorValue = (CursorValue)Nodes[0].Execute(program);
+					CursorValue cursorValue = (CursorValue)Nodes[0].Execute(program).AsObject;
 					Cursor cursor = program.CursorManager.GetCursor(cursorValue.ID);
 					try
 					{
@@ -1278,7 +1278,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						{
 							using (Row row = new Row(program.ValueManager, (Schema.IRowType)_variableType))
 							{
-								program.Stack.Poke(stackIndex, row);
+								program.Stack.Poke(stackIndex, new TaggedValue((object)row));
 								try
 								{
 									while (CursorNext(program, cursor))
@@ -1287,7 +1287,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 										{
 											// Select row...
 											CursorSelect(program, cursor, row);
-											var resultRow = Nodes[1].Execute(program) as IRow;
+											var resultRow = Nodes[1].Execute(program).AsObject as IRow;
 											if (resultRow != null)
 												result.Insert(resultRow);
 											
@@ -1315,7 +1315,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				}
 				else
 				{
-					IList tempValue = (IList)Nodes[0].Execute(program);
+					ITaggedValueList tempValue = (ITaggedValueList)Nodes[0].Execute(program).AsObject;
 					if (tempValue != null)
 					{
 						try
@@ -1334,7 +1334,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									{
 										// Select iteration value
 										program.Stack.Poke(stackIndex, tempValue[index]);
-										var resultRow = Nodes[1].Execute(program) as IRow;
+										var resultRow = Nodes[1].Execute(program).AsObject as IRow;
 										if (resultRow != null)
 											result.Insert(resultRow);
 									}
@@ -1354,7 +1354,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{

@@ -334,19 +334,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
     {
 		public VersionNumberConveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
 			return VersionNumber.CSizeOf;
 		}
 
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
-			return VersionNumber.Read(buffer, offset);
+			return new TaggedValue((object)VersionNumber.Read(buffer, offset));
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			((VersionNumber)tempValue).Write(buffer, offset);
+			((VersionNumber)tempValue.AsObject).Write(buffer, offset);
 		}
     }
     
@@ -356,214 +356,214 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	// operator VersionNumber(AMajor : Integer, AMinor : Integer, ARevision : Integer, ABuild : Integer) : VersionNumber;
 	public class VersionNumberSelectorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
 			for (int index = 0; index < arguments.Length; index++)
-				if (arguments[index] == null)
+				if (arguments[index].IsNull)
 					return null;
 			#endif
 
 			return 
-				new VersionNumber
+				new TaggedValue((object)new VersionNumber
 				(
-					(int)arguments[0], 
-					arguments.Length > 1 ? (int)arguments[1] : -1,
-					arguments.Length > 2 ? (int)arguments[2] : -1,
-					arguments.Length > 3 ? (int)arguments[3] : -1
-				);
+					(int)arguments[0].AsInt32, 
+					arguments.Length > 1 ? (int)arguments[1].AsInt32 : -1,
+					arguments.Length > 2 ? (int)arguments[2].AsInt32 : -1,
+					arguments.Length > 3 ? (int)arguments[3].AsInt32 : -1
+				));
 		}
 	}
 	
 	// operator VersionNumber.ReadMajor(AValue : VersionNumber) : Integer;
 	public class VersionNumberMajorReadAccessorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 			
-			return ((VersionNumber)arguments[0]).Major;
+			return ((VersionNumber)arguments[0].AsObject).Major;
 		}
 	}
 	
 	// operator VersionNumber.WriteMajor(AValue : VersionNumber, AMajor : Integer) : VersionNumber;
 	public class VersionNumberMajorWriteAccessorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			VersionNumber tempValue = (VersionNumber)arguments[0];
-			return new VersionNumber((int)arguments[1], tempValue.Minor, tempValue.Revision, tempValue.Build);
+			VersionNumber tempValue = (VersionNumber)arguments[0].AsObject;
+			return new TaggedValue((object)new VersionNumber((int)arguments[1].AsInt32, tempValue.Minor, tempValue.Revision, tempValue.Build));
 		}
 	}
 
 	// operator VersionNumber.ReadMinor(AValue : VersionNumber) : Integer;
 	public class VersionNumberMinorReadAccessorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 			
-			return ((VersionNumber)arguments[0]).Minor;
+			return ((VersionNumber)arguments[0].AsObject).Minor;
 		}
 	}
 	
 	// operator VersionNumber.WriteMinor(AValue : VersionNumber, AMinor : Integer) : VersionNumber;
 	public class VersionNumberMinorWriteAccessorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			VersionNumber tempValue = (VersionNumber)arguments[0];
-			return new VersionNumber(tempValue.Major, (int)arguments[1], tempValue.Revision, tempValue.Build);
+			VersionNumber tempValue = (VersionNumber)arguments[0].AsObject;
+			return new TaggedValue((object)new VersionNumber(tempValue.Major, (int)arguments[1].AsInt32, tempValue.Revision, tempValue.Build));
 		}
 	}
 
 	// operator VersionNumber.ReadRevision(AValue : VersionNumber) : Integer;
 	public class VersionNumberRevisionReadAccessorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 			
-			return ((VersionNumber)arguments[0]).Revision;
+			return ((VersionNumber)arguments[0].AsObject).Revision;
 		}
 	}
 	
 	// operator VersionNumber.WriteRevision(AValue : VersionNumber, ARevision : Integer) : VersionNumber;
 	public class VersionNumberRevisionWriteAccessorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			VersionNumber tempValue = (VersionNumber)arguments[0];
-			return new VersionNumber(tempValue.Major, tempValue.Minor, (int)arguments[1], tempValue.Build);
+			VersionNumber tempValue = (VersionNumber)arguments[0].AsObject;
+			return new TaggedValue((object)new VersionNumber(tempValue.Major, tempValue.Minor, (int)arguments[1].AsInt32, tempValue.Build));
 		}
 	}
 
 	// operator VersionNumber.ReadBuild(AValue : VersionNumber) : Integer;
 	public class VersionNumberBuildReadAccessorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 			
-			return ((VersionNumber)arguments[0]).Build;
+			return ((VersionNumber)arguments[0].AsObject).Build;
 		}
 	}
 	
 	// operator VersionNumber.WriteBuild(AValue : VersionNumber, ABuild : Integer) : VersionNumber;
 	public class VersionNumberBuildWriteAccessorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			VersionNumber tempValue = (VersionNumber)arguments[0];
-			return new VersionNumber(tempValue.Major, tempValue.Minor, tempValue.Revision, (int)arguments[1]);
+			VersionNumber tempValue = (VersionNumber)arguments[0].AsObject;
+			return new TaggedValue((object)new VersionNumber(tempValue.Major, tempValue.Minor, tempValue.Revision, (int)arguments[1].AsInt32));
 		}
 	}
 	
     // VersionNumberAsStringSelectorNode
     public class VersionNumberAsStringSelectorNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 			
-			return VersionNumber.Parse((string)arguments[0]);
+			return new TaggedValue((object)VersionNumber.Parse((string)arguments[0].AsString));
 		}
     }
     
     // VersionNumberAsStringReadAccessorNode
     public class VersionNumberAsStringReadAccessorNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 			
-			return ((VersionNumber)arguments[0]).ToString();
+			return ((VersionNumber)arguments[0].AsObject).ToString();
 		}
     }
     
     // VersionNumberAsStringWriteAccessorNode
     public class VersionNumberAsStringWriteAccessorNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[1] == null)
+			if (arguments[1].IsNull)
 				return null;
 			#endif
 			
-			return VersionNumber.Parse((string)arguments[1]);
+			return new TaggedValue((object)VersionNumber.Parse((string)arguments[1].AsString));
 		}
     }   
 
 	// operator iCompare(ALeftValue : VersionNumber, ARightValue : VersionNumber) : Integer
 	public class VersionNumberCompareNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			return VersionNumber.Compare((VersionNumber)arguments[0], (VersionNumber)arguments[1]);
+			return new TaggedValue((object)VersionNumber.Compare((VersionNumber)arguments[0].AsObject, (VersionNumber)arguments[1].AsObject));
 		}
 	}
 
 	// operator Max(ALeftValue : VersionNumber, ARightValue : VersionNumber) : VersionNumber
 	public class VersionNumberMaxNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			if (arguments[0] == null)
-				if (arguments[1] == null)
+			if (arguments[0].IsNull)
+				if (arguments[1].IsNull)
 					return null;
 				else
 					return arguments[1];
-			else if (arguments[1] == null)
+			else if (arguments[1].IsNull)
 				return arguments[0];
 			else
 			{
-				VersionNumber tempValue = (VersionNumber)arguments[0];
-				VersionNumber RValue = (VersionNumber)arguments[1];
-				return tempValue > RValue ? tempValue : RValue;
+				VersionNumber tempValue = (VersionNumber)arguments[0].AsObject;
+				VersionNumber RValue = (VersionNumber)arguments[1].AsObject;
+				return new TaggedValue((object)(tempValue > RValue ? tempValue : RValue));
 			}
 		}
 	}
@@ -571,20 +571,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	// operator Min(ALeftValue : VersionNumber, ARightValue : VersionNumber) : VersionNumber
 	public class VersionNumberMinNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			if (arguments[0] == null)
-				if (arguments[1] == null)
+			if (arguments[0].IsNull)
+				if (arguments[1].IsNull)
 					return null;
 				else
 					return arguments[1];
-			else if (arguments[1] == null)
+			else if (arguments[1].IsNull)
 				return arguments[0];
 			else
 			{
-				VersionNumber tempValue = (VersionNumber)arguments[0];
-				VersionNumber RValue = (VersionNumber)arguments[1];
-				return tempValue < RValue ? tempValue : RValue;
+				VersionNumber tempValue = (VersionNumber)arguments[0].AsObject;
+				VersionNumber RValue = (VersionNumber)arguments[1].AsObject;
+				return new TaggedValue((object)(tempValue < RValue ? tempValue : RValue));
 			}
 		}
 	}
@@ -592,98 +592,98 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	// create operator iEqual(const ALeftValue : VersionNumber, const ARightValue : VersionNumber) : Boolean
 	public class VersionNumberEqualNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			return (VersionNumber)arguments[0] == (VersionNumber)arguments[1];
+			return (VersionNumber)arguments[0].AsObject == (VersionNumber)arguments[1].AsObject;
 		}
 	}
 
 	// create operator iNotEqual(const ALeftValue : VersionNumber, const ARightValue : VersionNumber) : Boolean
 	public class VersionNumberNotEqualNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			return (VersionNumber)arguments[0] != (VersionNumber)arguments[1];
+			return (VersionNumber)arguments[0].AsObject != (VersionNumber)arguments[1].AsObject;
 		}
 	}
 
 	// create operator iLess(const ALeftValue : VersionNumber, const ARightValue : VersionNumber) : Boolean
 	public class VersionNumberLessNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			return (VersionNumber)arguments[0] < (VersionNumber)arguments[1];
+			return (VersionNumber)arguments[0].AsObject < (VersionNumber)arguments[1].AsObject;
 		}
 	}
 
 	// create operator iInclusiveLess(const ALeftValue : VersionNumber, const ARightValue : VersionNumber) : Boolean
 	public class VersionNumberInclusiveLessNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			return (VersionNumber)arguments[0] <= (VersionNumber)arguments[1];
+			return (VersionNumber)arguments[0].AsObject <= (VersionNumber)arguments[1].AsObject;
 		}
 	}
 
 	// create operator iGreater(const ALeftValue : VersionNumber, const ARightValue : VersionNumber) : Boolean
 	public class VersionNumberGreaterNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			return (VersionNumber)arguments[0] > (VersionNumber)arguments[1];
+			return (VersionNumber)arguments[0].AsObject > (VersionNumber)arguments[1].AsObject;
 		}
 	}
 
 	// create operator iInclusiveGreater(const ALeftValue : VersionNumber, const ARightValue : VersionNumber) : Boolean
 	public class VersionNumberInclusiveGreaterNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			return (VersionNumber)arguments[0] >= (VersionNumber)arguments[1];
+			return (VersionNumber)arguments[0].AsObject >= (VersionNumber)arguments[1].AsObject;
 		}
 	}
 
 	// operator Compatible(const ASource : VersionNumber, const ATarget : VersionNumber) : Boolean
 	public class VersionNumberCompatibleNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
 			
-			return VersionNumber.Compatible((VersionNumber)arguments[0], (VersionNumber)arguments[1]);
+			return VersionNumber.Compatible((VersionNumber)arguments[0].AsObject, (VersionNumber)arguments[1].AsObject);
 		}
 	}
 	
@@ -691,14 +691,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	// operator ToIString(const AVersionNumber : VersionNumber) : IString;
 	public class VersionNumberToStringNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 			
-			return ((VersionNumber)arguments[0]).ToString();
+			return ((VersionNumber)arguments[0].AsObject).ToString();
 		}
 	}
 	
@@ -706,14 +706,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	// operator ToVersionNumber(const AString : IString) : VersionNumber;
 	public class StringToVersionNumberNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 			
-			return VersionNumber.Parse((string)arguments[0]);
+			return new TaggedValue((object)VersionNumber.Parse((string)arguments[0].AsString));
 		}
 	}
 }

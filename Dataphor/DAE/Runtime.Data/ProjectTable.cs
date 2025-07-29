@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -47,7 +47,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
         // Table Support
         protected override void InternalOpen()
         {
-			_sourceTable = (Table)Node.Nodes[0].Execute(Program);
+			_sourceTable = (Table)Node.Nodes[0].Execute(Program).AsObject;
 			_sourceRow = new Row(Manager, ((Schema.TableType)Node.DataType).RowType); // Prepare the row on the projected nodes, the select will only fill in what it can
 			if (Node.DistinctRequired)
 			{
@@ -115,14 +115,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							break;
 						}
 						
-						Program.Stack.Push(_currentRow);
+						Program.Stack.Push(new TaggedValue((object)_currentRow));
 						try
 						{
-							Program.Stack.Push(_lastRow);
+							Program.Stack.Push(new TaggedValue((object)_lastRow));
 							try
 							{
-								object equal = Node.EqualNode.Execute(Program);
-								if ((equal == null) || !(bool)equal)
+								TaggedValue equal = Node.EqualNode.Execute(Program);
+								if ((equal.IsNull) || !(bool)equal.AsBool)
 									break;
 							}
 							finally
@@ -195,7 +195,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
         // Table Support
         protected override void InternalOpen()
         {
-			_sourceTable = (Table)Node.Nodes[0].Execute(Program);
+			_sourceTable = (Table)Node.Nodes[0].Execute(Program).AsObject;
 			_sourceRow = new Row(Manager, ((Schema.TableType)Node.DataType).RowType); // Prepare the row on the projected nodes, the select will only fill in what it can
 
 			_map = new NativeMap(Manager, Node.TableVar, Node.Key, Node.EqualitySorts);

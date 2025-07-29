@@ -28,9 +28,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator CreateRight(const ARightName : System.Name, const AUserID : System.String);</remarks>
     public class SystemCreateRightNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			CreateRightNode.CreateRight(program, (string)arguments[0], (arguments.Length == 2) ? (string)arguments[1] : program.Plan.User.ID);
+			CreateRightNode.CreateRight(program, (string)arguments[0].AsString, (arguments.Length == 2) ? (string)arguments[1].AsString : program.Plan.User.ID);
 			return null;
 		}
     }
@@ -38,9 +38,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator DropRight(const ARightName : String); </remarks>
     public class SystemDropRightNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			DropRightNode.DropRight(program, (string)arguments[0]);
+			DropRightNode.DropRight(program, (string)arguments[0].AsString);
 			return null;
 		}
     }
@@ -48,16 +48,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator RightExists(ARightName : string) : boolean; </remarks>
     public class SystemRightExistsNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).RightExists((string)arguments[0]);
+			return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).RightExists((string)arguments[0].AsString);
 		}
     }
 
     /// <remarks>operator CreateGroup(const AGroupName : String, const AParentGroupName : String); </remarks>
     public class SystemCreateGroupNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			// Deprecated, stubbed for backwards compatibility
 			return null;
@@ -67,9 +67,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator CreateRole(const ARoleName : Name);    
     public class SystemCreateRoleNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.Role role = new Schema.Role(Schema.ObjectName.Qualify((string)arguments[0], program.Plan.CurrentLibrary.Name));
+			Schema.Role role = new Schema.Role(Schema.ObjectName.Qualify((string)arguments[0].AsString, program.Plan.CurrentLibrary.Name));
 			role.Owner = program.Plan.User;
 			role.Library = program.Plan.CurrentLibrary;
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).InsertRole(role);
@@ -80,9 +80,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator DropRole(const ARoleName : Name);
     public class SystemDropRoleNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as Schema.Role;
+			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString, true) as Schema.Role;
 			if (role == null)
 				throw new CompilerException(CompilerException.Codes.RoleIdentifierExpected);
 				
@@ -95,11 +95,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator RoleExists(ARoleName : string) : boolean; </remarks>
     public class SystemRoleExistsNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			lock (program.Catalog)
 			{
-				Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], false);
+				Schema.Object objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString, false);
 				return objectValue is Schema.Role;
 			}
 		}
@@ -108,23 +108,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator RoleHasRight(ARoleName : String, ARightName : Name) : System.Boolean; </remarks>
     public class SystemRoleHasRightNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as Schema.Role;
-			return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).RoleHasRight(role, (string)arguments[1]);
+			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString, true) as Schema.Role;
+			return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).RoleHasRight(role, (string)arguments[1].AsString);
 		}
     }
 
     /// <remarks>operator CreateUser(AUserID : String, AUserName : String, APassword : String); </remarks>
     public class SystemCreateUserNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			program.Plan.CheckRight(Schema.RightNames.CreateUser);
-			string userID = (string)arguments[0];
+			string userID = (string)arguments[0].AsString;
 			if (((ServerCatalogDeviceSession)program.CatalogDeviceSession).UserExists(userID))
 				throw new Schema.SchemaException(Schema.SchemaException.Codes.DuplicateUserID, userID);
-			Schema.User user = new Schema.User(userID, (string)arguments[1], Schema.SecurityUtility.EncryptPassword((string)arguments[2]));
+			Schema.User user = new Schema.User(userID, (string)arguments[1].AsString, Schema.SecurityUtility.EncryptPassword((string)arguments[2].AsString));
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).InsertUser(user);
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).InsertUserRole(user.ID, program.ServerProcess.ServerSession.Server.UserRole.ID);
 			return null;
@@ -135,13 +135,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator CreateUserWithEncryptedPassword(AUserID : string, AUserName : string, AEncryptedPassword : string, AGroupName : String); </remarks> // Deprecated
     public class SystemCreateUserWithEncryptedPasswordNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			program.Plan.CheckRight(Schema.RightNames.CreateUser);
-			string userID = (string)arguments[0];
+			string userID = (string)arguments[0].AsString;
 			if (((ServerCatalogDeviceSession)program.CatalogDeviceSession).UserExists(userID))
 				throw new Schema.SchemaException(Schema.SchemaException.Codes.DuplicateUserID, userID);
-			Schema.User user = new Schema.User(userID, (string)arguments[1], (string)arguments[2]);
+			Schema.User user = new Schema.User(userID, (string)arguments[1].AsString, (string)arguments[2].AsString);
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).InsertUser(user);
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).InsertUserRole(user.ID, program.ServerProcess.ServerSession.Server.UserRole.ID);
 			return null;
@@ -151,11 +151,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator SetPassword(AUserID : string, APassword : string); </remarks>
     public class SystemSetPasswordNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string userID = (string)arguments[0];
+			string userID = (string)arguments[0].AsString;
 			program.Plan.CheckAuthorized(userID);
-			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetUserPassword(userID, Schema.SecurityUtility.EncryptPassword((string)arguments[1]));
+			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetUserPassword(userID, Schema.SecurityUtility.EncryptPassword((string)arguments[1].AsString));
 			return null;
 		}
     }
@@ -163,11 +163,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator SetEncryptedPassword(AUserID : string, AEncryptedPassword : string); </remarks>
     public class SystemSetEncryptedPasswordNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string userID = (string)arguments[0];
+			string userID = (string)arguments[0].AsString;
 			program.Plan.CheckAuthorized(userID);
-			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetUserPassword(userID, (string)arguments[1]);
+			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetUserPassword(userID, (string)arguments[1].AsString);
 			return null;
 		}
     }
@@ -175,13 +175,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator ChangePassword(AOldPassword : string, ANewPassword : string); </remarks>
     public class SystemChangePasswordNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			Schema.User user = program.ServerProcess.ServerSession.User;
-			if (String.Compare((string)arguments[0], Schema.SecurityUtility.DecryptPassword(user.Password), true) != 0)
+			if (String.Compare((string)arguments[0].AsString, Schema.SecurityUtility.DecryptPassword(user.Password), true) != 0)
 				throw new ServerException(ServerException.Codes.InvalidPassword);
 
-			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetUserPassword(user.ID, Schema.SecurityUtility.EncryptPassword((string)arguments[1]));
+			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetUserPassword(user.ID, Schema.SecurityUtility.EncryptPassword((string)arguments[1].AsString));
 			return null;
 		}
     }
@@ -189,12 +189,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator SetUserName(AUserID : string, AUserName : string); </remarks>
     public class SystemSetUserNameNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string userID = (string)arguments[0];
+			string userID = (string)arguments[0].AsString;
 			if (String.Compare(program.ServerProcess.ServerSession.User.ID, userID, true) != 0)
 				program.Plan.CheckAuthorized(userID);
-			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetUserName(userID, (string)arguments[1]);
+			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetUserName(userID, (string)arguments[1].AsString);
 			return null;
 		}
     }
@@ -202,9 +202,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator DropUser(AUserID : string); </remarks>
     public class SystemDropUserNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
 			
 			if ((String.Compare(user.ID, Server.Engine.SystemUserID, true) == 0) || (String.Compare(user.ID, Server.Engine.AdminUserID, true) == 0))
 				throw new ServerException(ServerException.Codes.CannotDropSystemUsers);
@@ -230,19 +230,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator UserExists(AUserID : string) : boolean; </remarks>
     public class SystemUserExistsNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).UserExists((string)arguments[0]);
+			return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).UserExists((string)arguments[0].AsString);
 		}
     }
     
     // operator AddUserToRole
     public class SystemAddUserToRoleNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
-			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Role;
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
+			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Role;
 			if (role == null)
 				throw new CompilerException(CompilerException.Codes.RoleIdentifierExpected);
 				
@@ -257,10 +257,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator RemoveUserFromRole
     public class SystemRemoveUserFromRoleNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
-			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Role;
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
+			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Role;
 			if (role == null)
 				throw new CompilerException(CompilerException.Codes.RoleIdentifierExpected);
 				
@@ -276,7 +276,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator AddGroupToRole(const AGroupName : String, const ARoleName : Name, const AInherited : Boolean);
     public class SystemAddGroupToRoleNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			// Deprecated, stubbed for backwards compatibility
 			return null;
@@ -294,12 +294,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).GrantRightToRole(rightName, role.ID);
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Role;
+			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Role;
 			if (role == null)
 				throw new CompilerException(CompilerException.Codes.RoleIdentifierExpected);
-			GrantRight(program, (string)arguments[0], role);
+			GrantRight(program, (string)arguments[0].AsString, role);
 			return null;
 		}
     }
@@ -307,11 +307,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator SafeGrantRightToRole(ARightName : String, ARoleName : Name); </remarks>
     public class SystemSafeGrantRightToRoleNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], false) as Schema.Role;
+			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, false) as Schema.Role;
 			if (role != null)
-				SystemGrantRightToRoleNode.GrantRight(program, (string)arguments[0], role);
+				SystemGrantRightToRoleNode.GrantRight(program, (string)arguments[0].AsString, role);
 			return null;
 		}
     }
@@ -319,7 +319,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator SafeGrantRightToGroup(ARightName : String, AGroupName : String, AInherited : Boolean, AApplyRecursively : Boolean, AIncludeUsers : Boolean); </remarks>
     public class SystemSafeGrantRightToGroupNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			// Deprecated, stubbed for backwards compatibility
 			return null;
@@ -338,10 +338,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).GrantRightToUser(rightName, user.ID);
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1]);
-			GrantRight(program, user, (string)arguments[0]);
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1].AsString);
+			GrantRight(program, user, (string)arguments[0].AsString);
 			return null;
 		}
     }
@@ -351,11 +351,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     ///	</remarks>
     public class SystemSafeGrantRightToUserNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1], false);
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1].AsString, false);
 			if (user != null)
-				SystemGrantRightToUserNode.GrantRight(program, user, (string)arguments[0]);
+				SystemGrantRightToUserNode.GrantRight(program, user, (string)arguments[0].AsString);
 			return null;
 		}
     }
@@ -373,12 +373,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).RevokeRightFromRole(rightName, role.ID);
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Role;
+			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Role;
 			if (role == null)
 				throw new CompilerException(CompilerException.Codes.RoleIdentifierExpected);
-			RevokeRight(program, (string)arguments[0], role);
+			RevokeRight(program, (string)arguments[0].AsString, role);
 			return null;
 		}
     }
@@ -388,11 +388,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     ///	</remarks>
     public class SystemSafeRevokeRightFromRoleNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], false) as Schema.Role;
+			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, false) as Schema.Role;
 			if (role != null)
-				SystemRevokeRightFromRoleNode.RevokeRight(program, (string)arguments[0], role);
+				SystemRevokeRightFromRoleNode.RevokeRight(program, (string)arguments[0].AsString, role);
 			return null;
 		}
     }
@@ -409,10 +409,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).RevokeRightFromUser(rightName, user.ID);
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1]);
-			RevokeRight(program, (string)arguments[0], user);
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1].AsString);
+			RevokeRight(program, (string)arguments[0].AsString, user);
 			return null;
 		}
     }
@@ -422,11 +422,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     ///	</remarks>
     public class SystemSafeRevokeRightFromUserNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1], false);
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1].AsString, false);
 			if (user != null)
-				SystemRevokeRightFromUserNode.RevokeRight(program, (string)arguments[0], user);
+				SystemRevokeRightFromUserNode.RevokeRight(program, (string)arguments[0].AsString, user);
 			return null;
 		}
     }
@@ -434,10 +434,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator RevertRightForRole(ARightName : Name, ARoleName : Name);</remarks>
     public class SystemRevertRightForRoleNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string rightName = (string)arguments[0];
-			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Role;
+			string rightName = (string)arguments[0].AsString;
+			Schema.Role role = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Role;
 			if (role == null)
 				throw new CompilerException(CompilerException.Codes.RoleIdentifierExpected);
 
@@ -452,10 +452,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator RevertRightForUser(ARightName : String, AUserID : String);</remarks>
     public class SystemRevertRightForUserNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string rightName = (string)arguments[0];
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1]);
+			string rightName = (string)arguments[0].AsString;
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1].AsString);
 			program.Plan.CheckAuthorized(user.ID);
 			program.Plan.CheckRight(rightName);
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).RevertRightForUser(rightName, user.ID);
@@ -514,13 +514,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.CatalogObject objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], false) as Schema.CatalogObject;
+			Schema.CatalogObject objectValue = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString, false) as Schema.CatalogObject;
 			if (objectValue == null) 
 				throw new Schema.SchemaException(Schema.SchemaException.Codes.CatalogObjectExpected, objectValue.Name);
 
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1]);
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1].AsString);
 			if (program.Plan.User.ID != user.ID)
 				program.Plan.CheckAuthorized(user.ID);
 			if (!objectValue.IsOwner(program.Plan.User))
@@ -534,11 +534,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator SetRightOwner(ARightName : Name, AUserID : String); </remarks>
     public class SystemSetRightOwnerNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			string rightName = (string)arguments[0];
+			string rightName = (string)arguments[0].AsString;
 			Schema.Right right = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveRight(rightName);
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1]);
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[1].AsString);
 			if (right.IsGenerated)
 				throw new ServerException(ServerException.Codes.CannotDropGeneratedRight, right.Name);
 				
@@ -555,10 +555,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator UserHasRight(AUserID : String, ARightName : Name) : System.Boolean; </remarks>
     public class SystemUserHasRightNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
-			return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).UserHasRight(user.ID, (string)arguments[1]);
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
+			return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).UserHasRight(user.ID, (string)arguments[1].AsString);
 		}
     }
 
@@ -566,10 +566,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator CreateDeviceUser(AUserID : string, ADeviceName : System.Name, ADeviceUserID : string, ADevicePassword : string, AConnectionString : string); </remarks>
 	public class SystemCreateDeviceUserNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
-			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Device;
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
+			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Device;
 			if (device == null)
 				throw new CompilerException(CompilerException.Codes.DeviceIdentifierExpected);
 			if (user.IsSystemUser())
@@ -580,9 +580,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (((ServerCatalogDeviceSession)program.CatalogDeviceSession).DeviceUserExists(device, user))
 				throw new Schema.SchemaException(Schema.SchemaException.Codes.DuplicateDeviceUser, user.ID, device.Name);
 				
-			Schema.DeviceUser deviceUser = new Schema.DeviceUser(user, device, (string)arguments[2], Schema.SecurityUtility.EncryptPassword((string)arguments[3]));
-			if ((arguments.Length == 5) && (arguments[4] != null))
-				deviceUser.ConnectionParameters = (string)arguments[4];				
+			Schema.DeviceUser deviceUser = new Schema.DeviceUser(user, device, (string)arguments[2].AsString, Schema.SecurityUtility.EncryptPassword((string)arguments[3].AsString));
+			if ((arguments.Length == 5) && !(arguments[4].IsNull))
+				deviceUser.ConnectionParameters = (string)arguments[4].AsString;				
 			
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).InsertDeviceUser(deviceUser);	
 			return null;
@@ -593,10 +593,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator CreateDeviceUserWithEncryptedPassword(AUserID : String, ADeviceName : System.Name, ADeviceUserID : String, ADevicePassword : String, AConnectionString : String); </remarks>
 	public class SystemCreateDeviceUserWithEncryptedPasswordNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
-			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Device;
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
+			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Device;
 			if (device == null)
 				throw new CompilerException(CompilerException.Codes.DeviceIdentifierExpected);
 			if (user.IsSystemUser())
@@ -607,9 +607,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (((ServerCatalogDeviceSession)program.CatalogDeviceSession).DeviceUserExists(device, user))
 				throw new Schema.SchemaException(Schema.SchemaException.Codes.DuplicateDeviceUser, user.ID, device.Name);
 
-			Schema.DeviceUser deviceUser = new Schema.DeviceUser(user, device, (string)arguments[2], (string)arguments[3]);
-			if ((arguments.Length == 5) && (arguments[4] != null))
-				deviceUser.ConnectionParameters = (string)arguments[4];
+			Schema.DeviceUser deviceUser = new Schema.DeviceUser(user, device, (string)arguments[2].AsString, (string)arguments[3].AsString);
+			if ((arguments.Length == 5) && (!arguments[4].IsNull))
+				deviceUser.ConnectionParameters = (string)arguments[4].AsString;
 
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).InsertDeviceUser(deviceUser);
 			return null;
@@ -619,10 +619,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator SetDeviceUserID(AUserID : string, ADeviceName : System.Name, ADeviceUserID : string); </remarks>
     public class SystemSetDeviceUserIDNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
-			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Device;
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
+			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Device;
 			if (device == null)
 				throw new CompilerException(CompilerException.Codes.DeviceIdentifierExpected);
 			if (user.IsSystemUser())
@@ -631,7 +631,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				program.Plan.CheckAuthorized(user.ID);
 			program.Plan.CheckRight(device.GetRight(Schema.RightNames.MaintainUsers));
 			Schema.DeviceUser deviceUser = program.CatalogDeviceSession.ResolveDeviceUser(device, user);
-			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetDeviceUserID(deviceUser, (string)arguments[2]);
+			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetDeviceUserID(deviceUser, (string)arguments[2].AsString);
 			//LDeviceUser.DeviceUserID = (string)AArguments[2];
 			//((ServerCatalogDeviceSession)AProgram.CatalogDeviceSession).UpdateDeviceUser(LDeviceUser);
 			return null;
@@ -641,10 +641,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator SetDeviceUserConnectionParameters(AUserID : string, ADeviceName : System.Name, AConnectionParameters : String); </remarks>
     public class SystemSetDeviceUserConnectionParametersNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
-			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Device;
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
+			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Device;
 			if (device == null)
 				throw new CompilerException(CompilerException.Codes.DeviceIdentifierExpected);
 			if (user.IsSystemUser())
@@ -653,7 +653,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				program.Plan.CheckAuthorized(user.ID);
 			program.Plan.CheckRight(device.GetRight(Schema.RightNames.MaintainUsers));
 			Schema.DeviceUser deviceUser = program.CatalogDeviceSession.ResolveDeviceUser(device, user);
-			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetDeviceUserConnectionParameters(deviceUser, (string)arguments[2]);
+			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetDeviceUserConnectionParameters(deviceUser, (string)arguments[2].AsString);
 			//LDeviceUser.ConnectionParameters = (string)AArguments[2];
 			//((ServerCatalogDeviceSession)AProgram.CatalogDeviceSession).UpdateDeviceUser(LDeviceUser);
 			return null;
@@ -663,10 +663,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator SetDeviceUserPassword(AUserID : string, ADeviceName : System.Name, ADevicePassword : string); </remarks>
     public class SystemSetDeviceUserPasswordNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
-			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Device;
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
+			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Device;
 			if (device == null)
 				throw new CompilerException(CompilerException.Codes.DeviceIdentifierExpected);
 			if (user.IsSystemUser())
@@ -675,7 +675,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				program.Plan.CheckAuthorized(user.ID);
 			program.Plan.CheckRight(device.GetRight(Schema.RightNames.MaintainUsers));
 			Schema.DeviceUser deviceUser = program.CatalogDeviceSession.ResolveDeviceUser(device, user);
-			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetDeviceUserPassword(deviceUser, Schema.SecurityUtility.EncryptPassword((string)arguments[2]));
+			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetDeviceUserPassword(deviceUser, Schema.SecurityUtility.EncryptPassword((string)arguments[2].AsString));
 			//LDeviceUser.DevicePassword = Schema.SecurityUtility.EncryptPassword((string)AArguments[2]);
 			//((ServerCatalogDeviceSession)AProgram.CatalogDeviceSession).UpdateDeviceUser(LDeviceUser);
 			return null;
@@ -685,9 +685,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator ChangeDeviceUserPasswordNode(ADeviceName : System.Name, AOldPassword : string, ANewPassword : string); </remarks>
     public class SystemChangeDeviceUserPasswordNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as Schema.Device;
+			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString, true) as Schema.Device;
 			if (device == null)
 				throw new CompilerException(CompilerException.Codes.DeviceIdentifierExpected);
 			Schema.User user = program.ServerProcess.ServerSession.User;
@@ -695,9 +695,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				throw new ServerException(ServerException.Codes.UnauthorizedUser, ErrorSeverity.Environment, program.Plan.User.ID);
 				
 			Schema.DeviceUser deviceUser = program.CatalogDeviceSession.ResolveDeviceUser(device, user);
-			if (String.Compare((string)arguments[1], Schema.SecurityUtility.DecryptPassword(deviceUser.DevicePassword), true) != 0)
+			if (String.Compare((string)arguments[1].AsString, Schema.SecurityUtility.DecryptPassword(deviceUser.DevicePassword), true) != 0)
 				throw new ServerException(ServerException.Codes.InvalidPassword);
-			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetDeviceUserPassword(deviceUser, Schema.SecurityUtility.EncryptPassword((string)arguments[2]));
+			((ServerCatalogDeviceSession)program.CatalogDeviceSession).SetDeviceUserPassword(deviceUser, Schema.SecurityUtility.EncryptPassword((string)arguments[2].AsString));
 			//LDeviceUser.DevicePassword = Schema.SecurityUtility.EncryptPassword((string)AArguments[2]);
 			//((ServerCatalogDeviceSession)AProgram.CatalogDeviceSession).UpdateDeviceUser(LDeviceUser);
 			return null;
@@ -707,10 +707,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator DropDeviceUser(AUserID : string, ADeviceName : System.Name); </remarks>
     public class SystemDropDeviceUserNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
-			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Device;
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
+			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Device;
 			if (device == null)
 				throw new CompilerException(CompilerException.Codes.DeviceIdentifierExpected);
 			if (user.IsSystemUser())
@@ -727,10 +727,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator DeviceUserExists(AUserID : string, ADeviceName : System.Name) : boolean; </remarks>
     public class SystemDeviceUserExistsNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0]);
-			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.Device;
+			Schema.User user = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).ResolveUser((string)arguments[0].AsString);
+			Schema.Device device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.Device;
 			if (device == null)
 				throw new CompilerException(CompilerException.Codes.DeviceIdentifierExpected);
 			Schema.DeviceUser deviceUser = program.CatalogDeviceSession.ResolveDeviceUser(device, user, false);

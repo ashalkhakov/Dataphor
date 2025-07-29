@@ -202,11 +202,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			ITable argument1 = (ITable)Nodes[0].Execute(program);
+			ITable argument1 = (ITable)Nodes[0].Execute(program).AsObject;
 
-			return InstanceExecute(program, argument1);
+			return new TaggedValue((object)InstanceExecute(program, argument1));
 		}
 
 		public CursorValue InstanceExecute(Program program, ITable argument1)
@@ -239,14 +239,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Close(ACursor : cursor);
 	public class CursorCloseNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static object StaticExecute(Program program, object argument1)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument1)
 		{
-			program.CursorManager.CloseCursor(((CursorValue)argument1).ID);
+			program.CursorManager.CloseCursor(((CursorValue)argument1.AsObject).ID);
 			return null;
 		}
 
@@ -256,14 +256,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator First(ACursor : cursor);
 	public class CursorFirstNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static object StaticExecute(Program program, object argument)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
@@ -282,14 +282,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Last(ACursor : cursor);
 	public class CursorLastNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static object StaticExecute(Program program, object argument)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
@@ -308,14 +308,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Next(Cursor) : boolean;
 	public class CursorNextNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static object StaticExecute(Program program, object argument)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
@@ -333,14 +333,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Prior(Cursor) : boolean;
 	public class CursorPriorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static bool StaticExecute(Program program, object argument)
+		public static bool StaticExecute(Program program, TaggedValue argument)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
@@ -358,14 +358,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator BOF(Cursor) : boolean;
 	public class CursorBOFNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static bool StaticExecute(Program program, object argument)
+		public static bool StaticExecute(Program program, TaggedValue argument)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
@@ -383,14 +383,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator EOF(Cursor) : boolean;
 	public class CursorEOFNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static bool StaticExecute(Program program, object argument)
+		public static bool StaticExecute(Program program, TaggedValue argument)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
@@ -414,18 +414,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			_dataType = ((Schema.CursorType)Nodes[0].DataType).TableType.RowType;
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static object StaticExecute(Program program, object argument)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
-				return cursor.Table.Select();
+				return new TaggedValue((object)cursor.Table.Select());
 			}
 			finally
 			{
@@ -442,19 +442,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Insert(Cursor, row{})
 	public class CursorInsertNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0], arguments[1]);
 		}
 
-		public static object StaticExecute(Program program, object argument1, object argument2)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
 				cursor.Table.CheckCapability(CursorCapability.Updateable);
-				cursor.Table.Insert((IRow)argument2);
+				cursor.Table.Insert((IRow)argument2.AsObject);
 			}
 			finally
 			{
@@ -469,19 +469,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Update(Cursor, row{})
 	public class CursorUpdateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0], arguments[1]);
 		}
 
-		public static object StaticExecute(Program program, object argument1, object argument2)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
 				cursor.Table.CheckCapability(CursorCapability.Updateable);
-				cursor.Table.Update((IRow)argument2);
+				cursor.Table.Update((IRow)argument2.AsObject);
 			}
 			finally
 			{
@@ -496,14 +496,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Delete(Cursor)
 	public class CursorDeleteNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 		
-		public static object StaticExecute(Program program, object argument1)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument1)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
@@ -524,7 +524,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Default(const ACursor : cursor, var ARow : row, const AColumnName : String) : Boolean;
 	public class CursorDefaultNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 3)
 				return StaticExecute(program, arguments[0], arguments[1], arguments[2]);
@@ -532,14 +532,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return StaticExecute(program, arguments[0], arguments[1]);
 		}
 
-		public static bool StaticExecute(Program program, object argument1, object argument2)
+		public static bool StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
 				ITable table = cursor.Table;
-				IRow row = (IRow)argument2;
+				IRow row = (IRow)argument2.AsObject;
 				string columnName = String.Empty;
 				return table.Node.Default(program, null, row, null, columnName);
 			}
@@ -549,15 +549,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public static bool StaticExecute(Program program, object argument1, object argument2, object argument3)
+		public static bool StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
 				ITable table = cursor.Table;
-				IRow row = (IRow)argument2;
-				string columnName = (string)argument3;
+				IRow row = (IRow)argument2.AsObject;
+				string columnName = (string)argument3.AsString;
 				return table.Node.Default(program, null, row, null, columnName);
 			}
 			finally
@@ -573,7 +573,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Change(const ACursor : cursor, const AOldRow : row, var ANewRow : row, const AColumnName : String) : Boolean
 	public class CursorChangeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 4)
 				return StaticExecute(program, arguments[0], arguments[1], arguments[2], arguments[3]);
@@ -581,15 +581,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return StaticExecute(program, arguments[0], arguments[1], arguments[2]);
 		}
 
-		public static bool StaticExecute(Program program, object argument1, object argument2, object argument3)
+		public static bool StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
 				ITable table = cursor.Table;
-				IRow oldRow = (IRow)argument2;
-				IRow newRow = (IRow)argument3;
+				IRow oldRow = (IRow)argument2.AsObject;
+				IRow newRow = (IRow)argument3.AsObject;
 				string columnName = String.Empty;
 				return table.Node.Change(program, oldRow, newRow, null, columnName);
 			}
@@ -599,16 +599,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public static bool StaticExecute(Program program, object argument1, object argument2, object argument3, object argument4)
+		public static bool StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3, TaggedValue argument4)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
 				ITable table = cursor.Table;
-				IRow oldRow = (IRow)argument2;
-				IRow newRow = (IRow)argument3;
-				string columnName = (string)argument4;
+				IRow oldRow = (IRow)argument2.AsObject;
+				IRow newRow = (IRow)argument3.AsObject;
+				string columnName = (string)argument4.AsString;
 				return table.Node.Change(program, oldRow, newRow, null, columnName);
 			}
 			finally
@@ -624,7 +624,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Validate(const ACursor : cursor, const AOldRow : row, var ANewRow : row, const AColumnName : String) : Boolean;	
 	public class CursorValidateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 4)
 				return StaticExecute(program, arguments[0], arguments[1], arguments[2], arguments[3]);
@@ -632,15 +632,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return StaticExecute(program, arguments[0], arguments[1], arguments[2]);
 		}
 
-		public static bool StaticExecute(Program program, object argument1, object argument2, object argument3)
+		public static bool StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
 				ITable table = cursor.Table;
-				IRow oldRow = (IRow)argument2;
-				IRow newRow = (IRow)argument3;
+				IRow oldRow = (IRow)argument2.AsObject;
+				IRow newRow = (IRow)argument3.AsObject;
 				string columnName = String.Empty;
 				return table.Node.Validate(program, oldRow, newRow, null, columnName);
 			}
@@ -650,16 +650,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 
-		public static bool StaticExecute(Program program, object argument1, object argument2, object argument3, object argument4)
+		public static bool StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3, TaggedValue argument4)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
 				ITable table = cursor.Table;
-				IRow oldRow = (IRow)argument2;
-				IRow newRow = (IRow)argument3;
-				string columnName = (string)argument4;
+				IRow oldRow = (IRow)argument2.AsObject;
+				IRow newRow = (IRow)argument3.AsObject;
+				string columnName = (string)argument4.AsString;
 				return table.Node.Validate(program, oldRow, newRow, null, columnName);
 			}
 			finally
@@ -681,18 +681,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			// TODO: This is wrong, the capabilities and order of a cursor should be part of the cursor type specifier
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static object StaticExecute(Program program, object argument1)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument1)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
-				return cursor.Table.GetKey();
+				return new TaggedValue((object)cursor.Table.GetKey());
 			}
 			finally
 			{
@@ -706,18 +706,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FindKey(cursor, row) : boolean
 	public class CursorFindKeyNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0], arguments[1]);
 		}
 
-		public static bool StaticExecute(Program program, object argument1, object argument2)
+		public static bool StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
-				return cursor.Table.FindKey((IRow)argument2);
+				return cursor.Table.FindKey((IRow)argument2.AsObject);
 			}
 			finally
 			{
@@ -731,18 +731,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FindNearest(cursor, row);
 	public class CursorFindNearestNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0], arguments[1]);
 		}
 
-		public static object StaticExecute(Program program, object argument1, object argument2)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
-				cursor.Table.FindNearest((IRow)argument2);
+				cursor.Table.FindNearest((IRow)argument2.AsObject);
 				return null;
 			}
 			finally
@@ -758,16 +758,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Refresh(cursor, row);
 	public class CursorRefreshNode: InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0]).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)arguments[0].AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
 				if (arguments.Length == 1)
 					cursor.Table.Refresh(null);
 				else
-					cursor.Table.Refresh((IRow)arguments[1]);
+					cursor.Table.Refresh((IRow)arguments[1].AsObject);
 				return null;
 			}
 			finally
@@ -782,14 +782,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Reset(cursor);
 	public class CursorResetNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static object StaticExecute(Program program, object argument1)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument1)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
@@ -808,18 +808,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator GetBookmark(cursor) : row;
 	public class CursorGetBookmarkNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0]);
 		}
 
-		public static object StaticExecute(Program program, object argument1)
+		public static TaggedValue StaticExecute(Program program, TaggedValue argument1)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
-				return cursor.Table.GetBookmark();
+				return new TaggedValue((object)cursor.Table.GetBookmark());
 			}
 			finally
 			{
@@ -833,18 +833,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator GotoBookmark(cursor, row) : boolean;
 	public class CursorGotoBookmarkNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0], arguments[1]);
 		}
 
-		public static bool StaticExecute(Program program, object argument1, object argument2)
+		public static bool StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
-				return cursor.Table.GotoBookmark((IRow)argument2);
+				return cursor.Table.GotoBookmark((IRow)argument2.AsObject);
 			}
 			finally
 			{
@@ -858,18 +858,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator CompareBookmarks(cursor, row, row) : integer;
 	public class CursorCompareBookmarksNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return StaticExecute(program, arguments[0], arguments[1], arguments[2]);
 		}
 
-		public static int StaticExecute(Program program, object argument1, object argument2, object argument3)
+		public static int StaticExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
-			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1).ID);
+			Cursor cursor = program.CursorManager.GetCursor(((CursorValue)argument1.AsObject).ID);
 			cursor.SwitchContext(program);
 			try
 			{
-				return cursor.Table.CompareBookmarks((IRow)argument2, (IRow)argument3);
+				return cursor.Table.CompareBookmarks((IRow)argument2.AsObject, (IRow)argument3.AsObject);
 			}
 			finally
 			{

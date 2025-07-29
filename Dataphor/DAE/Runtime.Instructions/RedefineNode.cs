@@ -299,13 +299,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			RedefineTable table = new RedefineTable(this, program);
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{

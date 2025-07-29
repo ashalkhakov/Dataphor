@@ -876,13 +876,13 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			
 			if (planNode.IsLiteral && planNode.IsDeterministic && !scalarType.UseParametersForLiterals)
 			{
-				object tempValue = devicePlan.Plan.EvaluateLiteralArgument(planNode, planNode.Description.Value);
+				TaggedValue tempValue = devicePlan.Plan.EvaluateLiteralArgument(planNode, planNode.Description.Value);
 				
 				Expression valueExpression = null;
-				if (tempValue == null)
+				if (tempValue.IsNull)
 					valueExpression = new CastExpression(new ValueExpression(null, TokenType.Nil), scalarType.ParameterDomainName());
 				else
-					valueExpression = new ValueExpression(scalarType.ParameterFromScalar(devicePlan.Plan.ValueManager, tempValue));
+					valueExpression = new ValueExpression(scalarType.ParameterFromScalar(devicePlan.Plan.ValueManager, tempValue).ToTaggedValue());
 				
 				if (planNode.DataType.Is(devicePlan.Plan.Catalog.DataTypes.SystemBoolean) && devicePlan.IsBooleanContext())
 					return new BinaryExpression(new ValueExpression(1), "iEqual", valueExpression);
@@ -1122,7 +1122,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 
 		protected virtual Statement TranslateValueNode(SQLDevicePlan devicePlan, ValueNode node)
 		{
-			if (node.DataType.IsGeneric && ((node.Value == null) || (node.Value == DBNull.Value)))	
+			if (node.DataType.IsGeneric && ((node.Value.IsNull) || (node.Value.Tag == TaggedValue.TagKind.Object && node.Value.AsObject == DBNull.Value)))	
 				return new ValueExpression(null);
 			return FromScalar(devicePlan, node);
 		}
@@ -3875,12 +3875,12 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 
 		protected void PrepareSQLParameters(Program program, SQLDevicePlanNode devicePlanNode, bool isCursor, SQLParameters parameters)
 		{
-			object paramValue;
+			TaggedValue paramValue;
 			PrimitiveValue nativeParamValue;
 			foreach (SQLPlanParameter planParameter in devicePlanNode.PlanParameters)
 			{
 				paramValue = planParameter.PlanNode.Execute(program);
-                nativeParamValue = (paramValue == null) ? new PrimitiveValue() : planParameter.ScalarType.ParameterFromScalar(program.ValueManager, paramValue);
+                nativeParamValue = (paramValue.IsNull) ? new PrimitiveValue() : planParameter.ScalarType.ParameterFromScalar(program.ValueManager, paramValue);
                 if (!nativeParamValue.IsNull)
                     SetParameterValueLength(nativeParamValue, planParameter);
 
@@ -3900,7 +3900,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		}
 
 		// Execute
-		protected override object InternalExecute(Program program, PlanNode planNode)
+		protected override TaggedValue InternalExecute(Program program, PlanNode planNode)
 		{
             if (planNode.DeviceNode == null)
             {
@@ -3984,7 +3984,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					try
 					{
 						table.Open();
-						return table;
+						return new TaggedValue((object)table);
 					}
 					catch
 					{
@@ -4024,7 +4024,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 										if (cursor.Next())
 											throw new RuntimeException(RuntimeException.Codes.InvalidRowExtractorExpression);
 
-										return row;
+										return new TaggedValue((object)row);
 									}
 								}
 								else
@@ -4894,7 +4894,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 								CursorTypeToSQLCursorType(Node.RequestedCursorType), 
 								CursorIsolationToSQLIsolationLevel(Isolation, DeviceSession.ServerProcess.CurrentIsolationLevel())
 							);
-							row[index] = streamID;
+							row[index] = new TaggedValue((object)streamID);
 						}
 					}
 					else
@@ -4967,7 +4967,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			{
 				if (index > 0)
 					localList.Append(", ");
-				localList.Append((string)list[index]);
+				localList.Append((string)list[index].AsString);
 			}
 			
 			return Enum.Parse<ReconcileOptions>(localList.ToString());
@@ -4978,18 +4978,18 @@ namespace Alphora.Dataphor.DAE.Device.SQL
     // operator D4ToSQL(ADeviceName : System.Name, AQuery : System.String) : System.String;
     public class D4ToSQLNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			string statementString;
 			Schema.Device device = null;
 			SQLDevice sQLDevice = null;
 			if (arguments.Length == 1)
-				statementString = (string)arguments[0];
+				statementString = (string)arguments[0].AsString;
 			else
 			{
-				sQLDevice = SQLDeviceUtility.ResolveSQLDevice(program.Plan, (string)arguments[0]);
+				sQLDevice = SQLDeviceUtility.ResolveSQLDevice(program.Plan, (string)arguments[0].AsString);
 				device = sQLDevice;
-				statementString = (string)arguments[1];
+				statementString = (string)arguments[1].AsString;
 			}
 
 			string sQLQuery = String.Empty;
@@ -5207,7 +5207,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				}
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			long startTicks = TimingUtility.CurrentTicks;
 			try
@@ -5219,21 +5219,21 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				
 				if (Operator.Operands[0].DataType.Is(Compiler.ResolveCatalogIdentifier(program.Plan, "System.Name") as IDataType))
 				{
-					deviceName = (string)arguments[0];
-					statement = (string)arguments[1];
+					deviceName = (string)arguments[0].AsString;
+					statement = (string)arguments[1].AsString;
 					if (arguments.Length >= 3)
-						inValues = (IRow)arguments[2];
+						inValues = (IRow)arguments[2].AsObject;
 					if (arguments.Length == 4)
-						outValues = (IRow)arguments[3];
+						outValues = (IRow)arguments[3].AsObject;
 				}
 				else
 				{
 					deviceName = program.Plan.DefaultDeviceName;
-					statement = (string)arguments[0];
+					statement = (string)arguments[0].AsString;
 					if (arguments.Length >= 2)
-						inValues = (IRow)arguments[1];
+						inValues = (IRow)arguments[1].AsObject;
 					if (arguments.Length == 3)
-						outValues = (IRow)arguments[2];
+						outValues = (IRow)arguments[2].AsObject;
 				}
 
 				SQLDevice sQLDevice = SQLDeviceUtility.ResolveSQLDevice(program.Plan, deviceName);
@@ -5298,11 +5298,11 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				// NOTE: We are deliberately not using APlan.ExecuteLiteralArgument here because we want to throw the SQLException, not the CompilerException.
 				if (!Nodes[0].IsLiteral)
 					throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "ADeviceName");
-				deviceName = (string)plan.ExecuteNode(Nodes[0]);
+				deviceName = (string)plan.ExecuteNode(Nodes[0]).AsString;
 					
 				if (!Nodes[1].IsLiteral)
 					throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "AStatement");
-				_statement = (string)plan.ExecuteNode(Nodes[1]);
+				_statement = (string)plan.ExecuteNode(Nodes[1]).AsString;
 				
 				if (Nodes.Count >= 3)
 				{
@@ -5310,7 +5310,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					{
 						if (!Nodes[2].IsLiteral)
 							throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "AKeyInfo");
-						keyDefinition = (string)plan.ExecuteNode(Nodes[2]);
+						keyDefinition = (string)plan.ExecuteNode(Nodes[2]).AsString;
 					}
 					else
 						inRowType = Nodes[2].DataType as Schema.RowType;
@@ -5322,7 +5322,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					{
 						if (!Nodes[3].IsLiteral)
 							throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "AKeyInfo");
-						keyDefinition = (string)plan.ExecuteNode(Nodes[3]);
+						keyDefinition = (string)plan.ExecuteNode(Nodes[3]).AsString;
 					}
 					else
 						outRowType = Nodes[3].DataType as Schema.RowType;
@@ -5332,17 +5332,17 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				{
 					if (!Nodes[4].IsLiteral)
 						throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "AKeyInfo");
-					keyDefinition = (string)plan.ExecuteNode(Nodes[4]);
+					keyDefinition = (string)plan.ExecuteNode(Nodes[4]).AsString;
 				}
 				else if (Nodes.Count == 6)
 				{
 					if (!Nodes[4].IsLiteral)
 						throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "ATableType");
-					tableType = (string)plan.ExecuteNode(Nodes[4]);
+					tableType = (string)plan.ExecuteNode(Nodes[4]).AsString;
 					
 					if (!Nodes[5].IsLiteral)
 						throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "AKeyInfo");
-					keyDefinition = (string)plan.ExecuteNode(Nodes[5]);
+					keyDefinition = (string)plan.ExecuteNode(Nodes[5]).AsString;
 				}
 			}
 			else
@@ -5350,7 +5350,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				deviceName = plan.DefaultDeviceName;
 				if (!Nodes[0].IsLiteral)
 					throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "AStatement");
-				_statement = (string)plan.ExecuteNode(Nodes[0]);
+				_statement = (string)plan.ExecuteNode(Nodes[0]).AsString;
 				
 				if (Nodes.Count >= 2)
 				{
@@ -5358,7 +5358,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					{
 						if (!Nodes[1].IsLiteral)
 							throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "AKeyInfo");
-						keyDefinition = (string)plan.ExecuteNode(Nodes[1]);
+						keyDefinition = (string)plan.ExecuteNode(Nodes[1]).AsString;
 					}
 					else
 						inRowType = Nodes[1].DataType as Schema.RowType;
@@ -5370,7 +5370,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					{
 						if (!Nodes[2].IsLiteral)
 							throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "AKeyInfo");
-						keyDefinition = (string)plan.ExecuteNode(Nodes[2]);
+						keyDefinition = (string)plan.ExecuteNode(Nodes[2]).AsString;
 					}
 					else
 						outRowType = Nodes[2].DataType as Schema.RowType;
@@ -5380,17 +5380,17 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				{
 					if (!Nodes[3].IsLiteral)
 						throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "AKeyInfo");
-					keyDefinition = (string)plan.ExecuteNode(Nodes[3]);
+					keyDefinition = (string)plan.ExecuteNode(Nodes[3]).AsString;
 				}
 				else if (Nodes.Count == 5)
 				{
 					if (!Nodes[3].IsLiteral)
 						throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "ATableType");
-					tableType = (string)plan.ExecuteNode(Nodes[3]);
+					tableType = (string)plan.ExecuteNode(Nodes[3]).AsString;
 					
 					if (!Nodes[4].IsLiteral)
 						throw new SQLException(SQLException.Codes.ArgumentMustBeLiteral, "AKeyInfo");
-					keyDefinition = (string)plan.ExecuteNode(Nodes[4]);
+					keyDefinition = (string)plan.ExecuteNode(Nodes[4]).AsString;
 				}
 			}
 			
@@ -5544,7 +5544,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 		private SQLParameters _planParameters;
 		private SQLTableColumns _sQLColumns;
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			var parameters = new SQLParameters();
 			foreach (var parameter in _planParameters)
@@ -5561,18 +5561,18 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				if (Nodes[0].DataType.Is(Compiler.ResolveCatalogIdentifier(program.Plan, "System.Name", true) as IDataType))
 				{
 					if ((Nodes.Count >= 3) && (Nodes[2].DataType is Schema.IRowType))
-						inValues = (IRow)Nodes[2].Execute(program);
+						inValues = (IRow)Nodes[2].Execute(program).AsObject;
 					
 					if ((Nodes.Count >= 4) && (Nodes[3].DataType is Schema.IRowType))
-						outValues = (IRow)Nodes[3].Execute(program);
+						outValues = (IRow)Nodes[3].Execute(program).AsObject;
 				}
 				else
 				{
 					if ((Nodes.Count >= 2) && (Nodes[1].DataType is Schema.IRowType))
-						inValues = (IRow)Nodes[1].Execute(program);
+						inValues = (IRow)Nodes[1].Execute(program).AsObject;
 						
 					if ((Nodes.Count == 3) && (Nodes[2].DataType is Schema.IRowType))
-						outValues = (IRow)Nodes[2].Execute(program);
+						outValues = (IRow)Nodes[2].Execute(program).AsObject;
 				}
 
 				SQLDeviceSession deviceSession = program.DeviceConnect(_sQLDevice) as SQLDeviceSession;				
@@ -5624,7 +5624,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 					
 					result.First();
 					
-					return result;
+					return new TaggedValue((object)result);
 				}
 				catch
 				{
@@ -5682,9 +5682,9 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			string deviceName = (Nodes.Count == 0) ? program.Plan.DefaultDeviceName : (string)Nodes[0].Execute(program);
+			string deviceName = (Nodes.Count == 0) ? program.Plan.DefaultDeviceName : (string)Nodes[0].Execute(program).AsString;
 			SQLDevice sQLDevice = SQLDeviceUtility.ResolveSQLDevice(program.Plan, deviceName);
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -5705,7 +5705,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -5758,9 +5758,9 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			string deviceName = (Nodes.Count == 0) ? program.Plan.DefaultDeviceName : (string)Nodes[0].Execute(program);
+			string deviceName = (Nodes.Count == 0) ? program.Plan.DefaultDeviceName : (string)Nodes[0].Execute(program).AsString;
 			SQLDevice sQLDevice = SQLDeviceUtility.ResolveSQLDevice(program.Plan, deviceName);
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -5781,7 +5781,7 @@ namespace Alphora.Dataphor.DAE.Device.SQL
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -5796,23 +5796,23 @@ namespace Alphora.Dataphor.DAE.Device.SQL
     // operator DeviceReconciliationScript(const ADeviceName : Name, const ATableName : Name, const AOptions : list(String)) : String;
     public class DeviceReconciliationScriptNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			SQLDevice sQLDevice = SQLDeviceUtility.ResolveSQLDevice(program.Plan, (string)arguments[0]);
+			SQLDevice sQLDevice = SQLDeviceUtility.ResolveSQLDevice(program.Plan, (string)arguments[0].AsString);
 			string tableName = String.Empty;
 			ReconcileOptions options = ReconcileOptions.All;
 			switch (arguments.Length)
 			{
 				case 2 :
 					if (Operator.Operands[1].DataType.Is(program.DataTypes.SystemName))
-						tableName = (string)arguments[1];
+						tableName = (string)arguments[1].AsString;
 					else
-						options = SQLDeviceUtility.ResolveReconcileOptions(arguments[1] as ListValue);
+						options = SQLDeviceUtility.ResolveReconcileOptions(arguments[1].AsObject as ListValue);
 				break;
 				
 				case 3 :
-					tableName = (string)arguments[1];
-					options = SQLDeviceUtility.ResolveReconcileOptions(arguments[2] as ListValue);
+					tableName = (string)arguments[1].AsString;
+					options = SQLDeviceUtility.ResolveReconcileOptions(arguments[2].AsObject as ListValue);
 				break;
 			}
 			

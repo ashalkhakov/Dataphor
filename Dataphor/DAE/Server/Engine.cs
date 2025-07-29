@@ -928,7 +928,7 @@ namespace Alphora.Dataphor.DAE.Server
 					
 				session.CurrentLibrary = currentLibrary;
 
-				_sessions.Add(session);
+				_sessions.Add(new TaggedValue((object)session));
 				return session;
 			}
 			catch
@@ -1234,7 +1234,10 @@ namespace Alphora.Dataphor.DAE.Server
 				_systemSession.Dispose();
 				_systemProcess = null;
 			}
-			_systemSession = (ServerSession)InternalConnect(SystemSessionID, new SessionInfo(_systemUser.ID, _systemUser.Password, SystemLibraryName));
+			_systemSession = (ServerSession)InternalConnect(SystemSessionID, new SessionInfo(_systemUser.ID, _systemUser.Password, SystemLibraryName)
+			{
+				ShouldEmitIL = false
+			});
 			_systemSession.SessionInfo.UsePlanCache = false;
 			_systemProcess = (ServerProcess)((IServerSession)_systemSession).StartProcess(new ProcessInfo(_systemSession.SessionInfo));
 			_systemProcess.SuppressWarnings = true;

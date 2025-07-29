@@ -214,7 +214,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		// TODO: This should be compiled and added as cleanup nodes
 		// TODO: Handle var arguments for more than just stack references
 		// TODO: Native emission
-		protected void CleanupOperand(Program program, Schema.SignatureElement signatureElement, PlanNode argumentNode, object argumentValue)
+		protected void CleanupOperand(Program program, Schema.SignatureElement signatureElement, PlanNode argumentNode, TaggedValue argumentValue)
 		{
 			switch (signatureElement.Modifier)
 			{
@@ -648,9 +648,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public abstract class NilaryInstructionNode : InstructionNodeBase
 	{
-		public abstract object NilaryInternalExecute(Program program);
+		public abstract TaggedValue NilaryInternalExecute(Program program);
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			#if USECLEANUPNODES
 			try
@@ -688,11 +688,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
     public abstract class UnaryInstructionNode : InstructionNodeBase
 	{
-		public abstract object InternalExecute(Program program, object argument1);
+		public abstract TaggedValue InternalExecute(Program program, TaggedValue argument1);
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object argument = Nodes[0].Execute(program);
+			TaggedValue argument = Nodes[0].Execute(program);
 			try
 			{
 				if (IsBreakable)
@@ -728,12 +728,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
     public abstract class BinaryInstructionNode : InstructionNodeBase
 	{
-		public abstract object InternalExecute(Program program, object argument1, object argument2);
+		public abstract TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2);
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object argument1 = Nodes[0].Execute(program);
-			object argument2 = Nodes[1].Execute(program);
+			TaggedValue argument1 = Nodes[0].Execute(program);
+			TaggedValue argument2 = Nodes[1].Execute(program);
 			try
 			{
 				if (IsBreakable)
@@ -772,13 +772,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public abstract class TernaryInstructionNode : InstructionNodeBase
 	{
-		public abstract object InternalExecute(Program program, object argument1, object argument2, object argument3);
+		public abstract TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3);
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object argument1 = Nodes[0].Execute(program);
-			object argument2 = Nodes[1].Execute(program);
-			object argument3 = Nodes[2].Execute(program);
+			TaggedValue argument1 = Nodes[0].Execute(program);
+			TaggedValue argument2 = Nodes[1].Execute(program);
+			TaggedValue argument3 = Nodes[2].Execute(program);
 			try
 			{
 				if (IsBreakable)
@@ -818,12 +818,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
     public abstract class InstructionNode : InstructionNodeBase
 	{
-		public abstract object InternalExecute(Program program, Span<object> arguments);
+		public abstract TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments);
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			var pool = ArrayPool<object>.Shared;
-			object[] pooledArray = pool.Rent(NodeCount);
+			var pool = ArrayPool<TaggedValue>.Shared;
+			TaggedValue[] pooledArray = pool.Rent(NodeCount);
 			var arguments = pooledArray.AsMemory().Slice(0, NodeCount);
 			try
 			{

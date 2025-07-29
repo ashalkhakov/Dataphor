@@ -84,7 +84,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 			if (quotaOrderIncludesKey)
 			{
-				if ((Nodes[1].IsLiteral) && ((int)plan.EvaluateLiteralArgument(Nodes[1], "quota") == 1))
+				if ((Nodes[1].IsLiteral) && ((int)plan.EvaluateLiteralArgument(Nodes[1], "quota").AsInt32 == 1))
 				{
 					Schema.Key key = new Schema.Key();
 					key.IsInherited = true;
@@ -224,13 +224,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return expression;
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			QuotaTable table = new QuotaTable(this, program);
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{
@@ -290,8 +290,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				PushRow(program, newRow);
 				try
 				{
-					object objectValue = _validateNode.Execute(program);
-					if ((objectValue != null) && !(bool)objectValue)
+					TaggedValue objectValue = _validateNode.Execute(program);
+					if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 						throw new RuntimeException(RuntimeException.Codes.RowViolatesQuotaPredicate, ErrorSeverity.User);
 				}
 				finally

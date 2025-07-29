@@ -2982,10 +2982,12 @@ namespace Alphora.Dataphor.DAE.Schema
 						newReference.AddDependencies(reference.Dependencies);
 						newReference.SourceTable = this;
 						newReference.SourceKey.IsUnique = reference.SourceKey.IsUnique;
-						newReference.SourceKey.Columns.AddRange(reference.SourceKey.Columns);
+						for (var i = 0; i < reference.SourceKey.Columns.Count; i++)
+							newReference.SourceKey.Columns.Add(reference.SourceKey.Columns[i]);
 						newReference.TargetTable = reference.TargetTable;
 						newReference.TargetKey.IsUnique = reference.TargetKey.IsUnique;
-						newReference.TargetKey.Columns.AddRange(reference.TargetKey.Columns);
+						for (var i = 0; i < reference.TargetKey.Columns.Count; i++)
+							newReference.TargetKey.Columns.Add(reference.TargetKey.Columns[i]);
 						References.Add(newReference);
 					}
 					else if (reference.TargetTable.Equals(sourceNode.TableVar) && !References.Contains(reference.Name))
@@ -2998,10 +3000,12 @@ namespace Alphora.Dataphor.DAE.Schema
 						newReference.AddDependencies(reference.Dependencies);
 						newReference.SourceTable = reference.SourceTable;
 						newReference.SourceKey.IsUnique = reference.SourceKey.IsUnique;
-						newReference.SourceKey.Columns.AddRange(reference.SourceKey.Columns);
+						for (var i = 0; i < reference.SourceKey.Columns.Count; i++)
+							newReference.SourceKey.Columns.Add(reference.SourceKey.Columns[i]);
 						newReference.TargetTable = this;
 						newReference.TargetKey.IsUnique = reference.TargetKey.IsUnique;
-						newReference.TargetKey.Columns.AddRange(reference.TargetKey.Columns);
+						for (var i = 0; i < reference.TargetKey.Columns.Count; i++)
+							newReference.TargetKey.Columns.Add(reference.TargetKey.Columns[i]);
 						References.Add(newReference);
 					}
 				}

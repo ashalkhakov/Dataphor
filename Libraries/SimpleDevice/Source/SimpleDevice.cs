@@ -26,12 +26,12 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 {
 	public class SaveTableNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as SimpleDevice;
+			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString, true) as SimpleDevice;
 			if (device == null)
 				throw new SimpleDeviceException(SimpleDeviceException.Codes.SimpleDeviceExpected);
-			Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.TableVar;
+			Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.TableVar;
 			if (tableVar == null)
 				throw new SimpleDeviceException(SimpleDeviceException.Codes.TableVarExpected);
 			device.SaveTable(program.ServerProcess, tableVar);
@@ -41,12 +41,12 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 	
 	public class LoadTableNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as SimpleDevice;
+			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString, true) as SimpleDevice;
 			if (device == null)
 				throw new SimpleDeviceException(SimpleDeviceException.Codes.SimpleDeviceExpected);
-			Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.TableVar;
+			Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.TableVar;
 			if (tableVar == null)
 				throw new SimpleDeviceException(SimpleDeviceException.Codes.TableVarExpected);
 			device.LoadTable(program.ServerProcess, tableVar);
@@ -56,12 +56,12 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 	
 	public class TruncateTableNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as SimpleDevice;
+			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString, true) as SimpleDevice;
 			if (device == null)
 				throw new SimpleDeviceException(SimpleDeviceException.Codes.SimpleDeviceExpected);
-			Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.TableVar;
+			Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.TableVar;
 			if (tableVar == null)
 				throw new SimpleDeviceException(SimpleDeviceException.Codes.TableVarExpected);
 			device.TruncateTable(program.ServerProcess, tableVar);
@@ -71,12 +71,12 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 	
 	public class BeginUpdateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as SimpleDevice;
+			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString, true) as SimpleDevice;
 			if (device == null)
 				throw new SimpleDeviceException(SimpleDeviceException.Codes.SimpleDeviceExpected);
-			Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.TableVar;
+			Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.TableVar;
 			if (tableVar == null)
 				throw new SimpleDeviceException(SimpleDeviceException.Codes.TableVarExpected);
 			device.BeginUpdate(program.ServerProcess, tableVar);
@@ -86,12 +86,12 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 	
 	public class EndUpdateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0], true) as SimpleDevice;
+			SimpleDevice device = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[0].AsString, true) as SimpleDevice;
 			if (device == null)
 				throw new SimpleDeviceException(SimpleDeviceException.Codes.SimpleDeviceExpected);
-			Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1], true) as Schema.TableVar;
+			Schema.TableVar tableVar = Compiler.ResolveCatalogIdentifier(program.Plan, (string)arguments[1].AsString, true) as Schema.TableVar;
 			if (tableVar == null)
 				throw new SimpleDeviceException(SimpleDeviceException.Codes.TableVarExpected);
 			device.EndUpdate(program.ServerProcess, tableVar);
@@ -178,7 +178,7 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 							program.Start(null);
 							try
 							{
-								ITable table = (ITable)program.Code.Execute(program);
+								ITable table = (ITable)program.Code.Execute(program).AsObject;
 								try
 								{
 									table.Open();
@@ -310,7 +310,7 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 
 		public new SimpleDevice Device { get { return (SimpleDevice)base.Device; } }
 		
-		protected override object InternalExecute(Program program, PlanNode planNode)
+		protected override TaggedValue InternalExecute(Program program, PlanNode planNode)
 		{
 			if ((planNode is BaseTableVarNode) || (planNode is OrderNode))
 			{
@@ -322,7 +322,7 @@ namespace Alphora.Dataphor.DAE.Device.Simple
 				if (tableVar != null)
 					Device.LoadTable(ServerProcess, tableVar);
 			}
-			object result = base.InternalExecute(program, planNode);
+			TaggedValue result = base.InternalExecute(program, planNode);
 			if (planNode is CreateTableNode)
 			{
 				Schema.TableVar tableVar = ((CreateTableNode)planNode).Table;

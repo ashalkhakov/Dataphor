@@ -43,7 +43,7 @@ namespace Alphora.Dataphor.DAE.Debug
 				TableVar.Orders.Add(Order);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -72,7 +72,7 @@ namespace Alphora.Dataphor.DAE.Debug
 
 				result.First();
 
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -85,9 +85,9 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator Debug.SetBreakOnStart(ABreakOnStart : Boolean)
 	public class DebugSetBreakOnStartNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
- 			 program.ServerProcess.ServerSession.CheckedDebugger.BreakOnStart = (bool)argument1;
+ 			 program.ServerProcess.ServerSession.CheckedDebugger.BreakOnStart = (bool)argument1.AsBool;
  			 return null;
 		}
 	}
@@ -95,9 +95,9 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator Debug.SetBreakOnException(ABreakOnException : Boolean)
 	public class DebugSetBreakOnExceptionNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			program.ServerProcess.ServerSession.CheckedDebugger.BreakOnException = (bool)argument1;
+			program.ServerProcess.ServerSession.CheckedDebugger.BreakOnException = (bool)argument1.AsBool;
 			return null;
 		}
 	}
@@ -126,7 +126,7 @@ namespace Alphora.Dataphor.DAE.Debug
 				TableVar.Orders.Add(Order);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -153,7 +153,7 @@ namespace Alphora.Dataphor.DAE.Debug
 
 				result.First();
 
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -193,7 +193,7 @@ namespace Alphora.Dataphor.DAE.Debug
 				TableVar.Orders.Add(Order);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -217,7 +217,7 @@ namespace Alphora.Dataphor.DAE.Debug
 								row[3] = process.Location.Line;
 								row[4] = process.Location.LinePos;
 								row[5] = process.DidBreak;
-								row[6] = process.Error;
+								row[6] = new TaggedValue((object)process.Error);
 							}
 							else
 							{
@@ -238,7 +238,7 @@ namespace Alphora.Dataphor.DAE.Debug
 
 				result.First();
 
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -251,9 +251,9 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator AttachProcess(AProcessID : Integer)
 	public class DebugAttachProcessNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			program.ServerProcess.ServerSession.CheckedDebugger.Attach(program.ServerProcess.ServerSession.Server.GetProcess((int)argument1));
+			program.ServerProcess.ServerSession.CheckedDebugger.Attach(program.ServerProcess.ServerSession.Server.GetProcess((int)argument1.AsInt32));
 			return null;
 		}
 	}
@@ -262,9 +262,9 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator DetachProcess(AProcessID : Integer) 
 	public class DebugDetachProcessNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			program.ServerProcess.ServerSession.CheckedDebugger.Detach(program.ServerProcess.ServerSession.Server.GetProcess((int)argument1));
+			program.ServerProcess.ServerSession.CheckedDebugger.Detach(program.ServerProcess.ServerSession.Server.GetProcess((int)argument1.AsInt32));
 			return null;
 		}
 	}
@@ -272,9 +272,9 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator AttachSession(ASessionID : Integer)
 	public class DebugAttachSessionNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			program.ServerProcess.ServerSession.CheckedDebugger.AttachSession(program.ServerProcess.ServerSession.Server.GetSession((int)argument1));
+			program.ServerProcess.ServerSession.CheckedDebugger.AttachSession(program.ServerProcess.ServerSession.Server.GetSession((int)argument1.AsInt32));
 			return null;
 		}
 	}
@@ -282,9 +282,9 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator DetachSession(ASessionID : Integer)
 	public class DebugDetachSessionNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			program.ServerProcess.ServerSession.CheckedDebugger.DetachSession(program.ServerProcess.ServerSession.Server.GetSession((int)argument1));
+			program.ServerProcess.ServerSession.CheckedDebugger.DetachSession(program.ServerProcess.ServerSession.Server.GetSession((int)argument1.AsInt32));
 			return null;
 		}
 	}
@@ -319,9 +319,9 @@ namespace Alphora.Dataphor.DAE.Debug
 				TableVar.Orders.Add(Order);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			int processID = (int)Nodes[0].Execute(program);
+			int processID = (int)Nodes[0].Execute(program).AsInt32;
 
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -357,7 +357,7 @@ namespace Alphora.Dataphor.DAE.Debug
 
 				result.First();
 
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -394,10 +394,10 @@ namespace Alphora.Dataphor.DAE.Debug
 				TableVar.Orders.Add(Order);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			int processID = (int)Nodes[0].Execute(program);
-			int windowIndex = (int)Nodes[1].Execute(program);
+			int processID = (int)Nodes[0].Execute(program).AsInt32;
+			int windowIndex = (int)Nodes[1].Execute(program).AsInt32;
 
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -426,7 +426,7 @@ namespace Alphora.Dataphor.DAE.Debug
 
 				result.First();
 
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -439,12 +439,12 @@ namespace Alphora.Dataphor.DAE.Debug
 	//* Operator: GetSource(ALocator : String) : String
 	public class DebugGetSourceNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 				
-			string locator = (string)argument1;
+			string locator = (string)argument1.AsString;
 
 			if (DebugLocator.IsProgramLocator(locator))
 				return program.ServerProcess.ServerSession.CheckedDebugger.GetProgram(DebugLocator.GetProgramID(locator)).Source;
@@ -553,7 +553,7 @@ namespace Alphora.Dataphor.DAE.Debug
 				TableVar.Orders.Add(Order);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -585,7 +585,7 @@ namespace Alphora.Dataphor.DAE.Debug
 
 				result.First();
 
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -598,16 +598,16 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator Debug.ToggleBreakpoint(ALocator : String, ALine : Integer, ALinePos : Integer) : Bool
 	public class DebugToggleBreakpointNode : TernaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
- 			return program.ServerProcess.ServerSession.CheckedDebugger.ToggleBreakpoint((string)argument1, (int)argument2, argument3 == null ? -1 : (int)argument3);
+ 			return program.ServerProcess.ServerSession.CheckedDebugger.ToggleBreakpoint((string)argument1.AsString, (int)argument2.AsInt32, argument3.IsNull ? -1 : (int)argument3.AsInt32);
 		}
 	}
 	
 	// operator Debug.Start()
 	public class DebugStartNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			program.ServerProcess.ServerSession.StartDebugger();
 			return null;
@@ -617,7 +617,7 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator Debug.Stop()
 	public class DebugStopNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
  			program.ServerProcess.ServerSession.StopDebugger();
  			return null;
@@ -627,7 +627,7 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator Debug.WaitForPause()
 	public class DebugWaitForPauseNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			program.ServerProcess.ServerSession.CheckedDebugger.WaitForPause(program, this);
 			return null;
@@ -637,7 +637,7 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator Debug.Pause()
 	public class DebugPauseNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			program.ServerProcess.ServerSession.CheckedDebugger.Pause();
 			return null;
@@ -647,7 +647,7 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator Debug.Run()
 	public class DebugRunNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
  			program.ServerProcess.ServerSession.CheckedDebugger.Run();
  			return null;
@@ -673,9 +673,9 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator Debug.StepOver(AProcessID : Integer) 
 	public class DebugStepOverNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
- 			program.ServerProcess.ServerSession.CheckedDebugger.StepOver((int)argument1);
+ 			program.ServerProcess.ServerSession.CheckedDebugger.StepOver((int)argument1.AsInt32);
  			return null;
 		}
 	}
@@ -683,9 +683,9 @@ namespace Alphora.Dataphor.DAE.Debug
 	// operator Debug.StepInto(AProcessID : Integer) 
 	public class DebugStepIntoNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
-			program.ServerProcess.ServerSession.CheckedDebugger.StepInto((int)argument1);
+			program.ServerProcess.ServerSession.CheckedDebugger.StepInto((int)argument1.AsInt32);
 			return null;
 		}
 	}

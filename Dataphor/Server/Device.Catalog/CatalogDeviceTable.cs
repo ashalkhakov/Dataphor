@@ -105,18 +105,18 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			}
 		}
 		
-		private PrimitiveValue GetSQLValue(Schema.IDataType dataType, object tempValue)
+		private PrimitiveValue GetSQLValue(Schema.IDataType dataType, TaggedValue tempValue)
 		{
-			if (tempValue == null)
+			if (tempValue.IsNull)
 				return new PrimitiveValue();
 			
 			if (dataType.Is(Session.Catalog.DataTypes.SystemBoolean))
-				return (bool)tempValue ? 1 : 0;
+				return (bool)tempValue.AsBool ? 1 : 0;
 				
-			return PrimitiveValue.FromObject(tempValue);
+			return PrimitiveValue.FromObject(TaggedValue.Boxed(tempValue));
 		}
 		
-		private object GetNativeValue(PrimitiveValue tempValue)
+		private TaggedValue GetNativeValue(PrimitiveValue tempValue)
 		{
 			// If this is a byte, then it must be translated as a bool
 			if (tempValue.ValueTag == PrimitiveValue.Tag.Byte)
@@ -124,7 +124,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			// If this is a DBNull, then it must be translated as a null
 			if (tempValue.IsNull)
 				return null;
-			return tempValue.Box;
+			return tempValue.ToTaggedValue();
 		}
 
 		protected override void InternalSelect(IRow row)

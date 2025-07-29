@@ -1335,7 +1335,7 @@ namespace Alphora.Dataphor.DAE.Client
 				if (value == null)
 					activeRow.ClearValue(field.ColumnIndex);
 				else
-					activeRow[field.ColumnIndex] = value;
+					activeRow[field.ColumnIndex] = new TaggedValue((object)value);
 					
 				_valueFlags[field.ColumnIndex] = true;
 					
@@ -2511,7 +2511,7 @@ namespace Alphora.Dataphor.DAE.Client
 			Value = null;
 		}
 		
-		public object AsNative
+		public TaggedValue AsNative
 		{
 			get
 			{

@@ -26,16 +26,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReference(const AName : Name, const AIsAssembly : Boolean, const AEnvironments : list(String)) : FileReference
 	public class FileReferenceNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || (arguments.Length >= 3 && arguments[2] == null)) 
+			if (arguments[0].IsNull || arguments[1].IsNull || (arguments.Length >= 3 && arguments[2].IsNull)) 
 				return null;
 			#endif
 			if (arguments.Length == 2)
-				return StaticExecute((string)arguments[0], (bool)arguments[1]);
+				return new TaggedValue((object)StaticExecute((string)arguments[0].AsString, (bool)arguments[1].AsBool));
 			
-			return StaticExecute((string)arguments[0], (bool)arguments[1], ((ListValue)arguments[2]));
+			return new TaggedValue((object)StaticExecute((string)arguments[0].AsString, (bool)arguments[1].AsBool, ((ListValue)arguments[2].AsObject)));
 		}
 
 		public static Schema.FileReference StaticExecute(string name, bool isAssembly)
@@ -52,13 +52,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceReadName(const AValue : FileReference) : String
 	public class FileReferenceReadNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
-			return StaticExecute(((Schema.FileReference)arguments[0]));
+			return StaticExecute(((Schema.FileReference)arguments[0].AsObject));
 		}
 
 		public static string StaticExecute(Schema.FileReference argument)
@@ -70,13 +70,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceWriteName(const AValue : FileReference, const AName : String) : FileReference
 	public class FileReferenceWriteNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
-			return StaticExecute((Schema.FileReference)arguments[0], (string)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Schema.FileReference)arguments[0].AsObject, (string)arguments[1].AsString));
 		}
 
 		public static Schema.FileReference StaticExecute(Schema.FileReference file, string fileName)
@@ -89,13 +89,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceReadIsAssembly(const AValue : FileReference) : Boolean
 	public class FileReferenceReadIsAssemblyNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
-			return StaticExecute(((Schema.FileReference)arguments[0]));
+			return StaticExecute(((Schema.FileReference)arguments[0].AsObject));
 		}
 
 		public static bool StaticExecute(Schema.FileReference file)
@@ -107,13 +107,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceWriteIsAssembly(const AValue : FileReference, const AIsAssembly : Boolean) : FileReference
 	public class FileReferenceWriteIsAssemblyNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
-			return StaticExecute((Schema.FileReference)arguments[0], (bool)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Schema.FileReference)arguments[0].AsObject, (bool)arguments[1].AsBool));
 		}
 
 		public static Schema.FileReference StaticExecute(Schema.FileReference file, bool isAssembly)
@@ -126,26 +126,26 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator FileReferenceReadEnvironments(const AValue : FileReference) : Boolean
 	public class FileReferenceReadEnvironmentsNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
-			return new ListValue(program.ValueManager, (Schema.IListType)_dataType, ((Schema.FileReference)arguments[0]).Environments);
+			return new TaggedValue((object)new ListValue(program.ValueManager, (Schema.IListType)_dataType, ((Schema.FileReference)arguments[0].AsObject).Environments));
 		}
 	}
 	
 	// operator FileReferenceWriteEnvironments(const AValue : FileReference, list(String) AEnvironments : Boolean) : FileReference
 	public class FileReferenceWriteEnvironmentsNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 #endif
-			return StaticExecute((Schema.FileReference)arguments[0], (ListValue)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Schema.FileReference)arguments[0].AsObject, (ListValue)arguments[1].AsObject));
 		}
 
 		public static Schema.FileReference StaticExecute(Schema.FileReference file, ListValue list)
@@ -159,14 +159,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator .iEqual(const ALeftValue : FileReference, const ARightValue : FileReference) : Boolean
 	public class FileReferenceEqualNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null) || (arguments[1] == null))
+			if ((arguments[0].IsNull) || (arguments[1].IsNull))
 				return null;
 			#endif
 
-			return StaticExecute((Schema.FileReference)arguments[0], (Schema.FileReference)arguments[1]);
+			return StaticExecute((Schema.FileReference)arguments[0].AsObject, (Schema.FileReference)arguments[1].AsObject);
 		}
 
 		public static bool StaticExecute(Schema.FileReference leftValue, Schema.FileReference rightValue)
@@ -178,13 +178,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryReference(const AName : Name, const AVersion : VersionNumber) : LibraryReference
 	public class LibraryReferenceNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
-			return StaticExecute((string)arguments[0], (VersionNumber)arguments[1]);
+			return new TaggedValue((object)StaticExecute((string)arguments[0].AsString, (VersionNumber)arguments[1].AsObject));
 		}
 
 		public static Schema.LibraryReference StaticExecute(string argument1, VersionNumber argument2)
@@ -196,13 +196,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryReferenceReadName(const AValue : LibraryReference) : Name
 	public class LibraryReferenceReadNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
-			return StaticExecute((Schema.LibraryReference)arguments[0]);
+			return StaticExecute((Schema.LibraryReference)arguments[0].AsObject);
 		}
 
 		public static string StaticExecute(Schema.LibraryReference argument1)
@@ -214,13 +214,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryReferenceWriteName(const AValue : LibraryReference, const AName : Name) : LibraryReference
 	public class LibraryReferenceWriteNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
-			return StaticExecute((Schema.LibraryReference)arguments[0], (string)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Schema.LibraryReference)arguments[0].AsObject, (string)arguments[1].AsString));
 		}
 
 		public static Schema.LibraryReference StaticExecute(Schema.LibraryReference library, string name)
@@ -233,13 +233,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryReferenceReadVersion(const AValue : LibraryReference) : VersionNumber
 	public class LibraryReferenceReadVersionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
-			return StaticExecute((Schema.LibraryReference)arguments[0]);
+			return new TaggedValue((object)StaticExecute((Schema.LibraryReference)arguments[0].AsObject));
 		}
 
 		public static VersionNumber StaticExecute(Schema.LibraryReference library)
@@ -251,13 +251,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryReferenceWriteVersion(const AValue : LibraryReference, const AVersion : VersionNumber) : LibraryReference
 	public class LibraryReferenceWriteVersionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 			#endif
-			return StaticExecute((Schema.LibraryReference)arguments[0], (VersionNumber)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Schema.LibraryReference)arguments[0].AsObject, (VersionNumber)arguments[1].AsObject));
 		}
 
 		public static Schema.LibraryReference StaticExecute(Schema.LibraryReference library, VersionNumber version)
@@ -270,13 +270,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator iCompare(const ALeftValue : LibraryReference, const ARightValue : LibraryReference)
 	public class LibraryReferenceCompareNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null) || (arguments[1] == null))
+			if ((arguments[0].IsNull) || (arguments[1].IsNull))
 				return null;
 			#endif
-			return StaticExecute((Schema.LibraryReference)arguments[0], (Schema.LibraryReference)arguments[1]);
+			return StaticExecute((Schema.LibraryReference)arguments[0].AsObject, (Schema.LibraryReference)arguments[1].AsObject);
 		}
 
 		public static int StaticExecute(Schema.LibraryReference leftValue, Schema.LibraryReference rightValue)
@@ -292,20 +292,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptor(const AName : Name, const AVersion : VersionNumber, const ADefaultDeviceName : String, const AFiles : list(FileReference), const ARequisites : list(LibraryReference), const ADirectory : String);
 	public class SystemLibraryDescriptorNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
-			Schema.Library library = new Schema.Library(Schema.ObjectName.EnsureUnrooted((string)arguments[0]));
+			Schema.Library library = new Schema.Library(Schema.ObjectName.EnsureUnrooted((string)arguments[0].AsString));
 			if (arguments.Length >= 2)
 			{
 				#if NILPROPOGATION
-				if (arguments[1] == null)
+				if (arguments[1].IsNull)
 					return null;
 				#endif
-				library.Version = (VersionNumber)arguments[1];
+				library.Version = (VersionNumber)arguments[1].AsObject;
 			}
 			else
 				library.Version = new VersionNumber(-1, -1, -1, -1);
@@ -313,51 +313,51 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (arguments.Length >= 3)
 			{
 				#if NILPROPOGATION
-				if (arguments[2] == null)
+				if (arguments[2].IsNull)
 					return null;
 				#endif
-				library.DefaultDeviceName = (string)arguments[2];
+				library.DefaultDeviceName = (string)arguments[2].AsString;
 			}
 
 			if (arguments.Length >= 4)
 			{
 				#if NILPROPOGATION
-				if (arguments[3] == null || arguments[4] == null)
+				if (arguments[3].IsNull || arguments[4].IsNull)
 					return null;
 				#endif
-				ListValue files = (ListValue)arguments[3];
-				ListValue requisites = (ListValue)arguments[4];
+				ListValue files = (ListValue)arguments[3].AsObject;
+				ListValue requisites = (ListValue)arguments[4].AsObject;
 
 				for (int index = 0; index < files.Count(); index++)
-					library.Files.Add((Schema.FileReference)files[index]);
+					library.Files.Add((Schema.FileReference)files[index].AsObject);
 
 				for (int index = 0; index < requisites.Count(); index++)
-					library.Libraries.Add((Schema.LibraryReference)requisites[index]);
+					library.Libraries.Add((Schema.LibraryReference)requisites[index].AsObject);
 			}
 			
 			if (arguments.Length >= 6)
 			{
 				#if NILPROPOGATION
-				if (arguments[5] == null)
+				if (arguments[5].IsNull)
 					return null;
 				#endif
-				library.Directory = (string)arguments[5];
+				library.Directory = (string)arguments[5].AsString;
 			}
 
-			return library;
+			return new TaggedValue((object)library);
 		}
 	}
 
 	// operator LibraryDescriptorReadName(const AValue : LibraryDescriptor) : Name;
 	public class SystemLibraryDescriptorReadNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
-			return ((Schema.Library)arguments[0]).Name;
+			return ((Schema.Library)arguments[0].AsObject).Name;
 		}
 
 		public static string StaticExecute(Schema.Library library)
@@ -369,13 +369,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorWriteName(const AValue : LibraryDescriptor, const AName : Name) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null) || arguments[1] == null)
+			if ((arguments[0].IsNull) || arguments[1].IsNull)
 				return null;
 #endif
-			return StaticExecute((Schema.Library)arguments[0], (string)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Schema.Library)arguments[0].AsObject, (string)arguments[1].AsString));
 		}
 
 		public static Schema.Library StaticExecute(Schema.Library library, string name)
@@ -388,13 +388,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadDirectory(const AValue : LibraryDescriptor) : String;
 	public class SystemLibraryDescriptorReadDirectoryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
-			return StaticExecute((Schema.Library)arguments[0]);
+			return StaticExecute((Schema.Library)arguments[0].AsObject);
 		}
 
 		public static string StaticExecute(Schema.Library library)
@@ -406,14 +406,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorWriteDirectory(const AValue : LibraryDescriptor, const ADirectory : String) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteDirectoryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null) || arguments[1] == null)
+			if ((arguments[0].IsNull) || arguments[1].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Schema.Library)arguments[0], (string)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Schema.Library)arguments[0].AsObject, (string)arguments[1].AsString));
 		}
 
 		public static Schema.Library StaticExecute(Schema.Library library, string directory)
@@ -426,14 +426,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadDefaultDeviceName(const AValue : LibraryDescriptor) : DefaultDeviceName;
 	public class SystemLibraryDescriptorReadDefaultDeviceNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null))
+			if ((arguments[0].IsNull))
 				return null;
 			#endif
 
-			return StaticExecute((Schema.Library)arguments[0]);
+			return StaticExecute((Schema.Library)arguments[0].AsObject);
 		}
 
 		public static string StaticExecute(Schema.Library library)
@@ -445,14 +445,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorWriteDefaultDeviceName(const AValue : LibraryDescriptor, const ADefaultDeviceName : DefaultDeviceName) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteDefaultDeviceNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null) || arguments[1] == null)
+			if ((arguments[0].IsNull) || arguments[1].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Schema.Library)arguments[0], (string)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Schema.Library)arguments[0].AsObject, (string)arguments[1].AsString));
 		}
 
 		public static Schema.Library StaticExecute(Schema.Library library, string defaultDeviceName)
@@ -465,14 +465,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadVersion(const AValue : LibraryDescriptor) : VersionNumber;
 	public class SystemLibraryDescriptorReadVersionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null)
+			if (arguments[0].IsNull)
 				return null;
 			#endif
 
-			return StaticExecute((Schema.Library)arguments[0]);
+			return new TaggedValue((object)StaticExecute((Schema.Library)arguments[0].AsObject));
 		}
 
 		public static VersionNumber StaticExecute(Schema.Library library)
@@ -484,13 +484,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorWriteVersion(const AValue : LibraryDescriptor, const AVersion : VersionNumber) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteVersionNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull)
 				return null;
 #endif
-			return StaticExecute((Schema.Library)arguments[0], (VersionNumber)arguments[1]);
+			return new TaggedValue((object)StaticExecute((Schema.Library)arguments[0].AsObject, (VersionNumber)arguments[1].AsObject));
 		}
 
 		public static Schema.Library StaticExecute(Schema.Library library, VersionNumber version)
@@ -503,32 +503,32 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadFiles(const AValue : LibraryDescriptor) : list(FileReference);
 	public class SystemLibraryDescriptorReadFilesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null))
+			if ((arguments[0].IsNull))
 				return null;
 			#endif
-			Schema.Library library = (Schema.Library)arguments[0];
+			Schema.Library library = (Schema.Library)arguments[0].AsObject;
 			ListValue files = new ListValue(program.ValueManager, (Schema.IListType)_dataType);
 			foreach (Schema.FileReference fileReference in library.Files)
-				files.Add(fileReference.Clone());
-			return files;
+				files.Add(new TaggedValue((object)fileReference.Clone()));
+			return new TaggedValue((object)files);
 		}
 	}
 	
 	// operator LibraryDescriptorWriteFiles(const AValue : LibraryDescriptor, const AFiles : list(FileReference)) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteFilesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null) || arguments[1] == null)
+			if ((arguments[0].IsNull) || arguments[1].IsNull)
 				return null;
 			#endif
-			Schema.Library library = (Schema.Library)arguments[0];
-			ListValue files = (ListValue)arguments[1];
-			return StaticExecute(program, library, files);
+			Schema.Library library = (Schema.Library)arguments[0].AsObject;
+			ListValue files = (ListValue)arguments[1].AsObject;
+			return new TaggedValue((object)StaticExecute(program, library, files));
 		}
 
 		public override bool RequiresProgramArgument => true;
@@ -537,7 +537,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 			library.Files.Clear();
 			for (int index = 0; index < files.Count(); index++)
-				library.Files.Add((Schema.FileReference)((Schema.FileReference)files[index]).Clone());
+				library.Files.Add((Schema.FileReference)((Schema.FileReference)files[index].AsObject).Clone());
 			return library;
 		}
 	}
@@ -545,32 +545,32 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LibraryDescriptorReadRequisites(const AValue : LibraryDescriptor) : list(LibraryReference);
 	public class SystemLibraryDescriptorReadRequisitesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null))
+			if ((arguments[0].IsNull))
 				return null;
 			#endif
-			Schema.Library library = (Schema.Library)arguments[0];
+			Schema.Library library = (Schema.Library)arguments[0].AsObject;
 			ListValue requisites = new ListValue(program.ValueManager, (Schema.IListType)_dataType);
 			foreach (Schema.LibraryReference reference in library.Libraries)
-				requisites.Add(reference.Clone());
-			return requisites;
+				requisites.Add(new TaggedValue((object)reference.Clone()));
+			return new TaggedValue((object)requisites);
 		}
 	}
 	
 	// operator LibraryDescriptorWriteRequisites(const AValue : LibraryDescriptor, const ARequisites : list(String)) : LibraryDescriptor;
 	public class SystemLibraryDescriptorWriteRequisitesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null) || arguments[1] == null)
+			if ((arguments[0].IsNull) || arguments[1].IsNull)
 				return null;
 			#endif
-			Schema.Library library = (Schema.Library)arguments[0];
-			ListValue requisites = (ListValue)arguments[1];
-			return StaticExecute(program, library, requisites);
+			Schema.Library library = (Schema.Library)arguments[0].AsObject;
+			ListValue requisites = (ListValue)arguments[1].AsObject;
+			return new TaggedValue((object)StaticExecute(program, library, requisites));
 		}
 
 		public override bool RequiresProgramArgument => true;
@@ -579,7 +579,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		{
 			library.Libraries.Clear();
 			for (int index = 0; index < requisites.Count(); index++)
-				library.Libraries.Add((Schema.LibraryReference)((Schema.LibraryReference)requisites[index]).Clone());
+				library.Libraries.Add((Schema.LibraryReference)((Schema.LibraryReference)requisites[index].AsObject).Clone());
 			return library;
 		}
 	}
@@ -587,14 +587,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator iEqual(const ALeftValue : LibraryDescriptor, const ARightValue : LibraryDescriptor) : Boolean;
     public class SystemLibraryDescriptorEqualNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null) || (arguments[1] == null))
+			if ((arguments[0].IsNull) || (arguments[1].IsNull))
 				return null;
 			#endif
-			Schema.Library leftLibrary = (Schema.Library)arguments[0];
-			Schema.Library rightLibrary = (Schema.Library)arguments[1];
+			Schema.Library leftLibrary = (Schema.Library)arguments[0].AsObject;
+			Schema.Library rightLibrary = (Schema.Library)arguments[1].AsObject;
 			return StaticExecute(leftLibrary, rightLibrary);
 		}
 

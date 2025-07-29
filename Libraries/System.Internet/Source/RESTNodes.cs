@@ -64,7 +64,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 					try
 					{
 						keyScalar.AsString = keyValues[i];
-						row[i] = keyScalar;
+						row[i] = new TaggedValue((object)keyScalar);
 					}
 					finally
 					{
@@ -81,7 +81,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			}
 		}
 
-		public static object Evaluate(Program program, string expression, Schema.TableVar tableVar, DataParams dataParams)
+		public static TaggedValue Evaluate(Program program, string expression, Schema.TableVar tableVar, DataParams dataParams)
 		{
 			IServerExpressionPlan plan = ((IServerProcess)program.ServerProcess).PrepareExpression(expression, dataParams);
 			try
@@ -99,7 +99,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 							nativeTable.Insert(program.ValueManager, row);
 						}
 					}
-					return new TableValue(program.ValueManager, nativeTable.TableType, nativeTable);
+					return new TaggedValue((object)new TableValue(program.ValueManager, nativeTable.TableType, nativeTable));
 				}
 				finally
 				{
@@ -112,7 +112,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			}
 		}
 
-		public static object EvaluateSingleton(Program program, string expression, DataParams dataParams)
+		public static TaggedValue EvaluateSingleton(Program program, string expression, DataParams dataParams)
 		{
 			IServerExpressionPlan plan = ((IServerProcess)program.ServerProcess).PrepareExpression(expression, dataParams);
 			try
@@ -123,7 +123,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 				{
 					if (cursor.Next())
 					{
-						return cursor.Select();
+						return new TaggedValue((object)cursor.Select());
 					}
 					else
 					{
@@ -166,23 +166,23 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			if (!Nodes[0].IsLiteral)
 				throw new CompilerException(CompilerException.Codes.LiteralArgumentRequired, "ATableName");
 
-			var tableVarName = (string)plan.ExecuteNode(Nodes[0]);
+			var tableVarName = (string)plan.ExecuteNode(Nodes[0]).AsString;
 
 			var tableVar = RESTUtilities.ResolveTableVarName(plan, tableVarName);
 			DataType = tableVar.DataType.CreateRowType();
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
+			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0].AsString);
 			var identifyingKey = RESTUtilities.FindIdentifyingKey(program, tableVar);
-			var keyValues = RESTUtilities.GetKeyValues(program, identifyingKey, (string)arguments[1]);
+			var keyValues = RESTUtilities.GetKeyValues(program, identifyingKey, (string)arguments[1].AsString);
 			var keyEqualExpression = Compiler.BuildKeyEqualExpression(program.Plan, String.Empty, "AKey", new Schema.RowType(identifyingKey.Columns).Columns, keyValues.DataType.Columns);
 			var tableVarExpression = new IdentifierExpression(tableVar.Name);
 			var restrictExpression = new RestrictExpression(tableVarExpression, keyEqualExpression);
 			var expression = new D4TextEmitter().Emit(restrictExpression);
 			var dataParams = new DataParams();
-			dataParams.Add(new DataParam("AKey", keyValues.DataType, Modifier.In, keyValues));
+			dataParams.Add(new DataParam("AKey", keyValues.DataType, Modifier.In, new TaggedValue((object)keyValues)));
 
 			return RESTUtilities.EvaluateSingleton(program, expression, dataParams);
 		}
@@ -198,16 +198,16 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			if (!Nodes[0].IsLiteral)
 				throw new CompilerException(CompilerException.Codes.LiteralArgumentRequired, "ATableName");
 
-			var tableVarName = (string)plan.ExecuteNode(Nodes[0]);
+			var tableVarName = (string)plan.ExecuteNode(Nodes[0]).AsString;
 
 			var tableVar = RESTUtilities.ResolveTableVarName(plan, tableVarName);
 
 			DataType = tableVar.DataType;
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
+			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0].AsString);
 			var expression = ZString.Format("select {0}", tableVar.Name);
 
 			return RESTUtilities.Evaluate(program, expression, tableVar, null);
@@ -217,15 +217,15 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator Post(const ATableName : Name, const ARow : row)
 	public class PostNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
+			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0].AsString);
 
 			var insertStatement = new InsertStatement(new IdentifierExpression("ARow"), new IdentifierExpression(tableVar.Name));
 			var statement = new D4TextEmitter().Emit(insertStatement);
 			var dataParams = new DataParams();
-			var row = (IRow)arguments[1];
-			dataParams.Add(new DataParam("ARow", row.DataType, Modifier.In, row));
+			var row = (IRow)arguments[1].AsObject;
+			dataParams.Add(new DataParam("ARow", row.DataType, Modifier.In, new TaggedValue((object)row)));
 
 			RESTUtilities.Execute(program, statement, dataParams);
 
@@ -236,17 +236,17 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator Put(const ATableName : Name, const AKey : String, const ARow : row)
 	public class PutNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
+			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0].AsString);
 			var identifyingKey = RESTUtilities.FindIdentifyingKey(program, tableVar);
-			var keyValues = RESTUtilities.GetKeyValues(program, identifyingKey, (string)arguments[1]);
+			var keyValues = RESTUtilities.GetKeyValues(program, identifyingKey, (string)arguments[1].AsString);
 			var keyEqualExpression = Compiler.BuildKeyEqualExpression(program.Plan, String.Empty, "AKey", new Schema.RowType(identifyingKey.Columns).Columns, keyValues.DataType.Columns);
 
 			var updateStatement = new UpdateStatement();
 			updateStatement.Target = new IdentifierExpression(tableVar.Name);
 
-			var row = (IRow)arguments[2];
+			var row = (IRow)arguments[2].AsObject;
 			for (int i = 0; i < row.DataType.Columns.Count; i++)
 				updateStatement.Columns.Add(new UpdateColumnExpression(new IdentifierExpression(row.DataType.Columns[i].Name), new IdentifierExpression(Schema.ObjectName.Qualify(row.DataType.Columns[i].Name, "ARow"))));
 
@@ -254,8 +254,8 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 
 			var statement = new D4TextEmitter().Emit(updateStatement);
 			var dataParams = new DataParams();
-			dataParams.Add(new DataParam("AKey", keyValues.DataType, Modifier.In, keyValues));
-			dataParams.Add(new DataParam("ARow", row.DataType, Modifier.In, row));
+			dataParams.Add(new DataParam("AKey", keyValues.DataType, Modifier.In, new TaggedValue((object)keyValues)));
+			dataParams.Add(new DataParam("ARow", row.DataType, Modifier.In, new TaggedValue((object)row)));
 
 			RESTUtilities.Execute(program, statement, dataParams);
 
@@ -266,17 +266,17 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator Patch(const ATableName : Name, const AKey : String, const ARow : row)
 	public class PatchNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
+			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0].AsString);
 			var identifyingKey = RESTUtilities.FindIdentifyingKey(program, tableVar);
-			var keyValues = RESTUtilities.GetKeyValues(program, identifyingKey, (string)arguments[1]);
+			var keyValues = RESTUtilities.GetKeyValues(program, identifyingKey, (string)arguments[1].AsString);
 			var keyEqualExpression = Compiler.BuildKeyEqualExpression(program.Plan, String.Empty, "AKey", new Schema.RowType(identifyingKey.Columns).Columns, keyValues.DataType.Columns);
 
 			var updateStatement = new UpdateStatement();
 			updateStatement.Target = new IdentifierExpression(tableVar.Name);
 
-			var row = (IRow)arguments[2];
+			var row = (IRow)arguments[2].AsObject;
 			for (int i = 0; i < row.DataType.Columns.Count; i++)
 				updateStatement.Columns.Add(new UpdateColumnExpression(new IdentifierExpression(row.DataType.Columns[i].Name), new IdentifierExpression(Schema.ObjectName.Qualify(row.DataType.Columns[i].Name, "ARow"))));
 
@@ -284,8 +284,8 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 
 			var statement = new D4TextEmitter().Emit(updateStatement);
 			var dataParams = new DataParams();
-			dataParams.Add(new DataParam("AKey", keyValues.DataType, Modifier.In, keyValues));
-			dataParams.Add(new DataParam("ARow", row.DataType, Modifier.In, row));
+			dataParams.Add(new DataParam("AKey", keyValues.DataType, Modifier.In, new TaggedValue((object)keyValues)));
+			dataParams.Add(new DataParam("ARow", row.DataType, Modifier.In, new TaggedValue((object)row)));
 
 			RESTUtilities.Execute(program, statement, dataParams);
 
@@ -296,17 +296,17 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator Delete(const ATableName : Name, const AKey : row)
 	public class DeleteNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0]);
+			var tableVar = RESTUtilities.ResolveTableVarName(program, (string)arguments[0].AsString);
 			var identifyingKey = RESTUtilities.FindIdentifyingKey(program, tableVar);
-			var keyValues = RESTUtilities.GetKeyValues(program, identifyingKey, (string)arguments[1]);
+			var keyValues = RESTUtilities.GetKeyValues(program, identifyingKey, (string)arguments[1].AsString);
 			var keyEqualExpression = Compiler.BuildKeyEqualExpression(program.Plan, String.Empty, "AKey", new Schema.RowType(identifyingKey.Columns).Columns, keyValues.DataType.Columns);
 
 			var deleteStatement = new DeleteStatement(new RestrictExpression(new IdentifierExpression(tableVar.Name), keyEqualExpression));
 			var statement = new D4TextEmitter().Emit(deleteStatement);
 			var dataParams = new DataParams();
-			dataParams.Add(new DataParam("AKey", keyValues.DataType, Modifier.In, keyValues));
+			dataParams.Add(new DataParam("AKey", keyValues.DataType, Modifier.In, new TaggedValue((object)keyValues)));
 
 			RESTUtilities.Execute(program, statement, dataParams);
 

@@ -31,7 +31,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
         
         protected override void InternalOpen()
         {
-			_sourceTable = (ITable)Node.Nodes[0].Execute(Program);
+			_sourceTable = (ITable)Node.Nodes[0].Execute(Program).AsObject;
 			try
 			{
 				_sourceRow = new Row(Manager, _sourceTable.DataType.RowType);
@@ -82,7 +82,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				}
             }
 
-	        Program.Stack.Push(_sourceRow);
+	        Program.Stack.Push(new TaggedValue((object)_sourceRow));
             try
             {
 				for (int index = 0; index < Node.RedefineColumnOffsets.Length; index++)

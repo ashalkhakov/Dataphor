@@ -264,7 +264,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		}
 		
 		// Execute
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if (EqualitySorts != null)
 			{
@@ -272,7 +272,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				try
 				{
 					table.Open();
-					return table;
+					return new TaggedValue((object)table);
 				}
 				catch
 				{
@@ -286,7 +286,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				try
 				{
 					table.Open();
-					return table;
+					return new TaggedValue((object)table);
 				}
 				catch
 				{

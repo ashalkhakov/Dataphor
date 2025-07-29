@@ -221,7 +221,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 			}
 		}
 		
-		public object DeviceExecute(Schema.Device device, PlanNode planNode)
+		public TaggedValue DeviceExecute(Schema.Device device, PlanNode planNode)
 		{	
 			if (_serverProcess.IsReconciliationEnabled() || (planNode.DataType != null))
 			{
@@ -344,7 +344,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 							
 					for (int index = localParamsValue.Count - 1; index >= 0; index--)
 					{
-						object tempValue = _stack.Pop();
+						TaggedValue tempValue = _stack.Pop();
 						if (localParamsValue[index].Modifier != Modifier.In)
 							localParamsValue[index].Value = tempValue;
 					}
@@ -360,9 +360,9 @@ namespace Alphora.Dataphor.DAE.Runtime
 			}
 		}
 		
-		public object Execute(DataParams paramsValue)
+		public TaggedValue Execute(DataParams paramsValue)
 		{	
-			object result;
+			TaggedValue result;
 			Start(paramsValue);
 			try
 			{

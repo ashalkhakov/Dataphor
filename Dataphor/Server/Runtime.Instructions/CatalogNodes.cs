@@ -28,7 +28,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.ObjectName(const ASpecifier : System.String) : System.Name
 	public class FullObjectNameNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
 			if (AArgument1 == null)
@@ -36,9 +36,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).Name;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1.AsString).AsMemory()).Name;
 				else
-					return program.ResolveCatalogIdentifier((string)argument1).Name;
+					return program.ResolveCatalogIdentifier((string)argument1.AsString).Name;
 		}
 	}
 
@@ -46,7 +46,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.ObjectID(System.String) : System.Integer
 	public class SystemObjectIDNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
 			if (AArgument1 == null)
@@ -54,23 +54,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).ID;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1.AsString).AsMemory()).ID;
 				else
-					return program.ResolveCatalogIdentifier((string)argument1).ID;
+					return program.ResolveCatalogIdentifier((string)argument1.AsString).ID;
 		}
 	}
 	
 	// operator System.ObjectName(System.Integer) : System.String
 	public class SystemObjectNameNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
 			if (AArgument1 == null)
 				return null;
 			else
 			#endif
-				return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)argument1).Name;
+				return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)argument1.AsInt32).Name;
 		}
 	}
 	
@@ -79,7 +79,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.ObjectDescription(const AObjectID : System.Integer) : System.String;
 	public class ObjectDescriptionNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
 			if (AArgument1 == null)
@@ -87,11 +87,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).Description;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1.AsString).AsMemory()).Description;
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
-					return program.ResolveCatalogIdentifier((string)argument1).Description;
+					return program.ResolveCatalogIdentifier((string)argument1.AsString).Description;
 				else
-					return program.CatalogDeviceSession.ResolveObject((int)argument1).Description;
+					return program.CatalogDeviceSession.ResolveObject((int)argument1.AsInt32).Description;
 		}
 	}
 	
@@ -100,7 +100,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.ObjectDisplayName(const AObjectID : System.Integer) : System.String
 	public class ObjectDisplayNameNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
 			if (AArgument1 == null)
@@ -108,11 +108,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).DisplayName;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1.AsString).AsMemory()).DisplayName;
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
-					return program.ResolveCatalogIdentifier((string)argument1).DisplayName;
+					return program.ResolveCatalogIdentifier((string)argument1.AsString).DisplayName;
 				else
-					return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)argument1).DisplayName;
+					return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)argument1.AsInt32).DisplayName;
 		}
 	}
 	
@@ -121,7 +121,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.OperatorSignature(const AObjectID : System.Integer) : System.String
 	public class OperatorSignatureNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
 			if (AArgument1 == null)
@@ -129,11 +129,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return ((Schema.Operator)program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory())).Signature.ToString();
+					return ((Schema.Operator)program.ResolveCatalogObjectSpecifier(((string)argument1.AsString).AsMemory())).Signature.ToString();
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
-					return ((Schema.Operator)program.ResolveCatalogIdentifier((string)argument1)).Signature.ToString();
+					return ((Schema.Operator)program.ResolveCatalogIdentifier((string)argument1.AsString)).Signature.ToString();
 				else
-					return ((Schema.Operator)program.CatalogDeviceSession.ResolveCatalogObject((int)argument1)).Signature.ToString();
+					return ((Schema.Operator)program.CatalogDeviceSession.ResolveCatalogObject((int)argument1.AsInt32)).Signature.ToString();
 		}
 	}
 	
@@ -144,23 +144,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// similar to ObjectDescriptionNode
 	public class ObjectMetaDataNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			Schema.Object objectValue = null;
 
 			#if NILPROPOGATION
-			if (AArguments[0] == null || AArguments[1] == null || AArguments[2] == null)
+			if (Aarguments[0].IsNull || Aarguments[1].IsNull || Aarguments[2].IsNull)
 				return null;
 			else
 			#endif
 			{
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					objectValue = program.ResolveCatalogObjectSpecifier(((string)arguments[0]).AsMemory());
+					objectValue = program.ResolveCatalogObjectSpecifier(((string)arguments[0].AsString).AsMemory());
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
-					objectValue = program.ResolveCatalogIdentifier((string)arguments[0]);
+					objectValue = program.ResolveCatalogIdentifier((string)arguments[0].AsString);
 				else
-					objectValue = program.CatalogDeviceSession.ResolveObject((int)arguments[0]);
-				return MetaData.GetTag(objectValue.MetaData, (string)arguments[1], (string)arguments[2]);
+					objectValue = program.CatalogDeviceSession.ResolveObject((int)arguments[0].AsInt32);
+				return MetaData.GetTag(objectValue.MetaData, (string)arguments[1].AsString, (string)arguments[2].AsString);
 			}
 		}
 	}
@@ -170,7 +170,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsSystem(const AObjectID : System.Integer) : System.Boolean
 	public class ObjectIsSystemNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
 			if (AArgument1 == null)
@@ -178,11 +178,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).IsSystem;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1.AsString).AsMemory()).IsSystem;
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
-					return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)argument1).IsSystem;
+					return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)argument1.AsInt32).IsSystem;
 				else
-					return program.ResolveCatalogIdentifier((string)argument1).IsSystem;
+					return program.ResolveCatalogIdentifier((string)argument1.AsString).IsSystem;
 		}
 	}
 	
@@ -191,7 +191,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsGenerated(const AObjectID : System.Integer) : System.Boolean
 	public class ObjectIsGeneratedNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
 			if (AArgument1 == null)
@@ -199,11 +199,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			else
 			#endif
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
-					return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)argument1).IsGenerated;
+					return ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)argument1.AsInt32).IsGenerated;
 				else if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemString))
-					return program.ResolveCatalogObjectSpecifier(((string)argument1).AsMemory()).IsGenerated;
+					return program.ResolveCatalogObjectSpecifier(((string)argument1.AsString).AsMemory()).IsGenerated;
 				else
-					return program.ResolveCatalogIdentifier((string)argument1).IsGenerated;
+					return program.ResolveCatalogIdentifier((string)argument1.AsString).IsGenerated;
 		}
 	}
 
@@ -212,16 +212,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.LibraryName(const AObjectID : System.Integer) : System.Name	
 	public class SystemLibraryNameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 1)
 			{
 				string libraryName;
 				if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemInteger))
-					libraryName = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)arguments[0]).LibraryName;
+					libraryName = ((ServerCatalogDeviceSession)program.CatalogDeviceSession).GetObjectHeader((int)arguments[0].AsInt32).LibraryName;
 				else
 				{
-					Schema.Object objectValue = program.ResolveCatalogIdentifier((string)arguments[0], true);
+					Schema.Object objectValue = program.ResolveCatalogIdentifier((string)arguments[0].AsString, true);
 					libraryName = objectValue.Library == null ? String.Empty : objectValue.Library.Name;
 				}
 				return libraryName;
@@ -234,7 +234,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator System.CatalogTimeStamp() : Long; </remarks>
     public class SystemCatalogTimeStampNode : NilaryInstructionNode
     {
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return program.Catalog.TimeStamp;
 		}
@@ -243,7 +243,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator System.CacheTimeStamp() : Long; </remarks>
     public class SystemCacheTimeStampNode : NilaryInstructionNode
     {
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return program.Catalog.CacheTimeStamp;
 		}
@@ -252,7 +252,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator System.DerivationTimeStamp() : Long; </remarks>
     public class SystemDerivationTimeStampNode : NilaryInstructionNode
     {
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			return program.Catalog.DerivationTimeStamp;
 		}
@@ -261,7 +261,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator UpdateTimeStamps();
 	public class SystemUpdateTimeStampsNode : NilaryInstructionNode
 	{
-		public override object NilaryInternalExecute(Program program)
+		public override TaggedValue NilaryInternalExecute(Program program)
 		{
 			// This call is no longer necessary because the catalog timestamp only controls library information now
 			//AProgram.ServerProcess.ServerSession.Server.Catalog.UpdateTimeStamp(); 
@@ -278,18 +278,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator Script(const ASpecifier : String, const AIncludeDependents : Boolean, const AIncludeObject : Boolean) : String
     public class SystemScriptNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			D4TextEmitter emitter = new D4TextEmitter();
 
 			Schema.Object objectValue;		
 			if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
-				objectValue = program.ResolveCatalogIdentifier((string)arguments[0], true);
+				objectValue = program.ResolveCatalogIdentifier((string)arguments[0].AsString, true);
 			else
-				objectValue = program.ResolveCatalogObjectSpecifier(((string)arguments[0]).AsMemory(), true);
+				objectValue = program.ResolveCatalogObjectSpecifier(((string)arguments[0].AsString).AsMemory(), true);
 				
-			bool includeDependents = arguments.Length > 1 ? (bool)arguments[1] : false;
-			bool includeObject = arguments.Length > 2 ? (bool)arguments[2] : true;
+			bool includeDependents = arguments.Length > 1 ? (bool)arguments[1].AsBool : false;
+			bool includeObject = arguments.Length > 2 ? (bool)arguments[2].AsBool : true;
 				
 			return 
 				emitter.Emit
@@ -312,11 +312,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator ScriptExpression(const AExpression : String) : String
     public class SystemScriptExpressionNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			D4TextEmitter emitter = new D4TextEmitter();
 		
-			IServerExpressionPlan plan = ((IServerProcess)program.ServerProcess).PrepareExpression((string)arguments[0], null);
+			IServerExpressionPlan plan = ((IServerProcess)program.ServerProcess).PrepareExpression((string)arguments[0].AsString, null);
 			try
 			{
 				plan.CheckCompiled();
@@ -363,7 +363,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return true;
 		}
 		
-		private Expression EmitScalarRepresentationSelector(Program program, Schema.Representation representation, object tempValue)
+		private Expression EmitScalarRepresentationSelector(Program program, Schema.Representation representation, TaggedValue tempValue)
 		{
 			CallExpression selector = new CallExpression();
 			selector.Identifier = representation.Selector.OperatorName;
@@ -385,7 +385,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return selector;
 		}
 		
-		private Expression EmitScalarSelector(Program program, object tempValue, Schema.ScalarType dataType)
+		private Expression EmitScalarSelector(Program program, TaggedValue tempValue, Schema.ScalarType dataType)
 		{
 			// if the value is a parser literal, emit the value expression for it,
 			// search for a selector in terms of parser literals, recursively
@@ -393,18 +393,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			// Compile the template to use for each row so the search does not have to take place for each row.
 			switch (dataType.Name)
 			{
-				case "System.Boolean" : return new ValueExpression((bool)tempValue);
-				case "System.Byte" : return new ValueExpression((int)(byte)tempValue);
-				case "System.Short" : return new ValueExpression((int)(short)tempValue);
-				case "System.Integer" : return new ValueExpression((int)tempValue);
-				case "System.Long" : return new ValueExpression((long)tempValue, TokenType.Integer);
-				case "System.Decimal" : return new ValueExpression((decimal)tempValue);
+				case "System.Boolean" : return new ValueExpression((bool)tempValue.AsBool);
+				case "System.Byte" : return new ValueExpression((int)(byte)tempValue.AsByte);
+				case "System.Short" : return new ValueExpression((int)(short)tempValue.AsInt16);
+				case "System.Integer" : return new ValueExpression((int)tempValue.AsInt32);
+				case "System.Long" : return new ValueExpression((long)tempValue.AsInt64, TokenType.Integer);
+				case "System.Decimal" : return new ValueExpression((decimal)tempValue.AsDecimal);
 				case "System.Money" : 
-					if ((decimal)tempValue < 0)
-						return new UnaryExpression(Alphora.Dataphor.DAE.Language.D4.Instructions.Negate, new ValueExpression(-((decimal)tempValue), TokenType.Money));
+					if ((decimal)tempValue.AsDecimal < 0)
+						return new UnaryExpression(Alphora.Dataphor.DAE.Language.D4.Instructions.Negate, new ValueExpression(-((decimal)tempValue.AsDecimal), TokenType.Money));
 					else
-						return new ValueExpression((decimal)tempValue, TokenType.Money);
-				case "System.String" : return new ValueExpression((string)tempValue);
+						return new ValueExpression((decimal)tempValue.AsDecimal, TokenType.Money);
+				case "System.String" : return new ValueExpression((string)tempValue.AsString);
 				#if USEISTRING
 				case "System.IString" : return new ValueExpression((string)AValue, LexerToken.IString);
 				#endif
@@ -432,16 +432,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return selector;
 		}
 		
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			D4TextEmitter emitter = new D4TextEmitter();
 		
-			string expression = (string)arguments[0];
+			string expression = (string)arguments[0].AsString;
 			CursorNode node = Compiler.Compile(program.Plan, expression, true).ExtractNode<CursorNode>();
 			TableSelectorExpressionBase selector = node.SourceNode.DataType is Schema.TableType ? (TableSelectorExpressionBase)new TableSelectorExpression() : new PresentationSelectorExpression();
 			selector.TypeSpecifier = node.SourceNode.DataType.EmitSpecifier(EmitMode.ForCopy);
 			selector.Keys.Add(program.FindClusteringKey(node.SourceNode.TableVar).EmitStatement(EmitMode.ForCopy));
-			ITable table = (ITable)node.SourceNode.Execute(program);
+			ITable table = (ITable)node.SourceNode.Execute(program).AsObject;
 			try
 			{
 				Row row = new Row(program.ValueManager, table.DataType.RowType);
@@ -471,16 +471,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator ScriptLibrary(ALibraryName : System.Name) : System.String;</remarks>
     public class SystemScriptLibraryNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return program.ServerProcess.ServerSession.Server.ScriptLibrary(program.CatalogDeviceSession, (string)arguments[0]);
+			return program.ServerProcess.ServerSession.Server.ScriptLibrary(program.CatalogDeviceSession, (string)arguments[0].AsString);
 		}
     }
     
     /// <remarks>operator ScriptCatalog() : System.String;</remarks>
 	public class SystemScriptCatalogNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return program.ServerProcess.ServerSession.Server.ScriptCatalog(program.CatalogDeviceSession);
 		}
@@ -489,7 +489,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ScriptServerState() : System.String;</remarks>
 	public class SystemScriptServerStateNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return ((Server)program.ServerProcess.ServerSession.Server).ScriptServerState(program.ServerProcess);
 		}
@@ -501,19 +501,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     // operator ScriptDrop(const ASpecifier : String, const AIncludeDependents : Boolean, const AIncludeObject : Boolean) : String
     public class SystemScriptDropNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			D4TextEmitter emitter = new D4TextEmitter();
 			
 			Schema.Object objectValue;
 			
 			if (Operator.Operands[0].DataType.Is(program.DataTypes.SystemName))
-				objectValue = program.ResolveCatalogIdentifier((string)arguments[0], true);
+				objectValue = program.ResolveCatalogIdentifier((string)arguments[0].AsString, true);
 			else
-				objectValue = program.ResolveCatalogObjectSpecifier(((string)arguments[0]).AsMemory(), true);
+				objectValue = program.ResolveCatalogObjectSpecifier(((string)arguments[0].AsString).AsMemory(), true);
 				
-			bool includeDependents = arguments.Length > 1 ? (bool)arguments[1] : true;
-			bool includeObject = arguments.Length > 2 ? (bool)arguments[2] : true;
+			bool includeDependents = arguments.Length > 1 ? (bool)arguments[1].AsBool : true;
+			bool includeObject = arguments.Length > 2 ? (bool)arguments[2].AsBool : true;
 		
 			// Do not include generated objects in the drop script, they will be dropped automatically when the generating object is dropped
 			return emitter.Emit(program.Catalog.EmitDropStatement(program.CatalogDeviceSession, new string[] { objectValue.Name }, String.Empty, false, false, includeDependents, includeObject));
@@ -523,16 +523,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks>operator ScriptDropLibrary(AName : System.Name) : System.String;</remarks>
     public class SystemScriptDropLibraryNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return program.ServerProcess.ServerSession.Server.ScriptDropLibrary(program.CatalogDeviceSession, (string)arguments[0]);
+			return program.ServerProcess.ServerSession.Server.ScriptDropLibrary(program.CatalogDeviceSession, (string)arguments[0].AsString);
 		}
     }
     
     /// <remarks>operator ScriptDropCatalog() : System.String;</remarks>
     public class SystemScriptDropCatalogNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return program.ServerProcess.ServerSession.Server.ScriptDropCatalog(program.CatalogDeviceSession);
 		}
@@ -541,7 +541,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks>operator ScriptLibraryChanges(const AOldCatalogDirectory : String, const ALibraryName : Name) : String;</remarks>
 	public class SystemScriptLibraryChangesNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return null;
 			//return AProgram.ServerProcess.ServerSession.Server.ScriptLibraryChanges((string)AArguments[0], (string)AArguments[1]);
@@ -551,10 +551,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Diagnostics.IsCatalogObjectLoaded(const AObjectID : Integer) : Boolean;
 	public class SystemIsCatalogObjectLoadedNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (AArguments[0] == null)
+			if (Aarguments[0].IsNull)
 				return null;
 			else
 			#endif
@@ -563,9 +563,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					throw new ServerException(ServerException.Codes.UnauthorizedUser, ErrorSeverity.Environment, program.ServerProcess.ServerSession.User.ID);
 					
 				if (Nodes[0].DataType.Is(program.DataTypes.SystemInteger))
-					return program.CatalogDeviceSession.ResolveCachedCatalogObject((int)arguments[0], false) != null;
+					return program.CatalogDeviceSession.ResolveCachedCatalogObject((int)arguments[0].AsInt32, false) != null;
 
-				return program.CatalogDeviceSession.ResolveCachedCatalogObject((string)arguments[0], false) != null;
+				return program.CatalogDeviceSession.ResolveCachedCatalogObject((string)arguments[0].AsString, false) != null;
 			}
 		}
 	}
@@ -574,16 +574,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator ClearCatalogObject(const AObjectName : Name);
     public class SystemClearCatalogObjectNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (program.ServerProcess.ServerSession.User.ID != program.ServerProcess.ServerSession.Server.AdminUser.ID)
 				throw new ServerException(ServerException.Codes.UnauthorizedUser, ErrorSeverity.Environment, program.ServerProcess.ServerSession.User.ID);
 
 			Schema.CatalogObject catalogObject;
 			if (Nodes[0].DataType.Is(program.DataTypes.SystemInteger))
-				catalogObject = program.CatalogDeviceSession.ResolveCachedCatalogObject((int)arguments[0]);
+				catalogObject = program.CatalogDeviceSession.ResolveCachedCatalogObject((int)arguments[0].AsInt32);
 			else
-				catalogObject = program.CatalogDeviceSession.ResolveCachedCatalogObject((string)arguments[0]);
+				catalogObject = program.CatalogDeviceSession.ResolveCachedCatalogObject((string)arguments[0].AsString);
 				
 			program.CatalogDeviceSession.ClearCachedCatalogObject(catalogObject);
 				
@@ -594,11 +594,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator ClearLibrary(string ALibraryName);
     public class SystemClearLibraryNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (program.ServerProcess.ServerSession.User.ID != program.ServerProcess.ServerSession.Server.AdminUser.ID)
 				throw new ServerException(ServerException.Codes.UnauthorizedUser, ErrorSeverity.Environment, program.ServerProcess.ServerSession.User.ID);
-			string libraryName = program.Catalog.Libraries[(string)arguments[0]].Name;
+			string libraryName = program.Catalog.Libraries[(string)arguments[0].AsString].Name;
 			Schema.Objects objects = new Schema.Objects();
 			lock (program.Catalog)
 			{
@@ -616,7 +616,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator ClearCatalog();
     public class SystemClearCatalogNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			throw new NotSupportedException();
 			// This hasn't worked for a long time anyway, so rather than try to expose SetUser safely, just commenting it out.
@@ -663,7 +663,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				TableVar.Orders.Add(Order);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -678,11 +678,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 					int iD;
 					if (Nodes[0].DataType.Is(program.DataTypes.SystemName))
-						iD = program.ResolveCatalogIdentifier((string)Nodes[0].Execute(program), true).ID;
+						iD = program.ResolveCatalogIdentifier((string)Nodes[0].Execute(program).AsString, true).ID;
 					else
-						iD = (int)Nodes[0].Execute(program);
+						iD = (int)Nodes[0].Execute(program).AsInt32;
 						
-					List<Schema.DependentObjectHeader> headers = program.CatalogDeviceSession.SelectObjectDependents(iD, Nodes.Count == 2 ? (bool)Nodes[1].Execute(program) : true);
+					List<Schema.DependentObjectHeader> headers = program.CatalogDeviceSession.SelectObjectDependents(iD, Nodes.Count == 2 ? (bool)Nodes[1].Execute(program).AsBool : true);
 					
 					for (int index = 0; index < headers.Count; index++)
 					{
@@ -701,7 +701,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -770,7 +770,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				}
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -785,11 +785,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					
 					int iD;
 					if (Nodes[0].DataType.Is(program.DataTypes.SystemName))
-						iD = program.ResolveCatalogIdentifier((string)Nodes[0].Execute(program), true).ID;
+						iD = program.ResolveCatalogIdentifier((string)Nodes[0].Execute(program).AsString, true).ID;
 					else
-						iD = (int)Nodes[0].Execute(program);
+						iD = (int)Nodes[0].Execute(program).AsInt32;
 						
-					List<Schema.DependentObjectHeader> headers = program.CatalogDeviceSession.SelectObjectDependencies(iD, Nodes.Count == 2 ? (bool)Nodes[1].Execute(program) : true);
+					List<Schema.DependentObjectHeader> headers = program.CatalogDeviceSession.SelectObjectDependencies(iD, Nodes.Count == 2 ? (bool)Nodes[1].Execute(program).AsBool : true);
 					
 					for (int index = 0; index < headers.Count; index++)
 					{
@@ -808,7 +808,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -870,7 +870,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -888,8 +888,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						program, 
 						result, 
 						row,
-						program.CatalogDeviceSession.ResolveLoadedLibrary((string)Nodes[0].Execute(program)), 
-						Nodes.Count == 2 ? (bool)Nodes[1].Execute(program) : true, 
+						program.CatalogDeviceSession.ResolveLoadedLibrary((string)Nodes[0].Execute(program).AsString), 
+						Nodes.Count == 2 ? (bool)Nodes[1].Execute(program).AsBool : true, 
 						ref sequence, 
 						1
 					);
@@ -901,7 +901,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -963,7 +963,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -981,8 +981,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						program, 
 						result, 
 						row, 
-						program.Catalog.Libraries[(string)Nodes[0].Execute(program)],
-						Nodes.Count == 2 ? (bool)Nodes[1].Execute(program) : true, 
+						program.Catalog.Libraries[(string)Nodes[0].Execute(program).AsString],
+						Nodes.Count == 2 ? (bool)Nodes[1].Execute(program).AsBool : true, 
 						ref sequence, 
 						1
 					);
@@ -994,7 +994,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -1006,7 +1006,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class SystemClearStoreCountersNode : InstructionNode
     {
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			((ServerCatalogDeviceSession)program.CatalogDeviceSession).ClearStoreCounters();
 			return null;
@@ -1044,7 +1044,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				TableVar.Orders.Add(Order);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -1065,7 +1065,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				result.First();
 				
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{

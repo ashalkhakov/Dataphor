@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -16,10 +16,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iEqual(scalar, scalar) : Boolean </remarks>
 	public class ScalarEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
@@ -30,14 +30,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iEqual(byte, byte) : bool </remarks>
     public class ByteEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (byte)argument1 == (byte)argument2;
+				return (byte)argument1.AsByte == (byte)argument2.AsByte;
 		}
 
         public override bool CanEmitIL => true;
@@ -71,14 +71,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iEqual(short, short) : bool </remarks>
     public class ShortEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (short)argument1 == (short)argument2;
+				return (short)argument1.AsInt16 == (short)argument2.AsInt16;
 		}
 
         public override bool CanEmitIL => true;
@@ -112,14 +112,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iEqual(integer, integer) : bool </remarks>
     public class IntegerEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 == (int)argument2;
+				return (int)argument1.AsInt32 == (int)argument2.AsInt32;
 		}
 
         public override bool CanEmitIL => true;
@@ -153,14 +153,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iEqual(long, long) : bool </remarks>
     public class LongEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 == (long)argument2;
+				return (long)argument1.AsInt64 == (long)argument2.AsInt64;
 		}
 
         public override bool CanEmitIL => true;
@@ -194,14 +194,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iEqual(Guid, Guid) : bool </remarks>
     public class GuidEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (Guid)argument1 == (Guid)argument2;
+				return (Guid)argument1.AsGuid == (Guid)argument2.AsGuid;
 		}
 
         public override bool CanEmitIL => true;
@@ -215,14 +215,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iEqual(bool, bool) : bool </remarks>
     public class BooleanEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (bool)argument1 == (bool)argument2;
+				return (bool)argument1.AsBool == (bool)argument2.AsBool;
 		}
 
         public override bool CanEmitIL => true;
@@ -252,14 +252,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iEqual(decimal, decimal) : bool </remarks>
     public class DecimalEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 == (decimal)argument2;
+				return (decimal)argument1.AsDecimal == (decimal)argument2.AsDecimal;
 		}
 
         public override bool CanEmitIL => true;
@@ -273,14 +273,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iEqual(string, string) : bool </remarks>
     public class StringEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return String.Equals((string)argument1, (string)argument2, StringComparison.Ordinal);
+				return String.Equals((string)argument1.AsString, (string)argument2.AsString, StringComparison.Ordinal);
 		}
 
         public override bool CanEmitIL => true;
@@ -310,14 +310,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iEqual(money, money) : bool </remarks>
     public class MoneyEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 == (decimal)argument2;
+				return (decimal)argument1.AsDecimal == (decimal)argument2.AsDecimal;
 		}
 
         public override bool CanEmitIL => true;
@@ -331,14 +331,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iEqual(Error, Error) : Boolean; </remarks>
     public class ErrorEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((Exception)argument1).Message == ((Exception)argument2).Message;
+				return ((Exception)argument1.AsObject).Message == ((Exception)argument2.AsObject).Message;
 		}
 
         public override bool CanEmitIL => true;
@@ -358,14 +358,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iNotEqual(byte, byte) : bool </remarks>
     public class ByteNotEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (byte)argument1 != (byte)argument2;
+				return (byte)argument1.AsByte != (byte)argument2.AsByte;
 		}
 
         public override bool CanEmitIL => true;
@@ -400,14 +400,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iNotEqual(short , short ) : bool </remarks>
     public class ShortNotEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (short)argument1 != (short)argument2;
+				return (short)argument1.AsInt16 != (short)argument2.AsInt16;
 		}
 
         public override bool CanEmitIL => true;
@@ -442,14 +442,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iNotEqual(integer, integer) : bool </remarks>
     public class IntegerNotEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 != (int)argument2;
+				return (int)argument1.AsInt32 != (int)argument2.AsInt32;
 		}
 
         public override bool CanEmitIL => true;
@@ -484,14 +484,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iNotEqual(long, long) : bool </remarks>
     public class LongNotEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 != (long)argument2;
+				return (long)argument1.AsInt64 != (long)argument2.AsInt64;
 		}
 
         public override bool CanEmitIL => true;
@@ -526,14 +526,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iNotEqual(Guid, Guid) : bool </remarks>
     public class GuidNotEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (Guid)argument1 != (Guid)argument2;
+				return (Guid)argument1.AsGuid != (Guid)argument2.AsGuid;
 		}
 
         public override bool CanEmitIL => true;
@@ -547,14 +547,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iNotEqual(bool, bool) : bool </remarks>
     public class BooleanNotEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (bool)argument1 != (bool)argument2;
+				return (bool)argument1.AsBool != (bool)argument2.AsBool;
 		}
 
         public override bool CanEmitIL => true;
@@ -589,14 +589,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iNotEqual(decimal, decimal) : bool </remarks>
     public class DecimalNotEqualNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 != (decimal)argument2;
+				return (decimal)argument1.AsDecimal != (decimal)argument2.AsDecimal;
 		}
 
         public override bool CanEmitIL => true;
@@ -610,14 +610,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iNotEqual(string, string) : bool </remarks>
     public class StringNotEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return !String.Equals((string)argument1, (string)argument2, StringComparison.Ordinal);
+				return !String.Equals((string)argument1.AsString, (string)argument2.AsString, StringComparison.Ordinal);
 		}
 
         public override bool CanEmitIL => true;
@@ -648,14 +648,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iNotEqual(money, money) : bool </remarks>
     public class MoneyNotEqualNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 != (decimal)argument2;
+				return (decimal)argument1.AsDecimal != (decimal)argument2.AsDecimal;
 		}
 
         public override bool CanEmitIL => true;
@@ -669,14 +669,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iGreater(bool, bool) : bool </remarks>
     public class BooleanGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (bool)argument1 && !(bool)argument2;
+				return (bool)argument1.AsBool && !(bool)argument2.AsBool;
 		}
 
         public override bool CanEmitIL => true;
@@ -696,14 +696,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iGreater(byte, byte) : bool </remarks>
     public class ByteGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (byte)argument1 > (byte)argument2;
+				return (byte)argument1.AsByte > (byte)argument2.AsByte;
 		}
 
         public override bool CanEmitIL => true;
@@ -733,14 +733,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iGreater(short, short) : bool </remarks>
     public class ShortGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (short)argument1 > (short)argument2;
+				return (short)argument1.AsInt16 > (short)argument2.AsInt16;
 		}
 
         public override bool CanEmitIL => true;
@@ -770,14 +770,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iGreater(integer, integer) : bool </remarks>
     public class IntegerGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 > (int)argument2;
+				return (int)argument1.AsInt32 > (int)argument2.AsInt32;
 		}
 
         public override bool CanEmitIL => true;
@@ -811,14 +811,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iGreater(long, long) : bool </remarks>
     public class LongGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 > (long)argument2;
+				return (long)argument1.AsInt64 > (long)argument2.AsInt64;
 		}
 
         public override bool CanEmitIL => true;
@@ -848,14 +848,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iGreater(Guid, Guid) : bool </remarks>
     public class GuidGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((Guid)argument1).CompareTo((Guid)argument2) > 0;
+				return ((Guid)argument1.AsGuid).CompareTo((Guid)argument2.AsGuid) > 0;
 		}
 
         public override bool CanEmitIL => true;
@@ -897,14 +897,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iGreater(decimal, decimal) : bool </remarks>
     public class DecimalGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 > (decimal)argument2;
+				return (decimal)argument1.AsDecimal > (decimal)argument2.AsDecimal;
 		}
 
         public override bool CanEmitIL => true;
@@ -918,14 +918,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iGreater(string, string) : bool </remarks>
     public class StringGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return String.Compare((string)argument1, (string)argument2, StringComparison.Ordinal) > 0;
+				return String.Compare((string)argument1.AsString, (string)argument2.AsString, StringComparison.Ordinal) > 0;
 		}
 
         public override bool CanEmitIL => true;
@@ -957,14 +957,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iGreater(money, money) : bool </remarks>
     public class MoneyGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((decimal)argument1).CompareTo((decimal)argument2) > 0;
+				return ((decimal)argument1.AsDecimal).CompareTo((decimal)argument2.AsDecimal) > 0;
 		}
 
         public override bool CanEmitIL => true;
@@ -986,14 +986,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iLess(bool, bool) : bool </remarks>
     public class BooleanLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return !(bool)argument1 && (bool)argument2;
+				return !(bool)argument1.AsBool && (bool)argument2.AsBool;
 		}
 
         public override bool CanEmitIL => true;
@@ -1013,14 +1013,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iLess(byte, byte) : bool </remarks>
     public class ByteLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (byte)argument1 < (byte)argument2;
+				return (byte)argument1.AsByte < (byte)argument2.AsByte;
 		}
 
         public override bool CanEmitIL => true;
@@ -1050,14 +1050,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iLess(short, short) : bool </remarks>
     public class ShortLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (short)argument1 < (short)argument2;
+				return (short)argument1.AsInt16 < (short)argument2.AsInt16;
 		}
 
         public override bool CanEmitIL => true;
@@ -1087,14 +1087,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iLess(integer, integer) : bool </remarks>
     public class IntegerLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 < (int)argument2;
+				return (int)argument1.AsInt32 < (int)argument2.AsInt32;
 		}
 
         public override bool CanEmitIL => true;
@@ -1128,14 +1128,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iLess(long, long) : bool </remarks>
     public class LongLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 < (long)argument2;
+				return (long)argument1.AsInt64 < (long)argument2.AsInt64;
 		}
 
         public override bool CanEmitIL => true;
@@ -1165,14 +1165,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iLess(Guid, Guid) : bool </remarks>
     public class GuidLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((Guid)argument1).CompareTo((Guid)argument2) < 0;
+				return ((Guid)argument1.AsGuid).CompareTo((Guid)argument2.AsGuid) < 0;
 		}
 
         public override bool CanEmitIL => true;
@@ -1214,14 +1214,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iLess(decimal, decimal) : bool </remarks>
     public class DecimalLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 < (decimal)argument2;
+				return (decimal)argument1.AsDecimal < (decimal)argument2.AsDecimal;
 		}
 
         public override bool CanEmitIL => true;
@@ -1235,14 +1235,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iLess(string, string) : bool </remarks>
     public class StringLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return String.Compare((string)argument1, (string)argument2, StringComparison.Ordinal) < 0;
+				return String.Compare((string)argument1.AsString, (string)argument2.AsString, StringComparison.Ordinal) < 0;
 		}
 
         public override bool CanEmitIL => true;
@@ -1274,14 +1274,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iLess(money, money) : bool </remarks>
     public class MoneyLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 < (decimal)argument2;
+				return (decimal)argument1.AsDecimal < (decimal)argument2.AsDecimal;
 		}
 
         public override bool CanEmitIL => true;
@@ -1295,14 +1295,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iInclusiveGreater(bool, bool) : bool </remarks>
     public class BooleanInclusiveGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-                return (bool)argument1 || !(bool)argument2;
+                return (bool)argument1.AsBool || !(bool)argument2.AsBool;
 		}
 
         public override bool CanEmitIL => true;
@@ -1322,14 +1322,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iInclusiveGreater(byte, byte) : bool </remarks>
     public class ByteInclusiveGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (byte)argument1 >= (byte)argument2;
+				return (byte)argument1.AsByte >= (byte)argument2.AsByte;
 		}
 
         public override bool CanEmitIL => true;
@@ -1360,14 +1360,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iInclusiveGreater(short, short) : bool </remarks>
     public class ShortInclusiveGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (short)argument1 >= (short)argument2;
+				return (short)argument1.AsInt16 >= (short)argument2.AsInt16;
 		}
 
         public override bool CanEmitIL => true;
@@ -1398,14 +1398,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iInclusiveGreater(integer, integer) : bool </remarks>
     public class IntegerInclusiveGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 >= (int)argument2;
+				return (int)argument1.AsInt32 >= (int)argument2.AsInt32;
 		}
 
         public override bool CanEmitIL => true;
@@ -1436,14 +1436,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iInclusiveGreater(long, long) : bool </remarks>
     public class LongInclusiveGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 >= (long)argument2;
+				return (long)argument1.AsInt64 >= (long)argument2.AsInt64;
 		}
 
         public override bool CanEmitIL => true;
@@ -1474,14 +1474,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iInclusiveGreater(Guid, Guid) : bool </remarks>
     public class GuidInclusiveGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((Guid)argument1).CompareTo((Guid)argument2) >= 0;
+				return ((Guid)argument1.AsGuid).CompareTo((Guid)argument2.AsGuid) >= 0;
 		}
 
         public override bool CanEmitIL => true;
@@ -1520,14 +1520,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iInclusiveGreater(decimal, decimal) : bool </remarks>
     public class DecimalInclusiveGreaterNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 >= (decimal)argument2;
+				return (decimal)argument1.AsDecimal >= (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1542,14 +1542,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iInclusiveGreater(string, string) : bool </remarks>
 	public class StringInclusiveGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return String.Compare((string)argument1, (string)argument2, StringComparison.Ordinal) >= 0;
+				return String.Compare((string)argument1.AsString, (string)argument2.AsString, StringComparison.Ordinal) >= 0;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1582,14 +1582,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iInclusiveGreater(money, money) : bool </remarks>
 	public class MoneyInclusiveGreaterNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((decimal)argument1).CompareTo((decimal)argument2) >= 0;
+				return ((decimal)argument1.AsDecimal).CompareTo((decimal)argument2.AsDecimal) >= 0;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1604,14 +1604,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iInclusiveLess(bool, bool) : bool </remarks>
 	public class BooleanInclusiveLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-                return !(bool)argument1 || (bool)argument2;
+                return !(bool)argument1.AsBool || (bool)argument2.AsBool;
 		}
 
         public override bool CanEmitIL => true;
@@ -1631,14 +1631,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iInclusiveLess(byte, byte) : bool </remarks>
     public class ByteInclusiveLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (byte)argument1 <= (byte)argument2;
+				return (byte)argument1.AsByte <= (byte)argument2.AsByte;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1674,14 +1674,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iInclusiveLess(short, short) : bool </remarks>
 	public class ShortInclusiveLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (short)argument1 <= (short)argument2;
+				return (short)argument1.AsInt16 <= (short)argument2.AsInt16;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1712,14 +1712,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iInclusiveLess(integer, integer) : bool </remarks>
 	public class IntegerInclusiveLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 <= (int)argument2;
+				return (int)argument1.AsInt32 <= (int)argument2.AsInt32;
 		}
 
         public override bool CanEmitIL => true;
@@ -1750,14 +1750,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iInclusiveLess(long, long) : bool </remarks>
     public class LongInclusiveLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 <= (long)argument2;
+				return (long)argument1.AsInt64 <= (long)argument2.AsInt64;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1788,14 +1788,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iInclusiveLess(Guid, Guid) : bool </remarks>
 	public class GuidInclusiveLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((Guid)argument1).CompareTo((Guid)argument2) <= 0;
+				return ((Guid)argument1.AsGuid).CompareTo((Guid)argument2.AsGuid) <= 0;
 		}
 
         public override bool CanEmitIL => true;
@@ -1834,14 +1834,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iInclusiveLess(decimal, decimal) : bool </remarks>
     public class DecimalInclusiveLessNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1 <= (decimal)argument2;
+				return (decimal)argument1.AsDecimal <= (decimal)argument2.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1856,14 +1856,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iInclusiveLess(string, string) : bool </remarks>
 	public class StringInclusiveLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return String.Compare((string)argument1, (string)argument2, StringComparison.Ordinal) <= 0;
+				return String.Compare((string)argument1.AsString, (string)argument2.AsString, StringComparison.Ordinal) <= 0;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1896,14 +1896,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iInclusiveLess(money, money) : bool </remarks>
 	public class MoneyInclusiveLessNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((decimal)argument1).CompareTo((decimal)argument2) <= 0;
+				return ((decimal)argument1.AsDecimal).CompareTo((decimal)argument2.AsDecimal) <= 0;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1918,14 +1918,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iCompare(bool, bool) : integer </remarks>
 	public class BooleanCompareNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return Convert.ToInt32((bool)argument1) - Convert.ToInt32((bool)argument2);
+				return Convert.ToInt32((bool)argument1.AsBool) - Convert.ToInt32((bool)argument2.AsBool);
 		}
 
         public override bool CanEmitIL => true;
@@ -1939,14 +1939,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iCompare(byte, byte) : integer </remarks>
     public class ByteCompareNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((byte)argument1).CompareTo((byte)argument2);
+				return ((byte)argument1.AsByte).CompareTo((byte)argument2.AsByte);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1986,14 +1986,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iCompare(short, short) : integer </remarks>
 	public class ShortCompareNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((short)argument1).CompareTo((short)argument2);
+				return ((short)argument1.AsInt16).CompareTo((short)argument2.AsInt16);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2033,14 +2033,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iCompare(int, int) : integer </remarks>
 	public class IntegerCompareNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((int)argument1).CompareTo((int)argument2);
+				return ((int)argument1.AsInt32).CompareTo((int)argument2.AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2080,14 +2080,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iCompare(long, long) : integer </remarks>
     public class LongCompareNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((long)argument1).CompareTo((long)argument2);
+				return ((long)argument1.AsInt64).CompareTo((long)argument2.AsInt64);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2127,14 +2127,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iCompare(Guid, Guid) : integer </remarks>
     public class GuidCompareNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((Guid)argument1).CompareTo((Guid)argument2);
+				return ((Guid)argument1.AsGuid).CompareTo((Guid)argument2.AsGuid);
 		}
 
         public override bool CanEmitIL => true;
@@ -2154,14 +2154,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iCompare(decimal, decimal) : integer </remarks>
     public class DecimalCompareNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((decimal)argument1).CompareTo((decimal)argument2);
+				return ((decimal)argument1.AsDecimal).CompareTo((decimal)argument2.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2181,14 +2181,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iCompare(money, money) : integer </remarks>
 	public class MoneyCompareNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((decimal)argument1).CompareTo((decimal)argument2);
+				return ((decimal)argument1.AsDecimal).CompareTo((decimal)argument2.AsDecimal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2208,14 +2208,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iCompare(string, string) : integer </remarks>
 	public class StringCompareNode : BinaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return String.Compare((string)argument1, (string)argument2, StringComparison.Ordinal);
+				return String.Compare((string)argument1.AsString, (string)argument2.AsString, StringComparison.Ordinal);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2249,14 +2249,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iCompare(TimeSpan, TimeSpan) : integer </remarks>
 	public class TimeSpanCompareNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((TimeSpan)argument1).CompareTo((TimeSpan)argument2);
+				return ((TimeSpan)argument1.AsTimeSpan).CompareTo((TimeSpan)argument2.AsTimeSpan);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2275,14 +2275,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateTimeCompareNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((DateTime)argument1).CompareTo((DateTime)argument2);
+				return ((DateTime)argument1.AsDateTime).CompareTo((DateTime)argument2.AsDateTime);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2301,14 +2301,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DateCompareNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((DateTime)argument1).CompareTo((DateTime)argument2);
+				return ((DateTime)argument1.AsDateTime).CompareTo((DateTime)argument2.AsDateTime);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2327,14 +2327,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class TimeCompareNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			else
 			#endif
-				return ((DateTime)argument1).CompareTo((DateTime)argument2);
+				return ((DateTime)argument1.AsDateTime).CompareTo((DateTime)argument2.AsDateTime);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2354,19 +2354,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Max(byte, byte) : byte </remarks>
 	public class ByteMaxNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (byte)argument2;
-			else if (argument2 == null)
-				return (byte)argument1;
+					return (byte)argument2.AsByte;
+			else if (argument2.IsNull)
+				return (byte)argument1.AsByte;
 			else
 			{
-				byte leftValue = (byte)argument1;
-				byte rightValue = (byte)argument2;
+				byte leftValue = (byte)argument1.AsByte;
+				byte rightValue = (byte)argument2.AsByte;
 				return leftValue > rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2392,19 +2392,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Max(Short, Short) : Short </remarks>
 	public class ShortMaxNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (short)argument2;
-			else if (argument2 == null)
-				return (short)argument1;
+					return (short)argument2.AsInt16;
+			else if (argument2.IsNull)
+				return (short)argument1.AsInt16;
 			else
 			{
-				short leftValue = (short)argument1;
-				short rightValue = (short)argument2;
+				short leftValue = (short)argument1.AsInt16;
+				short rightValue = (short)argument2.AsInt16;
 				return leftValue > rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2430,19 +2430,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Max(Integer, Integer) : Integer </remarks>
 	public class IntegerMaxNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (int)argument2;
-			else if (argument2 == null)
-				return (int)argument1;
+					return (int)argument2.AsInt32;
+			else if (argument2.IsNull)
+				return (int)argument1.AsInt32;
 			else
 			{
-				int leftValue = (int)argument1;
-				int rightValue = (int)argument2;
+				int leftValue = (int)argument1.AsInt32;
+				int rightValue = (int)argument2.AsInt32;
 				return leftValue > rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2468,19 +2468,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Max(Long, Long) : Long </remarks>
 	public class LongMaxNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (long)argument2;
-			else if (argument2 == null)
-				return (long)argument1;
+					return (long)argument2.AsInt64;
+			else if (argument2.IsNull)
+				return (long)argument1.AsInt64;
 			else
 			{
-				long leftValue = (long)argument1;
-				long rightValue = (long)argument2;
+				long leftValue = (long)argument1.AsInt64;
+				long rightValue = (long)argument2.AsInt64;
 				return leftValue > rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2506,19 +2506,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Max(Decimal, Decimal) : Decimal </remarks>
 	public class DecimalMaxNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (decimal)argument2;
-			else if (argument2 == null)
-				return (decimal)argument1;
+					return (decimal)argument2.AsDecimal;
+			else if (argument2.IsNull)
+				return (decimal)argument1.AsDecimal;
 			else
 			{
-				decimal leftValue = (decimal)argument1;
-				decimal rightValue = (decimal)argument2;
+				decimal leftValue = (decimal)argument1.AsDecimal;
+				decimal rightValue = (decimal)argument2.AsDecimal;
 				return leftValue > rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2545,19 +2545,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Max(TimeSpan, TimeSpan) : TimeSpan </remarks>
 	public class TimeSpanMaxNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return ((TimeSpan)argument2);
-			else if (argument2 == null)
-				return ((TimeSpan)argument1);
+					return ((TimeSpan)argument2.AsTimeSpan);
+			else if (argument2.IsNull)
+				return ((TimeSpan)argument1.AsTimeSpan);
 			else
 			{
-				TimeSpan leftValue = ((TimeSpan)argument1);
-				TimeSpan rightValue = ((TimeSpan)argument2);
+				TimeSpan leftValue = ((TimeSpan)argument1.AsTimeSpan);
+				TimeSpan rightValue = ((TimeSpan)argument2.AsTimeSpan);
 				return leftValue > rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2584,19 +2584,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Max(DateTime, DateTime) : DateTime </remarks>
 	public class DateTimeMaxNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return ((DateTime)argument2);
-			else if (argument2 == null)
-				return ((DateTime)argument1);
+					return ((DateTime)argument2.AsDateTime);
+			else if (argument2.IsNull)
+				return ((DateTime)argument1.AsDateTime);
 			else
 			{
-				DateTime leftValue = ((DateTime)argument1);
-				DateTime rightValue = ((DateTime)argument2);
+				DateTime leftValue = ((DateTime)argument1.AsDateTime);
+				DateTime rightValue = ((DateTime)argument2.AsDateTime);
 				return leftValue > rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2623,19 +2623,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Max(Date, Date) : Date </remarks>
 	public class DateMaxNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return ((DateTime)argument2);
-			else if (argument2 == null)
-				return ((DateTime)argument1);
+					return ((DateTime)argument2.AsDateTime);
+			else if (argument2.IsNull)
+				return ((DateTime)argument1.AsDateTime);
 			else
 			{
-				DateTime leftValue = ((DateTime)argument1);
-				DateTime rightValue = ((DateTime)argument2);
+				DateTime leftValue = ((DateTime)argument1.AsDateTime);
+				DateTime rightValue = ((DateTime)argument2.AsDateTime);
 				return leftValue > rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2662,19 +2662,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Max(Time, Time) : Time </remarks>
 	public class TimeMaxNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return ((DateTime)argument2);
-			else if (argument2 == null)
-				return ((DateTime)argument1);
+					return ((DateTime)argument2.AsDateTime);
+			else if (argument2.IsNull)
+				return ((DateTime)argument1.AsDateTime);
 			else
 			{
-				DateTime leftValue = ((DateTime)argument1);
-				DateTime rightValue = ((DateTime)argument2);
+				DateTime leftValue = ((DateTime)argument1.AsDateTime);
+				DateTime rightValue = ((DateTime)argument2.AsDateTime);
 				return leftValue > rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2701,19 +2701,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Max(Money, Money) : Money </remarks>
 	public class MoneyMaxNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (decimal)argument2;
-			else if (argument2 == null)
-				return (decimal)argument1;
+					return (decimal)argument2.AsDecimal;
+			else if (argument2.IsNull)
+				return (decimal)argument1.AsDecimal;
 			else
 			{
-				decimal leftValue = (decimal)argument1;
-				decimal rightValue = (decimal)argument2;
+				decimal leftValue = (decimal)argument1.AsDecimal;
+				decimal rightValue = (decimal)argument2.AsDecimal;
 				return leftValue > rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2740,19 +2740,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Min(byte, byte) : byte </remarks>
 	public class ByteMinNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (byte)argument2;
-			else if (argument2 == null)
-				return (byte)argument1;
+					return (byte)argument2.AsByte;
+			else if (argument2.IsNull)
+				return (byte)argument1.AsByte;
 			else
 			{
-				byte leftValue = (byte)argument1;
-				byte rightValue = (byte)argument2;
+				byte leftValue = (byte)argument1.AsByte;
+				byte rightValue = (byte)argument2.AsByte;
 				return leftValue < rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2778,19 +2778,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Min(Short, Short) : Short </remarks>
 	public class ShortMinNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (short)argument2;
-			else if (argument2 == null)
-				return (short)argument1;
+					return (short)argument2.AsInt16;
+			else if (argument2.IsNull)
+				return (short)argument1.AsInt16;
 			else
 			{
-				short leftValue = (short)argument1;
-				short rightValue = (short)argument2;
+				short leftValue = (short)argument1.AsInt16;
+				short rightValue = (short)argument2.AsInt16;
 				return leftValue < rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2816,19 +2816,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Min(Integer, Integer) : Integer </remarks>
 	public class IntegerMinNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (int)argument2;
-			else if (argument2 == null)
-				return (int)argument1;
+					return (int)argument2.AsInt32;
+			else if (argument2.IsNull)
+				return (int)argument1.AsInt32;
 			else
 			{
-				int leftValue = (int)argument1;
-				int rightValue = (int)argument2;
+				int leftValue = (int)argument1.AsInt32;
+				int rightValue = (int)argument2.AsInt32;
 				return leftValue < rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2854,19 +2854,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Min(Long, Long) : Long </remarks>
 	public class LongMinNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (long)argument2;
-			else if (argument2 == null)
-				return (long)argument1;
+					return (long)argument2.AsInt64;
+			else if (argument2.IsNull)
+				return (long)argument1.AsInt64;
 			else
 			{
-				long leftValue = (long)argument1;
-				long rightValue = (long)argument2;
+				long leftValue = (long)argument1.AsInt64;
+				long rightValue = (long)argument2.AsInt64;
 				return leftValue < rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2892,19 +2892,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Min(Decimal, Decimal) : Decimal </remarks>
 	public class DecimalMinNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (decimal)argument2;
-			else if (argument2 == null)
-				return (decimal)argument1;
+					return (decimal)argument2.AsDecimal;
+			else if (argument2.IsNull)
+				return (decimal)argument1.AsDecimal;
 			else
 			{
-				decimal leftValue = (decimal)argument1;
-				decimal rightValue = (decimal)argument2;
+				decimal leftValue = (decimal)argument1.AsDecimal;
+				decimal rightValue = (decimal)argument2.AsDecimal;
 				return leftValue < rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2931,19 +2931,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Min(DateTime, DateTime) : DateTime </remarks>
 	public class DateTimeMinNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return ((DateTime)argument2);
-			else if (argument2 == null)
-				return ((DateTime)argument1);
+					return ((DateTime)argument2.AsDateTime);
+			else if (argument2.IsNull)
+				return ((DateTime)argument1.AsDateTime);
 			else
 			{
-				DateTime leftValue = ((DateTime)argument1);
-				DateTime rightValue = ((DateTime)argument2);
+				DateTime leftValue = ((DateTime)argument1.AsDateTime);
+				DateTime rightValue = ((DateTime)argument2.AsDateTime);
 				return leftValue < rightValue ? leftValue : rightValue;
 			}
 		}
@@ -2970,19 +2970,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Min(TimeSpan, TimeSpan) : TimeSpan </remarks>
 	public class TimeSpanMinNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return ((TimeSpan)argument2);
-			else if (argument2 == null)
-				return ((TimeSpan)argument1);
+					return ((TimeSpan)argument2.AsTimeSpan);
+			else if (argument2.IsNull)
+				return ((TimeSpan)argument1.AsTimeSpan);
 			else
 			{
-				TimeSpan leftValue = ((TimeSpan)argument1);
-				TimeSpan rightValue = ((TimeSpan)argument2);
+				TimeSpan leftValue = ((TimeSpan)argument1.AsTimeSpan);
+				TimeSpan rightValue = ((TimeSpan)argument2.AsTimeSpan);
 				return leftValue < rightValue ? leftValue : rightValue;
 			}
 		}
@@ -3009,19 +3009,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Min(Date, Date) : Date </remarks>
 	public class DateMinNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return ((DateTime)argument2);
-			else if (argument2 == null)
-				return ((DateTime)argument1);
+					return ((DateTime)argument2.AsDateTime);
+			else if (argument2.IsNull)
+				return ((DateTime)argument1.AsDateTime);
 			else
 			{
-				DateTime leftValue = ((DateTime)argument1);
-				DateTime rightValue = ((DateTime)argument2);
+				DateTime leftValue = ((DateTime)argument1.AsDateTime);
+				DateTime rightValue = ((DateTime)argument2.AsDateTime);
 				return leftValue < rightValue ? leftValue : rightValue;
 			}
 		}
@@ -3048,19 +3048,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Min(Time, Time) : Time </remarks>
 	public class TimeMinNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return ((DateTime)argument2);
-			else if (argument2 == null)
-				return ((DateTime)argument1);
+					return ((DateTime)argument2.AsDateTime);
+			else if (argument2.IsNull)
+				return ((DateTime)argument1.AsDateTime);
 			else
 			{
-				DateTime leftValue = ((DateTime)argument1);
-				DateTime rightValue = ((DateTime)argument2);
+				DateTime leftValue = ((DateTime)argument1.AsDateTime);
+				DateTime rightValue = ((DateTime)argument2.AsDateTime);
 				return leftValue < rightValue ? leftValue : rightValue;
 			}
 		}
@@ -3087,19 +3087,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator Min(Money, Money) : Money </remarks>
 	public class MoneyMinNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
-			if (argument1 == null)
-				if (argument2 == null)
+			if (argument1.IsNull)
+				if (argument2.IsNull)
 					return null;
 				else
-					return (decimal)argument2;
-			else if (argument2 == null)
-				return (decimal)argument1;
+					return (decimal)argument2.AsDecimal;
+			else if (argument2.IsNull)
+				return (decimal)argument1.AsDecimal;
 			else
 			{
-				decimal leftValue = (decimal)argument1;
-				decimal rightValue = (decimal)argument2;
+				decimal leftValue = (decimal)argument1.AsDecimal;
+				decimal rightValue = (decimal)argument2.AsDecimal;
 				return leftValue < rightValue ? leftValue : rightValue;
 			}
 		}
@@ -3126,17 +3126,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBetween(boolean, boolean, boolean) : integer </remarks>
 	public class BooleanBetweenNode : TernaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null) || (argument3 == null))
+			if ((argument1.IsNull) || (argument2.IsNull) || (argument3.IsNull))
 				return null;
 			else
 			#endif
 			{
-				bool tempValue = (bool)argument1;
-				bool lowerBound = (bool)argument2;
-				bool upperBound = (bool)argument3;
+				bool tempValue = (bool)argument1.AsBool;
+				bool lowerBound = (bool)argument2.AsBool;
+				bool upperBound = (bool)argument3.AsBool;
 				return (tempValue || !lowerBound) && (!tempValue || upperBound);
 			}
 		}
@@ -3169,17 +3169,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iBetween(byte, byte, byte) : integer </remarks>
     public class ByteBetweenNode : TernaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null) || (argument3 == null))
+			if ((argument1.IsNull) || (argument2.IsNull) || (argument3.IsNull))
 				return null;
 			else
 			#endif
 			{
-				byte tempValue = (byte)argument1;
-				byte lowerBound = (byte)argument2;
-				byte upperBound = (byte)argument3;
+				byte tempValue = (byte)argument1.AsByte;
+				byte lowerBound = (byte)argument2.AsByte;
+				byte upperBound = (byte)argument3.AsByte;
 				return (tempValue >= lowerBound) && (tempValue <= upperBound);
 			}
 		}
@@ -3221,17 +3221,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBetween(short, short, short) : integer </remarks>
     public class ShortBetweenNode : TernaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null) || (argument3 == null))
+			if ((argument1.IsNull) || (argument2.IsNull) || (argument3.IsNull))
 				return null;
 			else
 			#endif
 			{
-				short tempValue = (short)argument1;
-				short lowerBound = (short)argument2;
-				short upperBound = (short)argument3;
+				short tempValue = (short)argument1.AsInt16;
+				short lowerBound = (short)argument2.AsInt16;
+				short upperBound = (short)argument3.AsInt16;
 				return (tempValue >= lowerBound) && (tempValue <= upperBound);
 			}
 		}
@@ -3273,17 +3273,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBetween(integer, integer, integer) : integer </remarks>
 	public class IntegerBetweenNode : TernaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null) || (argument3 == null))
+			if ((argument1.IsNull) || (argument2.IsNull) || (argument3.IsNull))
 				return null;
 			else
 			#endif
 			{
-				int tempValue = (int)argument1;
-				int lowerBound = (int)argument2;
-				int upperBound = (int)argument3;
+				int tempValue = (int)argument1.AsInt32;
+				int lowerBound = (int)argument2.AsInt32;
+				int upperBound = (int)argument3.AsInt32;
 				return (tempValue >= lowerBound) && (tempValue <= upperBound);
 			}
 		}
@@ -3325,17 +3325,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBetween(long, long, long) : integer </remarks>
 	public class LongBetweenNode : TernaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null) || (argument3 == null))
+			if ((argument1.IsNull) || (argument2.IsNull) || (argument3.IsNull))
 				return null;
 			else
 			#endif
 			{
-				long tempValue = (long)argument1;
-				long lowerBound = (long)argument2;
-				long upperBound = (long)argument3;
+				long tempValue = (long)argument1.AsInt64;
+				long lowerBound = (long)argument2.AsInt64;
+				long upperBound = (long)argument3.AsInt64;
 				return (tempValue >= lowerBound) && (tempValue <= upperBound);
 			}
 		}
@@ -3377,17 +3377,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBetween(Guid, Guid, Guid) : integer </remarks>
 	public class GuidBetweenNode : TernaryInstructionNode
     {
-        public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+        public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
         {
             #if NILPROPOGATION
-            if ((argument1 == null) || (argument2 == null) || (argument3 == null))
+            if ((argument1.IsNull) || (argument2.IsNull) || (argument3.IsNull))
                 return null;
             else
 			#endif
             {
-                Guid tempValue = (Guid)argument1;
-                Guid lowerBound = (Guid)argument2;
-                Guid upperBound = (Guid)argument3;
+                Guid tempValue = (Guid)argument1.AsGuid;
+                Guid lowerBound = (Guid)argument2.AsGuid;
+                Guid upperBound = (Guid)argument3.AsGuid;
                 return (tempValue.CompareTo(lowerBound) >= 0) && (tempValue.CompareTo(upperBound) <= 0);
             }
         }
@@ -3408,17 +3408,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     /// <remarks> operator iBetween(decimal, decimal, decimal) : integer </remarks>
     public class DecimalBetweenNode : TernaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null) || (argument3 == null))
+			if ((argument1.IsNull) || (argument2.IsNull) || (argument3.IsNull))
 				return null;
 			else
 			#endif
 			{
-				decimal tempValue = (decimal)argument1;
-				decimal lowerBound = (decimal)argument2;
-				decimal upperBound = (decimal)argument3;
+				decimal tempValue = (decimal)argument1.AsDecimal;
+				decimal lowerBound = (decimal)argument2.AsDecimal;
+				decimal upperBound = (decimal)argument3.AsDecimal;
 				return (tempValue >= lowerBound) && (tempValue <= upperBound);
 			}
 		}
@@ -3439,17 +3439,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBetween(money, money, money) : integer </remarks>
 	public class MoneyBetweenNode : TernaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null) || (argument3 == null))
+			if ((argument1.IsNull) || (argument2.IsNull) || (argument3.IsNull))
 				return null;
 			else
 			#endif
 			{
-				decimal tempValue = (decimal)argument1;
-				decimal lowerBound = (decimal)argument2;
-				decimal upperBound = (decimal)argument3;
+				decimal tempValue = (decimal)argument1.AsDecimal;
+				decimal lowerBound = (decimal)argument2.AsDecimal;
+				decimal upperBound = (decimal)argument3.AsDecimal;
 				return (tempValue >= lowerBound) && (tempValue <= upperBound);
 			}
 		}
@@ -3470,17 +3470,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBetween(string, string, string) : integer </remarks>
 	public class StringBetweenNode : TernaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null) || (argument3 == null))
+			if ((argument1.IsNull) || (argument2.IsNull) || (argument3.IsNull))
 				return null;
 			else
 			#endif
 			{
-				string tempValue = (string)argument1;
-				string lowerBound = (string)argument2;
-				string upperBound = (string)argument3;
+				string tempValue = (string)argument1.AsString;
+				string lowerBound = (string)argument2.AsString;
+				string upperBound = (string)argument3.AsString;
 				return (String.Compare(tempValue, lowerBound, StringComparison.Ordinal) >= 0) && (String.Compare(tempValue, upperBound, StringComparison.Ordinal) <= 0);
 			}
 		}
@@ -3538,17 +3538,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator iBetween(TimeSpan, TimeSpan, TimeSpan) : integer </remarks>
 	public class TimeSpanBetweenNode : TernaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if ((argument1 == null) || (argument2 == null) || (argument3 == null))
+			if ((argument1.IsNull) || (argument2.IsNull) || (argument3.IsNull))
 				return null;
 			else
 			#endif
 			{
-				TimeSpan tempValue = ((TimeSpan)argument1);
-				TimeSpan lowerBound = ((TimeSpan)argument2);
-				TimeSpan upperBound = ((TimeSpan)argument3);
+				TimeSpan tempValue = ((TimeSpan)argument1.AsTimeSpan);
+				TimeSpan lowerBound = ((TimeSpan)argument2.AsTimeSpan);
+				TimeSpan upperBound = ((TimeSpan)argument3.AsTimeSpan);
 				return (tempValue >= lowerBound) && (tempValue <= upperBound);
 			}
 		}

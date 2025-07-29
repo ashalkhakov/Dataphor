@@ -29,14 +29,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
 		public override bool IsNil { get { return _table == null; } }
 		
-		public override object AsNative
+		public override TaggedValue AsNative
 		{
-			get { return _table; }
+			get { return new TaggedValue((object)_table); }
 			set 
 			{
 				if (_table != null)
 					_table.Drop(Manager);
-				_table = (NativeTable)value; 
+				_table = (NativeTable)value.AsObject; 
 			} 
 		}
 		
@@ -145,7 +145,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			return table;
 		}
 		
-		public override object CopyNativeAs(Schema.IDataType dataType)
+		public override TaggedValue CopyNativeAs(Schema.IDataType dataType)
 		{
 			NativeTable newTable = new NativeTable(Manager, _table.TableVar);
 			using (Scan scan = new Scan(Manager, _table, _table.ClusteredIndex, ScanDirection.Forward, null, null))
@@ -159,7 +159,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					}
 				}
 			}
-			return newTable;
+			return new TaggedValue((object)newTable);
 		}
 
 		public override string ToString()
@@ -759,7 +759,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
         
 		public override bool IsNil { get { return false; } }
 		
-		public override object AsNative
+		public override TaggedValue AsNative
 		{
 			get { throw new NotSupportedException(); }
 			set { throw new NotSupportedException(); } 
@@ -785,7 +785,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			return this;
 		}
 		
-        public override object CopyNativeAs(Schema.IDataType dataType)
+        public override TaggedValue CopyNativeAs(Schema.IDataType dataType)
         {
 			// We need to construct a new TableVar here because otherwise the native table
 			// will be constructed with the keys inferred for the source, resulting in
@@ -809,7 +809,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				}
 			}
 
-			return nativeTable;
+			return new TaggedValue((object)nativeTable);
         }
 
 		///<summary>Returns true if the given key has the same number of columns in the same order as the node order key.</summary>
@@ -1071,10 +1071,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	
 	public class TableValueScan : TableScan
 	{
-		public TableValueScan(TableValue tableValue) : base(tableValue.Manager, tableValue.AsNative as NativeTable, tableValue.Manager.FindClusteringOrder(((NativeTable)tableValue.AsNative).TableVar), ScanDirection.Forward, null, null) { }
+		public TableValueScan(TableValue tableValue) : base(tableValue.Manager, tableValue.AsNative.AsObject as NativeTable, tableValue.Manager.FindClusteringOrder(((NativeTable)tableValue.AsNative.AsObject).TableVar), ScanDirection.Forward, null, null) { }
 		public TableValueScan(TableNode node, TableValue tableValue) : base(tableValue.Manager, node)
 		{
-			_nativeTable = tableValue.AsNative as NativeTable;
+			_nativeTable = tableValue.AsNative.AsObject as NativeTable;
 			Key = Manager.FindClusteringOrder(_nativeTable.TableVar); // ?? Why doesn't this use the order from the compile (ANode.Order)?
 			Direction = ScanDirection.Forward;
 		}

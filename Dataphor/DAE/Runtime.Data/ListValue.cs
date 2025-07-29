@@ -52,69 +52,69 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	
 	// TODO: This isn't right because it won't use the engine's Equals to perform comparisons
 	// It also doesn't dispose or copy properly (needs to use a ValueManager)
-	public class NativeList : System.Object, IList
+	public class NativeList : System.Object, ITaggedValueList
 	{
 		public NativeList() : base() {}
 		
 		private DataTypeList _dataTypes = new DataTypeList();
 		public DataTypeList DataTypes { get { return _dataTypes; } }
 		
-		private List<object> _values = new List<object>();
-		public List<object> Values { get { return _values; } }
+		private List<TaggedValue> _values = new List<TaggedValue>();
+		public List<TaggedValue> Values { get { return _values; } }
 
-		int IList.Add(object value)
+		int ITaggedValueList.Add(TaggedValue value)
 		{
 			_dataTypes.Add(null);
 			_values.Add(value);
 			return _values.Count - 1;
 		}
 
-		void IList.Clear()
+		void ITaggedValueList.Clear()
 		{
 			_dataTypes.Clear();
 			_values.Clear();
 		}
 
-		bool IList.Contains(object value)
+		bool ITaggedValueList.Contains(TaggedValue value)
 		{
 			return _values.Contains(value);
 		}
 
-		int IList.IndexOf(object value)
+		int ITaggedValueList.IndexOf(TaggedValue value)
 		{
 			return _values.IndexOf(value);
 		}
 
-		void IList.Insert(int index, object value)
+		void ITaggedValueList.Insert(int index, TaggedValue value)
 		{
 			_dataTypes.Insert(index, null);
 			_values.Insert(index, value);
 		}
 
-		bool IList.IsFixedSize
+		bool ITaggedValueList.IsFixedSize
 		{
 			get { return false; }
 		}
 
-		bool IList.IsReadOnly
+		bool ITaggedValueList.IsReadOnly
 		{
 			get { return false; }
 		}
 
-		void IList.Remove(object value)
+		void ITaggedValueList.Remove(TaggedValue value)
 		{
-			int index = ((IList)this).IndexOf(value);
+			int index = ((ITaggedValueList)this).IndexOf(value);
 			if (index >= 0)
-				((IList)this).RemoveAt(index);
+				((ITaggedValueList)this).RemoveAt(index);
 		}
 
-		void IList.RemoveAt(int index)
+		void ITaggedValueList.RemoveAt(int index)
 		{
 			_dataTypes.RemoveAt(index);
 			_values.RemoveAt(index);
 		}
 
-		object IList.this[int index]
+		TaggedValue ITaggedValueList.this[int index]
 		{
 			get
 			{
@@ -127,22 +127,22 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
 		}
 
-		void ICollection.CopyTo(Array array, int index)
+		void ITaggedValueList.CopyTo(Array array, int index)
 		{
 			throw new NotImplementedException();
 		}
 
-		int ICollection.Count
+		int ITaggedValueList.Count
 		{
 			get { return _values.Count; }
 		}
 
-		bool ICollection.IsSynchronized
+		bool ITaggedValueList.IsSynchronized
 		{
 			get { return false; }
 		}
 
-		object ICollection.SyncRoot
+		object ITaggedValueList.SyncRoot
 		{
 			get { throw new NotImplementedException(); }
 		}
@@ -153,7 +153,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		}
 	}
 	
-	public class ListValue : DataValue, IList
+	public class ListValue : DataValue, ITaggedValueList
 	{
 		public ListValue(IValueManager manager, Schema.IListType dataType) : base(manager, dataType) 
 		{
@@ -168,7 +168,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		public ListValue(IValueManager manager, Schema.IListType dataType, IEnumerable sourceList) : base(manager, dataType)
 		{
 			_list = new NativeList();
-			foreach (object objectValue in sourceList)
+			foreach (TaggedValue objectValue in sourceList)
 				Add(objectValue);
 		}
 
@@ -176,14 +176,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
 		public new Schema.IListType DataType { get { return (Schema.IListType)base.DataType; } }
 		
-		public override object AsNative
+		public override TaggedValue AsNative
 		{
-			get { return _list; }
+			get { return new TaggedValue((object)_list); }
 			set 
 			{ 
 				if (_list != null)
 					Clear();
-				_list = (NativeList)value; 
+				_list = (NativeList)value.AsObject; 
 			}
 		}
 		
@@ -247,7 +247,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				for (int index = 0; index < _writeList.Length; index++)
 				{
 					size += sizeof(byte); // write a value indicator
-					if (_list.Values[index] != null)
+					if (!_list.Values[index].IsNull)
 					{
 						if (!DataType.ElementType.Equals(_list.DataTypes[index]))
 							size += Manager.GetConveyor(Manager.DataTypes.SystemString).GetSize(_list.DataTypes[index].Name); // write the name of the data type of the value
@@ -255,15 +255,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						scalarType = _list.DataTypes[index] as Schema.IScalarType;
 						if ((scalarType != null) && !scalarType.IsCompound)
 						{
-							if (_list.Values[index] is StreamID)
+							if (_list.Values[index].Tag == TaggedValue.TagKind.Object && _list.Values[index].AsObject is StreamID)
 							{
 								// If this is a non-native scalar
-								streamID = (StreamID)_list.Values[index];
+								streamID = (StreamID)_list.Values[index].AsObject;
 								if (expandStreams)
 								{
 									if (streamID != StreamID.Null)
 									{
-										stream = Manager.StreamManager.Open((StreamID)_list.Values[index], LockMode.Exclusive);
+										stream = Manager.StreamManager.Open((StreamID)_list.Values[index].AsObject, LockMode.Exclusive);
 										_writeList[index] = stream;
 										size += sizeof(int) + (int)stream.Length;
 									}
@@ -336,7 +336,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			IDataValue element;
 			for (int index = 0; index < _writeList.Length; index++)
 			{
-				if (_list.Values[index] == null)
+				if (_list.Values[index].IsNull)
 				{
 					buffer[offset] = (byte)0; // Write the native nil indicator
 					offset++;
@@ -346,10 +346,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					scalarType = _list.DataTypes[index] as Schema.IScalarType;
 					if ((scalarType != null) && !scalarType.IsCompound)
 					{
-						if (_list.Values[index] is StreamID)
+						if (_list.Values[index].Tag == TaggedValue.TagKind.Object && _list.Values[index].AsObject is StreamID)
 						{
 							// If this is a non-native scalar
-							streamID = (StreamID)_list.Values[index];
+							streamID = (StreamID)_list.Values[index].AsObject;
 							if (streamID == StreamID.Null)
 							{
 								buffer[offset] = (byte)1; // Write the non-native nil indicator
@@ -500,7 +500,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							
 							case 1 : // non-native nil
 								_list.DataTypes.Add(DataType.ElementType);
-								_list.Values.Add(StreamID.Null);
+								_list.Values.Add(new TaggedValue((object)StreamID.Null));
 							break;
 							
 							case 2 : // native standard value
@@ -514,7 +514,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 										offset += sizeof(int);
 										stream = new MemoryStream(buffer, offset, elementSize, false, true);
 										_list.DataTypes.Add(DataType.ElementType);
-										_list.Values.Add(conveyor.Read(stream));
+										_list.Values.Add(TaggedValue.From(conveyor.Read(stream)));
 										offset += elementSize;
 									}
 									else
@@ -522,7 +522,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 										elementSize = int32Conveyor.ReadInt(buffer, offset);
 										offset += sizeof(int);
 										_list.DataTypes.Add(DataType.ElementType);
-										_list.Values.Add(conveyor.Read(buffer, offset));
+										_list.Values.Add(TaggedValue.From(conveyor.Read(buffer, offset)));
 										offset += elementSize;
 									}
 								}
@@ -533,7 +533,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									_list.DataTypes.Add(DataType.ElementType);
 									using (IDataValue tempValue = DataValue.FromPhysical(Manager, DataType.ElementType, buffer, offset))
 									{
-										_list.Values.Add(tempValue.AsNative);
+										_list.Values.Add(TaggedValue.From(tempValue.AsNative));
 										tempValue.ValuesOwned = false;
 									}
 									offset += elementSize;
@@ -553,7 +553,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 										stream.Write(buffer, offset, elementSize);
 										stream.Close();
 										_list.DataTypes.Add(scalarType);
-										_list.Values.Add(streamID);
+										_list.Values.Add(TaggedValue.From((object)streamID));
 										offset += elementSize;
 									}
 									else
@@ -583,7 +583,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 										offset += sizeof(int);
 										stream = new MemoryStream(buffer, offset, elementSize, false, true);
 										_list.DataTypes.Add(scalarType);
-										_list.Values.Add(conveyor.Read(stream));
+										_list.Values.Add(TaggedValue.From(conveyor.Read(stream)));
 										offset += elementSize;
 									}
 									else
@@ -591,7 +591,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 										elementSize = int32Conveyor.ReadInt(buffer, offset);
 										offset += sizeof(int);
 										_list.DataTypes.Add(DataType.ElementType);
-										_list.Values.Add(conveyor.Read(buffer, offset));
+										_list.Values.Add(TaggedValue.From(conveyor.Read(buffer, offset)));
 										offset += elementSize;
 									}
 								}
@@ -602,7 +602,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									_list.DataTypes.Add(dataType);
 									using (IDataValue tempValue = DataValue.FromPhysical(Manager, dataType, buffer, offset))
 									{
-										_list.Values.Add(tempValue.AsNative);
+										_list.Values.Add(TaggedValue.From(tempValue.AsNative));
 										tempValue.ValuesOwned = false;
 									}
 									offset += elementSize;
@@ -625,7 +625,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 										stream.Write(buffer, offset, elementSize);
 										stream.Close();
 										_list.DataTypes.Add(scalarType);
-										_list.Values.Add(streamID);
+										_list.Values.Add(TaggedValue.From((object)streamID));
 										offset += elementSize;
 									}
 									else
@@ -653,26 +653,26 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
 		public void SetValue(int index, DataValue tempValue)
 		{
-			this[index] = tempValue;
+			this[index] = new TaggedValue((object)tempValue);
 		}
 		
-		public object this[int index]
+		public TaggedValue this[int index]
 		{
 			get 
 			{ 
 				if (_list.DataTypes[index] is Schema.IScalarType)
 					return _list.Values[index];
-				return FromNativeList(Manager, DataType, _list, index); 
+				return new TaggedValue((object)FromNativeList(Manager, DataType, _list, index)); 
 			}
 			set
 			{
 				DisposeValueAt(index);
 				
-				DataValue tempValue = value as DataValue;
+				DataValue tempValue = value.Tag == TaggedValue.TagKind.Object ? value.AsObject as DataValue : null;
 				if (tempValue != null)
 				{
 					_list.DataTypes[index] = tempValue.DataType;
-					_list.Values[index] = tempValue.CopyNative();
+					_list.Values[index] = TaggedValue.From(tempValue.CopyNative());
 				}
 				else
 				{
@@ -684,16 +684,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
 		private void DisposeValueAt(int index)
 		{
-			if (_list.Values[index] != null)
+			if (!_list.Values[index].IsNull)
 			{
 				DataValue.DisposeNative(Manager, _list.DataTypes[index], _list.Values[index]);
 			}
 		}
 		
-		public int Add(object tempValue)
+		public int Add(TaggedValue tempValue)
 		{
 			int index = _list.DataTypes.Count;
-			DataValue localTempValue = tempValue as DataValue;
+			DataValue localTempValue = tempValue.Tag == TaggedValue.TagKind.Object ? tempValue.AsObject as DataValue : null;
 			if (localTempValue != null)
 			{
 				_list.DataTypes.Add(localTempValue.DataType);
@@ -707,9 +707,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			return index;
 		}
 		
-		public void Insert(int index, object tempValue)
+		public void Insert(int index, TaggedValue tempValue)
 		{
-			DataValue localTempValue = tempValue as DataValue;
+			DataValue localTempValue = tempValue.Tag == TaggedValue.TagKind.Object ? tempValue.AsObject as DataValue : null;
 			if (localTempValue != null)
 			{
 				_list.DataTypes.Insert(index, localTempValue.DataType);
@@ -744,11 +744,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		{
 			List<T> list = new List<T>();
 			for (int index = 0; index < Count(); index++)
-				list.Add((T)this[index]);
+				list.Add(TaggedValue.To<T>(this[index]));
 			return list;
 		}
 
-		public override object CopyNativeAs(Schema.IDataType dataType)
+		public override TaggedValue CopyNativeAs(Schema.IDataType dataType)
 		{
 			NativeList newList = new NativeList();
 			for (int index = 0; index < _list.DataTypes.Count; index++)
@@ -756,7 +756,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				newList.DataTypes.Add(_list.DataTypes[index]);
 				newList.Values.Add(DataValue.CopyNative(Manager, _list.DataTypes[index], _list.Values[index]));
 			}
-			return newList;
+			return new TaggedValue((object)newList);
 		}
 
 		public override string ToString()
@@ -775,52 +775,52 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			return result.ToString();
 		}
 
-		int IList.Add(object value)
+		int ITaggedValueList.Add(TaggedValue value)
 		{
 			return Add(value);
 		}
 
-		void IList.Clear()
+		void ITaggedValueList.Clear()
 		{
 			Clear();
 		}
 
-		bool IList.Contains(object value)
+		bool ITaggedValueList.Contains(TaggedValue value)
 		{
 			throw new NotImplementedException();
 		}
 
-		int IList.IndexOf(object value)
+		int ITaggedValueList.IndexOf(TaggedValue value)
 		{
 			throw new NotImplementedException();
 		}
 
-		void IList.Insert(int index, object value)
+		void ITaggedValueList.Insert(int index, TaggedValue value)
 		{
 			this.Insert(index, value);
 		}
 
-		bool IList.IsFixedSize
+		bool ITaggedValueList.IsFixedSize
 		{
 			get { return false; }
 		}
 
-		bool IList.IsReadOnly
+		bool ITaggedValueList.IsReadOnly
 		{
 			get { return false; }
 		}
 
-		void IList.Remove(object value)
+		void ITaggedValueList.Remove(TaggedValue value)
 		{
 			throw new NotImplementedException();
 		}
 
-		void IList.RemoveAt(int index)
+		void ITaggedValueList.RemoveAt(int index)
 		{
 			this.RemoveAt(index);
 		}
 
-		object IList.this[int index]
+		TaggedValue ITaggedValueList.this[int index]
 		{
 			get
 			{
@@ -832,22 +832,22 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
 		}
 
-		void ICollection.CopyTo(Array array, int index)
+		void ITaggedValueList.CopyTo(Array array, int index)
 		{
 			throw new NotImplementedException();
 		}
 
-		int ICollection.Count
+		int ITaggedValueList.Count
 		{
 			get { return this.Count(); }
 		}
 
-		bool ICollection.IsSynchronized
+		bool ITaggedValueList.IsSynchronized
 		{
 			get { throw new NotImplementedException(); }
 		}
 
-		object ICollection.SyncRoot
+		object ITaggedValueList.SyncRoot
 		{
 			get { throw new NotImplementedException(); }
 		}

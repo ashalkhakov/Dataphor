@@ -43,7 +43,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		protected void PopulateTable()
 		{
-			using (ITable table = (ITable)Node.Nodes[0].Execute(Program))
+			using (ITable table = (ITable)Node.Nodes[0].Execute(Program).AsObject)
 			{
 				Row row = new Row(Manager, DataType.RowType);
 				try
@@ -300,7 +300,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		protected override void PopulateTable()
 		{
-			using (ITable table = (ITable)Node.Nodes[0].Execute(Program))
+			using (ITable table = (ITable)Node.Nodes[0].Execute(Program).AsObject)
 			{
 				Row row = new Row(Manager, DataType.RowType);
 				try
@@ -331,7 +331,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		protected override void PopulateTable()
 		{
-			using (ITable table = (ITable)Node.Nodes[0].Execute(Program))
+			using (ITable table = (ITable)Node.Nodes[0].Execute(Program).AsObject)
 			{
 				Row row = new Row(Manager, DataType.RowType);
 				try
@@ -645,7 +645,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
         
         protected void EnterTableContext(BrowseTableItem tableItem)
         {
-			Program.Stack.Push(tableItem.ContextVar);
+			Program.Stack.Push(new TaggedValue((object)tableItem.ContextVar));
         }
         
         protected void ExitTableContext(BrowseTableItem tableItem)
@@ -695,7 +695,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
 		
 			// Execute the variant with the current context variable
-			Program.Stack.Push(contextVar);
+			Program.Stack.Push(new TaggedValue((object)contextVar));
 			try
 			{
 				PlanNode browseVariantNode = Node.GetBrowseVariantNode(Program.Plan, originIndex, forward, localInclusive);
@@ -706,7 +706,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					new BrowseTableItem
 					(
 						this, 
-						(ITable)browseVariantNode.Execute(Program),
+						(ITable)browseVariantNode.Execute(Program).AsObject,
 						contextVar,
 						localOrigin, 
 						forward, 
@@ -1018,7 +1018,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						Program.Stack.Push(compareKey[index]);
 						try
 						{
-							result = (int)Node.Order.Columns[index].Sort.CompareNode.Execute(Program);
+							result = (int)Node.Order.Columns[index].Sort.CompareNode.Execute(Program).AsInt32;
 
 							// Swap polarity for descending columns
 							if (!Node.Order.Columns[index].Ascending)

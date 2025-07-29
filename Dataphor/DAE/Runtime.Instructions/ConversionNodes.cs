@@ -54,10 +54,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ToString(System.Generic) : System.String </remarks>
 	public class ObjectToStringNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
@@ -76,14 +76,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator BooleanToString(System.Boolean) : System.String </remarks>
 	public class BooleanToStringNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (bool)argument1 ? Keywords.True : Keywords.False;
+				return (bool)argument1.AsBool ? Keywords.True : Keywords.False;
 		}
 
 		public override bool CanEmitIL => true;
@@ -106,14 +106,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator StringToBoolean(System.String) : System.Boolean </remarks>
 	public class StringToBooleanNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return Convert.ToBoolean((string)argument1);
+				return Convert.ToBoolean((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -127,14 +127,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ByteToString(System.Byte) : System.String </remarks>
 	public class ByteToStringNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return ((byte)argument1).ToString();
+				return ((byte)argument1.AsByte).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -151,14 +151,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator StringToByte(System.String) : System.Byte </remarks>
 	public class StringToByteNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return Convert.ToByte((string)argument1);
+				return Convert.ToByte((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -202,14 +202,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ShortToString(System.Short) : System.String </remarks>
 	public class ShortToStringNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return ((short)argument1).ToString();
+				return ((short)argument1.AsInt16).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -226,14 +226,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator StringToShort(System.String) : System.Short </remarks>
 	public class StringToShortNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return Convert.ToInt16((string)argument1);
+				return Convert.ToInt16((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -277,14 +277,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator IntegerToString(System.Integer) : System.String </remarks>
 	public class IntegerToStringNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return ((int)argument1).ToString();
+				return ((int)argument1.AsInt32).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -301,14 +301,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator StringToInteger(System.String) : System.Integer </remarks>
 	public class StringToIntegerNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return Convert.ToInt32((string)argument1);
+				return Convert.ToInt32((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -352,14 +352,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator LongToString(System.Long) : System.String </remarks>
 	public class LongToStringNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return ((long)argument1).ToString();
+				return ((long)argument1.AsInt64).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -376,14 +376,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator StringToLong(System.String) : System.Long </remarks>
 	public class StringToLongNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return Convert.ToInt64((string)argument1);
+				return Convert.ToInt64((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -427,14 +427,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ToString(AGuid : Guid) : string </remarks>
 	public class GuidToStringNode : UnaryInstructionNode
     {
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return ((Guid)argument1).ToString();
+				return ((Guid)argument1.AsGuid).ToString();
 		}
 
 		public override bool CanEmitIL => true;
@@ -451,14 +451,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ToGuid(AString : string) : Guid </remarks>
 	public class StringToGuidNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return new Guid((string)argument1);
+				return new Guid((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -472,14 +472,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ByteToBoolean(System.Byte) : System.Boolean </remarks>
 	public class ByteToBooleanNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (byte)argument1 == 0 ? false : true;
+				return (byte)argument1.AsByte == 0 ? false : true;
 		}
 
 		public override bool CanEmitIL => true;
@@ -493,14 +493,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator BooleanToByte(System.Boolean) : System.Byte </remarks>
 	public class BooleanToByteNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (byte)((bool)argument1 ? 1 : 0);
+				return (byte)((bool)argument1.AsBool ? 1 : 0);
 		}
 
 		public override bool CanEmitIL => true;
@@ -544,14 +544,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ShortToBoolean(System.Short) : System.Boolean </remarks>
 	public class ShortToBooleanNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (short)argument1 == 0 ? false : true;
+				return (short)argument1.AsInt16 == 0 ? false : true;
 		}
 
 		public override bool CanEmitIL => true;
@@ -565,14 +565,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator BooleanToShort(System.Boolean) : System.Short </remarks>
 	public class BooleanToShortNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (short)((bool)argument1 ? 1 : 0);
+				return (short)((bool)argument1.AsBool ? 1 : 0);
 		}
 
 		public override bool CanEmitIL => true;
@@ -616,14 +616,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator IntegerToBoolean(System.Integer) : System.Boolean </remarks>
 	public class IntegerToBooleanNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (int)argument1 == 0 ? false : true;
+				return (int)argument1.AsInt32 == 0 ? false : true;
 		}
 
 		public override bool CanEmitIL => true;
@@ -637,14 +637,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator BooleanToInteger(System.Boolean) : System.Integer </remarks>
 	public class BooleanToIntegerNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (bool)argument1 ? 1 : 0;
+				return (bool)argument1.AsBool ? 1 : 0;
 		}
 
 		public override bool CanEmitIL => true;
@@ -688,14 +688,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator LongToBoolean(System.Long) : System.Boolean </remarks>
 	public class LongToBooleanNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (long)argument1 == 0 ? false : true;
+				return (long)argument1.AsInt64 == 0 ? false : true;
 		}
 
 		public override bool CanEmitIL => true;
@@ -711,14 +711,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator BooleanToLong(System.Boolean) : System.Long </remarks>
 	public class BooleanToLongNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (long)((bool)argument1 ? 1 : 0);
+				return (long)((bool)argument1.AsBool ? 1 : 0);
 		}
 
 		public override bool CanEmitIL => true;
@@ -792,14 +792,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ByteToShort(System.Byte) : System.Short </remarks>
 	public class ByteToShortNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (short)(byte)argument1;
+				return (short)(byte)argument1.AsByte;
 		}
 
 		public override bool CanEmitIL => true;
@@ -813,14 +813,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ShortToByte(System.Short) : System.Byte </remarks>
 	public class ShortToByteNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return StaticExecute((short)argument1);
+				return StaticExecute((short)argument1.AsInt16);
 		}
 
 		public static byte StaticExecute(short tempValue)
@@ -867,14 +867,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ByteToInteger(System.Byte) : System.Integer </remarks>
 	public class ByteToIntegerNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (int)(byte)argument1;
+				return (int)(byte)argument1.AsByte;
 		}
 
 		public override bool CanEmitIL => true;
@@ -888,14 +888,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator IntegerToByte(System.Integer) : System.Byte </remarks>
 	public class IntegerToByteNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return StaticExecute((int)argument1);
+				return StaticExecute((int)argument1.AsInt32);
 		}
 
 		public static byte StaticExecute(int tempValue)
@@ -942,14 +942,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ByteToLong(System.Byte) : System.Long </remarks>
 	public class ByteToLongNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (long)(byte)argument1;
+				return (long)(byte)argument1.AsByte;
 		}
 
 		public override bool CanEmitIL => true;
@@ -963,14 +963,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator LongToByte(System.Long) : System.Byte </remarks>
 	public class LongToByteNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return StaticExecute((long)argument1);
+				return StaticExecute((long)argument1.AsInt64);
 		}
 
 		public static byte StaticExecute(long tempValue)
@@ -1217,14 +1217,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ShortToInteger(System.Short) : System.Integer </remarks>
 	public class ShortToIntegerNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (int)(short)argument1;
+				return (int)(short)argument1.AsInt16;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1238,14 +1238,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator IntegerToShort(System.Integer) : System.Short </remarks>
 	public class IntegerToShortNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return StaticExecute((int)argument1);
+				return StaticExecute((int)argument1.AsInt32);
 		}
 
 		public static short StaticExecute(int tempValue)
@@ -1292,14 +1292,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator ShortToLong(System.Short) : System.Long </remarks>
 	public class ShortToLongNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (long)(short)argument1;
+				return (long)(short)argument1.AsInt16;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1313,14 +1313,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator LongToShort(System.Long) : System.Short </remarks>
 	public class LongToShortNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return StaticExecute((long)argument1);
+				return StaticExecute((long)argument1.AsInt64);
 		}
 
 		public static short StaticExecute(long tempValue)
@@ -1507,14 +1507,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator IntegerToLong(System.Integer) : System.Long </remarks>
 	public class IntegerToLongNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (long)(int)argument1;
+				return (long)(int)argument1.AsInt32;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1528,14 +1528,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator LongToInteger(System.Long) : System.Integer </remarks>
 	public class LongToIntegerNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return StaticExecute((long)argument1);
+				return StaticExecute((long)argument1.AsInt64);
 		}
 
 		public static int StaticExecute(long tempValue)
@@ -1706,14 +1706,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		private const string FormatString = "0.#############################";
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return ((decimal)argument1).ToString(FormatString);
+				return ((decimal)argument1.AsDecimal).ToString(FormatString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1733,14 +1733,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	{
 		private const string FormatString = "C";
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return ((decimal)argument1).ToString(FormatString);
+				return ((decimal)argument1.AsDecimal).ToString(FormatString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1758,14 +1758,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator StringToDecimal(System.String) : System.Decimal </remarks>
 	public class StringToDecimalNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return Convert.ToDecimal((string)argument1);
+				return Convert.ToDecimal((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1779,14 +1779,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator StringToMoney(System.String) : System.Decimal </remarks>
 	public class StringToMoneyNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return Decimal.Parse((string)argument1, System.Globalization.NumberStyles.Currency);
+				return Decimal.Parse((string)argument1.AsString, System.Globalization.NumberStyles.Currency);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1801,14 +1801,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator DecimalToInteger(System.Decimal) : System.Integer </remarks>
 	public class DecimalToIntegerNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return StaticExecute((decimal)argument1);
+				return StaticExecute((decimal)argument1.AsDecimal);
 		}
 
 		public static int StaticExecute(decimal argument1)
@@ -1823,14 +1823,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator IntegerToDecimal(System.Integer) : System.Decimal </remarks>
 	public class IntegerToDecimalNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return Convert.ToDecimal((int)argument1);
+				return Convert.ToDecimal((int)argument1.AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1863,14 +1863,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class DecimalToMoneyNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return (decimal)argument1;
+				return (decimal)argument1.AsDecimal;
 		}
 
 		public override bool CanEmitIL => true;
@@ -1914,14 +1914,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator DecimalToLong(System.Decimal) : System.Long </remarks>
 	public class DecimalToLongNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 #endif
-				return StaticExecute((decimal)argument1);
+				return StaticExecute((decimal)argument1.AsDecimal);
 		}
 
 		public static long StaticExecute(decimal argument1)
@@ -1938,14 +1938,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator LongToDecimal(System.Long) : System.Decimal </remarks>
 	public class LongToDecimalNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return Convert.ToDecimal((long)argument1);
+				return Convert.ToDecimal((long)argument1.AsInt64);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1989,14 +1989,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator System.TimeSpan(System.DateTime) : System.TimeSpan; </remarks>
 	public class DateTimeToTimeSpanNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return new TimeSpan(((DateTime)argument1).Ticks);
+				return new TimeSpan(((DateTime)argument1.AsDateTime).Ticks);
 		}
 
 		public override bool CanEmitIL => true;
@@ -2014,14 +2014,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	/// <remarks> operator System.DateTime(System.TimeSpan) : System.DateTime; </remarks>
 	public class TimeSpanToDateTimeNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			else
 			#endif
-				return new DateTime(((TimeSpan)argument1).Ticks);
+				return new DateTime(((TimeSpan)argument1.AsTimeSpan).Ticks);
 		}
 
 		public override bool CanEmitIL => true;

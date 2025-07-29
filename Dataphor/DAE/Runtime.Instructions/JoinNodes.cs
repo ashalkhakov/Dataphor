@@ -288,7 +288,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			PushNewRow(program, row);
 			try
 			{
-				return (bool)_leftExistsNode.Execute(program);
+				return (bool)_leftExistsNode.Execute(program).AsBool;
 			}
 			finally
 			{
@@ -302,7 +302,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			PushNewRow(program, row);
 			try
 			{
-				return (bool)_rightExistsNode.Execute(program);
+				return (bool)_rightExistsNode.Execute(program).AsBool;
 			}
 			finally
 			{
@@ -995,13 +995,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class HavingNode : SemiTableNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			HavingTable table = (HavingTable)Activator.CreateInstance(_semiTableAlgorithm, System.Reflection.BindingFlags.Default, null, new object[]{this, program}, System.Globalization.CultureInfo.CurrentCulture);
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{
@@ -1038,13 +1038,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class WithoutNode : SemiTableNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			WithoutTable table = (WithoutTable)Activator.CreateInstance(_semiTableAlgorithm, System.Reflection.BindingFlags.Default, null, new object[]{this, program}, System.Globalization.CultureInfo.CurrentCulture);
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{
@@ -2119,7 +2119,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected IRow SelectLeftRow(Program program)
 		{
 			EnsureLeftSelectNode(program.Plan);
-			using (ITable table = (ITable)_leftSelectNode.Execute(program))
+			using (ITable table = (ITable)_leftSelectNode.Execute(program).AsObject)
 			{
 				table.Open();
 				if (table.Next())
@@ -2132,7 +2132,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected bool SelectLeftRow(Program program, IRow row)
 		{
 			EnsureLeftSelectNode(program.Plan);
-			using (ITable table = (ITable)_leftSelectNode.Execute(program))
+			using (ITable table = (ITable)_leftSelectNode.Execute(program).AsObject)
 			{
 				table.Open();
 				if (table.Next())
@@ -2147,7 +2147,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected IRow SelectRightRow(Program program)
 		{
 			EnsureRightSelectNode(program.Plan);
-			using (ITable table = (ITable)_rightSelectNode.Execute(program))
+			using (ITable table = (ITable)_rightSelectNode.Execute(program).AsObject)
 			{
 				table.Open();
 				if (table.Next())
@@ -2160,7 +2160,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		protected bool SelectRightRow(Program program, IRow row)
 		{
 			EnsureRightSelectNode(program.Plan);
-			using (ITable table = (ITable)_rightSelectNode.Execute(program))
+			using (ITable table = (ITable)_rightSelectNode.Execute(program).AsObject)
 			{
 				table.Open();
 				if (table.Next())
@@ -2410,7 +2410,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			set { _clearRight = value; }
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			JoinTable table;
 
@@ -2486,7 +2486,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{
@@ -2546,18 +2546,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				try
 				{
 					newRow.CopyTo(leftRow);
-					program.Stack.Push(leftRow);
+					program.Stack.Push(new TaggedValue((object)leftRow));
 					try
 					{
 						Row rightRow = new Row(program.ValueManager, RightTableType.RowType);
 						try
 						{
 							newRow.CopyTo(rightRow);
-							program.Stack.Push(rightRow);
+							program.Stack.Push(new TaggedValue((object)rightRow));
 							try
 							{
-								object objectValue = Nodes[2].Execute(program);
-								if ((objectValue != null) && !(bool)objectValue)
+								TaggedValue objectValue = Nodes[2].Execute(program);
+								if ((!objectValue.IsNull) && !(bool)objectValue.AsBool)
 									throw new RuntimeException(RuntimeException.Codes.RowViolatesJoinPredicate);
 							}
 							finally
@@ -3096,7 +3096,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
         protected bool HasRow(IRow row)
         {
 			if (_rowExistsColumnIndex >= 0)
-				return row.HasValue(TableVar.Columns[_rowExistsColumnIndex].Name) && (bool)row[TableVar.Columns[_rowExistsColumnIndex].Name];
+				return row.HasValue(TableVar.Columns[_rowExistsColumnIndex].Name) && (bool)row[TableVar.Columns[_rowExistsColumnIndex].Name].AsBool;
 			else
 				return HasValues(row);
         }
@@ -3593,7 +3593,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						if (!program.ServerProcess.ServerSession.Server.IsEngine && RetrieveRight)
 						{
 							EnsureRightSelectNode(program.Plan);
-							using (ITable table = (ITable)_rightSelectNode.Execute(program))
+							using (ITable table = (ITable)_rightSelectNode.Execute(program).AsObject)
 							{
 								table.Open();
 								if (table.Next())
@@ -4589,7 +4589,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							if (!program.ServerProcess.ServerSession.Server.IsEngine && RetrieveLeft)
 							{
 								EnsureLeftSelectNode(program.Plan);
-								using (ITable table = (ITable)_leftSelectNode.Execute(program))
+								using (ITable table = (ITable)_leftSelectNode.Execute(program).AsObject)
 								{
 									table.Open();
 									if (table.Next())

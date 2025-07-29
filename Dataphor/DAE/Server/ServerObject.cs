@@ -75,7 +75,7 @@ namespace Alphora.Dataphor.DAE.Server
 		}
 	}
 
-	public class ServerChildObjects : Disposable, IList
+	public class ServerChildObjects : Disposable, ITaggedValueList
 	{
 		private const int DefaultInitialCapacity = 8;
 		private const int DefaultRolloverCount = 20;
@@ -129,7 +129,7 @@ namespace Alphora.Dataphor.DAE.Server
 				lock (this)
 				{
 					InternalRemoveAt(index);
-					InternalInsert(index, value);
+					InternalInsert(index, new TaggedValue(value));
 				}
 			} 
 		}
@@ -155,7 +155,7 @@ namespace Alphora.Dataphor.DAE.Server
 			return IndexOf(item) >= 0;
 		}
 		
-		public int Add(object item)
+		public int Add(TaggedValue item)
 		{
 			lock (this)
 			{
@@ -167,15 +167,15 @@ namespace Alphora.Dataphor.DAE.Server
 		
 		public void AddRange(ICollection collection)
 		{
-			foreach (object AObject in collection)
+			foreach (TaggedValue AObject in collection)
 				Add(AObject);
 		}
 		
-		private void InternalInsert(int index, object item)
+		private void InternalInsert(int index, TaggedValue item)
 		{
 			ServerChildObject objectValue;
-			if (item is ServerChildObject)
-				objectValue = (ServerChildObject)item;
+			if (item.Tag == TaggedValue.TagKind.Object && item.AsObject is ServerChildObject)
+				objectValue = (ServerChildObject)item.AsObject;
 			else
 				throw new ServerException(ServerException.Codes.ObjectContainer);
 				
@@ -191,7 +191,7 @@ namespace Alphora.Dataphor.DAE.Server
 			Adding(objectValue, index);
 		}
 		
-		public void Insert(int index, object item)
+		public void Insert(int index, TaggedValue item)
 		{
 			lock (this)
 			{
@@ -357,13 +357,13 @@ namespace Alphora.Dataphor.DAE.Server
 				objectValue.Dispose();
 		}
 
-		// IList
-		object IList.this[int index] { get { return this[index]; } set { this[index] = (ServerChildObject)value; } }
-		int IList.IndexOf(object item) { return (item is ServerChildObject) ? IndexOf((ServerChildObject)item) : -1; }
-		bool IList.Contains(object item) { return (item is ServerChildObject) ? Contains((ServerChildObject)item) : false; }
-		void IList.Remove(object item) { RemoveAt(IndexOf((ServerChildObject)item)); }
-		bool IList.IsFixedSize { get { return false; } }
-		bool IList.IsReadOnly { get { return false; } }
+		// ITaggedValueList
+		TaggedValue ITaggedValueList.this[int index] { get { return TaggedValue.From(this[index]); } set { this[index] = TaggedValue.To<ServerChildObject>(value); } }
+		int ITaggedValueList.IndexOf(TaggedValue item) { return (item.Tag == TaggedValue.TagKind.Object && item.AsObject is ServerChildObject) ? IndexOf((ServerChildObject)item.AsObject) : -1; }
+		bool ITaggedValueList.Contains(TaggedValue item) { return (item.Tag == TaggedValue.TagKind.Object && item.AsObject is ServerChildObject) ? Contains((ServerChildObject)item.AsObject) : false; }
+		void ITaggedValueList.Remove(TaggedValue item) { RemoveAt(IndexOf((ServerChildObject)item.AsObject)); }
+		bool ITaggedValueList.IsFixedSize { get { return false; } }
+		bool ITaggedValueList.IsReadOnly { get { return false; } }
 		
 		// ICollection
 		public int Count { get { return _count; } }

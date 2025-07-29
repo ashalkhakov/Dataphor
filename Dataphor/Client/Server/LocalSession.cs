@@ -23,7 +23,10 @@ namespace Alphora.Dataphor.DAE.Server
 			_session = session;
 			_sessionInfo = sessionInfo;
 			_sessionID = session.SessionID;
-			_internalSession = ((IServer)_server._internalServer).Connect(new SessionInfo(Engine.SystemUserID, String.Empty, Engine.SystemLibraryName, false));
+			_internalSession = ((IServer)_server._internalServer).Connect(new SessionInfo(Engine.SystemUserID, String.Empty, Engine.SystemLibraryName, false)
+			{
+				ShouldEmitIL = false
+			});
 			StartKeepAlive();
 		}
 

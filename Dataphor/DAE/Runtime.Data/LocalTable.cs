@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -17,7 +17,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
     {
 		public LocalTable(TableNode tableNode, Program program, TableValue tableValue) : base(tableNode, program)
 		{
-			_nativeTable = (NativeTable)tableValue.AsNative;
+			_nativeTable = (NativeTable)tableValue.AsNative.AsObject;
 			_key = program.OrderFromKey(program.FindClusteringKey(_nativeTable.TableVar));
 		}
 		

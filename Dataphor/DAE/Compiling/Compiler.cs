@@ -3734,11 +3734,11 @@ namespace Alphora.Dataphor.DAE.Compiling
 			plan.PushCursorContext(new CursorContext(CursorType.Dynamic, CursorCapability.Navigable, CursorIsolation.Isolated));
 			try
 			{
-			if (constraint is ConstraintDefinition)
-				return Compiler.CompileRowConstraint(plan, tableVar, (ConstraintDefinition)constraint);
-			else
-				return Compiler.CompileTransitionConstraint(plan, tableVar, (TransitionConstraintDefinition)constraint);
-		}
+				if (constraint is ConstraintDefinition)
+					return Compiler.CompileRowConstraint(plan, tableVar, (ConstraintDefinition)constraint);
+				else
+					return Compiler.CompileTransitionConstraint(plan, tableVar, (TransitionConstraintDefinition)constraint);
+			}
 			finally
 			{
 				plan.PopCursorContext();
@@ -3751,9 +3751,9 @@ namespace Alphora.Dataphor.DAE.Compiling
 			{
 				Schema.Constraint newConstraint = Compiler.CompileTableVarConstraint(plan, tableVar, constraint);
 
-				tableVar.Constraints.Add(newConstraint);
+				tableVar.Constraints.Add((Schema.TableVarConstraint)newConstraint);
 				if (newConstraint is Schema.RowConstraint)
-					tableVar.RowConstraints.Add(newConstraint);
+					tableVar.RowConstraints.Add((Schema.RowConstraint)newConstraint);
 				else
 				{
 					Schema.TransitionConstraint transitionConstraint = (Schema.TransitionConstraint)newConstraint;
@@ -8617,7 +8617,9 @@ namespace Alphora.Dataphor.DAE.Compiling
 		
 		protected static void AddSpecialsForScalarType(Schema.ScalarType scalarType, Schema.Objects specials)
 		{
-			specials.AddRange(scalarType.Specials);
+			for (var i = 0; i < scalarType.Specials.Count; i++)
+				specials.Add(scalarType.Specials[i]);
+
 			#if USETYPEINHERITANCE
 			foreach (Schema.ScalarType parentType in AScalarType.ParentTypes)
 				AddSpecialsForScalarType(parentType, ASpecials);
@@ -11594,7 +11596,8 @@ namespace Alphora.Dataphor.DAE.Compiling
 			if (scalarType.Is(context.TargetType))
 			{
 				Schema.ScalarConversionPath path = new Schema.ScalarConversionPath();
-				path.AddRange(context.CurrentPath);
+				for (var i = 0; i < context.CurrentPath.Count; i++)
+					path.Add(context.CurrentPath[i]);
 				context.Paths.Add(path);
 			}
 			else
@@ -12889,26 +12892,26 @@ namespace Alphora.Dataphor.DAE.Compiling
 				#else
 				case TokenType.Nil: node.DataType = plan.DataTypes.SystemNilGeneric; node.IsNilable = true; break;
 				#endif
-				case TokenType.Boolean: node.DataType = plan.DataTypes.SystemBoolean; node.Value = (bool)expression.Value; break;
+				case TokenType.Boolean: node.DataType = plan.DataTypes.SystemBoolean; node.Value = (bool)expression.Value.AsBool; break;
 				case TokenType.Integer: 
 				case TokenType.Hex:
-					if ((Convert.ToInt64(expression.Value) > Int32.MaxValue) || (Convert.ToInt64(expression.Value) < Int32.MinValue))
+					if ((expression.Value.AsInt64 > Int32.MaxValue) || (expression.Value.AsInt64 < Int32.MinValue))
 					{
 						node.DataType = plan.DataTypes.SystemLong;
-						node.Value = Convert.ToInt64(expression.Value);
+						node.Value = expression.Value.AsInt64;
 					}
 					else
 					{
 						node.DataType = plan.DataTypes.SystemInteger;
-						node.Value = Convert.ToInt32(expression.Value);
+						node.Value = Convert.ToInt32(expression.Value.AsInt64);
 					}
 				break;
-				case TokenType.Decimal: node.DataType = plan.DataTypes.SystemDecimal; node.Value = (decimal)expression.Value; break;
-				case TokenType.Money: node.DataType = plan.DataTypes.SystemMoney; node.Value = (decimal)expression.Value; break;
+				case TokenType.Decimal: node.DataType = plan.DataTypes.SystemDecimal; node.Value = (decimal)expression.Value.AsDecimal; break;
+				case TokenType.Money: node.DataType = plan.DataTypes.SystemMoney; node.Value = (decimal)expression.Value.AsDecimal; break;
 				#if USEDOUBLES
 				case LexerToken.Float: node.DataType = APlan.DataTypes.SystemDouble; node.Value = Scalar.FromDouble((double)AExpression.Value); break;
 				#endif
-				case TokenType.String: node.DataType = plan.DataTypes.SystemString; node.Value = (string)expression.Value; break;
+				case TokenType.String: node.DataType = plan.DataTypes.SystemString; node.Value = (string)expression.Value.AsString; break;
 				#if USEISTRING
 				case LexerToken.IString: node.DataType = APlan.DataTypes.SystemIString; node.Value = (string)AExpression.Value; break;
 				#endif

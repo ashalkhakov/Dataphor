@@ -36,7 +36,7 @@ namespace Alphora.Dataphor.DAE.REST
 						e.Key,
 						value.DataType,
 						DAE.Language.Modifier.In,
-						value.IsNil ? null : (value is IScalar ? value.AsNative : value)
+						value.IsNil ? null : (value is IScalar ? value.AsNative : new TaggedValue((object)value))
 					));
 				}
 				paramsValue = paramsList.ToArray();
@@ -63,7 +63,7 @@ namespace Alphora.Dataphor.DAE.REST
 			// If it's a value type or String, send it through as a scalar
 			if (value == null || value.GetType().IsValueType || value.GetType() == typeof(string))
 			{
-				return new Scalar(process.ValueManager, (IScalarType)ScalarTypeNameToDataType(process.DataTypes, value.GetType().Name), value);
+				return new Scalar(process.ValueManager, (IScalarType)ScalarTypeNameToDataType(process.DataTypes, value.GetType().Name), new TaggedValue((object)value));
 			}
 
 			// If it's a JObject, send it through as a row

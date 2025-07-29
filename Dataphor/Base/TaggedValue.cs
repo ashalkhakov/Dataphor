@@ -4,7 +4,7 @@ using Cysharp.Text;
 
 namespace Alphora.Dataphor
 {
-	public struct TaggedValue : ISpanFormattable
+	public struct TaggedValue : ISpanFormattable, IEquatable<TaggedValue>
 	{
 		public TagKind Tag { get; private set; }
 		private object _strObj;
@@ -77,8 +77,11 @@ namespace Alphora.Dataphor
 				this = new TaggedValue(ts);
 			else
 			{
+				if (value is TaggedValue)
+					throw new NotSupportedException();
+
 				_strObj = value;
-				Tag = TagKind.Object;
+				Tag = value == null ? TagKind.Empty : TagKind.Object;
 			}
 		}
 
@@ -118,6 +121,8 @@ namespace Alphora.Dataphor
 				return new TaggedValue(g);
 			else if (value is TimeSpan ts)
 				return new TaggedValue(ts);
+			else if (value is TaggedValue tagged)
+				return tagged;
 			else
 				return new TaggedValue(value);
 		}
@@ -160,7 +165,7 @@ namespace Alphora.Dataphor
 			else if (value.Tag == TagKind.String)
 				return value._strObj;
 			else if (value.Tag == TagKind.Guid)
-				return value._union.Guid;
+				return value._strObj;
 			else if (value.Tag == TagKind.TimeSpan)
 				return value._union.TimeSpan;
 			else
@@ -215,10 +220,6 @@ namespace Alphora.Dataphor
 			Tag = TagKind.SByte;
 		}
 
-		/// <summary>
-		/// Constructs a variant from a System.Int16
-		/// </summary>
-		/// <param name="value"></param>
 		public TaggedValue(short value)
 			: this()
 		{
@@ -293,13 +294,13 @@ namespace Alphora.Dataphor
 			: this()
 		{
 			_strObj = value;
-			Tag = TagKind.String;
+			Tag = value == null ? TagKind.Empty : TagKind.String;
 		}
 
 		public TaggedValue(Guid guid)
 			: this()
 		{
-			_union = new Union { Guid = guid };
+			_strObj = guid;
 			Tag = TagKind.Guid;
 		}
 
@@ -362,7 +363,7 @@ namespace Alphora.Dataphor
 					charsWritten = 0;
 					return false;
 				case TagKind.Guid:
-					return _union.Guid.TryFormat(destination, out charsWritten);
+					return ((Guid)_strObj).TryFormat(destination, out charsWritten);
 				case TagKind.TimeSpan:
 					return _union.TimeSpan.TryFormat(destination, out charsWritten);
 				case TagKind.Object:
@@ -397,7 +398,289 @@ namespace Alphora.Dataphor
 				throw new FormatException();
 			}
 
-			return destination.ToString();
+			return destination.Slice(0, charsWritten).ToString();
+		}
+
+		public bool Equals(TaggedValue other)
+		{
+			if (Tag != other.Tag)
+				return false;
+
+			switch (Tag)
+			{
+				case TagKind.Empty:
+					return true;
+				case TagKind.Boolean:
+					return _union.Boolean == other._union.Boolean;
+				case TagKind.Char:
+					return _union.Char == other._union.Char;
+				case TagKind.SByte:
+					return _union.SByte == other._union.SByte;
+				case TagKind.Byte:
+					return _union.Byte == other._union.Byte;
+				case TagKind.Int16:
+					return _union.Int16 == other._union.Int16;
+				case TagKind.UInt16:
+					return _union.UInt16 == other._union.UInt16;
+				case TagKind.Int32:
+					return _union.Int32 == other._union.Int32;
+				case TagKind.UInt32:
+					return _union.UInt32 == other._union.UInt32;
+				case TagKind.Int64:
+					return _union.Int64 == other._union.Int64;
+				case TagKind.UInt64:
+					return _union.UInt64 == other._union.UInt64;
+				case TagKind.Single:
+					return _union.Single == other._union.Single;
+				case TagKind.Double:
+					return _union.Double == other._union.Double;
+				case TagKind.Decimal:
+					return _union.Decimal == other._union.Decimal;
+				case TagKind.DateTime:
+					return _union.DateTime == other._union.DateTime;
+				case TagKind.String:
+					return (string)_strObj == (string)other._strObj;
+				case TagKind.Guid:
+					return (Guid)_strObj == (Guid)other._strObj;
+				case TagKind.TimeSpan:
+					return _union.TimeSpan == other._union.TimeSpan;
+				case TagKind.Object:
+					return _strObj.Equals(other._strObj);
+			}
+
+			return false;
+		}
+
+		public Type GetStoredType()
+		{
+			switch (Tag)
+			{
+				case TagKind.Empty:
+					return typeof(object);
+				case TagKind.Boolean:
+					return typeof(bool);
+				case TagKind.Char:
+					return typeof(char);
+				case TagKind.SByte:
+					return typeof(sbyte);
+				case TagKind.Byte:
+					return typeof(byte);
+				case TagKind.Int16:
+					return typeof(short);
+				case TagKind.UInt16:
+					return typeof(ushort);
+				case TagKind.Int32:
+					return typeof(int);
+				case TagKind.UInt32:
+					return typeof(uint);
+				case TagKind.Int64:
+					return typeof(long);
+				case TagKind.UInt64:
+					return typeof(ulong);
+				case TagKind.Single:
+					return typeof(float);
+				case TagKind.Double:
+					return typeof(double);
+				case TagKind.Decimal:
+					return typeof(decimal);
+				case TagKind.DateTime:
+					return typeof(DateTime);
+				case TagKind.String:
+					return typeof(string);
+				case TagKind.Guid:
+					return typeof(Guid);
+				case TagKind.TimeSpan:
+					return typeof(TimeSpan);
+				case TagKind.Object:
+					return typeof(object);
+			}
+
+			throw new InvalidOperationException();
+		}
+
+		public bool AsBool
+		{
+			get
+			{
+				if (Tag != TagKind.Boolean)
+					throw new InvalidCastException();
+				return _union.Boolean;
+			}
+		}
+
+		public byte AsByte
+		{
+			get
+			{
+				if (Tag != TagKind.Byte)
+					throw new InvalidCastException();
+				return _union.Byte;
+			}
+		}
+
+		public sbyte AsSByte
+		{
+			get
+			{
+				if (Tag != TagKind.SByte)
+					throw new InvalidCastException();
+				return _union.SByte;
+			}
+		}
+
+		public short AsInt16
+		{
+			get
+			{
+				if (Tag != TagKind.Int16)
+					throw new InvalidCastException();
+				return _union.Int16;
+			}
+		}
+
+		public ushort AsUInt16
+		{
+			get
+			{
+				if (Tag != TagKind.UInt16)
+					throw new InvalidCastException();
+				return _union.UInt16;
+			}
+		}
+
+		public int AsInt32
+		{
+			get
+			{
+				if (Tag != TagKind.Int32)
+					throw new InvalidCastException();
+				return _union.Int32;
+			}
+		}
+
+		public uint AsUInt32
+		{
+			get
+			{
+				if (Tag != TagKind.UInt32)
+					throw new InvalidCastException();
+				return _union.UInt32;
+			}
+		}
+
+		public long AsInt64
+		{
+			get
+			{
+				if (Tag != TagKind.Int64)
+					throw new InvalidCastException();
+				return _union.Int64;
+			}
+		}
+
+		public ulong UInt64
+		{
+			get
+			{
+				if (Tag != TagKind.UInt64)
+					throw new InvalidCastException();
+				return _union.UInt64;
+			}
+		}
+
+		public float AsSingle
+		{
+			get
+			{
+				if (Tag != TagKind.Single)
+					throw new InvalidCastException();
+				return _union.Single;
+			}
+		}
+
+		public double AsDouble
+		{
+			get
+			{
+				if (Tag != TagKind.Double)
+					throw new InvalidCastException();
+				return _union.Double;
+			}
+		}
+
+		public decimal AsDecimal
+		{
+			get
+			{
+				if (Tag != TagKind.Decimal)
+					throw new InvalidCastException();
+				return _union.Decimal;
+			}
+		}
+
+		public DateTime AsDateTime
+		{
+			get
+			{
+				if (Tag != TagKind.DateTime)
+					throw new InvalidCastException();
+				return _union.DateTime;
+			}
+		}
+
+		public string AsString
+		{
+			get
+			{
+				if (Tag == TagKind.Empty)
+					return null;
+
+				if (Tag != TagKind.String)
+					throw new InvalidCastException();
+				return (string)_strObj;
+			}
+		}
+
+		public Guid AsGuid
+		{
+			get
+			{
+				if (Tag != TagKind.Guid)
+					throw new InvalidCastException();
+				return (Guid)_strObj;
+			}
+		}
+
+		public TimeSpan AsTimeSpan
+		{
+			get
+			{
+				if (Tag != TagKind.TimeSpan)
+					throw new InvalidCastException();
+				return _union.TimeSpan;
+			}
+		}
+
+		public char AsChar
+		{
+			get
+			{
+				if (Tag != TagKind.Char)
+					throw new InvalidCastException();
+				return _union.Char;
+			}
+		}
+
+		public object AsObject
+		{
+			get
+			{
+				if (Tag == TagKind.Empty)
+					return null;
+				if (Tag != TagKind.Object)
+					throw new InvalidCastException();
+				return _strObj;
+			}
 		}
 
 		#region Implicit casts
@@ -530,9 +813,6 @@ namespace Alphora.Dataphor
 
 			[FieldOffset(0)]
 			public ulong UInt64;
-
-			[FieldOffset(0)]
-			public Guid Guid;
 
 			[FieldOffset(0)]
 			public TimeSpan TimeSpan;

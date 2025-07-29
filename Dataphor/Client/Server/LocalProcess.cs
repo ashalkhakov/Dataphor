@@ -269,7 +269,7 @@ namespace Alphora.Dataphor.DAE.Server
 						localParamsValue.Params[index].Name = paramsValue[index].Name;
 						localParamsValue.Params[index].TypeName = paramsValue[index].DataType.Name;
 						localParamsValue.Params[index].Modifier = ModifierToRemoteModifier(paramsValue[index].Modifier);
-						if (paramsValue[index].Value != null)
+						if (!paramsValue[index].Value.IsNull)
 							row[index] = paramsValue[index].Value;
 					}
 					EnsureOverflowReleased(row);

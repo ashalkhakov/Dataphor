@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -25,7 +25,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
         
         protected override void InternalOpen()
         {
-			_sourceTable = (ITable)Node.Nodes[0].Execute(Program);
+			_sourceTable = (ITable)Node.Nodes[0].Execute(Program).AsObject;
 			try
 			{
 				_sourceRow = new Row(Manager, _sourceTable.DataType.RowType);
@@ -64,7 +64,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
             _sourceRow.CopyTo(row);
             int index;
             int columnIndex;
-	        Program.Stack.Push(_sourceRow);
+	        Program.Stack.Push(new TaggedValue((object)_sourceRow));
             try
             {
 				for (index = 1; index < Node.Nodes.Count; index++)
@@ -72,7 +72,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					columnIndex = row.DataType.Columns.IndexOfName(Node.DataType.Columns[Node.ExtendColumnOffset + index - 1].Name);
 					if (columnIndex >= 0)
 					{
-						object objectValue = Node.Nodes[index].Execute(Program);
+						TaggedValue objectValue = Node.Nodes[index].Execute(Program);
 						try
 						{
 							if (row.DataType.Columns[columnIndex].DataType is Schema.ScalarType)

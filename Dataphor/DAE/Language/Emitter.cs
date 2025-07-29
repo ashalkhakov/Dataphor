@@ -181,11 +181,11 @@ namespace Alphora.Dataphor.DAE.Language
 			switch (expression.Token)
 			{
 				case TokenType.Nil : Append(D4.Keywords.Nil); break;
-				case TokenType.String : Append("'" + ((string)expression.Value).Replace("'", "''") + "'"); break;
+				case TokenType.String : Append("'" + ((string)expression.Value.AsString).Replace("'", "''") + "'"); break;
 				case TokenType.Decimal: Append(String.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}d", expression.Value)); break;
 				case TokenType.Money : Append(String.Format(System.Globalization.CultureInfo.InvariantCulture, "${0}", expression.Value)); break;
-				case TokenType.Boolean : Append(((bool)expression.Value ? "true" : "false")); break;
-				case TokenType.Hex: ((long)expression.Value).ToString("X"); break;
+				case TokenType.Boolean : Append(((bool)expression.Value.AsBool ? "true" : "false")); break;
+				case TokenType.Hex: ((long)expression.Value.AsInt64).ToString("X"); break;
 				default : Append(String.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}", expression.Value)); break;
 			}
 		}

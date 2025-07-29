@@ -543,9 +543,9 @@ namespace Alphora.Dataphor.DAE.Server
 						{
 							cursor.Select(row);
 							if (row.HasValue(_oldRowColumnName))
-								DataValue.DisposeNative(Process.ValueManager, OldRowType, ((NativeRow)row.AsNative).Values[row.DataType.Columns.IndexOfName(_oldRowColumnName)]);
+								DataValue.DisposeNative(Process.ValueManager, OldRowType, ((NativeRow)row.AsNative.AsObject).Values[row.DataType.Columns.IndexOfName(_oldRowColumnName)]);
 							if (row.HasValue(_newRowColumnName))
-								DataValue.DisposeNative(Process.ValueManager, NewRowType, ((NativeRow)row.AsNative).Values[row.DataType.Columns.IndexOfName(_newRowColumnName)]);
+								DataValue.DisposeNative(Process.ValueManager, NewRowType, ((NativeRow)row.AsNative.AsObject).Values[row.DataType.Columns.IndexOfName(_newRowColumnName)]);
 							cursor.Delete();
 						}
 					}
@@ -574,9 +574,9 @@ namespace Alphora.Dataphor.DAE.Server
 					{
 						cursor.Select(row);
 						if (row.HasValue(_oldRowColumnName))
-							DataValue.DisposeNative(Process.ValueManager, OldRowType, ((NativeRow)row.AsNative).Values[row.DataType.Columns.IndexOfName(_oldRowColumnName)]);
+							DataValue.DisposeNative(Process.ValueManager, OldRowType, ((NativeRow)row.AsNative.AsObject).Values[row.DataType.Columns.IndexOfName(_oldRowColumnName)]);
 						if (row.HasValue(_newRowColumnName))
-							DataValue.DisposeNative(Process.ValueManager, NewRowType, ((NativeRow)row.AsNative).Values[row.DataType.Columns.IndexOfName(_newRowColumnName)]);
+							DataValue.DisposeNative(Process.ValueManager, NewRowType, ((NativeRow)row.AsNative.AsObject).Values[row.DataType.Columns.IndexOfName(_newRowColumnName)]);
 						cursor.Delete();
 					}
 				}
@@ -725,7 +725,7 @@ namespace Alphora.Dataphor.DAE.Server
 					CopyKeyValues(row, checkRow);
 					checkRow[_transactionIndexColumnName] = transactionIndex;
 					checkRow[_transitionColumnName] = Keywords.Insert;
-					checkRow[_newRowColumnName] = row;
+					checkRow[_newRowColumnName] = new TaggedValue((object)row);
 
 					if (cursor.FindKey(checkRow))
 						cursor.Delete();
@@ -831,7 +831,7 @@ namespace Alphora.Dataphor.DAE.Server
 							{
 								if (row.HasValue(_oldRowColumnName))
 									// Have to take a copy here or the oldRow will be cleared when row is disposed
-									oldRow = (IRow)((IRow)row[_oldRowColumnName]).Copy();
+									oldRow = (IRow)((IRow)row[_oldRowColumnName].AsObject).Copy();
 								else
 									oldRow = null;
 							}
@@ -843,12 +843,12 @@ namespace Alphora.Dataphor.DAE.Server
 						if (oldRow != null)
 						{
 							checkRow[_transitionColumnName] = Keywords.Update;
-							checkRow[_oldRowColumnName] = oldRow;
+							checkRow[_oldRowColumnName] = new TaggedValue((object)oldRow);
 						}
 						else
 							checkRow[_transitionColumnName] = Keywords.Insert;
 
-						checkRow[_newRowColumnName] = newRow;
+						checkRow[_newRowColumnName] = new TaggedValue((object)newRow);
 						cursor.Insert(checkRow);
 					}
 					finally
@@ -885,7 +885,7 @@ namespace Alphora.Dataphor.DAE.Server
 						{
 							if (localRow.HasValue(_oldRowColumnName))
 								// Have to take a copy here, or the value will be cleared when localRow is disposed
-								row = (IRow)((IRow)localRow[_oldRowColumnName]).Copy();
+								row = (IRow)((IRow)localRow[_oldRowColumnName].AsObject).Copy();
 							else
 								row = null;
 						}
@@ -896,7 +896,7 @@ namespace Alphora.Dataphor.DAE.Server
 					{
 						checkRow[_transactionIndexColumnName] = transactionIndex;
 						checkRow[_transitionColumnName] = Keywords.Delete;
-						checkRow[_oldRowColumnName] = row;
+						checkRow[_oldRowColumnName] = new TaggedValue((object)row);
 						cursor.Insert(checkRow);
 					}
 				}
@@ -923,14 +923,14 @@ namespace Alphora.Dataphor.DAE.Server
 					while (cursor.Next())
 					{
 						cursor.Select(checkRow);
-						switch ((string)checkRow[_transitionColumnName])
+						switch ((string)checkRow[_transitionColumnName].AsString)
 						{
 							case Keywords.Insert :
 							{
-								IRow row = (IRow)checkRow[_newRowColumnName];
+								IRow row = (IRow)checkRow[_newRowColumnName].AsObject;
 								try
 								{
-									program.Stack.Push(row);
+									program.Stack.Push(new TaggedValue((object)row));
 									try
 									{
 										ValidateCheck(program, Schema.Transition.Insert);
@@ -949,16 +949,16 @@ namespace Alphora.Dataphor.DAE.Server
 							
 							case Keywords.Update :
 							{
-								IRow oldRow = (IRow)checkRow[_oldRowColumnName];
+								IRow oldRow = (IRow)checkRow[_oldRowColumnName].AsObject;
 								try
 								{
-									program.Stack.Push(oldRow);
+									program.Stack.Push(new TaggedValue((object)oldRow));
 									try
 									{
-										IRow newRow = (IRow)checkRow[_newRowColumnName];
+										IRow newRow = (IRow)checkRow[_newRowColumnName].AsObject;
 										try
 										{
-											program.Stack.Push(newRow);
+											program.Stack.Push(new TaggedValue((object)newRow));
 											try
 											{
 												ValidateCheck(program, Schema.Transition.Update);
@@ -987,10 +987,10 @@ namespace Alphora.Dataphor.DAE.Server
 							
 							case Keywords.Delete :
 							{
-								IRow row = (IRow)checkRow[_oldRowColumnName];
+								IRow row = (IRow)checkRow[_oldRowColumnName].AsObject;
 								try
 								{
-									program.Stack.Push(row);
+									program.Stack.Push(new TaggedValue((object)row));
 									try
 									{
 										ValidateCheck(program, Schema.Transition.Delete);
@@ -1026,10 +1026,10 @@ namespace Alphora.Dataphor.DAE.Server
 			{
 				case Schema.Transition.Insert :
 				{
-					Row newRow = new Row(program.ValueManager, this.TableVar.DataType.RowType, (NativeRow)((IRow)program.Stack.Peek(0)).AsNative);
+					Row newRow = new Row(program.ValueManager, this.TableVar.DataType.RowType, (NativeRow)((IRow)program.Stack.Peek(0).AsObject).AsNative.AsObject);
 					try
 					{
-						program.Stack.Push(newRow);
+						program.Stack.Push(new TaggedValue((object)newRow));
 						try
 						{
 							foreach (Schema.Constraint constraint in _insertConstraints)
@@ -1054,10 +1054,10 @@ namespace Alphora.Dataphor.DAE.Server
 
 				case Schema.Transition.Update :
 				{
-					Row newRow = new Row(program.ValueManager, this.TableVar.DataType.RowType, (NativeRow)((IRow)program.Stack.Peek(0)).AsNative);
+					Row newRow = new Row(program.ValueManager, this.TableVar.DataType.RowType, (NativeRow)((IRow)program.Stack.Peek(0).AsObject).AsNative.AsObject);
 					try
 					{
-						program.Stack.Push(newRow);
+						program.Stack.Push(new TaggedValue((object)newRow));
 						try
 						{
 							foreach (Schema.Constraint constraint in _updateConstraints)
@@ -1386,7 +1386,7 @@ namespace Alphora.Dataphor.DAE.Server
 		public ServerInsertHandler(Schema.TableVarEventHandler handler, IRow row) : base(handler)
 		{
 			_newRowType = row.DataType;
-			NativeRow = (NativeRow)row.CopyNative();
+			NativeRow = (NativeRow)row.CopyNative().AsObject;
 		}
 		
 		public NativeRow NativeRow;
@@ -1396,7 +1396,7 @@ namespace Alphora.Dataphor.DAE.Server
 			Row row = new Row(program.ValueManager, _newRowType, NativeRow);
 			try
 			{
-				program.Stack.Push(row);
+				program.Stack.Push(new TaggedValue((object)row));
 				try
 				{
 					_handler.PlanNode.Execute(program);
@@ -1416,7 +1416,7 @@ namespace Alphora.Dataphor.DAE.Server
 		{
 			if (NativeRow != null)
 			{
-				DataValue.DisposeNative(program.ValueManager, _newRowType, NativeRow);
+				DataValue.DisposeNative(program.ValueManager, _newRowType, new TaggedValue((object)NativeRow));
 				NativeRow = null;
 			}
 		}
@@ -1428,8 +1428,8 @@ namespace Alphora.Dataphor.DAE.Server
 		{
 			_newRowType = newRow.DataType;
 			_oldRowType = oldRow.DataType;
-			OldNativeRow = (NativeRow)oldRow.CopyNative();
-			NewNativeRow = (NativeRow)newRow.CopyNative();
+			OldNativeRow = (NativeRow)oldRow.CopyNative().AsObject;
+			NewNativeRow = (NativeRow)newRow.CopyNative().AsObject;
 		}
 		
 		public NativeRow OldNativeRow;
@@ -1443,10 +1443,10 @@ namespace Alphora.Dataphor.DAE.Server
 				Row newRow = new Row(program.ValueManager, _newRowType, NewNativeRow);
 				try
 				{
-					program.Stack.Push(oldRow);
+					program.Stack.Push(new TaggedValue((object)oldRow));
 					try
 					{
-						program.Stack.Push(newRow);
+						program.Stack.Push(new TaggedValue((object)newRow));
 						try
 						{
 							_handler.PlanNode.Execute(program);
@@ -1476,13 +1476,13 @@ namespace Alphora.Dataphor.DAE.Server
 		{
 			if (OldNativeRow != null)
 			{
-				DataValue.DisposeNative(program.ValueManager, _oldRowType, OldNativeRow);
+				DataValue.DisposeNative(program.ValueManager, _oldRowType, new TaggedValue((object)OldNativeRow));
 				OldNativeRow = null;
 			}
 
 			if (NewNativeRow != null)
 			{
-				DataValue.DisposeNative(program.ValueManager, _newRowType, NewNativeRow);
+				DataValue.DisposeNative(program.ValueManager, _newRowType, new TaggedValue((object)NewNativeRow));
 				NewNativeRow = null;
 			}
 		}
@@ -1493,7 +1493,7 @@ namespace Alphora.Dataphor.DAE.Server
 		public ServerDeleteHandler(Schema.TableVarEventHandler handler, IRow row) : base(handler)
 		{
 			_oldRowType = row.DataType;
-			NativeRow = (NativeRow)row.CopyNative();
+			NativeRow = (NativeRow)row.CopyNative().AsObject;
 		}
 		
 		public NativeRow NativeRow;
@@ -1503,7 +1503,7 @@ namespace Alphora.Dataphor.DAE.Server
 			Row row = new Row(program.ValueManager, _oldRowType, NativeRow);
 			try
 			{
-				program.Stack.Push(row);
+				program.Stack.Push(new TaggedValue((object)row));
 				try
 				{
 					_handler.PlanNode.Execute(program);
@@ -1523,7 +1523,7 @@ namespace Alphora.Dataphor.DAE.Server
 		{
 			if (NativeRow != null)
 			{
-				DataValue.DisposeNative(program.ValueManager, _oldRowType, NativeRow);
+				DataValue.DisposeNative(program.ValueManager, _oldRowType, new TaggedValue((object)NativeRow));
 				NativeRow = null;
 			}
 		}

@@ -126,7 +126,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		public virtual bool IsNative { get { return false; } }
 		
 		/// <summary>Gets or sets this value in its native representation.</summary>		
-		public abstract object AsNative { get; set; }
+		public abstract TaggedValue AsNative { get; set; }
 
 		/// <summary>Gets or sets this value in its physical representation.</summary>
 		public byte[] AsPhysical 
@@ -210,24 +210,24 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		public IDataValue CopyAs(Schema.IDataType dataType)
 		{
 			// This code is duplicated in the Copy and FromNative methods for performance...
-			object tempValue = CopyNativeAs(dataType);
+			TaggedValue tempValue = CopyNativeAs(dataType);
 
 			Schema.IScalarType scalarType = dataType as Schema.IScalarType;
 			if (scalarType != null)
 			{
-				if (tempValue is StreamID)
+				if (tempValue.Tag == TaggedValue.TagKind.Object && tempValue.AsObject is StreamID)
 				{
-					Scalar scalar = new Scalar(Manager, scalarType, (StreamID)tempValue);
+					Scalar scalar = new Scalar(Manager, scalarType, (StreamID)tempValue.AsObject);
 					scalar.ValuesOwned = true;
 					return scalar;
 				}
-				return new Scalar(Manager, scalarType, tempValue);
+				return new Scalar(Manager, scalarType, new TaggedValue((object)tempValue));
 			}
 				
 			Schema.IRowType rowType = dataType as Schema.IRowType;
 			if (rowType != null)
 			{
-				Row row = new Row(Manager, rowType, (NativeRow)tempValue);
+				Row row = new Row(Manager, rowType, (NativeRow)tempValue.AsObject);
 				row.ValuesOwned = true;
 				return row;
 			}
@@ -235,7 +235,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			Schema.IListType listType = dataType as Schema.IListType;
 			if (listType != null)
 			{
-				ListValue list = new ListValue(Manager, listType, (NativeList)tempValue);
+				ListValue list = new ListValue(Manager, listType, (NativeList)tempValue.AsObject);
 				list.ValuesOwned = true;
 				return list;
 			}
@@ -243,14 +243,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			Schema.ITableType tableType = dataType as Schema.ITableType;
 			if (tableType != null)
 			{
-				TableValue table = new TableValue(Manager, tableType, (NativeTable)tempValue);
+				TableValue table = new TableValue(Manager, tableType, (NativeTable)tempValue.AsObject);
 				table.ValuesOwned = true;
 				return table;
 			}
 				
 			Schema.ICursorType cursorType = dataType as Schema.ICursorType;
 			if (cursorType != null)
-				return new CursorValue(Manager, cursorType, (int)tempValue);
+				return new CursorValue(Manager, cursorType, (int)tempValue.AsInt32);
 				
 			throw new RuntimeException(RuntimeException.Codes.InvalidValueType, dataType == null ? "<null>" : dataType.GetType().Name);
 		}
@@ -258,14 +258,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		public IDataValue Copy()
 		{
 			// This code is duplicated in the FromNative and CopyAs methods for performance...
-			object tempValue = CopyNative();
+			TaggedValue tempValue = CopyNative();
 			Schema.IScalarType scalarType = DataType as Schema.IScalarType;
 
 			if (scalarType != null)
 			{
-				if (tempValue is StreamID)
+				if (tempValue.Tag == TaggedValue.TagKind.Object && tempValue.AsObject is StreamID)
 				{
-					Scalar scalar = new Scalar(Manager, scalarType, (StreamID)tempValue);
+					Scalar scalar = new Scalar(Manager, scalarType, (StreamID)tempValue.AsObject);
 					scalar.ValuesOwned = true;
 					return scalar;
 				}
@@ -275,7 +275,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			Schema.IRowType rowType = DataType as Schema.IRowType;
 			if (rowType != null)
 			{
-				Row row = new Row(Manager, rowType, (NativeRow)tempValue);
+				Row row = new Row(Manager, rowType, (NativeRow)tempValue.AsObject);
 				row.ValuesOwned = true;
 				return row;
 			}
@@ -283,7 +283,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			Schema.IListType listType = DataType as Schema.IListType;
 			if (listType != null)
 			{
-				ListValue list = new ListValue(Manager, listType, (NativeList)tempValue);
+				ListValue list = new ListValue(Manager, listType, (NativeList)tempValue.AsObject);
 				list.ValuesOwned = true;
 				return list;
 			}
@@ -291,116 +291,116 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			Schema.ITableType tableType = DataType as Schema.ITableType;
 			if (tableType != null)
 			{
-				TableValue table = new TableValue(Manager, tableType, (NativeTable)tempValue);
+				TableValue table = new TableValue(Manager, tableType, (NativeTable)tempValue.AsObject);
 				table.ValuesOwned = true;
 				return table;
 			}
 				
 			Schema.ICursorType cursorType = DataType as Schema.ICursorType;
 			if (cursorType != null)
-				return new CursorValue(Manager, cursorType, (int)tempValue);
+				return new CursorValue(Manager, cursorType, (int)tempValue.AsInt32);
 				
 			throw new RuntimeException(RuntimeException.Codes.InvalidValueType, DataType == null ? "<null>" : DataType.GetType().Name);
 		}
 		
-		public object Copy(IValueManager manager)
+		public TaggedValue Copy(IValueManager manager)
 		{
 			// This code is duplicated in the FromNative and CopyAs methods for performance...
-			object tempValue = CopyNative();
+			TaggedValue tempValue = CopyNative();
 
 			Schema.IScalarType scalarType = DataType as Schema.IScalarType;
 			if (scalarType != null)
 			{
-				if (tempValue is StreamID)
+				if (tempValue.Tag == TaggedValue.TagKind.Object && tempValue.AsObject is StreamID)
 				{
-					Scalar scalar = new Scalar(manager, scalarType, (StreamID)tempValue);
+					Scalar scalar = new Scalar(manager, scalarType, (StreamID)tempValue.AsObject);
 					scalar.ValuesOwned = true;
-					return scalar;
+					return new TaggedValue(scalar);
 				}
-				return new Scalar(manager, scalarType, tempValue);
+				return new TaggedValue(new Scalar(manager, scalarType, tempValue));
 			}
 				
 			Schema.IRowType rowType = DataType as Schema.IRowType;
 			if (rowType != null)
 			{
-				Row row = new Row(manager, rowType, (NativeRow)tempValue);
+				Row row = new Row(manager, rowType, (NativeRow)tempValue.AsObject);
 				row.ValuesOwned = true;
-				return row;
+				return new TaggedValue(row);
 			}
 			
 			Schema.IListType listType = DataType as Schema.IListType;
 			if (listType != null)
 			{
-				ListValue list = new ListValue(manager, listType, (NativeList)tempValue);
+				ListValue list = new ListValue(manager, listType, (NativeList)tempValue.AsObject);
 				list.ValuesOwned = true;
-				return list;
+				return new TaggedValue(list);
 			}
 				
 			Schema.ITableType tableType = DataType as Schema.ITableType;
 			if (tableType != null)
 			{
-				TableValue table = new TableValue(manager, tableType, (NativeTable)tempValue);
+				TableValue table = new TableValue(manager, tableType, (NativeTable)tempValue.AsObject);
 				table.ValuesOwned = true;
-				return table;
+				return new TaggedValue(table);
 			}
 				
 			Schema.ICursorType cursorType = DataType as Schema.ICursorType;
 			if (cursorType != null)
-				return new CursorValue(manager, cursorType, (int)tempValue);
+				return new TaggedValue(new CursorValue(manager, cursorType, tempValue.AsInt32));
 				
 			throw new RuntimeException(RuntimeException.Codes.InvalidValueType, DataType == null ? "<null>" : DataType.GetType().Name);
 		}
 		
-		public abstract object CopyNativeAs(Schema.IDataType dataType);
+		public abstract TaggedValue CopyNativeAs(Schema.IDataType dataType);
 		
-		public object CopyNative()
+		public TaggedValue CopyNative()
 		{
 			return CopyNativeAs(DataType);
 		}
 		
-		public static IDataValue FromNative(IValueManager manager, object tempValue)
+		public static IDataValue FromNative(IValueManager manager, TaggedValue tempValue)
 		{
-			if (tempValue == null)
+			if (tempValue.IsNull)
 				return new Scalar(manager, manager.DataTypes.SystemScalar, null);
 				
-			if (tempValue is StreamID)
-				return new Scalar(manager, manager.DataTypes.SystemScalar, (StreamID)tempValue);
+			if (tempValue.Tag == TaggedValue.TagKind.Object && tempValue.AsObject is StreamID)
+				return new Scalar(manager, manager.DataTypes.SystemScalar, (StreamID)tempValue.AsObject);
 				
-			return new Scalar(manager, (Schema.ScalarType)manager.GetRuntimeType(tempValue.GetType()), tempValue);
+			return new Scalar(manager, (Schema.ScalarType)manager.GetRuntimeType(tempValue), tempValue);
 		}
 		
 		/// <summary>Returns the host representation of the given native value.  This is a by-reference operation.</summary>		
-		public static IDataValue FromNative(IValueManager manager, Schema.IDataType dataType, object tempValue)
+		public static IDataValue FromNative(IValueManager manager, Schema.IDataType dataType, TaggedValue tempValue)
 		{
 			// This code is duplicated in the Copy method and the FromNative overloads for performance
 			Schema.IScalarType scalarType = dataType as Schema.IScalarType;
 			if (scalarType != null)
 			{
-				if (tempValue is StreamID)
-					return new Scalar(manager, scalarType, (StreamID)tempValue);
+				if (tempValue.Tag == TaggedValue.TagKind.Object && tempValue.AsObject is StreamID)
+					return new Scalar(manager, scalarType, (StreamID)tempValue.AsObject);
 				if (scalarType.IsGeneric)
-					return new Scalar(manager, (Schema.ScalarType)manager.GetRuntimeType(tempValue.GetType()), tempValue);
+					return new Scalar(manager, (Schema.ScalarType)manager.GetRuntimeType(tempValue), tempValue);
 				return new Scalar(manager, scalarType, tempValue);
 			}
 				
-			if (tempValue == null)
+			if (tempValue.IsNull)
 				return null;
 				
 			Schema.IRowType rowType = dataType as Schema.IRowType;
 			if (rowType != null)
-				return new Row(manager, rowType, (NativeRow)tempValue);
+				return new Row(manager, rowType, (NativeRow)tempValue.AsObject);
 			
 			Schema.IListType listType = dataType as Schema.IListType;
 			if (listType != null)
-				return new ListValue(manager, listType, (NativeList)tempValue);
+				return new ListValue(manager, listType, (NativeList)tempValue.AsObject);
 				
 			Schema.ITableType tableType = dataType as Schema.ITableType;
 			if (tableType != null)
-				return new TableValue(manager, tableType, (NativeTable)tempValue);
+				return new TableValue(manager, tableType, (NativeTable)tempValue.AsObject);
 				
 			Schema.ICursorType cursorType = dataType as Schema.ICursorType;
 			if (cursorType != null)
-				return new CursorValue(manager, cursorType, (int)tempValue);
+				return new CursorValue(manager, cursorType, (int)tempValue.AsInt32);
 
 			var runtimeType = manager.GetRuntimeType(tempValue);
 			if (runtimeType != null)
@@ -427,19 +427,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				
 			Schema.IRowType localRowType = dataType as Schema.IRowType;
 			if (localRowType != null)
-				return new Row(manager, localRowType, (NativeRow)nativeRow.Values[nativeRowIndex]);
+				return new Row(manager, localRowType, (NativeRow)nativeRow.Values[nativeRowIndex].AsObject);
 			
 			Schema.IListType listType = dataType as Schema.IListType;
 			if (listType != null)
-				return new ListValue(manager, listType, (NativeList)nativeRow.Values[nativeRowIndex]);
+				return new ListValue(manager, listType, (NativeList)nativeRow.Values[nativeRowIndex].AsObject);
 				
 			Schema.ITableType tableType = dataType as Schema.ITableType;
 			if (tableType != null)
-				return new TableValue(manager, tableType, (NativeTable)nativeRow.Values[nativeRowIndex]);
+				return new TableValue(manager, tableType, (NativeTable)nativeRow.Values[nativeRowIndex].AsObject);
 				
 			Schema.ICursorType cursorType = dataType as Schema.ICursorType;
 			if (cursorType != null)
-				return new CursorValue(manager, cursorType, (int)nativeRow.Values[nativeRowIndex]);
+				return new CursorValue(manager, cursorType, (int)nativeRow.Values[nativeRowIndex].AsInt32);
 
 			var runtimeType = manager.GetRuntimeType(nativeRow.Values[nativeRowIndex]);
 			if (runtimeType != null)
@@ -462,19 +462,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				
 			Schema.IRowType rowType = dataType as Schema.IRowType;
 			if (rowType != null)
-				return new Row(manager, rowType, (NativeRow)nativeList.Values[nativeListIndex]);
+				return new Row(manager, rowType, (NativeRow)nativeList.Values[nativeListIndex].AsObject);
 			
 			Schema.IListType localListType = dataType as Schema.IListType;
 			if (localListType != null)
-				return new ListValue(manager, localListType, (NativeList)nativeList.Values[nativeListIndex]);
+				return new ListValue(manager, localListType, (NativeList)nativeList.Values[nativeListIndex].AsObject);
 				
 			Schema.ITableType tableType = dataType as Schema.ITableType;
 			if (tableType != null)
-				return new TableValue(manager, tableType, (NativeTable)nativeList.Values[nativeListIndex]);
+				return new TableValue(manager, tableType, (NativeTable)nativeList.Values[nativeListIndex].AsObject);
 				
 			Schema.ICursorType cursorType = dataType as Schema.ICursorType;
 			if (cursorType != null)
-				return new CursorValue(manager, cursorType, (int)nativeList.Values[nativeListIndex]);
+				return new CursorValue(manager, cursorType, nativeList.Values[nativeListIndex].AsInt32);
 
 			var runtimeType = manager.GetRuntimeType(nativeList.Values[nativeListIndex]);
 			if (runtimeType != null)
@@ -529,21 +529,20 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			throw new RuntimeException(RuntimeException.Codes.InvalidValueType, dataType == null ? "<null>" : dataType.GetType().Name);
 		}
 
-		public static object CopyNative(IValueManager manager, Schema.IDataType dataType, object tempValue)
+		public static TaggedValue CopyNative(IValueManager manager, Schema.IDataType dataType, TaggedValue tempValue)
 		{
 			// This code is duplicated in the descendent CopyNative methods for performance
-			if (tempValue == null)
+			if (tempValue.IsNull)
 				return tempValue;
 
 			Schema.IScalarType scalarType = dataType as Schema.IScalarType;
 			if (scalarType != null)
 			{
-				if (tempValue is StreamID)
-					return manager.StreamManager.Reference((StreamID)tempValue);
+				if (tempValue.Tag == TaggedValue.TagKind.Object && tempValue.AsObject is StreamID)
+					return new TaggedValue((object)manager.StreamManager.Reference((StreamID)tempValue.AsObject));
 				
-				ICloneable cloneable = tempValue as ICloneable;
-				if (cloneable != null)
-					return cloneable.Clone();
+				if (tempValue.Tag != TaggedValue.TagKind.Object)
+					return tempValue;
 					
 				if (scalarType.IsCompound)
 					return CopyNative(manager, scalarType.CompoundRowType, tempValue);
@@ -554,7 +553,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			Schema.IRowType rowType = dataType as Schema.IRowType;
 			if (rowType != null)
 			{
-				NativeRow nativeRow = (NativeRow)tempValue;
+				NativeRow nativeRow = (NativeRow)tempValue.AsObject;
 				NativeRow newRow = new NativeRow(rowType.Columns.Count);
 				for (int index = 0; index < rowType.Columns.Count; index++)
 				{
@@ -565,26 +564,26 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					newRow.Values[index] = CopyNative(AManager, rowType.Columns[index].DataType, nativeRow.Values[index]);
 					#endif
 				}
-				return newRow;
+				return new TaggedValue((object)newRow);
 			}
 			
 			Schema.IListType listType = dataType as Schema.IListType;
 			if (listType != null)
 			{
-				NativeList nativeList = (NativeList)tempValue;
+				NativeList nativeList = (NativeList)tempValue.AsObject;
 				NativeList newList = new NativeList();
 				for (int index = 0; index < nativeList.DataTypes.Count; index++)
 				{
 					newList.DataTypes.Add(nativeList.DataTypes[index]);
 					newList.Values.Add(CopyNative(manager, nativeList.DataTypes[index], nativeList.Values[index]));
 				}
-				return newList;
+				return new TaggedValue(newList);
 			}
 			
 			Schema.ITableType tableType = dataType as Schema.ITableType;
 			if (tableType != null)
 			{
-				NativeTable nativeTable = (NativeTable)tempValue;
+				NativeTable nativeTable = (NativeTable)tempValue.AsObject;
 				NativeTable newTable = new NativeTable(manager, nativeTable.TableVar);
 				using (Scan scan = new Scan(manager, nativeTable, nativeTable.ClusteredIndex, ScanDirection.Forward, null, null))
 				{
@@ -597,7 +596,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						}
 					}
 				}
-				return newTable;
+				return new TaggedValue(newTable);
 			}
 			
 			Schema.ICursorType cursorType = dataType as Schema.ICursorType;
@@ -612,16 +611,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		}
 
 		/// <summary>Disposes the given native value.</summary>		
-		public static void DisposeNative(IValueManager manager, Schema.IDataType dataType, object tempValue)
+		public static void DisposeNative(IValueManager manager, Schema.IDataType dataType, TaggedValue tempValue)
 		{
-			if (tempValue == null)
+			if (tempValue.IsNull)
 				return;
 
 			Schema.IScalarType scalarType = dataType as Schema.IScalarType;
 			if (scalarType != null)
 			{
-				if (tempValue is StreamID)
-					manager.StreamManager.Deallocate((StreamID)tempValue);
+				if (tempValue.Tag == TaggedValue.TagKind.Object && tempValue.AsObject is StreamID)
+					manager.StreamManager.Deallocate((StreamID)tempValue.AsObject);
 					
 				if (scalarType.IsCompound)
 					DisposeNative(manager, scalarType.CompoundRowType, tempValue);
@@ -635,20 +634,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
 		}
 		
-		public static object CopyValue(IValueManager manager, object value)
+		public static TaggedValue CopyValue(IValueManager manager, TaggedValue value)
 		{
-			IDataValue dataValue = value as IDataValue;
+			IDataValue dataValue = value.Tag == TaggedValue.TagKind.Object ? value.AsObject as IDataValue : null;
 			if (dataValue != null)
-				return dataValue.Copy();
+				return new TaggedValue((object)dataValue.Copy());
+
+			if (value.Tag != TaggedValue.TagKind.Object)
+				return value;
 				
-			ICloneable cloneable = value as ICloneable;
-			if (cloneable != null)
-				return cloneable.Clone();
+			if (value.Tag == TaggedValue.TagKind.Object && value.AsObject is StreamID)
+				return new TaggedValue((object)manager.StreamManager.Reference((StreamID)value.AsObject));
 				
-			if (value is StreamID)
-				return manager.StreamManager.Reference((StreamID)value);
-				
-			NativeRow nativeRow = value as NativeRow;
+			NativeRow nativeRow = value.Tag == TaggedValue.TagKind.Object ? value.AsObject as NativeRow : null;
 			if (nativeRow != null)
 			{
 				NativeRow newRow = new NativeRow(nativeRow.Values.Length);
@@ -659,10 +657,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					#endif
 					newRow.Values[index] = CopyValue(manager, nativeRow.Values[index]);
 				}
-				return newRow;
+				return new TaggedValue((object)newRow);
 			}
 			
-			NativeList nativeList = value as NativeList;
+			NativeList nativeList = value.Tag == TaggedValue.TagKind.Object ? value.AsObject as NativeList : null;
 			if (nativeList != null)
 			{
 				NativeList newList = new NativeList();
@@ -671,34 +669,34 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					newList.DataTypes.Add(nativeList.DataTypes[index]);
 					newList.Values.Add(CopyValue(manager, nativeList.Values[index]));
 				}
-				return newList;
+				return new TaggedValue((object)newList);
 			}
 
-			NativeTable nativeTable = value as NativeTable;
+			NativeTable nativeTable = value.Tag == TaggedValue.TagKind.Object ? value.AsObject as NativeTable : null;
 			if (nativeTable != null)
 			{
-				return CopyNative(manager, nativeTable.TableType, nativeTable);
+				return CopyNative(manager, nativeTable.TableType, new TaggedValue((object)nativeTable));
 			}
 
 			return value;
 		}
 		
-		public static void DisposeValue(IValueManager manager, object tempValue)
+		public static void DisposeValue(IValueManager manager, TaggedValue tempValue)
 		{
-			IDataValue localTempValue = tempValue as IDataValue;
+			IDataValue localTempValue = tempValue.Tag == TaggedValue.TagKind.Object ? tempValue.AsObject as IDataValue : null;
 			if (localTempValue != null)
 			{
 				localTempValue.Dispose();
 				return;
 			}
 			
-			if (tempValue is StreamID)
+			if (tempValue.Tag == TaggedValue.TagKind.Object && tempValue.AsObject is StreamID)
 			{
-				manager.StreamManager.Deallocate((StreamID)tempValue);
+				manager.StreamManager.Deallocate((StreamID)tempValue.AsObject);
 				return;
 			}
 			
-			NativeRow nativeRow = tempValue as NativeRow;
+			NativeRow nativeRow = tempValue.Tag == TaggedValue.TagKind.Object ? tempValue.AsObject as NativeRow : null;
 			if (nativeRow != null)
 			{
 				for (int index = 0; index < nativeRow.Values.Length; index++)
@@ -706,17 +704,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				return;
 			}
 
-			NativeList nativeList = tempValue as NativeList;
+			NativeList nativeList = tempValue.Tag == TaggedValue.TagKind.Object ? tempValue.AsObject as NativeList : null;
 			if (nativeList != null)
 			{
 				for (int index = 0; index < nativeList.Values.Count; index++)
 					DisposeValue(manager, nativeList.Values[index]);
 			}
 
-			NativeTable nativeTable = tempValue as NativeTable;
+			NativeTable nativeTable = tempValue.Tag == TaggedValue.TagKind.Object ? tempValue.AsObject as NativeTable : null;
 			if (nativeTable != null)
 			{
-				DisposeNative(manager, nativeTable.TableType, nativeTable);
+				DisposeNative(manager, nativeTable.TableType, new TaggedValue((object)nativeTable));
 			}
 		}
 

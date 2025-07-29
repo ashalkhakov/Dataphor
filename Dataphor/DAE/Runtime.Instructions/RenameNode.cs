@@ -306,13 +306,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				return Nodes[0].EmitStatement(mode);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			RenameTable table = new RenameTable(this, program);
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{
@@ -374,12 +374,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						localNewRow = newRow;
 					try
 					{
-						Row oldSourceRow = new Row(program.ValueManager, SourceNode.DataType.RowType, (NativeRow)localOldRow.AsNative);
+						Row oldSourceRow = new Row(program.ValueManager, SourceNode.DataType.RowType, (NativeRow)localOldRow.AsNative.AsObject);
 						try
 						{
 							oldSourceRow.ValuesOwned = false;
 							
-							Row newSourceRow = new Row(program.ValueManager, SourceNode.DataType.RowType, (NativeRow)localNewRow.AsNative);
+							Row newSourceRow = new Row(program.ValueManager, SourceNode.DataType.RowType, (NativeRow)localNewRow.AsNative.AsObject);
 							try
 							{
 								newSourceRow.ValuesOwned = false;
@@ -442,12 +442,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						localNewRow = newRow;
 					try
 					{
-						Row oldSourceRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)localOldRow.AsNative);
+						Row oldSourceRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)localOldRow.AsNative.AsObject);
 						try
 						{
 							oldSourceRow.ValuesOwned = false;
 							
-							Row newSourceRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)localNewRow.AsNative);
+							Row newSourceRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)localNewRow.AsNative.AsObject);
 							try
 							{
 								newSourceRow.ValuesOwned = false;
@@ -489,7 +489,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			foreach (Schema.Column column in row.DataType.Columns)
 				rowType.Columns.Add(SourceNode.DataType.Columns[DataType.Columns.IndexOfName(column.Name)].Copy());
 				
-			Row localRow = new Row(program.ValueManager, rowType, (NativeRow)row.AsNative);
+			Row localRow = new Row(program.ValueManager, rowType, (NativeRow)row.AsNative.AsObject);
 			try
 			{
 				SourceNode.JoinApplicationTransaction(program, localRow);
@@ -527,12 +527,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						localNewRow = newRow;
 					try
 					{
-						Row oldSourceRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)localOldRow.AsNative);
+						Row oldSourceRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)localOldRow.AsNative.AsObject);
 						try
 						{
 							oldSourceRow.ValuesOwned = false;
 
-							Row newSourceRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)localNewRow.AsNative);
+							Row newSourceRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)localNewRow.AsNative.AsObject);
 							try
 							{
 								newSourceRow.ValuesOwned = false;
@@ -575,7 +575,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			switch (PropagateInsert)
 			{
 				case PropagateAction.True :
-					using (Row insertRow = new Row(program.ValueManager, SourceNode.DataType.RowType, (NativeRow)newRow.AsNative))
+					using (Row insertRow = new Row(program.ValueManager, SourceNode.DataType.RowType, (NativeRow)newRow.AsNative.AsObject))
 					{
 						insertRow.ValuesOwned = false;
 						SourceNode.Insert(program, oldRow, insertRow, valueFlags, uncheckedValue);
@@ -584,7 +584,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				
 				case PropagateAction.Ensure :
 				case PropagateAction.Ignore :
-					using (Row insertRow = new Row(program.ValueManager, SourceNode.DataType.RowType, (NativeRow)newRow.AsNative))
+					using (Row insertRow = new Row(program.ValueManager, SourceNode.DataType.RowType, (NativeRow)newRow.AsNative.AsObject))
 					{
 						insertRow.ValuesOwned = false;
 						using (Row sourceRow = new Row(program.ValueManager, SourceNode.DataType.RowType))
@@ -612,11 +612,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (PropagateUpdate)
 			{
 				TableNode sourceNode = SourceNode;
-				Row localOldRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)oldRow.AsNative);
+				Row localOldRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)oldRow.AsNative.AsObject);
 				try
 				{
 					localOldRow.ValuesOwned = false;
-					Row localNewRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)newRow.AsNative);
+					Row localNewRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)newRow.AsNative.AsObject);
 					try
 					{
 						localNewRow.ValuesOwned = false;
@@ -640,7 +640,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			if (PropagateDelete)
 			{
 				TableNode sourceNode = SourceNode;
-				Row localRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)row.AsNative);
+				Row localRow = new Row(program.ValueManager, sourceNode.DataType.RowType, (NativeRow)row.AsNative.AsObject);
 				try
 				{
 					localRow.ValuesOwned = false;

@@ -27,7 +27,7 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 			ExpectsTableValues = false;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return
 				IntegrationHelper.Copy
@@ -43,15 +43,15 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 	// operator Copy(ASourceExpression : String, ATargetExpression : String, AKeyColumnNames : String, AInsertOnly : Boolean) : String
 	public class CopyNode : InstructionNodeBase
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			string AKeyColumnNames = Nodes.Count > 2 ? (string)Nodes[2].Execute(program) : null;
-			bool AInsertOnly = Nodes.Count > 3 ? (bool)Nodes[3].Execute(program) : false;
+			string AKeyColumnNames = Nodes.Count > 2 ? (string)Nodes[2].Execute(program).AsString : null;
+			bool AInsertOnly = Nodes.Count > 3 ? (bool)Nodes[3].Execute(program).AsBool : false;
 			
-			IServerExpressionPlan ASourcePlan = ((IServerProcess)program.ServerProcess).PrepareExpression((string)Nodes[0].Execute(program), null);
+			IServerExpressionPlan ASourcePlan = ((IServerProcess)program.ServerProcess).PrepareExpression((string)Nodes[0].Execute(program).AsString, null);
 			try
 			{
-				IServerExpressionPlan ATargetPlan = ((IServerProcess)program.ServerProcess).PrepareExpression((string)Nodes[1].Execute(program), null);
+				IServerExpressionPlan ATargetPlan = ((IServerProcess)program.ServerProcess).PrepareExpression((string)Nodes[1].Execute(program).AsString, null);
 				try
 				{
 					TableNode ASourceTable = ((CursorNode)((ServerPlan)ASourcePlan).Program.Code).SourceNode;
@@ -82,10 +82,10 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 			ExpectsTableValues = false;
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			string AKeyColumnNames = Nodes.Count > 2 ? (string)Nodes[2].Execute(program) : null;
-			bool AInsertOnly = Nodes.Count > 3 ? (bool)Nodes[3].Execute(program) : false;
+			string AKeyColumnNames = Nodes.Count > 2 ? (string)Nodes[2].Execute(program).AsString : null;
+			bool AInsertOnly = Nodes.Count > 3 ? (bool)Nodes[3].Execute(program).AsBool : false;
 
 			TableNode ASourceTable = (TableNode)Nodes[0];
 			TableNode ATargetTable = (TableNode)Nodes[1];
@@ -93,7 +93,7 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 			return InternalCopy(program, _dataType, ASourceTable, ATargetTable, AKeyColumnNames, AInsertOnly);
 		}
 
-		internal static object InternalCopy(Program program, Schema.IDataType dataType, TableNode sourceTable, TableNode targetTable, string keyColumnNames, bool insertOnly)
+		internal static TaggedValue InternalCopy(Program program, Schema.IDataType dataType, TableNode sourceTable, TableNode targetTable, string keyColumnNames, bool insertOnly)
 		{
 			return
 				IntegrationHelper.Copy
@@ -164,7 +164,7 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 								Stack oldSourceContext = sourceProgram.SwitchContext(program.Stack);
 								try
 								{
-									ITable source = (ITable)sourceTable.Execute(sourceProgram);
+									ITable source = (ITable)sourceTable.Execute(sourceProgram).AsObject;
 									try
 									{
 										source.Open();
@@ -174,7 +174,7 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 										using (Row row = new Row(targetProcess.ValueManager, sourceTable.DataType.CreateRowType()))
 										{
 											DataParams paramsValue = new DataParams();
-											paramsValue.Add(new DataParam("ASourceRow", row.DataType, DAE.Language.Modifier.Const, row));
+											paramsValue.Add(new DataParam("ASourceRow", row.DataType, DAE.Language.Modifier.Const, new TaggedValue((object)row)));
 
 											IServerStatementPlan target = targetProcess.PrepareStatement(new D4TextEmitter().Emit(targetStatement), paramsValue);
 											try
@@ -353,7 +353,7 @@ namespace Alphora.Dataphor.Libraries.System.Integration
 			{
 				if (result.Length > 0)
 					result.Append(", ");
-				result.Append(column.Column.Name + " := " + (row.HasValue(column.Column.Name) ? (string)row[column.Column.Name] : "<nil>"));
+				result.Append(column.Column.Name + " := " + (row.HasValue(column.Column.Name) ? (string)row[column.Column.Name].AsString : "<nil>"));
 			}
 			result.Append(" }");
 			return result.ToString();

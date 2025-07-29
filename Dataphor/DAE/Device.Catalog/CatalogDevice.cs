@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -167,7 +167,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 			{
 				row[0] = library.Name;
 				row[1] = library.Directory;
-				row[2] = library.Version;
+				row[2] = new TaggedValue((object)library.Version);
 				row[3] = library.DefaultDeviceName;
 				row[4] = true; //AProgram.ServerProcess.ServerSession.Server.CanLoadLibrary(LLibrary.Name);
 				row[5] = library.IsSuspect;
@@ -208,7 +208,7 @@ namespace Alphora.Dataphor.DAE.Device.Catalog
 				{
 					row[0] = library.Name;
 					row[1] = reference.Name;
-					row[2] = reference.Version; 
+					row[2] = new TaggedValue((object)reference.Version); 
 					nativeTable.Insert(program.ValueManager, row);
 				}
 		}											

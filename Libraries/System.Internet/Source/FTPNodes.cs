@@ -22,11 +22,11 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPDownloadBinary(AURL : String, AUser : String, APassword : String) : Binary
 	public class FTPDownloadBinaryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0]);
+			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0].AsString);
 			if (arguments.Length > 1)
-				request.Credentials = new NetworkCredential((string)arguments[1], (string)arguments[2]);
+				request.Credentials = new NetworkCredential((string)arguments[1].AsString, (string)arguments[2].AsString);
 			
 			// HACK: Apparently there is a defect in the framework that results in an error under certain timing if the following line isn't here:
 			request.UsePassive = false;
@@ -40,7 +40,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 				StreamUtility.CopyStream(responseStream, copyStream);
 				byte[] data = new byte[copyStream.Length];
 				Buffer.BlockCopy(copyStream.GetBuffer(), 0, data, 0, data.Length);
-				return data;
+				return new TaggedValue((object)data);
 			}
 			finally
 			{
@@ -53,11 +53,11 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPDownloadText(AURL : String, AUser : String, APassword : String) : String
 	public class FTPDownloadTextNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0]);
+			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0].AsString);
 			if (arguments.Length > 1)
-				request.Credentials = new NetworkCredential((string)arguments[1], (string)arguments[2]);
+				request.Credentials = new NetworkCredential((string)arguments[1].AsString, (string)arguments[2].AsString);
 			// HACK: Apparently there is a defect in the framework that results in an error under certain timing if the following line isn't here:
 			request.UsePassive = false;
 			FtpWebResponse response = (FtpWebResponse)request.GetResponse();
@@ -80,11 +80,11 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPUploadText(AURL : String, AData : String, AUser : String, APassword : String)
 	public class FTPUploadNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0]);
+			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0].AsString);
 			if (arguments.Length > 2)
-				request.Credentials = new NetworkCredential((string)arguments[2], (string)arguments[3]);
+				request.Credentials = new NetworkCredential((string)arguments[2].AsString, (string)arguments[3].AsString);
 			request.Method = WebRequestMethods.Ftp.UploadFile;
 			request.Proxy = null;
 			// HACK: Apparently there is a defect in the framework that results in an error under certain timing if the following line isn't here:
@@ -94,10 +94,10 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			{
 				if (Operator.Operands[1].DataType.Is(program.DataTypes.SystemString))
 					using (StreamWriter writer = new StreamWriter(requestStream))
-						writer.Write((string)arguments[1]);
+						writer.Write((string)arguments[1].AsString);
 				else
 				{
-					byte[] tempValue = arguments[1] is byte[] ? (byte[])arguments[1] : new Scalar(program.ValueManager, (Schema.IScalarType)Operator.Operands[1].DataType, arguments[1]).AsByteArray;
+					byte[] tempValue = arguments[1].Tag == TaggedValue.TagKind.Object && arguments[1].AsObject is byte[] ? (byte[])arguments[1].AsObject : new Scalar(program.ValueManager, (Schema.IScalarType)Operator.Operands[1].DataType, arguments[1]).AsByteArray;
 					requestStream.Write(tempValue, 0, tempValue.Length);
 				}
 				((FtpWebResponse)request.GetResponse()).Close();
@@ -137,16 +137,16 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 				TableVar.Orders.Add(Order);
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			string user = "";
 			string password = "";
 			if (Nodes.Count > 1)
 			{
-				user = (string)Nodes[1].Execute(program);
-				password = (string)Nodes[2].Execute(program);
+				user = (string)Nodes[1].Execute(program).AsString;
+				password = (string)Nodes[2].Execute(program).AsString;
 			}
-			string listing = GetDirectoryListing((string)Nodes[0].Execute(program), user, password);
+			string listing = GetDirectoryListing((string)Nodes[0].Execute(program).AsString, user, password);
 
 			LocalTable result = new LocalTable(this, program);
 			try
@@ -168,7 +168,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 						row[0] = listing.AsSpan().Slice(offset, nextOffset - offset).Trim(new char[] { '\r', '\n', ' ' }).ToString();
 						offset = nextOffset;
 
-						if (((string)row[0]).Trim() != "")
+						if (((string)row[0].AsString).Trim() != "")
 							try
 							{
 								result.Insert(row);
@@ -186,7 +186,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 
 				result.First();
 
-				return result;
+				return new TaggedValue((object)result);
 			}
 			catch
 			{
@@ -221,13 +221,13 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPRename(AURL : String, ANewName : String, AUser : String, APassword : String)
 	public class FTPRenameNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0]);
+			FtpWebRequest request = (FtpWebRequest)WebRequest.Create((string)arguments[0].AsString);
 			if (arguments.Length > 2)
-				request.Credentials = new NetworkCredential((string)arguments[2], (string)arguments[3]);
+				request.Credentials = new NetworkCredential((string)arguments[2].AsString, (string)arguments[3].AsString);
 			request.Method = WebRequestMethods.Ftp.Rename;
-			request.RenameTo = (string)arguments[1];
+			request.RenameTo = (string)arguments[1].AsString;
 			// HACK: Apparently there is a defect in the framework that results in an error under certain timing if the following line isn't here:
 			request.UsePassive = false;
 			((FtpWebResponse)request.GetResponse()).Close();
@@ -239,12 +239,12 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPDeleteFile(AURL : String, AUser : String, APassword : String)
 	public class FTPDeleteFileNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length > 1)
-				FTPHelper.CallSimpleFTP((string)arguments[0], WebRequestMethods.Ftp.DeleteFile, (string)arguments[1], (string)arguments[2]);
+				FTPHelper.CallSimpleFTP((string)arguments[0].AsString, WebRequestMethods.Ftp.DeleteFile, (string)arguments[1].AsString, (string)arguments[2].AsString);
 			else
-				FTPHelper.CallSimpleFTP((string)arguments[0], WebRequestMethods.Ftp.DeleteFile);
+				FTPHelper.CallSimpleFTP((string)arguments[0].AsString, WebRequestMethods.Ftp.DeleteFile);
 			return null;
 		}
 	}
@@ -253,12 +253,12 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPMakeDirectory(AURL : String, AUser : String, APassword : String)
 	public class FTPMakeDirectoryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length > 1)
-				FTPHelper.CallSimpleFTP((string)arguments[0], WebRequestMethods.Ftp.MakeDirectory, (string)arguments[1], (string)arguments[2]);
+				FTPHelper.CallSimpleFTP((string)arguments[0].AsString, WebRequestMethods.Ftp.MakeDirectory, (string)arguments[1].AsString, (string)arguments[2].AsString);
 			else
-				FTPHelper.CallSimpleFTP((string)arguments[0], WebRequestMethods.Ftp.MakeDirectory);
+				FTPHelper.CallSimpleFTP((string)arguments[0].AsString, WebRequestMethods.Ftp.MakeDirectory);
 			return null;
 		}
 	}
@@ -267,12 +267,12 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator FTPRemoveDirectory(AURL : String, AUser : String, APassword : String)
 	public class FTPRemoveDirectoryNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length > 1)
-				FTPHelper.CallSimpleFTP((string)arguments[0], WebRequestMethods.Ftp.RemoveDirectory, (string)arguments[1], (string)arguments[2]);
+				FTPHelper.CallSimpleFTP((string)arguments[0].AsString, WebRequestMethods.Ftp.RemoveDirectory, (string)arguments[1].AsString, (string)arguments[2].AsString);
 			else
-				FTPHelper.CallSimpleFTP((string)arguments[0], WebRequestMethods.Ftp.RemoveDirectory);
+				FTPHelper.CallSimpleFTP((string)arguments[0].AsString, WebRequestMethods.Ftp.RemoveDirectory);
 			return null;
 		}
 	}

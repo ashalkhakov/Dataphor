@@ -251,7 +251,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							if (IsColumnReferencing(node.Nodes[0].Nodes[0], ref columnName))
 							{
 								string operatorName = Schema.ObjectName.Unqualify(node.Operator.OperatorName);
-								if (node.Nodes[0].Nodes[1].IsContextLiteral(0) && TranslateCompareOperator(ref operatorName, (int)((ValueNode)node.Nodes[1]).Value))
+								if (node.Nodes[0].Nodes[1].IsContextLiteral(0) && TranslateCompareOperator(ref operatorName, (int)((ValueNode)node.Nodes[1]).Value.AsInt32))
 								{
 									_conditions[TableVar.Columns[columnName]].Add(new ColumnCondition(node.Nodes[0].Nodes[0], operatorName, node.Nodes[0].Nodes[1]));
 									return true;
@@ -270,7 +270,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									case Instructions.InclusiveGreater : operatorName = Instructions.InclusiveLess; break;
 								}
 								
-								if (node.Nodes[0].Nodes[0].IsContextLiteral(0) && TranslateCompareOperator(ref operatorName, (int)((ValueNode)node.Nodes[1]).Value))
+								if (node.Nodes[0].Nodes[0].IsContextLiteral(0) && TranslateCompareOperator(ref operatorName, (int)((ValueNode)node.Nodes[1]).Value.AsInt32))
 								{
 									_conditions[TableVar.Columns[columnName]].Add(new ColumnCondition(node.Nodes[0].Nodes[1], operatorName, node.Nodes[0].Nodes[0]));
 									return true;
@@ -302,7 +302,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 									case Instructions.InclusiveGreater : operatorName = Instructions.InclusiveLess; break;
 								}
 								
-								if (node.Nodes[1].Nodes[1].IsContextLiteral(0) && TranslateCompareOperator(ref operatorName, (int)((ValueNode)node.Nodes[0]).Value))
+								if (node.Nodes[1].Nodes[1].IsContextLiteral(0) && TranslateCompareOperator(ref operatorName, (int)((ValueNode)node.Nodes[0]).Value.AsInt32))
 								{
 									_conditions[TableVar.Columns[columnName]].Add(new ColumnCondition(node.Nodes[1].Nodes[0], operatorName, node.Nodes[1].Nodes[1]));
 									return true;
@@ -313,7 +313,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							{
 								string operatorName = Schema.ObjectName.Unqualify(node.Operator.OperatorName);
 								
-								if (node.Nodes[1].Nodes[0].IsContextLiteral(0) && TranslateCompareOperator(ref operatorName, (int)((ValueNode)node.Nodes[0]).Value))
+								if (node.Nodes[1].Nodes[0].IsContextLiteral(0) && TranslateCompareOperator(ref operatorName, (int)((ValueNode)node.Nodes[0]).Value.AsInt32))
 								{
 									_conditions[TableVar.Columns[columnName]].Add(new ColumnCondition(node.Nodes[1].Nodes[1], operatorName, node.Nodes[1].Nodes[0]));
 									return true;
@@ -850,13 +850,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		}
 		
 		// Execute
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			RestrictTable table = (RestrictTable)Activator.CreateInstance(_restrictionAlgorithm, new object[]{this, program});
 			try
 			{
 				table.Open();
-				return table;
+				return new TaggedValue((object)table);
 			}
 			catch
 			{
@@ -912,9 +912,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				PushRow(program, newRow);
 				try
 				{
-					object objectValue = Nodes[1].Execute(program);
+					TaggedValue objectValue = Nodes[1].Execute(program);
 					// BTR 05/03/2005 -> Because the restriction considers nil to be false, the validation should consider it false as well.
-					if ((objectValue == null) || !(bool)objectValue)
+					if ((objectValue.IsNull) || !(bool)objectValue.AsBool)
 						throw new RuntimeException(RuntimeException.Codes.NewRowViolatesRestrictPredicate, ErrorSeverity.User);
 				}
 				finally

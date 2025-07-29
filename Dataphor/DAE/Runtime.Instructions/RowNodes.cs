@@ -61,7 +61,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		}
 		
 		// Evaluate
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			Row row = new Row(program.ValueManager, DataType);
 			try
@@ -70,8 +70,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				{
 					for (int index = 0; index < _specifiedRowType.Columns.Count; index++)
 					{
-						object objectValue = Nodes[index].Execute(program);
-						if (objectValue != null)
+						TaggedValue objectValue = Nodes[index].Execute(program);
+						if (!objectValue.IsNull)
 						{
 							try
 							{
@@ -90,8 +90,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				{
 					for (int index = 0; index < DataType.Columns.Count; index++)
 					{
-						object objectValue = Nodes[index].Execute(program);
-						if (objectValue != null)
+						TaggedValue objectValue = Nodes[index].Execute(program);
+						if (!objectValue.IsNull)
 						{
 							try
 							{
@@ -106,7 +106,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						}
 					}
 				}
-				return row;
+				return new TaggedValue((object)row);
 			}
 			catch
 			{
@@ -267,15 +267,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			return expression;
 		}
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			return null; // Not called, required override due to abstract
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object result;
-			IRow sourceRow = (IRow)Nodes[0].Execute(program);
+			TaggedValue result;
+			IRow sourceRow = (IRow)Nodes[0].Execute(program).AsObject;
 			#if NILPROPOGATION
 			if ((sourceRow == null) || sourceRow.IsNil)
 				return null;
@@ -285,7 +285,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				Row newRow = new Row(program.ValueManager, DataType);
 				try
 				{
-					program.Stack.Push(sourceRow);
+					program.Stack.Push(new TaggedValue((object)sourceRow));
 					try
 					{
 						sourceRow.CopyTo(newRow);
@@ -293,7 +293,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						for (int index = _extendColumnOffset; index < newRow.DataType.Columns.Count; index++)
 						{
 							result = Nodes[index - _extendColumnOffset + 1].Execute(program);
-							if (result != null)
+							if (!result.IsNull)
 							{
 								try
 								{
@@ -310,7 +310,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					{
 						program.Stack.Pop();
 					}
-					return newRow;
+					return new TaggedValue((object)newRow);
 				}
 				catch
 				{
@@ -447,21 +447,21 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			return null; // Not called, required override due to abstract
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			IRow sourceRow = (IRow)Nodes[0].Execute(program);
+			IRow sourceRow = (IRow)Nodes[0].Execute(program).AsObject;
 			#if NILPROPOGATION
 			if ((sourceRow == null) || sourceRow.IsNil)
 				return null;
 			#endif
 			try
 			{
-				program.Stack.Push(sourceRow);
+				program.Stack.Push(new TaggedValue((object)sourceRow));
 				try
 				{
 					Row newRow = new Row(program.ValueManager, DataType);
@@ -482,8 +482,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						
 						for (int index = 0; index < _redefineColumnOffsets.Length; index++)
 						{
-							object result = Nodes[index + 1].Execute(program);
-							if ((result != null))
+							TaggedValue result = Nodes[index + 1].Execute(program);
+							if (!result.IsNull)
 							{
 								try
 								{
@@ -497,7 +497,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							else
 								newRow.ClearValue(_redefineColumnOffsets[index]);
 						}
-						return newRow;
+						return new TaggedValue((object)newRow);
 					}
 					catch
 					{
@@ -613,9 +613,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 		}
 		
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
-			IRow sourceRow = (IRow)argument;
+			IRow sourceRow = (IRow)argument.AsObject;
 			#if NILPROPOGATION
 			if ((sourceRow == null) || sourceRow.IsNil)
 				return null;
@@ -629,7 +629,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 						if (sourceRow.HasValue(index) && (index < newRow.DataType.Columns.Count))
 							newRow[index] = sourceRow[index];
 					
-					return newRow;
+					return new TaggedValue(newRow);
 				}
 				catch
 				{
@@ -749,10 +749,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				_equalNode = null;
 		}
 		
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
 			if (_equalNode != null)
@@ -763,8 +763,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					program.Stack.Push(argument2);
 					try
 					{
-						object tempValue = _equalNode.Execute(program);
-						if ((tempValue == null) || !(bool)tempValue)
+						TaggedValue tempValue = _equalNode.Execute(program);
+						if ((tempValue.IsNull) || !tempValue.AsBool)
 							throw new RuntimeException(RuntimeException.Codes.InvalidRowJoin);
 					}
 					finally
@@ -780,9 +780,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			Row result = new Row(program.ValueManager, DataType);
 			try
 			{
-				((IRow)argument1).CopyTo(result);
-				((IRow)argument2).CopyTo(result);
-				return result;
+				((IRow)argument1.AsObject).CopyTo(result);
+				((IRow)argument2.AsObject).CopyTo(result);
+				return new TaggedValue((object)result);
 			}
 			catch
 			{	
@@ -821,18 +821,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			newRowProjectNodeBase._columnNames = _columnNames;
 		}
 		
-		public override object InternalExecute(Program program, object argument)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument)
 		{
 			#if NILPROPOGATION
-			if (argument == null)
+			if (argument.IsNull)
 				return null;
 			#endif
 			
 			Row row = new Row(program.ValueManager, DataType);
 			try
 			{
-				((IRow)argument).CopyTo(row);
-				return row;
+				((IRow)argument.AsObject).CopyTo(row);
+				return new TaggedValue((object)row);
 			}
 			catch
 			{

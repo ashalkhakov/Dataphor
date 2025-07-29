@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -6,10 +6,30 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace Alphora.Dataphor
 {
-	public class BaseList<T> : IList<T>, IList
+	public interface ITaggedValueList : IEnumerable
+	{
+		TaggedValue this[int index] { get; set; }
+		bool IsFixedSize { get; }
+		bool IsReadOnly { get; }
+		int Add(TaggedValue value);
+		void Clear();
+		bool Contains(TaggedValue value);
+		int IndexOf(TaggedValue value);
+		void Insert(int index, TaggedValue value);
+		void Remove(TaggedValue value);
+		void RemoveAt(int index);
+
+		int Count { get; }
+		bool IsSynchronized { get; }
+		object SyncRoot { get; }
+		void CopyTo(Array array, int index);
+	}
+
+	public class BaseList<T> : IList<T>, ITaggedValueList
 	{
 		public const int DefaultInitialCapacity = 0;
 		public const int MinimumGrowth = 4;
@@ -314,77 +334,77 @@ namespace Alphora.Dataphor
 
 		#region IList Members
 
-		int IList.Add(object value)
+		int ITaggedValueList.Add(TaggedValue value)
 		{
-			return Add((T)value);
+			return Add(TaggedValue.To<T>(value));
 		}
 
-		void IList.Clear()
+		void ITaggedValueList.Clear()
 		{
 			Clear();
 		}
 
-		bool IList.Contains(object value)
+		bool ITaggedValueList.Contains(TaggedValue value)
 		{
-			return Contains((T)value);
+			return Contains(TaggedValue.To<T>(value));
 		}
 
-		int IList.IndexOf(object value)
+		int ITaggedValueList.IndexOf(TaggedValue value)
 		{
-			return IndexOf((T)value);
+			return IndexOf(TaggedValue.To<T>(value));
 		}
 
-		void IList.Insert(int index, object value)
+		void ITaggedValueList.Insert(int index, TaggedValue value)
 		{
-			Insert(index, (T)value);
+			Insert(index, TaggedValue.To<T>(value));
 		}
 
-		bool IList.IsFixedSize
-		{
-			get { return false; }
-		}
-
-		bool IList.IsReadOnly
+		bool ITaggedValueList.IsFixedSize
 		{
 			get { return false; }
 		}
 
-		void IList.Remove(object value)
+		bool ITaggedValueList.IsReadOnly
 		{
-			Remove((T)value);
+			get { return false; }
 		}
 
-		void IList.RemoveAt(int index)
+		void ITaggedValueList.Remove(TaggedValue value)
+		{
+			Remove(TaggedValue.To<T>(value));
+		}
+
+		void ITaggedValueList.RemoveAt(int index)
 		{
 			RemoveAt(index);
 		}
 
-		object IList.this[int index]
+		TaggedValue ITaggedValueList.this[int index]
 		{
-			get { return this[index]; }
-			set { this[index] = (T)value; }
+			get { return TaggedValue.From(this[index]); }
+			set { this[index] = TaggedValue.To<T>(value); }
 		}
 
 		#endregion
 
 		#region ICollection Members
 
-		void ICollection.CopyTo(Array array, int index)
+		void ITaggedValueList.CopyTo(Array array, int index)
 		{
 			((IList<T>)this).CopyTo((T[])array, index);
 		}
 
-		int ICollection.Count
+		int ITaggedValueList.Count
 		{
 			get { return Count; }
 		}
 
-		bool ICollection.IsSynchronized
+		bool ITaggedValueList.IsSynchronized
 		{
 			get { return false; }
 		}
 
-		object ICollection.SyncRoot
+		object ITaggedValueList.SyncRoot
 		{
 			get { throw new NotImplementedException(); }
 		}

@@ -26,13 +26,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator iIndexer(const AString : string, const AIndex : integer) : string
 	public class StringIndexerNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
-			return StaticExecute((string)argument1, (int)argument2);
+			return StaticExecute((string)argument1.AsString, (int)argument2.AsInt32);
 		}
 
 		public static string StaticExecute(string stringValue, int index)
@@ -56,14 +56,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Length(AString : System.String) : System.Integer
 	public class StringLengthNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return ((string)argument1).Length;
+			return ((string)argument1.AsString).Length;
 		}
 
 		public override bool CanEmitIL => true;
@@ -77,13 +77,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SubString(AString : System.String, AStart : System.String) : System.String
 	public class StringSubStringNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
-			return StaticExecute((string)argument1, (int)argument2);
+			return StaticExecute((string)argument1.AsString, (int)argument2.AsInt32);
 		}
 
 		public static string StaticExecute(string stringValue, int startIndex)
@@ -99,13 +99,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator SubString(AString : System.String, AStart : System.String, ALength : System.Integer) : System.String
 	public class StringSubStringTernaryNode : TernaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null || argument3 == null)
+			if (argument1.IsNull || argument2.IsNull || argument3.IsNull)
 				return null;
 			#endif
-			return StaticExecute((string)argument1, (int)argument2, (int)argument3);
+			return StaticExecute((string)argument1.AsString, (int)argument2.AsInt32, (int)argument3.AsInt32);
 		}
 
 		public static string StaticExecute(string stringValue, int startIndex, int length)
@@ -125,14 +125,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Pos(ASubString : System.String, AString : System.String) : System.Integer
 	public class StringPosNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
 
-			return StringUtility.IndexOf((string)argument2, (string)argument1);
+			return StringUtility.IndexOf((string)argument2.AsString, (string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -166,17 +166,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator PadLeft(AString : System.String, ATotalLength : System.Integer, APadChar : System.String)
 	public class StringPadLeftNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || ((arguments.Length == 3) && (arguments[2] == null)))
+			if (arguments[0].IsNull || arguments[1].IsNull || ((arguments.Length == 3) && (arguments[2].IsNull)))
 				return null;
 			#endif
 
 			if (arguments.Length == 3)
-				return ((string)arguments[0]).PadLeft((int)arguments[1], ((string)arguments[2])[0]);
+				return ((string)arguments[0].AsString).PadLeft((int)arguments[1].AsInt32, ((string)arguments[2].AsString)[0]);
 			else
-				return ((string)arguments[0]).PadLeft((int)arguments[1]);
+				return ((string)arguments[0].AsString).PadLeft((int)arguments[1].AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -195,17 +195,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator PadRight(AString : System.String, ATotalLength : System.Integer, APadChar : System.String)
 	public class StringPadRightNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || ((arguments.Length == 3) && (arguments[2] == null)))
+			if (arguments[0].IsNull || arguments[1].IsNull || ((arguments.Length == 3) && (arguments[2].IsNull)))
 				return null;
 			#endif
 
 			if (arguments.Length == 3)
-				return ((string)arguments[0]).PadRight((int)arguments[1], ((string)arguments[2])[0]);
+				return ((string)arguments[0].AsString).PadRight((int)arguments[1].AsInt32, ((string)arguments[2].AsString)[0]);
 			else
-				return ((string)arguments[0]).PadRight((int)arguments[1]);
+				return ((string)arguments[0].AsString).PadRight((int)arguments[1].AsInt32);
 		}
 
 		public override bool CanEmitIL => true;
@@ -223,13 +223,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Insert(AString : System.String, AStartIndex : System.Integer, AInsertString : System.String) : System.String
 	public class StringInsertNode : TernaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null || argument3 == null)
+			if (argument1.IsNull || argument2.IsNull || argument3.IsNull)
 				return null;
 			#endif
-			return StaticExecute((string)argument1, (int)argument2, (string)argument3);
+			return StaticExecute((string)argument1.AsString, (int)argument2.AsInt32, (string)argument3.AsString);
 		}
 
 		public static string StaticExecute(string stringValue, int startIndex, string insertString)
@@ -246,13 +246,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Remove(AString : System.String, AStartIndex : System.Integer, ALength : System.Integer) : System.String
 	public class StringRemoveNode : TernaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 #if NILPROPOGATION
-			if (argument1 == null || argument2 == null || argument3 == null)
+			if (argument1.IsNull || argument2.IsNull || argument3.IsNull)
 				return null;
 #endif
-			return StaticExecute((string)argument1, (int)argument2, (int)argument3);
+			return StaticExecute((string)argument1.AsString, (int)argument2.AsInt32, (int)argument3.AsInt32);
 		}
 
 		public static string StaticExecute(string stringValue, int startIndex, int length)
@@ -281,44 +281,44 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = Operator.Operands.Count == 2 && (Operator.Operands[1].DataType is Schema.ListType);   
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if (arguments[0] == null || ((arguments.Length > 1) && (arguments[1] == null)))
+			if (arguments[0].IsNull || ((arguments.Length > 1) && (arguments[1].IsNull)))
 				return null;
 			#endif
-			string stringValue = (string)arguments[0];
+			string stringValue = (string)arguments[0].AsString;
 			if (arguments.Length == 1)
 				return InstanceExecute(program, stringValue);
 			else if (Operator.Operands[1].DataType is Schema.ListType)
-				return InstanceExecute(program, stringValue, (ListValue)arguments[1]);
+				return InstanceExecute(program, stringValue, (ListValue)arguments[1].AsObject);
 			else
-				return InstanceExecute(program, stringValue, (string)arguments[1]);
+				return InstanceExecute(program, stringValue, (string)arguments[1].AsString);
 		}
 
-		public object InstanceExecute(Program program, string stringValue, ListValue delimiterList)
+		public TaggedValue InstanceExecute(Program program, string stringValue, ListValue delimiterList)
 		{
 			var delimiters = new string[delimiterList.Count()];
 			for (int index = 0; index < delimiterList.Count(); index++)
 			{
 				#if NILPROPOGATION
-				if (delimiterList[index] == null)
+				if (delimiterList[index].IsNull)
 					return null;
 				#endif
 
-				delimiters[index] = (string)delimiterList[index];
+				delimiters[index] = (string)delimiterList[index].AsString;
 			}
-			return DoSplit(program, stringValue, delimiters);
+			return new TaggedValue((object)DoSplit(program, stringValue, delimiters));
 		}
 
-		public ListValue InstanceExecute(Program program, string stringValue, string delimiter)
+		public TaggedValue InstanceExecute(Program program, string stringValue, string delimiter)
 		{
-			return DoSplit(program, stringValue, new string[] { delimiter });
+			return new TaggedValue((object)DoSplit(program, stringValue, new string[] { delimiter }));
 		}
 
-		public ListValue InstanceExecute(Program program, string stringValue)
+		public TaggedValue InstanceExecute(Program program, string stringValue)
 		{
-			return DoSplit(program, stringValue, new string[] { ",", ";" });
+			return new TaggedValue((object)DoSplit(program, stringValue, new string[] { ",", ";" }));
 		}
 
 		public override bool RequiresProgramArgument => true;
@@ -360,15 +360,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true; // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 #if NILPROPOGATION
-			if (arguments[0] == null || ((arguments.Length > 1) && (arguments[1] == null)))
+			if (arguments[0].IsNull || ((arguments.Length > 1) && (arguments[1].IsNull)))
 				return null;
 #endif
 
-			ListValue strings = (ListValue)arguments[0];
-			string delimiter = arguments.Length > 1 ? (string)arguments[1] : "";
+			ListValue strings = (ListValue)arguments[0].AsObject;
+			string delimiter = arguments.Length > 1 ? (string)arguments[1].AsString : "";
 			return StaticExecute(strings, delimiter);
 		}
 
@@ -383,7 +383,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			for (int index = 0; index < strings.Count(); index++)
 			{
 				#if NILPROPOGATION
-				if (strings[index] == null)
+				if (strings[index].IsNull)
 					return null;
 				#endif
 
@@ -400,16 +400,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Replace(AString : System.String, AOldString : System.String, ANewString : System.String, ACaseSensitive : System.Boolean) : System.String
 	public class StringReplaceNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			#if NILPROPOGATION
-			if ((arguments[0] == null) || (arguments[1] == null) || (arguments[2] == null) || ((arguments.Length == 4) && (arguments[3] == null)))
+			if ((arguments[0].IsNull) || (arguments[1].IsNull) || (arguments[2].IsNull) || ((arguments.Length == 4) && (arguments[3].IsNull)))
 				return null;
 			#endif
-            if ((arguments.Length == 3) || ((arguments.Length) == 4 && (bool)arguments[3]))
-				return StringUtility.Replace((string)arguments[0], (string)arguments[1], (string)arguments[2]);
+            if ((arguments.Length == 3) || ((arguments.Length) == 4 && (bool)arguments[3].AsBool))
+				return StringUtility.Replace((string)arguments[0].AsString, (string)arguments[1].AsString, (string)arguments[2].AsString);
             else
-				return StringUtility.Replace((string)arguments[0], (string)arguments[1], (string)arguments[2], StringComparison.OrdinalIgnoreCase);
+				return StringUtility.Replace((string)arguments[0].AsString, (string)arguments[1].AsString, (string)arguments[2].AsString, StringComparison.OrdinalIgnoreCase);
         }
 
 		public override bool CanEmitIL => true;
@@ -442,7 +442,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public override object InternalExecute(Program AProgram, object[] AArguments)
 		{
 #if NILPROPOGATION
-			if (AArguments[0] == null || AArguments[1] == null || AArguments[2] == null)
+			if (Aarguments[0].IsNull || Aarguments[1].IsNull || Aarguments[2].IsNull)
 				return null;
 #endif
 
@@ -466,14 +466,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Trim(AString : System.String) : System.String
 	public class StringTrimNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return ((string)argument1).Trim();
+			return ((string)argument1.AsString).Trim();
 		}
 
 		public override bool CanEmitIL => true;
@@ -487,14 +487,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator TrimLeft(AString : System.String) : System.String
 	public class StringTrimLeftNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return ((string)argument1).TrimStart(null);
+			return ((string)argument1.AsString).TrimStart(null);
 		}
 
 		public override bool CanEmitIL => true;
@@ -509,14 +509,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator TrimRight(AString : System.String) : System.String
 	public class StringTrimRightNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return ((string)argument1).TrimEnd(null);
+			return ((string)argument1.AsString).TrimEnd(null);
 		}
 
 		public override bool CanEmitIL => true;
@@ -531,14 +531,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LastPos(ASubString : System.String, AString : System.String) : System.Integer
 	public class StringLastPosNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
 
-			return StringUtility.LastIndexOf((string)argument2, (string)argument1);
+			return StringUtility.LastIndexOf((string)argument2.AsString, (string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -571,14 +571,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IndexOf(const AString : String, const ASubString : String) : Integer
 	public class StringIndexOfNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
 
-			return StringUtility.IndexOf((string)argument1, (string)argument2);
+			return StringUtility.IndexOf((string)argument1.AsString, (string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -592,14 +592,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IndexOf(const AString : String, const ASubString : String, const AStartIndex : Integer) : Integer
 	public class StringIndexOfStartNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 #if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || arguments[2] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull || arguments[2].IsNull)
 				return null;
 #endif
 
-			return StaticExecute((string)arguments[0], (string)arguments[1], (int)arguments[2]);
+			return StaticExecute((string)arguments[0].AsString, (string)arguments[1].AsString, (int)arguments[2].AsInt32);
 		}
 
 		public static int StaticExecute(string stringValue, string subString, int startIndex)
@@ -622,13 +622,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator IndexOf(const AString : String, const ASubString : String, const AStartIndex : Integer, const ALength : Integer) : Integer
 	public class StringIndexOfStartLengthNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 #if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || arguments[2] == null || arguments[3] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull || arguments[2].IsNull || arguments[3].IsNull)
 				return null;
 #endif
-			return StaticExecute((string)arguments[0], (string)arguments[1], (int)arguments[2], (int)arguments[3]);
+			return StaticExecute((string)arguments[0].AsString, (string)arguments[1].AsString, (int)arguments[2].AsInt32, (int)arguments[3].AsInt32);
 		}
 
 		public static int StaticExecute(string stringValue, string subString, int startIndex, int length)
@@ -655,14 +655,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator StartsWith(const AString : String, const ASubString : String) : Boolean
 	public class StringStartsWith : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
 
-			return ((string)argument1).StartsWith((string)argument2);
+			return ((string)argument1.AsString).StartsWith((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -675,14 +675,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class StringEndsWith : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
 
-			return ((string)argument1).EndsWith((string)argument2);
+			return ((string)argument1.AsString).EndsWith((string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -719,35 +719,35 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true;   // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 #if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || ((arguments.Length > 2) && (arguments[2] == null)) || ((arguments.Length > 3) && (arguments[3] == null)))
+			if (arguments[0].IsNull || arguments[1].IsNull || ((arguments.Length > 2) && (arguments[2].IsNull)) || ((arguments.Length > 3) && (arguments[3].IsNull)))
 				return null;
 #endif
 
-			string stringValue = (string)arguments[0];
-			ListValue anyOf = (ListValue)arguments[1];
+			string stringValue = (string)arguments[0].AsString;
+			ListValue anyOf = (ListValue)arguments[1].AsObject;
 
 			if (arguments.Length == 2)
 				return StaticExecute(stringValue, anyOf);
 			else if (arguments.Length == 3)
-				return StaticExecute(stringValue, anyOf, (int)arguments[2]);
+				return StaticExecute(stringValue, anyOf, (int)arguments[2].AsInt32);
 			else
-				return StaticExecute(stringValue, anyOf, (int)arguments[2], (int)arguments[3]);
+				return StaticExecute(stringValue, anyOf, (int)arguments[2].AsInt32, (int)arguments[3].AsInt32);
 		}
 
-		public static object StaticExecute(string stringValue, ListValue anyOf)
+		public static TaggedValue StaticExecute(string stringValue, ListValue anyOf)
 		{
 			return StaticExecute(stringValue, anyOf, 0);
 		}
 
-		public static object StaticExecute(string stringValue, ListValue anyOf, int startIndex)
+		public static TaggedValue StaticExecute(string stringValue, ListValue anyOf, int startIndex)
 		{
 			return StaticExecute(stringValue, anyOf, startIndex, stringValue.Length - startIndex);
 		}
 
-		public static object StaticExecute(string stringValue, ListValue anyOf, int startIndex, int length)
+		public static TaggedValue StaticExecute(string stringValue, ListValue anyOf, int startIndex, int length)
 		{
 			if (startIndex < 0)
 				startIndex = 0;
@@ -763,11 +763,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				for (int index = 0; index < anyOf.Count(); index++)
 				{
 					#if NILPROPOGATION
-					if (anyOf[index] == null)
+					if (anyOf[index].IsNull)
 						return null;
 					#endif
 
-					int indexOf = StringUtility.IndexOf(stringValue, (string)anyOf[index], startIndex, length);
+					int indexOf = StringUtility.IndexOf(stringValue, (string)anyOf[index].AsString, startIndex, length);
 					if ((indexOf >= 0) && ((result < 0) || (indexOf < result)))
 						result = indexOf;
 				}
@@ -783,7 +783,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public override object InternalExecute(Program AProgram, object[] AArguments)
 		{
 			#if NILPROPOGATION
-			if (AArguments[0] == null || AArguments[1] == null)
+			if (Aarguments[0].IsNull || Aarguments[1].IsNull)
 				return null;
 			#endif
 
@@ -809,14 +809,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class StringLastIndexOfNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
 
-			return StringUtility.LastIndexOf((string)argument1, (string)argument2);
+			return StringUtility.LastIndexOf((string)argument1.AsString, (string)argument2.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -830,13 +830,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LastIndexOf(const AString : String, const ASubString : String, const AStartIndex : Integer) : Integer
 	public class StringLastIndexOfStartNode : TernaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2, object argument3)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2, TaggedValue argument3)
 		{
 #if NILPROPOGATION
-			if (argument1 == null || argument2 == null || argument3 == null)
+			if (argument1.IsNull || argument2.IsNull || argument3.IsNull)
 				return null;
 #endif
-			return StaticExecute((string)argument1, (string)argument2, (int)argument3);
+			return StaticExecute((string)argument1.AsString, (string)argument2.AsString, (int)argument3.AsInt32);
 		}
 
 		public static int StaticExecute(string stringValue, string substring, int startIndex)
@@ -859,13 +859,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator LastIndexOf(const AString : String, const ASubString : String, const AStartIndex : Integer, const ALength : Integer) : Integer
 	public class StringLastIndexOfStartLengthNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 #if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || arguments[2] == null || arguments[3] == null)
+			if (arguments[0].IsNull || arguments[1].IsNull || arguments[2].IsNull || arguments[3].IsNull)
 				return null;
 #endif
-			return StaticExecute((string)arguments[0], (string)arguments[1], (int)arguments[2], (int)arguments[3]);
+			return StaticExecute((string)arguments[0].AsString, (string)arguments[1].AsString, (int)arguments[2].AsInt32, (int)arguments[3].AsInt32);
 		}
 
 		public static int StaticExecute(string stringValue, string subString, int startIndex, int length)
@@ -915,35 +915,35 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true;   // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 #if NILPROPOGATION
-			if (arguments[0] == null || arguments[1] == null || ((arguments.Length > 2) && (arguments[2] == null)) || ((arguments.Length > 3) && (arguments[3] == null)))
+			if (arguments[0].IsNull || arguments[1].IsNull || ((arguments.Length > 2) && (arguments[2].IsNull)) || ((arguments.Length > 3) && (arguments[3].IsNull)))
 				return null;
 #endif
 
-			string stringValue = (string)arguments[0];
-			var anyOf = (ListValue)arguments[1];
+			string stringValue = (string)arguments[0].AsString;
+			var anyOf = (ListValue)arguments[1].AsObject;
 
 			if (arguments.Length == 2)
 				return StaticExecute(stringValue, anyOf);
 			else if (arguments.Length == 3)
-				return StaticExecute(stringValue, anyOf, (int)arguments[2]);
+				return StaticExecute(stringValue, anyOf, (int)arguments[2].AsInt32);
 			else
-				return StaticExecute(stringValue, anyOf, (int)arguments[2], (int)arguments[3]);
+				return StaticExecute(stringValue, anyOf, (int)arguments[2].AsInt32, (int)arguments[3].AsInt32);
 		}
 
-		public static object StaticExecute(string stringValue, ListValue anyOf)
+		public static TaggedValue StaticExecute(string stringValue, ListValue anyOf)
 		{
 			return StaticExecute(stringValue, anyOf, stringValue.Length - 1);
 		}
 
-		public static object StaticExecute(string stringValue, ListValue anyOf, int startIndex)
+		public static TaggedValue StaticExecute(string stringValue, ListValue anyOf, int startIndex)
 		{
 			return StaticExecute(stringValue, anyOf, startIndex, startIndex + 1);
 		}
 
-		public static object StaticExecute(string stringValue, ListValue anyOf, int startIndex, int length)
+		public static TaggedValue StaticExecute(string stringValue, ListValue anyOf, int startIndex, int length)
 		{
 			if (startIndex >= stringValue.Length)
 				startIndex = stringValue.Length - 1;
@@ -959,11 +959,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 				for (int index = 0; index < anyOf.Count(); index++)
 				{
 					#if NILPROPOGATION
-					if (anyOf[index] == null)
+					if (anyOf[index].IsNull)
 						return null;
 					#endif
 
-					int indexOf = StringUtility.LastIndexOf(stringValue, (string)anyOf[index], startIndex, length);
+					int indexOf = StringUtility.LastIndexOf(stringValue, (string)anyOf[index].AsString, startIndex, length);
 					if ((indexOf >= 0) && ((result < 0) || (indexOf > result)))
 						result = indexOf;
 				}
@@ -979,7 +979,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		public override object InternalExecute(Program AProgram, object[] AArguments)
 		{
 #if NILPROPOGATION
-			if (AArguments[0] == null || AArguments[1] == null)
+			if (Aarguments[0].IsNull || Aarguments[1].IsNull)
 				return null;
 #endif
 
@@ -1006,13 +1006,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator CountOf(AString : System.String, ASubString : System.String) : System.Integer
 	public class StringCountOfNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 #if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 #endif
-			return StaticExecute((string)argument1, (string)argument2);
+			return StaticExecute((string)argument1.AsString, (string)argument2.AsString);
 		}
 
 		public static int StaticExecute(string stringValue, string subString)
@@ -1038,14 +1038,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Upper(string) : string;
 	public class StringUpperNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return ((string)argument1).ToUpper();
+			return ((string)argument1.AsString).ToUpper();
 		}
 
 		public override bool CanEmitIL => true;
@@ -1059,14 +1059,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator Lower(string) : string;
 	public class StringLowerNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
 
-			return ((string)argument1).ToLower();
+			return ((string)argument1.AsString).ToLower();
 		}
 
 		public override bool CanEmitIL => true;
@@ -1141,13 +1141,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator iLike(const AString : String, const APattern : String) : Boolean
 	public class StringLikeNode : StringLikeNodeBase
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 #if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 #endif
-			return StaticExecute((string)argument1, (string)argument2);
+			return StaticExecute((string)argument1.AsString, (string)argument2.AsString);
 		}
 
 		public static bool StaticExecute(string stringValue, string pattern)
@@ -1179,14 +1179,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator iMatches(string, string) : boolean
 	public class StringMatchesNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
 
-			return StringLikeNodeBase.GetRegex((string)argument2).IsMatch((string)argument1);
+			return StringLikeNodeBase.GetRegex((string)argument2.AsString).IsMatch((string)argument1.AsString);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1220,14 +1220,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator CompareText(string, string) : integer
 	public class StringCompareTextNode : BinaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null || argument2 == null)
+			if (argument1.IsNull || argument2.IsNull)
 				return null;
 			#endif
 
-			return String.Compare((string)argument1, (string)argument2, StringComparison.OrdinalIgnoreCase);
+			return String.Compare((string)argument1.AsString, (string)argument2.AsString, StringComparison.OrdinalIgnoreCase);
 		}
 
 		public override bool CanEmitIL => true;
@@ -1249,13 +1249,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true;   // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-				return StaticExecute((ListValue)argument1);
+				return StaticExecute((ListValue)argument1.AsObject);
 		}
 
 		public static string StaticExecute(ListValue list)
@@ -1264,11 +1264,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			for (int index = 0; index < list.Count(); index++)
 			{
 				#if NILPROPOGATION
-				if (list[index] == null)
+				if (list[index].IsNull)
 					return null;
 				#endif
-				encodedValue[index * 2] = (byte)((int)list[index]);
-				encodedValue[index * 2 + 1] = (byte)((int)list[index] >> 8);
+				encodedValue[index * 2] = (byte)((int)list[index].AsInt32);
+				encodedValue[index * 2 + 1] = (byte)((int)list[index].AsInt32 >> 8);
 			}
 			Decoder decoder = UnicodeEncoding.Unicode.GetDecoder();
 			char[] decodedValue = new char[decoder.GetCharCount(encodedValue, 0, encodedValue.Length)];
@@ -1280,13 +1280,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.String.ReadUnicode(const AValue : System.String) : list(Sytem.Integer);
 	public class SystemStringReadUnicodeNode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-				return InstanceExecute(program, (string)argument1);
+				return new TaggedValue((object)InstanceExecute(program, (string)argument1.AsString));
 		}
 
 		public ListValue InstanceExecute(Program program, string stringValue)
@@ -1313,13 +1313,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true;   // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-				return StaticExecute((ListValue)argument2);
+				return StaticExecute((ListValue)argument2.AsObject);
 		}
 
 		protected override bool ShouldIgnoreArgument(PlanNode node) => node == Nodes[0];
@@ -1330,11 +1330,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			for (int index = 0; index < list.Count(); index++)
 			{
 				#if NILPROPOGATION
-				if (list[index] == null)
+				if (list[index].IsNull)
 					return null;
 				#endif
-				encodedValue[index * 2] = (byte)((int)list[index]);
-				encodedValue[index * 2 + 1] = (byte)((int)list[index] >> 8);
+				encodedValue[index * 2] = (byte)((int)list[index].AsInt32);
+				encodedValue[index * 2 + 1] = (byte)((int)list[index].AsInt32 >> 8);
 			}
 			Decoder decoder = UnicodeEncoding.Unicode.GetDecoder();
 			char[] decodedValue = new char[decoder.GetCharCount(encodedValue, 0, encodedValue.Length)];
@@ -1353,13 +1353,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true;   // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-				return StaticExecute((ListValue)argument1);
+				return StaticExecute((ListValue)argument1.AsObject);
 		}
 
 		public static string StaticExecute(ListValue list)
@@ -1368,10 +1368,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			for (int index = 0; index < list.Count(); index++)
 			{
 				#if NILPROPOGATION
-				if (list[index] == null)
+				if (list[index].IsNull)
 					return null;
 				#endif
-				encodedValue[index] = (byte)list[index];
+				encodedValue[index] = (byte)list[index].AsByte;
 			}
 			Decoder decoder = UnicodeEncoding.UTF8.GetDecoder();
 			char[] decodedValue = new char[decoder.GetCharCount(encodedValue, 0, encodedValue.Length)];
@@ -1383,13 +1383,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.String.ReadUTF8(const AValue : System.String) : list(System.Byte);
 	public class SystemStringReadUTF8Node : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-				return InstanceExecute(program, (string)argument1);
+				return new TaggedValue((object)InstanceExecute(program, (string)argument1.AsString));
 		}
 
 		public ListValue InstanceExecute(Program program, string stringValue)
@@ -1415,13 +1415,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true;   // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-				return StaticExecute((ListValue)argument2);
+				return StaticExecute((ListValue)argument2.AsObject);
 		}
 
 		protected override bool ShouldIgnoreArgument(PlanNode node) => node == Nodes[0];
@@ -1432,10 +1432,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			for (int index = 0; index < list.Count(); index++)
 			{
 				#if NILPROPOGATION
-				if (list[index] == null)
+				if (list[index].IsNull)
 					return null;
 				#endif
-				encodedValue[index] = (byte)list[index];
+				encodedValue[index] = (byte)list[index].AsByte;
 			}
 			Decoder decoder = UnicodeEncoding.UTF8.GetDecoder();
 			char[] decodedValue = new char[decoder.GetCharCount(encodedValue, 0, encodedValue.Length)];
@@ -1454,13 +1454,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true;   // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-				return StaticExecute((ListValue)argument1);
+				return StaticExecute((ListValue)argument1.AsObject);
 		}
 
 		public static string StaticExecute(ListValue list)
@@ -1469,10 +1469,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			for (int index = 0; index < list.Count(); index++)
 			{
 				#if NILPROPOGATION
-				if (list[index] == null)
+				if (list[index].IsNull)
 					return null;
 				#endif
-				encodedValue[index] = (byte)list[index];
+				encodedValue[index] = (byte)list[index].AsByte;
 			}
 			Decoder decoder = UnicodeEncoding.ASCII.GetDecoder();
 			char[] decodedValue = new char[decoder.GetCharCount(encodedValue, 0, encodedValue.Length)];
@@ -1484,13 +1484,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.String.ReadASCII(const AValue : System.String) : list(System.Byte);
 	public class SystemStringReadASCIINode : UnaryInstructionNode
 	{
-		public override object InternalExecute(Program program, object argument1)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1)
 		{
 			#if NILPROPOGATION
-			if (argument1 == null)
+			if (argument1.IsNull)
 				return null;
 			#endif
-				return InstanceExecute(program, (string)argument1);
+				return new TaggedValue((object)InstanceExecute(program, (string)argument1.AsString));
 		}
 
 		public ListValue InstanceExecute(Program program, string stringValue)
@@ -1518,13 +1518,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			IsNilable = true;   // Any list member can cause this to be null, so must assume nillable at compile time
 		}
 
-		public override object InternalExecute(Program program, object argument1, object argument2)
+		public override TaggedValue InternalExecute(Program program, TaggedValue argument1, TaggedValue argument2)
 		{
 			#if NILPROPOGATION
-			if (argument2 == null)
+			if (argument2.IsNull)
 				return null;
 			#endif
-				return StaticExecute((ListValue)argument2);
+				return StaticExecute((ListValue)argument2.AsObject);
 		}
 
 		protected override bool ShouldIgnoreArgument(PlanNode node) => node == Nodes[0];
@@ -1535,10 +1535,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			for (int index = 0; index < list.Count(); index++)
 			{
 				#if NILPROPOGATION
-				if (list[index] == null)
+				if (list[index].IsNull)
 					return null;
 				#endif
-				encodedValue[index] = (byte)list[index];
+				encodedValue[index] = (byte)list[index].AsByte;
 			}
 			Decoder decoder = UnicodeEncoding.ASCII.GetDecoder();
 			char[] decodedValue = new char[decoder.GetCharCount(encodedValue, 0, encodedValue.Length)];
@@ -1551,24 +1551,24 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsUpper(const AValue : String, const AIndex : Integer) : Boolean;
 	public class StringIsUpperNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 1)
 			{
 				#if NILPROPOGATION
-				if (arguments[0] == null)
+				if (arguments[0].IsNull)
 					return null;
 				#endif
 
-				return StaticExecute((string)arguments[0]);
+				return StaticExecute((string)arguments[0].AsString);
 			}
 			else
 			{
 				#if NILPROPOGATION
-				if (arguments[0] == null || arguments[1] == null)
+				if (arguments[0].IsNull || arguments[1].IsNull)
 					return null;
 				#endif
-				return StaticExecute((string)arguments[0], (int)arguments[1]);
+				return StaticExecute((string)arguments[0].AsString, (int)arguments[1].AsInt32);
 			}
 		}
 
@@ -1597,25 +1597,25 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsLower(const AValue : String, const AIndex : Integer) : Boolean;
 	public class StringIsLowerNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 1)
 			{
 				#if NILPROPOGATION
-				if (arguments[0] == null)
+				if (arguments[0].IsNull)
 					return null;
 				#endif
 
-				return StaticExecute((string)arguments[0]);
+				return StaticExecute((string)arguments[0].AsString);
 			}
 			else
 			{
 				#if NILPROPOGATION
-				if (arguments[0] == null || arguments[1] == null)
+				if (arguments[0].IsNull || arguments[1].IsNull)
 					return null;
 				#endif
 
-				return StaticExecute((string)arguments[0], (int)arguments[1]);
+				return StaticExecute((string)arguments[0].AsString, (int)arguments[1].AsInt32);
 			}
 		}
 
@@ -1644,23 +1644,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsLetter(const AValue : String, const AIndex : Integer) : Boolean;
 	public class StringIsLetterNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 1)
 			{
 				#if NILPROPOGATION
-				if (arguments[0] == null)
+				if (arguments[0].IsNull)
 					return null;
 				#endif
-				return StaticExecute((string)arguments[0]);
+				return StaticExecute((string)arguments[0].AsString);
 			}
 			else
 			{
 				#if NILPROPOGATION
-				if (arguments[0] == null || arguments[1] == null)
+				if (arguments[0].IsNull || arguments[1].IsNull)
 					return null;
 				#endif
-				return StaticExecute((string)arguments[0], (int)arguments[1]);
+				return StaticExecute((string)arguments[0].AsString, (int)arguments[1].AsInt32);
 			}
 		}
 
@@ -1689,23 +1689,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsDigit(const AValue : String, const AIndex : Integer) : Boolean;
 	public class StringIsDigitNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 1)
 			{
 				#if NILPROPOGATION
-				if (arguments[0] == null)
+				if (arguments[0].IsNull)
 					return null;
 				#endif
-				return StaticExecute((string)arguments[0]);
+				return StaticExecute((string)arguments[0].AsString);
 			}
 			else
 			{
 				#if NILPROPOGATION
-				if (arguments[0] == null || arguments[1] == null)
+				if (arguments[0].IsNull || arguments[1].IsNull)
 					return null;
 				#endif
-				return StaticExecute((string)arguments[0], (int)arguments[1]);
+				return StaticExecute((string)arguments[0].AsString, (int)arguments[1].AsInt32);
 			}
 		}
 
@@ -1735,23 +1735,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	// operator System.IsLetterOrDigit(const AValue : String, const AIndex : Integer) : Boolean;
 	public class StringIsLetterOrDigitNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length == 1)
 			{
 				#if NILPROPOGATION
-				if (arguments[0] == null)
+				if (arguments[0].IsNull)
 					return null;
 				#endif
-				return StaticExecute((string)arguments[0]);
+				return StaticExecute((string)arguments[0].AsString);
 			}
 			else
 			{
 				#if NILPROPOGATION
-				if (arguments[0] == null || arguments[1] == null)
+				if (arguments[0].IsNull || arguments[1].IsNull)
 					return null;
 				#endif
-				return StaticExecute((string)arguments[0], (int)arguments[1]);
+				return StaticExecute((string)arguments[0].AsString, (int)arguments[1].AsInt32);
 			}
 		}
 

@@ -746,7 +746,7 @@ namespace Alphora.Dataphor.DAE.Server
 				if (messages != null)
 					plan.Plan.Messages.AddRange(messages);
 				Compile(plan.Plan, plan.Program, statement, paramsValue, false, sourceContext);
-				_plans.Add(plan);
+				_plans.Add(new TaggedValue((object)plan));
 				return plan;
 			}
 			catch
@@ -803,7 +803,7 @@ namespace Alphora.Dataphor.DAE.Server
 				IServerStatementPlan plan = ServerSession.GetCachedPlan(this, statement, contextHashCode) as IServerStatementPlan;
 				if (plan != null)
 				{
-					_plans.Add(plan);
+					_plans.Add(new TaggedValue((object)plan));
 					((ServerPlan)plan).Program.SetSourceContext(new SourceContext(statement, locator));
 				}
 				else
@@ -948,7 +948,7 @@ namespace Alphora.Dataphor.DAE.Server
 				if (messages != null)
 					plan.Plan.Messages.AddRange(messages);
 				Compile(plan.Plan, plan.Program, expression, paramsValue, true, sourceContext);
-				_plans.Add(plan);
+				_plans.Add(new TaggedValue((object)plan));
 				return plan;
 			}
 			catch
@@ -973,7 +973,7 @@ namespace Alphora.Dataphor.DAE.Server
 				IServerExpressionPlan plan = ServerSession.GetCachedPlan(this, expression, contextHashCode) as IServerExpressionPlan;
 				if (plan != null)
 				{
-					_plans.Add(plan);
+					_plans.Add(new TaggedValue((object)plan));
 					((ServerPlan)plan).Program.SetSourceContext(new SourceContext(expression, locator));
 				}
 				else
@@ -1058,7 +1058,7 @@ namespace Alphora.Dataphor.DAE.Server
 				ServerScript localScript = new ServerScript(this, script, locator);
 				try
 				{
-					_scripts.Add(localScript);
+					_scripts.Add(new TaggedValue((object)localScript));
 					return localScript;
 				}
 				catch

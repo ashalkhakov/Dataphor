@@ -228,7 +228,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 				transaction.BeginPopulateSource(program.ServerProcess);
 				try
 				{
-					using (ITable table = (ITable)populateNode.Execute(program))
+					using (ITable table = (ITable)populateNode.Execute(program).AsObject)
 					{
 						Row row = new Row(program.ValueManager, table.DataType.RowType);
 						try
@@ -429,10 +429,10 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	///	</remarks>
 	public class BeginApplicationTransactionNode : ApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			if (arguments.Length > 0)
-				return program.ServerProcess.BeginApplicationTransaction((bool)arguments[0], (bool)arguments[1]);
+				return program.ServerProcess.BeginApplicationTransaction((bool)arguments[0].AsBool, (bool)arguments[1].AsBool);
 			else
 				return program.ServerProcess.BeginApplicationTransaction(false, false);
 		}
@@ -444,10 +444,10 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	///	</remarks>
 	public class JoinApplicationTransactionNode : ApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Guid applicationTransactionID = (Guid)arguments[0];
-			bool isInsert = (bool)arguments[1];
+			Guid applicationTransactionID = (Guid)arguments[0].AsGuid;
+			bool isInsert = (bool)arguments[1].AsBool;
 			program.ServerProcess.JoinApplicationTransaction(applicationTransactionID, isInsert);
 			return null;
 		}
@@ -459,7 +459,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	///	</remarks>
 	public class LeaveApplicationTransactionNode : ApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			program.ServerProcess.LeaveApplicationTransaction();
 			return null;
@@ -468,9 +468,9 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 
 	public class PrepareApplicationTransactionNode : ApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			program.ServerProcess.PrepareApplicationTransaction((Guid)arguments[0]);
+			program.ServerProcess.PrepareApplicationTransaction((Guid)arguments[0].AsGuid);
 			return null;
 		}
 	}
@@ -484,9 +484,9 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	/// </remarks>
 	public class CommitApplicationTransactionNode : CompleteApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Guid applicationTransactionID = (Guid)arguments[0];
+			Guid applicationTransactionID = (Guid)arguments[0].AsGuid;
 			program.ServerProcess.CommitApplicationTransaction(applicationTransactionID);
 			return null;
 		}
@@ -499,9 +499,9 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 	///	</remarks>
 	public class RollbackApplicationTransactionNode : CompleteApplicationTransactionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			Guid applicationTransactionID = (Guid)arguments[0];
+			Guid applicationTransactionID = (Guid)arguments[0].AsGuid;
 			program.ServerProcess.RollbackApplicationTransaction(applicationTransactionID);
 			return null;
 		}
@@ -2009,7 +2009,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 
 		public override void Dispose(IValueManager manager)
 		{
-			DataValue.DisposeNative(manager, TableMap.RowType, _row);
+			DataValue.DisposeNative(manager, TableMap.RowType, new TaggedValue((object)_row));
 		}
 	}
 	
@@ -2083,8 +2083,8 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 
 		public override void Dispose(IValueManager manager)
 		{
-			DataValue.DisposeNative(manager, TableMap.RowType, _oldRow);
-			DataValue.DisposeNative(manager, TableMap.RowType, _newRow);
+			DataValue.DisposeNative(manager, TableMap.RowType, new TaggedValue((object)_oldRow));
+			DataValue.DisposeNative(manager, TableMap.RowType, new TaggedValue((object)_newRow));
 		}
 	}
 	
@@ -2134,7 +2134,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 
 		public override void Dispose(IValueManager manager)
 		{
-			DataValue.DisposeNative(manager, TableMap.RowType, _row);
+			DataValue.DisposeNative(manager, TableMap.RowType, new TaggedValue((object)_row));
 		}
 	}
 
@@ -2308,7 +2308,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 		
 		public override NativeTables GetTables(Schema.TableVarScope scope) { return Transaction.Tables; }
 		
-		protected override object InternalExecute(Program program, PlanNode planNode)
+		protected override TaggedValue InternalExecute(Program program, PlanNode planNode)
 		{
 			if (planNode is CreateTableVarBaseNode)
 			{
@@ -2331,13 +2331,13 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 
 				// Don't insert a row if it is in the DeletedTableVar or the TableVar of the TableMap for this TableVar
 				// if not(exists(DeletedTableVar where ARow) or exists(TableVar where ARow))
-				Row localRow = new Row(program.ValueManager, tableVar.DataType.RowType, (NativeRow)row.AsNative);
+				Row localRow = new Row(program.ValueManager, tableVar.DataType.RowType, (NativeRow)row.AsNative.AsObject);
 				try
 				{
-					program.Stack.Push(localRow);
+					program.Stack.Push(new TaggedValue((object)localRow));
 					try
 					{
-						if (!(bool)tableMap.HasRowNode.Execute(program))
+						if (!(bool)tableMap.HasRowNode.Execute(program).AsBool)
 							base.InternalInsertRow(program, tableVar, row, valueFlags);
 					}
 					finally
@@ -2363,7 +2363,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 					// If this is the deleted table var for a table map, do not log the operation as part of the application transaction
 					if (!tableVar.IsDeletedTable)
 					{
-						operation = new InsertOperation(Transaction, tableVar, (NativeRow)row.CopyNative(), valueFlags);
+						operation = new InsertOperation(Transaction, tableVar, (NativeRow)row.CopyNative().AsObject, valueFlags);
 						Transaction.Operations.Add(operation);
 					}
 				}
@@ -2383,7 +2383,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 
 			if (!InTransaction || !ServerProcess.CurrentTransaction.InRollback)
 			{			
-				UpdateOperation operation = new UpdateOperation(Transaction, tableVar, (NativeRow)oldRow.CopyNative(), (NativeRow)newRow.CopyNative(), valueFlags);
+				UpdateOperation operation = new UpdateOperation(Transaction, tableVar, (NativeRow)oldRow.CopyNative().AsObject, (NativeRow)newRow.CopyNative().AsObject, valueFlags);
 				Transaction.Operations.Add(operation);
 				if (InTransaction && !ServerProcess.NonLogged)
 					_transactions.CurrentTransaction().Operations.Add(operation);
@@ -2395,13 +2395,13 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 		protected void LogDeletedRow(Program program, TableVar tableVar, IRow row)
 		{
 			TableMap tableMap = GetTableMap(tableVar);
-			Row localRow = new Row(program.ValueManager, tableVar.DataType.RowType, (NativeRow)row.AsNative);
+			Row localRow = new Row(program.ValueManager, tableVar.DataType.RowType, (NativeRow)row.AsNative.AsObject);
 			try
 			{
-				program.Stack.Push(localRow);
+				program.Stack.Push(new TaggedValue((object)localRow));
 				try
 				{
-					if (!(bool)tableMap.HasDeletedRowNode.Execute(program))
+					if (!(bool)tableMap.HasDeletedRowNode.Execute(program).AsBool)
 						tableMap.DeletedRetrieveNode.Insert(program, null, row, null, true);
 				}
 				finally
@@ -2425,7 +2425,7 @@ namespace Alphora.Dataphor.DAE.Device.ApplicationTransaction
 			
 			if (!InTransaction || !ServerProcess.CurrentTransaction.InRollback)
 			{
-				DeleteOperation operation = new DeleteOperation(Transaction, tableVar, (NativeRow)row.CopyNative());
+				DeleteOperation operation = new DeleteOperation(Transaction, tableVar, (NativeRow)row.CopyNative().AsObject);
 				Transaction.Operations.Add(operation);
 				if (InTransaction && !ServerProcess.NonLogged)
 					_transactions.CurrentTransaction().Operations.Add(operation);

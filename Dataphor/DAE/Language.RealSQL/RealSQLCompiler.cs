@@ -618,11 +618,11 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 		{
 			return 
 				(
-					(leftExpression.Value == null) && 
-					(rightExpression.Value == null)
+					(leftExpression.Value.IsNull) && 
+					(rightExpression.Value.IsNull)
 				) ||
 				(
-					(leftExpression.Value != null) && 
+					(!leftExpression.Value.IsNull) && 
 					(leftExpression.Value.Equals(rightExpression.Value))
 				);
 		}
@@ -1004,7 +1004,7 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 	// operator RealSQLToD4(ARealSQlocalStatement : string) : string;
 	public class RealSQLToD4Node : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			return 
 				new D4.D4TextEmitter().Emit
@@ -1013,7 +1013,7 @@ namespace Alphora.Dataphor.DAE.Language.RealSQL
 					(
 						new Parser().ParseStatement
 						(
-							(string)arguments[0]
+							(string)arguments[0].AsString
 						)
 					)
 				);

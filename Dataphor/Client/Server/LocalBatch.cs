@@ -13,6 +13,7 @@ using System.Collections.Generic;
 
 using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Contracts;
+using System.Collections;
 
 namespace Alphora.Dataphor.DAE.Server
 {
@@ -128,5 +129,48 @@ namespace Alphora.Dataphor.DAE.Server
 			get { return base[index]; }
 			set { base[index] = (LocalBatch)value; }
 		}
-    }
+
+		TaggedValue ITaggedValueList.this[int index] { get => new TaggedValue((object)this[index]); set => this[index] = (LocalBatch)value.AsObject; }
+
+		public bool IsFixedSize => false;
+
+		public bool IsReadOnly => false;
+
+		public bool IsSynchronized => false;
+
+		public object SyncRoot => throw new NotImplementedException();
+
+		public int Add(TaggedValue value)
+		{
+			base.Add((LocalBatch)value.AsObject);
+			return this.Count;
+		}
+
+		public bool Contains(TaggedValue value)
+		{
+			return base.Contains((LocalBatch)value.AsObject);
+		}
+
+		public void CopyTo(Array array, int index)
+		{
+			IList localArray = (IList)array;
+			for (int localIndex = 0; localIndex < Count; localIndex++)
+				localArray[index + localIndex] = this[localIndex];
+		}
+
+		public int IndexOf(TaggedValue value)
+		{
+			return base.IndexOf((LocalBatch)value.AsObject);
+		}
+
+		public void Insert(int index, TaggedValue value)
+		{
+			base.Insert(index, (LocalBatch)value.AsObject);
+		}
+
+		public void Remove(TaggedValue value)
+		{
+			base.Remove((LocalBatch)value.AsObject);
+		}
+	}
 }

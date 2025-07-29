@@ -30,13 +30,13 @@ namespace Alphora.Dataphor.DAE.Streams
 		public virtual bool IsStreaming { get { return false; } }
 
 		/// <summary>Returns the size in bytes required to store the given value.</summary>		
-		public virtual int GetSize(object tempValue)
+		public virtual int GetSize(TaggedValue tempValue)
 		{
 			throw new NotSupportedException();
 		}
 
 		/// <summary>Returns the native representation of the value stored in the buffer given by ABuffer, beginning at the offset given by offset.</summary>
-		public virtual object Read(byte[] buffer, int offset)
+		public virtual TaggedValue Read(byte[] buffer, int offset)
 		{
 			throw new NotSupportedException();
 		}
@@ -57,7 +57,7 @@ namespace Alphora.Dataphor.DAE.Streams
 		}
 		
 		/// <summary>Writes the physical representation of AValue into the buffer given by ABuffer beginning at the offset given by offset</summary>		
-		public virtual void Write(object tempValue, byte[] buffer, int offset)
+		public virtual void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
 			throw new NotSupportedException();
 		}
@@ -78,13 +78,13 @@ namespace Alphora.Dataphor.DAE.Streams
 		}
 
 		/// <summary>Returns the native representation of the value stored in the stream given by AStream.</summary>
-		public virtual object Read(Stream stream)
+		public virtual TaggedValue Read(Stream stream)
 		{
 			throw new NotSupportedException();
 		}
 		
 		/// <summary>Writes the physical representation of the value given by AValue into the stream given by AStream.</summary>
-		public virtual void Write(object tempValue, Stream stream)
+		public virtual void Write(TaggedValue tempValue, Stream stream)
 		{
 			throw new NotSupportedException();
 		}
@@ -94,19 +94,19 @@ namespace Alphora.Dataphor.DAE.Streams
     {
 		public BooleanConveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
 			return (sizeof(bool));
 		}
 
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
 			return buffer[offset] != 0;
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			buffer[offset] = (byte)((bool)tempValue ? 1 : 0);
+			buffer[offset] = (byte)((bool)tempValue.AsBool ? 1 : 0);
 		}
     }
     
@@ -114,19 +114,19 @@ namespace Alphora.Dataphor.DAE.Streams
     {
 		public ByteConveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
 			return (sizeof(byte));
 		}
 
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
 			return buffer[offset];
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			buffer[offset] = (byte)tempValue;
+			buffer[offset] = (byte)tempValue.AsByte;
 		}
     }
     
@@ -134,7 +134,7 @@ namespace Alphora.Dataphor.DAE.Streams
     {
 		public Int16Conveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
 			return (sizeof(short));
 		}
@@ -159,14 +159,14 @@ namespace Alphora.Dataphor.DAE.Streams
 		
 		#else
 		
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
 			return ByteArrayUtility.ReadInt16(buffer, offset);
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			ByteArrayUtility.WriteInt16(buffer, offset, (short)tempValue);
+			ByteArrayUtility.WriteInt16(buffer, offset, (short)tempValue.AsInt16);
 		}
 		
 		#endif		
@@ -176,7 +176,7 @@ namespace Alphora.Dataphor.DAE.Streams
     {
 		public Int32Conveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
 			return (sizeof(int));
 		}
@@ -201,14 +201,14 @@ namespace Alphora.Dataphor.DAE.Streams
 		
 		#else
 
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
 			return ByteArrayUtility.ReadInt32(buffer, offset);
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			ByteArrayUtility.WriteInt32(buffer, offset, (int)tempValue);
+			ByteArrayUtility.WriteInt32(buffer, offset, (int)tempValue.AsInt32);
 		}
 
 		public override int ReadInt(byte[] buffer, int offset)
@@ -227,7 +227,7 @@ namespace Alphora.Dataphor.DAE.Streams
     {
 		public Int64Conveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
 			return (sizeof(long));
 		}
@@ -252,14 +252,14 @@ namespace Alphora.Dataphor.DAE.Streams
 		
 		#else
 
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
 			return ByteArrayUtility.ReadInt64(buffer, offset);
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			ByteArrayUtility.WriteInt64(buffer, offset, (long)tempValue);
+			ByteArrayUtility.WriteInt64(buffer, offset, (long)tempValue.AsInt64);
 		}
 
 		public override long ReadLong(byte[] buffer, int offset)
@@ -279,7 +279,7 @@ namespace Alphora.Dataphor.DAE.Streams
     {
 		public DecimalConveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
 			return (sizeof(decimal));
 		}
@@ -304,14 +304,14 @@ namespace Alphora.Dataphor.DAE.Streams
 		
 		#else
 
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
 			return ByteArrayUtility.ReadDecimal(buffer, offset);
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			ByteArrayUtility.WriteDecimal(buffer, offset, (decimal)tempValue);
+			ByteArrayUtility.WriteDecimal(buffer, offset, (decimal)tempValue.AsDecimal);
 		}
 
 		#endif
@@ -321,9 +321,9 @@ namespace Alphora.Dataphor.DAE.Streams
     {
 		public StringConveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
-			return sizeof(int) + (((string)tempValue).Length * 2); 
+			return sizeof(int) + (((string)tempValue.AsString).Length * 2); 
 		}
 
 		#if USE_UNSAFE
@@ -371,14 +371,14 @@ namespace Alphora.Dataphor.DAE.Streams
 		
 		#else
 
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
 			return ByteArrayUtility.ReadString(buffer, offset);
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			ByteArrayUtility.WriteString(buffer, offset, (String)tempValue);
+			ByteArrayUtility.WriteString(buffer, offset, (String)tempValue.AsString);
 		}
 
 		public override string ReadString(byte[] buffer, int offset)
@@ -398,7 +398,7 @@ namespace Alphora.Dataphor.DAE.Streams
     {
 		public DateTimeConveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
 			return (sizeof(long));
 		}
@@ -423,14 +423,14 @@ namespace Alphora.Dataphor.DAE.Streams
 	
 		#else
 		
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
 			return new DateTime(ByteArrayUtility.ReadInt64(buffer, offset));
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			ByteArrayUtility.WriteInt64(buffer, offset, ((DateTime)tempValue).Ticks);
+			ByteArrayUtility.WriteInt64(buffer, offset, ((DateTime)tempValue.AsDateTime).Ticks);
 		}
 
 		#endif		
@@ -440,7 +440,7 @@ namespace Alphora.Dataphor.DAE.Streams
     {
 		public TimeSpanConveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
 			return sizeof(long);
 		}
@@ -465,14 +465,14 @@ namespace Alphora.Dataphor.DAE.Streams
 
 		#else
 
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
 			return new TimeSpan(ByteArrayUtility.ReadInt64(buffer, offset));
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			ByteArrayUtility.WriteInt64(buffer, offset, ((TimeSpan)tempValue).Ticks);
+			ByteArrayUtility.WriteInt64(buffer, offset, ((TimeSpan)tempValue.AsTimeSpan).Ticks);
 		}
 
 		#endif
@@ -482,7 +482,7 @@ namespace Alphora.Dataphor.DAE.Streams
     {
 		public GuidConveyor() : base() {}
 		
-		public override int GetSize(object tempValue)
+		public override int GetSize(TaggedValue tempValue)
 		{
 			return 16;
 		}
@@ -507,14 +507,14 @@ namespace Alphora.Dataphor.DAE.Streams
 
 		#else
 
-		public override object Read(byte[] buffer, int offset)
+		public override TaggedValue Read(byte[] buffer, int offset)
 		{
 			return ByteArrayUtility.ReadGuid(buffer, offset);
 		}
 
-		public override void Write(object tempValue, byte[] buffer, int offset)
+		public override void Write(TaggedValue tempValue, byte[] buffer, int offset)
 		{
-			ByteArrayUtility.WriteGuid(buffer, offset, (Guid)tempValue);
+			ByteArrayUtility.WriteGuid(buffer, offset, (Guid)tempValue.AsGuid);
 		}
 
 		#endif
@@ -529,14 +529,14 @@ namespace Alphora.Dataphor.DAE.Streams
 		private Serializer _serializer = new Serializer();
 		private Deserializer _deserializer = new Deserializer();
 		
-		public override object Read(Stream stream)
+		public override TaggedValue Read(Stream stream)
 		{
-			return _deserializer.Deserialize(stream, null);
+			return new TaggedValue((object)_deserializer.Deserialize(stream, null));
 		}
 		
-		public override void Write(object tempValue, Stream stream)
+		public override void Write(TaggedValue tempValue, Stream stream)
 		{
-			_serializer.Serialize(stream, tempValue);
+			_serializer.Serialize(stream, tempValue.AsObject);
 		}
 	}
 
@@ -544,16 +544,16 @@ namespace Alphora.Dataphor.DAE.Streams
 	{
 		public override bool IsStreaming { get { return true; } }
 		
-		public override object Read(Stream stream)
+		public override TaggedValue Read(Stream stream)
 		{
 			byte[] data = new byte[stream.Length];
 			stream.Read(data, 0, (int)stream.Length);
-			return data;
+			return new TaggedValue((object)data);
 		}
 		
-		public override void Write(object tempValue, Stream stream)
+		public override void Write(TaggedValue tempValue, Stream stream)
 		{
-			byte[] localTempValue = (byte[])tempValue;
+			byte[] localTempValue = (byte[])tempValue.AsObject;
 			stream.Write(localTempValue, 0, localTempValue.Length);
 		}
 	}

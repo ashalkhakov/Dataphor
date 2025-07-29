@@ -75,9 +75,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			} 
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			ITable table = (ITable)Nodes[0].Execute(program);
+			ITable table = (ITable)Nodes[0].Execute(program).AsObject;
 			#if NILPROPOGATION
 			if ((table == null))
 				return null;
@@ -92,7 +92,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 					{
 						if (table.Next())
 							throw new RuntimeException(RuntimeException.Codes.InvalidRowExtractorExpression);
-						return row;
+						return new TaggedValue((object)row);
 					}
 					catch
 					{
@@ -197,15 +197,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 		
 		private bool _shouldDisposeSource = true;
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			object objectValue = Nodes[0].Execute(program);
+			TaggedValue objectValue = Nodes[0].Execute(program);
 			#if NILPROPOGATION
-			if (objectValue == null)
+			if (objectValue.IsNull)
 				return null;
 			#endif
 
-			ITable table = objectValue as ITable;
+			ITable table = objectValue.AsObject as ITable;
 			if (table != null)
 			{
 				try
@@ -251,7 +251,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			}
 			else
 			{
-				IRow row = (IRow)objectValue;
+				IRow row = (IRow)objectValue.AsObject;
 				try
 				{
 					#if USECOLUMNLOCATIONBINDING
@@ -304,9 +304,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			_dataType = plan.DataTypes.SystemBoolean;
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			ITable table = (ITable)Nodes[0].Execute(program);
+			ITable table = (ITable)Nodes[0].Execute(program).AsObject;
 			#if NILPROPOGATION
 			if (table == null)
 				return null;

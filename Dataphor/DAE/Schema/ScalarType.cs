@@ -744,7 +744,8 @@ namespace Alphora.Dataphor.DAE.Schema
 		public ScalarConversionPath(ScalarConversionPath path) : base()
 		{
 			//FRolloverCount = 4;
-			AddRange(path);
+			for (var i = 0; i < path.Count; i++)
+				Add(path[i]);
 		}
 
 		/// <summary>The initial conversion for this conversion path.</summary>

@@ -40,22 +40,22 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public NativeRow CopyKey(IValueManager manager, NativeRow sourceKey)
 		{
-			return (NativeRow)DataValue.CopyNative(manager, KeyRowType, sourceKey);
+			return (NativeRow)DataValue.CopyNative(manager, KeyRowType, new TaggedValue((object)sourceKey)).AsObject;
 		}
 		
 		public NativeRow CopyData(IValueManager manager, NativeRow sourceData)
 		{
-			return (NativeRow)DataValue.CopyNative(manager, DataRowType, sourceData);
+			return (NativeRow)DataValue.CopyNative(manager, DataRowType, new TaggedValue((object)sourceData)).AsObject;
 		}
 		
 		public void DisposeKey(IValueManager manager, NativeRow key)
 		{
-			DataValue.DisposeNative(manager, KeyRowType, key);
+			DataValue.DisposeNative(manager, KeyRowType, new TaggedValue((object)key));
 		}
 		
 		public void DisposeData(IValueManager manager, NativeRow data)
 		{
-			DataValue.DisposeNative(manager, DataRowType, data);
+			DataValue.DisposeNative(manager, DataRowType, new TaggedValue((object)data));
 		}
 	}
 	

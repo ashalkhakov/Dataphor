@@ -549,7 +549,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				if (index >= compareKeyRowType.Columns.Count)
 					break;
 					
-				if ((indexKey.Values[index] != null) && (compareKey.Values[index] != null))
+				if ((!indexKey.Values[index].IsNull) && (!compareKey.Values[index].IsNull))
 				{
 					if (indexKeyRowType.Columns[index].DataType is Schema.ScalarType)
 						result = manager.EvaluateSort(Key.Columns[index], indexKey.Values[index], compareKey.Values[index]);
@@ -559,16 +559,16 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						{
 							using (var compareValue = DataValue.FromNative(manager, compareKey.DataTypes[index], compareKey.Values[index]))
 							{
-								result = manager.EvaluateSort(Key.Columns[index], indexValue, compareValue);
+								result = manager.EvaluateSort(Key.Columns[index], new TaggedValue((object)indexValue), new TaggedValue((object)compareValue));
 							}
 						}
 					}
 				}
-				else if (indexKey.Values[index] != null)
+				else if (!indexKey.Values[index].IsNull)
 				{
 					result = Key.Columns[index].Ascending ? 1 : -1;
 				}
-				else if (compareKey.Values[index] != null)
+				else if (!compareKey.Values[index].IsNull)
 				{
 					result = Key.Columns[index].Ascending ? -1 : 1;
 				}

@@ -12,7 +12,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 
 	public class DataParam : object
     {
-		public DataParam(string name, Schema.IDataType dataType, Modifier modifier, object tempValue)
+		public DataParam(string name, Schema.IDataType dataType, Modifier modifier, TaggedValue tempValue)
 		{
 			Name = name;
 			DataType = dataType;
@@ -29,7 +29,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 		
 		public string Name;
 		public Schema.IDataType DataType;
-		public object Value;
+		public TaggedValue Value;
 		public Modifier Modifier;
 
 		public static DataParam Create(IServerProcess process, string name, string tempValue)
@@ -128,7 +128,7 @@ namespace Alphora.Dataphor.DAE.Runtime
 				);
 		}
 
-		public static DataParam Create(IServerProcess process, string name, object tempValue, DAE.Schema.IScalarType dataType)
+		public static DataParam Create(IServerProcess process, string name, TaggedValue tempValue, DAE.Schema.IScalarType dataType)
 		{
 			return
 				new DataParam

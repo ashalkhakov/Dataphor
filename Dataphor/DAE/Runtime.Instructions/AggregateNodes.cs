@@ -183,7 +183,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			base.BindToProcess(plan);
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack.PushWindow(0, this, Operator.Locator);
 			try
@@ -225,7 +225,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 							#endif
 								if (table == null)
 								{
-									table = (ITable)Nodes[0].Execute(program);
+									table = (ITable)Nodes[0].Execute(program).AsObject;
 									table.Open();
 								}
 
@@ -317,7 +317,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class CountInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = 0;
 			return null;
@@ -326,7 +326,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
     public class IntegerInitializationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -335,7 +335,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class EmptyFinalizationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			return null;
 		}
@@ -343,33 +343,33 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
     public class CountAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			program.Stack[0] = checked((int)program.Stack[0] + 1);
+			program.Stack[0] = checked((int)program.Stack[0].AsInt32 + 1);
 			return null;
 		}
     }
     
     public class ObjectCountAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				program.Stack[1] = checked((int)program.Stack[1] + 1);
+			if (!program.Stack[0].IsNull)
+				program.Stack[1] = checked((int)program.Stack[1].AsInt32 + 1);
 			return null;
 		}
     }
     
     public class IntegerSumAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
+			if (!program.Stack[0].IsNull)
 				program.Stack[1] =
 					checked
 					(
-						(int)program.Stack[0] +
-						(program.Stack[1] == null ? 0 : (int)program.Stack[1])
+						(int)program.Stack[0].AsInt32 +
+						(program.Stack[1].IsNull ? 0 : (int)program.Stack[1].AsInt32)
 					);
 			return null;
 		}
@@ -377,14 +377,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class IntegerMinAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if 
 			(
-				program.Stack[0] != null && 
+				!program.Stack[0].IsNull && 
 				(
-					program.Stack[1] == null || 
-					((int)program.Stack[0] < (int)program.Stack[1])
+					program.Stack[1].IsNull || 
+					((int)program.Stack[0].AsInt32 < (int)program.Stack[1].AsInt32)
 				)
 			)
 				program.Stack[1] = program.Stack[0];
@@ -394,14 +394,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class IntegerMaxAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if 
 			(
-				program.Stack[0] != null && 
+				!program.Stack[0].IsNull && 
 				(
-					program.Stack[1] == null || 
-					((int)program.Stack[0] > (int)program.Stack[1])
+					program.Stack[1].IsNull || 
+					((int)program.Stack[0].AsInt32 > (int)program.Stack[1].AsInt32)
 				)
 			)
 				program.Stack[1] = program.Stack[0];
@@ -416,7 +416,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			plan.Symbols.Push(new Symbol("LCounter", plan.DataTypes.SystemInteger));
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack.Push(0);
 			program.Stack[1] = 0;
@@ -426,12 +426,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class IntegerAvgAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
+			if (!program.Stack[0].IsNull)
 			{
-				program.Stack[1] = checked((int)program.Stack[1] + 1);
-				program.Stack[2] = checked((int)program.Stack[2] + (int)program.Stack[0]);
+				program.Stack[1] = checked((int)program.Stack[1].AsInt32 + 1);
+				program.Stack[2] = checked((int)program.Stack[2].AsInt32 + (int)program.Stack[0].AsInt32);
 			}
 			return null;
 		}
@@ -439,19 +439,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class IntegerAvgFinalizationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if ((int)program.Stack[0] == 0)
+			if ((int)program.Stack[0].AsInt32 == 0)
 				program.Stack[1] = null;
 			else
-				program.Stack[1] = (decimal)(int)program.Stack[1] / (decimal)(int)program.Stack[0];
+				program.Stack[1] = (decimal)(int)program.Stack[1].AsInt32 / (decimal)(int)program.Stack[0].AsInt32;
 			return null;
 		}
     }
 
 	public class LongInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -460,14 +460,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class LongSumAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
+			if (!program.Stack[0].IsNull)
 				program.Stack[1] =
 					checked
 					(
-						(long)program.Stack[0] +
-						(program.Stack[1] == null ? 0 : (long)program.Stack[1])
+						(long)program.Stack[0].AsInt64 +
+						(program.Stack[1].IsNull ? 0 : (long)program.Stack[1].AsInt64)
 					);
 			return null;
 		}
@@ -475,14 +475,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class LongMinAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if
 			(
-				program.Stack[0] != null &&
+				!program.Stack[0].IsNull &&
 				(
-					program.Stack[1] == null ||
-					((long)program.Stack[0] < (long)program.Stack[1])
+					program.Stack[1].IsNull ||
+					((long)program.Stack[0].AsInt64 < (long)program.Stack[1].AsInt64)
 				)
 			)
 				program.Stack[1] = program.Stack[0];
@@ -492,14 +492,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class LongMaxAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			if
 			(
-				program.Stack[0] != null &&
+				!program.Stack[0].IsNull &&
 				(
-					program.Stack[1] == null ||
-					((long)program.Stack[0] > (long)program.Stack[1])
+					program.Stack[1].IsNull ||
+					((long)program.Stack[0].AsInt64 > (long)program.Stack[1].AsInt64)
 				)
 			)
 				program.Stack[1] = program.Stack[0];
@@ -514,7 +514,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			plan.Symbols.Push(new Symbol("LCounter", plan.DataTypes.SystemInteger));
 		}
 
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack.Push(0);
 			program.Stack[1] = (long)0;
@@ -524,12 +524,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class LongAvgAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
+			if (!program.Stack[0].IsNull)
 			{
-				program.Stack[1] = checked((int)program.Stack[1] + 1);
-				program.Stack[2] = checked((long)program.Stack[2] + (long)program.Stack[0]);
+				program.Stack[1] = checked((int)program.Stack[1].AsInt32 + 1);
+				program.Stack[2] = checked((long)program.Stack[2].AsInt64 + (long)program.Stack[0].AsInt64);
 			}
 			return null;
 		}
@@ -537,12 +537,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
 	public class LongAvgFinalizationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if ((int)program.Stack[0] == 0)
+			if ((int)program.Stack[0].AsInt32 == 0)
 				program.Stack[1] = null;
 			else
-				program.Stack[1] = (decimal)(long)program.Stack[1] / (decimal)(int)program.Stack[0];
+				program.Stack[1] = (decimal)(long)program.Stack[1].AsInt64 / (decimal)(int)program.Stack[0].AsInt32;
 			return null;
 		}
 	}
@@ -641,7 +641,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class DecimalInitializationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -650,23 +650,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class DecimalSumAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
+			if (!program.Stack[0].IsNull)
 				program.Stack[1] = 
-					program.Stack[1] == null ? 
-						(decimal)program.Stack[0] : 
-						((decimal)program.Stack[1] + (decimal)program.Stack[0]);
+					program.Stack[1].IsNull ? 
+						(decimal)program.Stack[0].AsDecimal : 
+						((decimal)program.Stack[1].AsDecimal + (decimal)program.Stack[0].AsDecimal);
 			return null;
 		}
     }
     
     public class DecimalMinAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if (program.Stack[1] == null || ((decimal)program.Stack[0] < (decimal)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if (program.Stack[1].IsNull || ((decimal)program.Stack[0].AsDecimal < (decimal)program.Stack[1].AsDecimal))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -674,10 +674,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class DecimalMaxAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if (program.Stack[1] == null || ((decimal)program.Stack[0] > (decimal)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if (program.Stack[1].IsNull || ((decimal)program.Stack[0].AsDecimal > (decimal)program.Stack[1].AsDecimal))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -690,7 +690,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			plan.Symbols.Push(new Symbol("LCounter", plan.DataTypes.SystemInteger));
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack.Push(0);
 			program.Stack[1] = 0.0m;
@@ -700,12 +700,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class DecimalAvgAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
+			if (!program.Stack[0].IsNull)
 			{
-				program.Stack[1] = checked((int)program.Stack[1] + 1);
-				program.Stack[2] = (decimal)program.Stack[2] + (decimal)program.Stack[0];
+				program.Stack[1] = checked((int)program.Stack[1].AsInt32 + 1);
+				program.Stack[2] = (decimal)program.Stack[2].AsDecimal + (decimal)program.Stack[0].AsDecimal;
 			}
 			return null;
 		}
@@ -713,19 +713,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class DecimalAvgFinalizationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if ((int)program.Stack[0] == 0)
+			if ((int)program.Stack[0].AsInt32 == 0)
 				program.Stack[1] = null;
 			else
-				program.Stack[1] = (decimal)program.Stack[1] / (int)program.Stack[0];
+				program.Stack[1] = (decimal)program.Stack[1].AsDecimal / (int)program.Stack[0].AsInt32;
 			return null;
 		}
     }
     
 	public class MoneyInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -734,23 +734,23 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class MoneySumAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				program.Stack[1] = 
-					program.Stack[1] == null ? 
-						(decimal)program.Stack[0] :
-						((decimal)program.Stack[1] + (decimal)program.Stack[0]);
+			if (!program.Stack[0].IsNull)
+				program.Stack[1] =
+					program.Stack[1].IsNull ? 
+						(decimal)program.Stack[0].AsDecimal :
+						((decimal)program.Stack[1].AsDecimal + (decimal)program.Stack[0].AsDecimal);
 			return null;
 		}
 	}
 	
 	public class MoneyMinAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if (program.Stack[1] == null || ((decimal)program.Stack[0] < (decimal)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if (program.Stack[1].IsNull || ((decimal)program.Stack[0].AsDecimal < (decimal)program.Stack[1].AsDecimal))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -758,10 +758,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class MoneyMaxAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if (program.Stack[1] == null || ((decimal)program.Stack[0] > (decimal)program.Stack[1]))
+			if (!program.Stack[0].IsNull)
+				if (program.Stack[1].IsNull || ((decimal)program.Stack[0].AsDecimal > (decimal)program.Stack[1].AsDecimal))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -774,7 +774,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 			plan.Symbols.Push(new Symbol("LCounter", plan.DataTypes.SystemInteger));
 		}
 		
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack.Push(0);
 			program.Stack[1] = 0.0m;
@@ -784,12 +784,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class MoneyAvgAggregationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
+			if (!program.Stack[0].IsNull)
 			{
-				program.Stack[1] = checked((int)program.Stack[1] + 1);
-				program.Stack[2] = (decimal)program.Stack[2] + (decimal)program.Stack[0];
+				program.Stack[1] = checked((int)program.Stack[1].AsInt32 + 1);
+				program.Stack[2] = (decimal)program.Stack[2].AsDecimal + (decimal)program.Stack[0].AsDecimal;
 			}
 			return null;
 		}
@@ -797,19 +797,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	
 	public class MoneyAvgFinalizationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if ((int)program.Stack[0] == 0)
+			if ((int)program.Stack[0].AsInt32 == 0)
 				program.Stack[1] = null;
 			else
-				program.Stack[1] = (decimal)program.Stack[1] / (int)program.Stack[0];
+				program.Stack[1] = (decimal)program.Stack[1].AsDecimal / (int)program.Stack[0].AsInt32;
 			return null;
 		}
 	}
 	
 	public class StringInitializationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = null;
 			return null;
@@ -818,10 +818,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class StringMinAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if (program.Stack[1] == null || (String.Compare((string)program.Stack[0], (string)program.Stack[1], StringComparison.OrdinalIgnoreCase) < 0))
+			if (!program.Stack[0].IsNull)
+				if (program.Stack[1].IsNull || (String.Compare((string)program.Stack[0].AsString, (string)program.Stack[1].AsString, StringComparison.OrdinalIgnoreCase) < 0))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -829,10 +829,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class StringMaxAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if (program.Stack[1] == null || (String.Compare((string)program.Stack[0], (string)program.Stack[1], StringComparison.OrdinalIgnoreCase) > 0))
+			if (!program.Stack[0].IsNull)
+				if (program.Stack[1].IsNull || (String.Compare((string)program.Stack[0].AsString, (string)program.Stack[1].AsString, StringComparison.OrdinalIgnoreCase) > 0))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -840,10 +840,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 
     public class VersionNumberMinAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if ((program.Stack[1] == null) || (VersionNumber.Compare((VersionNumber)program.Stack[0], (VersionNumber)program.Stack[1]) < 0))
+			if (!program.Stack[0].IsNull)
+				if ((program.Stack[1].IsNull) || (VersionNumber.Compare((VersionNumber)program.Stack[0].AsObject, (VersionNumber)program.Stack[1].AsObject) < 0))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -851,10 +851,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class VersionNumberMaxAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				if ((program.Stack[1] == null) || (VersionNumber.Compare((VersionNumber)program.Stack[0], (VersionNumber)program.Stack[1]) > 0))
+			if (!program.Stack[0].IsNull)
+				if ((program.Stack[1].IsNull) || (VersionNumber.Compare((VersionNumber)program.Stack[0].AsObject, (VersionNumber)program.Stack[1].AsObject) > 0))
 					program.Stack[1] = program.Stack[0];
 			return null;
 		}
@@ -895,7 +895,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
 	public class BooleanAllInitializationNode : PlanNode
 	{
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = true;
 			return null;
@@ -904,17 +904,17 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
 	    
     public class BooleanAllAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				program.Stack[1] = (bool)program.Stack[1] && (bool)program.Stack[0];
+			if (!program.Stack[0].IsNull)
+				program.Stack[1] = (bool)program.Stack[1].AsBool && (bool)program.Stack[0].AsBool;
 			return null;
 		}
     }
     
     public class BooleanAnyInitializationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
 			program.Stack[0] = false;
 			return null;
@@ -923,10 +923,10 @@ namespace Alphora.Dataphor.DAE.Runtime.Instructions
     
     public class BooleanAnyAggregationNode : PlanNode
     {
-		public override object InternalExecute(Program program)
+		public override TaggedValue InternalExecute(Program program)
 		{
-			if (program.Stack[0] != null)
-				program.Stack[1] = (bool)program.Stack[1] || (bool)program.Stack[0];
+			if (!program.Stack[0].IsNull)
+				program.Stack[1] = (bool)program.Stack[1].AsBool || (bool)program.Stack[0].AsBool;
 			return null;
 		}
     }

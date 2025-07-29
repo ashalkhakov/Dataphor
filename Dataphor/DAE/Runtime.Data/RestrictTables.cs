@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -29,7 +29,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
         
         protected override void InternalOpen()
         {
-			_sourceTable = (ITable)Node.Nodes[0].Execute(Program);
+			_sourceTable = (ITable)Node.Nodes[0].Execute(Program).AsObject;
 			try
 			{
 				_sourceRow = new Row(Manager, _sourceTable.DataType.RowType);
@@ -85,11 +85,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
             while (_sourceTable.Next())
             {
                 _sourceTable.Select(_sourceRow);
-                Program.Stack.Push(_sourceRow);
+                Program.Stack.Push(new TaggedValue((object)_sourceRow));
                 try
                 {
-					object tempValue = Node.Nodes[1].Execute(Program);
-					if ((tempValue != null) && (bool)tempValue)
+					TaggedValue tempValue = Node.Nodes[1].Execute(Program);
+					if ((!tempValue.IsNull) && (bool)tempValue.AsBool)
 					{
 						_bOF = false;
 					    return true;
@@ -131,13 +131,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
     
     public class ScanKey : System.Object
     {
-		public ScanKey(object argument, bool isExclusive) : base()
+		public ScanKey(TaggedValue argument, bool isExclusive) : base()
 		{
 			Argument = argument;
 			IsExclusive = isExclusive;
 		}
 		
-		public object Argument;
+		public TaggedValue Argument;
 		public bool IsExclusive;
     }
     
@@ -195,7 +195,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							{
 								_firstKeys[index] = new ScanKey(condition[0].Argument.Execute(Program), false);
 								_lastKeys[index] = new ScanKey(condition[1].Argument.Execute(Program), false);
-								if (!(bool)Compiler.EmitEqualNode(Program.Plan, new ValueNode(condition[0].Argument.DataType, _firstKeys[index].Argument), new ValueNode(condition[1].Argument.DataType, _lastKeys[index].Argument)).Execute(Program))
+								if (!(bool)Compiler.EmitEqualNode(Program.Plan, new ValueNode(condition[0].Argument.DataType, _firstKeys[index].Argument), new ValueNode(condition[1].Argument.DataType, _lastKeys[index].Argument)).Execute(Program).AsBool)
 								{
 									_isContradiction = true;
 									return;
@@ -224,7 +224,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 								_firstKeys[index] = new ScanKey(greaterCondition.Argument.Execute(Program), Instructions.IsExclusiveInstruction(Node.ClosedConditions[index][isFirstLess ? 1 : 0].Instruction));
 								_lastKeys[index] = new ScanKey(lessCondition.Argument.Execute(Program), Instructions.IsExclusiveInstruction(Node.ClosedConditions[index][isFirstLess ? 0 : 1].Instruction));
 								
-								int compareValue = (int)Compiler.EmitBinaryNode(Program.Plan, new ValueNode(lessCondition.Argument.DataType, _lastKeys[index].Argument), Instructions.Compare, new ValueNode(greaterCondition.Argument.DataType, _firstKeys[index].Argument)).Execute(Program);
+								int compareValue = (int)Compiler.EmitBinaryNode(Program.Plan, new ValueNode(lessCondition.Argument.DataType, _lastKeys[index].Argument), Instructions.Compare, new ValueNode(greaterCondition.Argument.DataType, _firstKeys[index].Argument)).Execute(Program).AsInt32;
 								if ((lessCondition.Instruction == Instructions.Less) && (greaterCondition.Instruction == Instructions.Greater))
 								{
 									if (compareValue <= 0)
@@ -244,7 +244,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							}
 						}
 
-						if ((_firstKeys[index].Argument == null) || (_lastKeys[index].Argument == null))
+						if ((_firstKeys[index].Argument.IsNull) || (_lastKeys[index].Argument.IsNull))
 						{
 							_isContradiction = true;
 							return;
@@ -259,7 +259,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							if (Instructions.IsLessInstruction(condition[0].Instruction))
 							{
 								_lastKeys[index] = new ScanKey(condition[0].Argument.Execute(Program), Instructions.IsExclusiveInstruction(condition[0].Instruction));
-								if ((_lastKeys[index].Argument == null))
+								if ((_lastKeys[index].Argument.IsNull))
 								{
 									_isContradiction = true;
 									return;
@@ -268,7 +268,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							else
 							{
 								_firstKeys[index] = new ScanKey(condition[0].Argument.Execute(Program), Instructions.IsExclusiveInstruction(condition[0].Instruction));
-								if ((_firstKeys[index].Argument == null))
+								if ((_firstKeys[index].Argument.IsNull))
 								{
 									_isContradiction = true;
 									return;
@@ -292,13 +292,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									compareCondition = condition[0];
 								}
 								
-								object equalVar = equalCondition.Argument.Execute(Program);
-								object compareVar = compareCondition.Argument.Execute(Program);
+								TaggedValue equalVar = equalCondition.Argument.Execute(Program);
+								TaggedValue compareVar = compareCondition.Argument.Execute(Program);
 								
 								if (Instructions.IsLessInstruction(compareCondition.Instruction))
 								{
 									_lastKeys[index] = new ScanKey(compareVar, Instructions.IsExclusiveInstruction(compareCondition.Instruction));
-									if ((_lastKeys[index].Argument == null))
+									if ((_lastKeys[index].Argument.IsNull))
 									{
 										_isContradiction = true;
 										return;
@@ -307,14 +307,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 								else
 								{
 									_firstKeys[index] = new ScanKey(compareVar, Instructions.IsExclusiveInstruction(compareCondition.Instruction));
-									if ((_firstKeys[index].Argument == null))
+									if ((_firstKeys[index].Argument.IsNull))
 									{
 										_isContradiction = true;
 										return;
 									}
 								}
 									
-								if (!(bool)Compiler.EmitBinaryNode(Program.Plan, new ValueNode(equalCondition.Argument.DataType, equalVar), compareCondition.Instruction, new ValueNode(compareCondition.Argument.DataType, compareVar)).Execute(Program))
+								if (!(bool)Compiler.EmitBinaryNode(Program.Plan, new ValueNode(equalCondition.Argument.DataType, equalVar), compareCondition.Instruction, new ValueNode(compareCondition.Argument.DataType, compareVar)).Execute(Program).AsBool)
 								{
 									_isContradiction = true;
 									return;
@@ -322,9 +322,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 							}
 							else 
 							{
-								object zeroVar = condition[0].Argument.Execute(Program);
-								object oneVar = condition[1].Argument.Execute(Program);
-								int compareValue = (int)Compiler.EmitBinaryNode(Program.Plan, new ValueNode(condition[0].Argument.DataType, zeroVar), Instructions.Compare, new ValueNode(condition[1].Argument.DataType, oneVar)).Execute(Program);
+								TaggedValue zeroVar = condition[0].Argument.Execute(Program);
+								TaggedValue oneVar = condition[1].Argument.Execute(Program);
+								int compareValue = (int)Compiler.EmitBinaryNode(Program.Plan, new ValueNode(condition[0].Argument.DataType, zeroVar), Instructions.Compare, new ValueNode(condition[1].Argument.DataType, oneVar)).Execute(Program).AsInt32;
 								if (Instructions.IsLessInstruction(condition[0].Instruction))
 								{
 									// both are less instructions
@@ -338,7 +338,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									else
 										_lastKeys[index] = new ScanKey(oneVar, Instructions.IsExclusiveInstruction(condition[1].Instruction));
 
-									if ((_lastKeys[index].Argument == null))
+									if ((_lastKeys[index].Argument.IsNull))
 									{
 										_isContradiction = true;
 										return;
@@ -357,7 +357,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 									else
 										_firstKeys[index] = new ScanKey(oneVar, Instructions.IsExclusiveInstruction(condition[1].Instruction));
 
-									if ((_firstKeys[index].Argument == null))
+									if ((_firstKeys[index].Argument.IsNull))
 									{
 										_isContradiction = true;
 										return;
@@ -385,7 +385,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					rowType.Columns.Add(Node.Order.Columns[index].Column.Column.Copy());
 				_firstKey = new Row(Manager, rowType);
 				for (int index = 0; index < _firstKeys.Length; index++)
-					if (_firstKeys[index].Argument != null)
+					if (!_firstKeys[index].Argument.IsNull)
 						_firstKey[index] = _firstKeys[index].Argument;
 
 				_isFirstKeyExclusive = _firstKeys[_firstKeys.Length - 1].IsExclusive;
@@ -398,7 +398,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					rowType.Columns.Add(Node.Order.Columns[index].Column.Column.Copy());
 				_lastKey = new Row(Manager, rowType);
 				for (int index = 0; index < _lastKeys.Length; index++)
-					if (_lastKeys[index].Argument != null)
+					if (!_lastKeys[index].Argument.IsNull)
 						_lastKey[index] = _lastKeys[index].Argument;
 				
 				_isLastKeyExclusive = _lastKeys[_lastKeys.Length - 1].IsExclusive;
@@ -719,11 +719,11 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
         }
         
-        protected int CompareKeyValues(object keyValue1, object keyValue2, PlanNode compareNode)
+        protected int CompareKeyValues(TaggedValue keyValue1, TaggedValue keyValue2, PlanNode compareNode)
         {
 			Program.Stack.Push(keyValue1);
 			Program.Stack.Push(keyValue2);
-			int result = (int)compareNode.Execute(Program);
+			int result = (int)compareNode.Execute(Program).AsInt32;
 			Program.Stack.Pop();
 			Program.Stack.Pop();
 			return result;
@@ -986,14 +986,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			base.InternalOpen();
 			int FKeyCount = 0;
 			_keyRow = new Row(Manager, new Schema.RowType(_sourceTable.Order.Columns));
-			Program.Stack.Push(_keyRow);
+			Program.Stack.Push(new TaggedValue((object)_keyRow));
 			try
 			{
-				object var;
+				TaggedValue var;
 				for (int index = 0; index < Node.FirstKeyNodes.Length; index++)
 				{
 					var = Node.FirstKeyNodes[index].Argument.Execute(Program);
-					if ((var != null))
+					if ((!var.IsNull))
 					{
 						_keyRow[index] = var;
 						FKeyCount++;

@@ -263,8 +263,8 @@ namespace Alphora.Dataphor.DAE.Server
 			try
 			{
 				CheckCompiled();
-				object result = _program.Execute(paramsValue);
-				DataValue dataValue = result as DataValue;
+				TaggedValue result = _program.Execute(paramsValue);
+				DataValue dataValue = result.Tag == TaggedValue.TagKind.Object ? result.AsObject as DataValue : null;
 				if (dataValue != null)
 					return dataValue;
 

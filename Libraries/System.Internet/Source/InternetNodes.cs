@@ -29,27 +29,27 @@ namespace Alphora.Dataphor.Libraries.System.Internet
     // operator System.Internet.SendEmail(const ASmtpServer: System.String, const AFromEmailAddress: System.String, const AToEmailAddress: System.String, const ASubject: System.String, const AMessage: System.String, const AHtmlAlternateView : String);
     public class SendEmailNode : InstructionNode
 	{
-        public override object InternalExecute(Program program, Span<object> arguments)
+        public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
         {       
             //MailMessage constructor does not support semi-colon seperated list of "To" addresses
             MailMessage mailMessage = new MailMessage();       
-            mailMessage.From = new MailAddress((string)arguments[1]);
-            foreach (StringSegment emailAddress in new StringSegment(((string)arguments[2])).Split([';']))
+            mailMessage.From = new MailAddress((string)arguments[1].AsString);
+            foreach (StringSegment emailAddress in new StringSegment(((string)arguments[2].AsString)).Split([';']))
                 mailMessage.To.Add(new MailAddress(emailAddress.Trim().ToString()));
-            mailMessage.Subject = (string)arguments[3];
+            mailMessage.Subject = (string)arguments[3].AsString;
             
             //if using AlternateView don't set Body properties (this and the order of the addition of the AlternateViews has an effect on what some clients display).
             if ((arguments.Length == 6) && (!Operator.Operands[5].DataType.Is(program.DataTypes.SystemBoolean)))
             {        
-                mailMessage.AlternateViews.Add(AlternateView.CreateAlternateViewFromString((string)arguments[4], null, MediaTypeNames.Text.Plain));   
-                mailMessage.AlternateViews.Add(AlternateView.CreateAlternateViewFromString((string)arguments[5], null, MediaTypeNames.Text.Html));               
+                mailMessage.AlternateViews.Add(AlternateView.CreateAlternateViewFromString((string)arguments[4].AsString, null, MediaTypeNames.Text.Plain));   
+                mailMessage.AlternateViews.Add(AlternateView.CreateAlternateViewFromString((string)arguments[5].AsString, null, MediaTypeNames.Text.Html));               
             }          
             else
             {
-                mailMessage.Body = (string)arguments[4];
-                mailMessage.IsBodyHtml = (arguments.Length == 6) ? (bool)arguments[5] : false;
+                mailMessage.Body = (string)arguments[4].AsString;
+                mailMessage.IsBodyHtml = (arguments.Length == 6) ? (bool)arguments[5].AsBool : false;
             }
-            new SmtpClient((string)arguments[0]).Send(mailMessage);
+            new SmtpClient((string)arguments[0].AsString).Send(mailMessage);
             return null;
         }
 	}
@@ -57,12 +57,12 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator HTMLAttributeEncode(const AValue : String) : String
 	public class HTMLAttributeEncodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			// I would have thought that the framework implementation of HtmlAttributeEncode would,
 			// well, encode html attributes. However, it does not seem to replace carriage-returns
 			// or line feeds, so I'm doing that here.
-			string encodedString = HttpUtility.HtmlAttributeEncode((string)arguments[0]);
+			string encodedString = HttpUtility.HtmlAttributeEncode((string)arguments[0].AsString);
 			using Utf16ValueStringBuilder result = ZString.CreateStringBuilder();
 			result.Grow(encodedString.Length);
 			for (int index = 0; index < encodedString.Length; index++)
@@ -79,69 +79,69 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator HTMLEncode(const AValue : String) : String
 	public class HTMLEncodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{			
-			return HttpUtility.HtmlEncode((string)arguments[0]);
+			return HttpUtility.HtmlEncode((string)arguments[0].AsString);
 		}
 	}
 
 	// operator HTMLDecode(const AValue : String) : String
 	public class HTMLDecodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{			
-			return HttpUtility.HtmlDecode((string)arguments[0]);
+			return HttpUtility.HtmlDecode((string)arguments[0].AsString);
 		}
 	}
 
 	// operator URLEncode(const AValue : String) : String
 	public class URLEncodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{			
-			return HttpUtility.UrlEncode((string)arguments[0]);
+			return HttpUtility.UrlEncode((string)arguments[0].AsString);
 		}
 	}
 
 	// operator URLDecode(const AValue : String) : String
 	public class URLDecodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{			
-			return HttpUtility.UrlDecode((string)arguments[0]);
+			return HttpUtility.UrlDecode((string)arguments[0].AsString);
 		}
 	}
 
 	// operator Base64Encode(const AValue : String) : String
 	public class Base64EncodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return Convert.ToBase64String(Encoding.UTF8.GetBytes(((string)arguments[0])));
+			return Convert.ToBase64String(Encoding.UTF8.GetBytes(((string)arguments[0].AsString)));
 		}
 	}
 
 	// operator Base64Decode(const AValue : String) : String
 	public class Base64DecodeNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
-			return Encoding.UTF8.GetString(Convert.FromBase64String((string)arguments[0]));
+			return Encoding.UTF8.GetString(Convert.FromBase64String((string)arguments[0].AsString));
 		}
 	}
 
 	// operator HTTP(const AVerb : String, const AURL : String, const AHeaders : table { Header : String, Value : String }, const ABody : String) : String
 	public class HTTPNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{
 			string result;
 			
-			string verb = (string)arguments[0];
-			string uRL = (string)arguments[1];
-			TableValue headersTable = (TableValue)arguments[2];
+			string verb = (string)arguments[0].AsString;
+			string uRL = (string)arguments[1].AsString;
+			TableValue headersTable = (TableValue)arguments[2].AsObject;
 			ITable headers = headersTable != null ? headersTable.OpenCursor() : null;
-			string body = (string)arguments[3];
+			string body = (string)arguments[3].AsString;
 
 			// Prepare the request
 			HttpWebRequest request = (HttpWebRequest)WebRequest.Create(uRL);
@@ -158,13 +158,13 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 					{
 						headers.Select(row);
 
-						var header = Enum.Parse<HttpRequestHeader>((string)row["Header"]);
+						var header = Enum.Parse<HttpRequestHeader>((string)row["Header"].AsString);
 
 						switch (header) 
 						{
-							case HttpRequestHeader.Accept: request.Accept = (string)row["Value"]; break;
-							case HttpRequestHeader.ContentType: request.ContentType = (string)row["Value"]; break;
-							default: request.Headers[header] = (string)row["Value"]; break;
+							case HttpRequestHeader.Accept: request.Accept = (string)row["Value"].AsString; break;
+							case HttpRequestHeader.ContentType: request.ContentType = (string)row["Value"].AsString; break;
+							default: request.Headers[header] = (string)row["Value"].AsString; break;
 						}
 					}
 				}
@@ -191,12 +191,12 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 	// operator PostHTTP(const AURL : String, AFields : table { FieldName : String, Value : String }) : String
 	public class PostHTTPNode : InstructionNode
 	{
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{			
 			string result;
 			
-			string uRL = (string)arguments[0];
-			TableValue fieldsTable = (TableValue)arguments[1];
+			string uRL = (string)arguments[0].AsString;
+			TableValue fieldsTable = (TableValue)arguments[1].AsObject;
 			ITable fields = fieldsTable.OpenCursor();
 
 			// Build the URL encoding for the body
@@ -210,9 +210,9 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 					if (body.Length > 0)
 						body.Append("&");
 					
-					body.Append(HttpUtility.UrlEncode((string)row["FieldName"]));
+					body.Append(HttpUtility.UrlEncode((string)row["FieldName"].AsString));
 					body.Append("=");
-					body.Append(HttpUtility.UrlEncode((string)row["Value"]));
+					body.Append(HttpUtility.UrlEncode((string)row["Value"].AsString));
 				}
 			}
 			
@@ -356,9 +356,9 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			);
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{	
-			XmlTextReader reader = new XmlTextReader(new StringReader((string)arguments[0]));
+			XmlTextReader reader = new XmlTextReader(new StringReader((string)arguments[0].AsString));
 			reader.WhitespaceHandling = WhitespaceHandling.None;
 			
 			// Move to the root element
@@ -400,11 +400,11 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 					)
 			)
 			{
-				string namespaceAlias = (string)element["NamespaceAlias"];
+				string namespaceAlias = (string)element["NamespaceAlias"].AsString;
 				if (namespaceAlias != String.Empty)
 					namespaceAlias = namespaceAlias + ":";
 
-				writer.WriteStartElement(namespaceAlias + (string)element["Name"]);
+				writer.WriteStartElement(namespaceAlias + (string)element["Name"].AsString);
 			}
 
 			// Write any default namespace changes
@@ -429,7 +429,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 				while (aliases.Next())
 				{
 					using (IRow row = aliases.Select())
-						writer.WriteAttributeString("xmlns:" + (string)row["NamespaceAlias"], (string)row["URI"]);
+						writer.WriteAttributeString("xmlns:" + (string)row["NamespaceAlias"].AsString, (string)row["URI"].AsString);
 				}
 			}
 			finally
@@ -450,10 +450,10 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 				{
 					using (IRow row = attributes.Select())
 					{
-						string alias = (string)row["NamespaceAlias"];
+						string alias = (string)row["NamespaceAlias"].AsString;
 						if (alias != String.Empty)
 							alias = alias + ":";
-						writer.WriteAttributeString(alias + (string)row["Name"], (string)row["Value"]);
+						writer.WriteAttributeString(alias + (string)row["Name"].AsString, (string)row["Value"].AsString);
 					}
 				}
 			}
@@ -487,14 +487,14 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 					{
 						if (row.HasValue("Content_Element_ID"))	// Content
 						{
-							if ((byte)row["Type"] == 0)
-								writer.WriteString((string)row["Content"]);
+							if ((byte)row["Type"].AsByte == 0)
+								writer.WriteString((string)row["Content"].AsString);
 							else
-								writer.WriteCData((string)row["Content"]);
+								writer.WriteCData((string)row["Content"].AsString);
 						}
 						else	// Child element
 						{
-							WriteElement(program, writer, (Guid)row["Child_Element_ID"]);
+							WriteElement(program, writer, (Guid)row["Child_Element_ID"].AsGuid);
 						}
 					}
 				}
@@ -508,7 +508,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 			writer.WriteEndElement();
 		}
 
-		public override object InternalExecute(Program program, Span<object> arguments)
+		public override TaggedValue InternalExecute(Program program, Span<TaggedValue> arguments)
 		{			
 			StringWriter text = new StringWriter();
 			XmlTextWriter writer = new XmlTextWriter(text);
@@ -516,7 +516,7 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 
 			// Find the root element
 			DataParams paramsValue = new DataParams();
-			paramsValue.Add(DataParam.Create(program.ServerProcess, "ADocumentID", (Guid)arguments[0]));
+			paramsValue.Add(DataParam.Create(program.ServerProcess, "ADocumentID", (Guid)arguments[0].AsGuid));
 			Guid rootElementID =
 				((IScalar)
 					((IServerProcess)program.ServerProcess).Evaluate

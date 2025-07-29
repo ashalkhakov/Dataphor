@@ -203,7 +203,7 @@ namespace Alphora.Dataphor.BOP
 						return PublishMethod.None;
 					else																	// writable (or constructor source) values
 						return PublishMethod.Value;
-				else if (typeof(IList).IsAssignableFrom(memberType))						// IList implementors
+				else if (typeof(ITaggedValueList).IsAssignableFrom(memberType))						// IList implementors
 					return PublishMethod.List;
 				else if (typeof(Delegate).IsAssignableFrom(memberType))
 					return PublishMethod.None;
@@ -320,7 +320,7 @@ namespace Alphora.Dataphor.BOP
 									);
 								break;
 							case PublishMethod.List :
-								IList list = (IList)tempValue;
+								ITaggedValueList list = (ITaggedValueList)tempValue;
 								if (list != null)
 								{
 									string localNameQualifier = nameQualifier;

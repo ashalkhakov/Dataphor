@@ -1,4 +1,4 @@
-/*
+﻿/*
 	Dataphor
 	© Copyright 2000-2008 Alphora
 	This file is licensed under a modified BSD-license which can be found here: http://dataphor.org/dataphor_license.txt
@@ -16,7 +16,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 	/// </remarks>
 	public class Scalar : DataValue, IScalar
 	{
-		public Scalar(IValueManager manager, Schema.IScalarType dataType, object tempValue) : base(manager, dataType)
+		public Scalar(IValueManager manager, Schema.IScalarType dataType, TaggedValue tempValue) : base(manager, dataType)
 		{
 			_value = tempValue;
 			_isNative = true;
@@ -47,7 +47,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
 		private bool _isNative;		
 		private StreamID _streamID;
-		private object _value;
+		private TaggedValue _value;
 
 		public new Schema.IScalarType DataType { get { return (Schema.ScalarType)base.DataType; } }
 
@@ -59,15 +59,15 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				throw new RuntimeException(RuntimeException.Codes.UnableToProvideStreamAccess, DataType.Name);
 		}
 		
-		protected virtual object Value
+		protected virtual TaggedValue Value
 		{
-			get { return _isNative ? _value : _streamID; }
+			get { return _isNative ? _value : new TaggedValue((object)_streamID); }
 			set
 			{
-				_isNative = !(value is StreamID);
+				_isNative = !(value.Tag == TaggedValue.TagKind.Object && value.AsObject is StreamID);
 				if (!_isNative)
 				{
-					_streamID = (StreamID)value;
+					_streamID = (StreamID)value.AsObject;
 					_value = null;
 				}
 				else
@@ -84,14 +84,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			get 
 			{ 
 				CheckNonNative();
-				return (StreamID)Value; 
+				return (StreamID)Value.AsObject; 
 			} 
 			set 
 			{ 
 				CheckNonNative();
-				if (ValuesOwned && ((StreamID)Value != StreamID.Null))
-					Manager.StreamManager.Deallocate((StreamID)Value);
-				Value = value; 
+				if (ValuesOwned && ((StreamID)Value.AsObject != StreamID.Null))
+					Manager.StreamManager.Deallocate((StreamID)Value.AsObject);
+				Value = new TaggedValue((object)value); 
 			}
 		}
 
@@ -100,19 +100,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			get
 			{
 				if (IsNative)
-					return Value == null;
+					return Value.IsNull;
 				else
 					return StreamID == StreamID.Null;
 			}
 		}
 		
-		public override object AsNative
+		public override TaggedValue AsNative
 		{
 			get
 			{
 				if (IsNative)
 				{
-					if (Value == null)
+					if (Value.IsNull)
 						throw new RuntimeException(RuntimeException.Codes.NilEncountered);
 					return Value;
 				}
@@ -177,14 +177,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (bool)Value;
+						return (bool)Value.AsBool;
 					}
-					return (bool)AsNative;
+					return (bool)AsNative.AsBool;
 				}
 				
-				return (bool)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsBoolean), Value);
+				return (bool)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsBoolean), Value).AsBool;
 			}
 			set
 			{
@@ -202,7 +202,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		
 		public bool GetAsBoolean(string representationName)
 		{
-			return (bool)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (bool)Manager.GetAsNative(DataType.Representations[representationName], Value).AsBool;
 		}
 		
 		public void SetAsBoolean(string representationName, bool tempValue)
@@ -218,14 +218,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (byte)Value;
+						return (byte)Value.AsByte;
 					}
-					return (byte)AsNative;
+					return (byte)AsNative.AsByte;
 				}
 				
-				return (byte)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsByte), Value);
+				return (byte)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsByte), Value).AsByte;
 			}
 			set
 			{
@@ -243,7 +243,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public byte GetAsByte(string representationName)
 		{
-			return (byte)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (byte)Manager.GetAsNative(DataType.Representations[representationName], Value).AsByte;
 		}
 		
 		public void SetAsByte(string representationName, byte tempValue)
@@ -259,14 +259,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (short)Value;
+						return (short)Value.AsInt16;
 					}
-					return (short)AsNative;
+					return (short)AsNative.AsInt16;
 				}
 				
-				return (short)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsInt16), Value);
+				return (short)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsInt16), Value).AsInt16;
 			}
 			set
 			{
@@ -284,7 +284,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public short GetAsInt16(string representationName)
 		{
-			return (short)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (short)Manager.GetAsNative(DataType.Representations[representationName], Value).AsInt16;
 		}
 		
 		public void SetAsInt16(string representationName, short tempValue)
@@ -300,14 +300,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (int)Value;
+						return (int)Value.AsInt32;
 					}
-					return (int)AsNative;
+					return (int)AsNative.AsInt32;
 				}
 				
-				return (int)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsInt32), Value);
+				return (int)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsInt32), Value).AsInt32;
 			}
 			set
 			{
@@ -325,7 +325,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public int GetAsInt32(string representationName)
 		{
-			return (int)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (int)Manager.GetAsNative(DataType.Representations[representationName], Value).AsInt32;
 		}
 		
 		public void SetAsInt32(string representationName, int tempValue)
@@ -341,14 +341,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (long)Value;
+						return (long)Value.AsInt64;
 					}
-					return (long)AsNative;
+					return (long)AsNative.AsInt64;
 				}
 				
-				return (long)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsInt64), Value);
+				return (long)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsInt64), Value).AsInt64;
 			}
 			set
 			{
@@ -366,7 +366,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public long GetAsInt64(string representationName)
 		{
-			return (long)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (long)Manager.GetAsNative(DataType.Representations[representationName], Value).AsInt64;
 		}
 		
 		public void SetAsInt64(string representationName, long tempValue)
@@ -382,14 +382,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (decimal)Value;
+						return (decimal)Value.AsDecimal;
 					}
-					return (decimal)AsNative;
+					return (decimal)AsNative.AsDecimal;
 				}
 				
-				return (decimal)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsDecimal), Value);
+				return (decimal)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsDecimal), Value).AsDecimal;
 			}
 			set
 			{
@@ -407,7 +407,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public decimal GetAsDecimal(string representationName)
 		{
-			return (decimal)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (decimal)Manager.GetAsNative(DataType.Representations[representationName], Value).AsDecimal;
 		}
 		
 		public void SetAsDecimal(string representationName, decimal tempValue)
@@ -423,14 +423,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (TimeSpan)Value;
+						return (TimeSpan)Value.AsTimeSpan;
 					}
-					return (TimeSpan)AsNative;
+					return (TimeSpan)AsNative.AsTimeSpan;
 				}
 				
-				return (TimeSpan)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsTimeSpan), Value);
+				return (TimeSpan)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsTimeSpan), Value).AsTimeSpan;
 			}
 			set
 			{
@@ -448,7 +448,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public TimeSpan GetAsTimeSpan(string representationName)
 		{
-			return (TimeSpan)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (TimeSpan)Manager.GetAsNative(DataType.Representations[representationName], Value).AsTimeSpan;
 		}
 		
 		public void SetAsTimeSpan(string representationName, TimeSpan tempValue)
@@ -464,14 +464,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (DateTime)Value;
+						return (DateTime)Value.AsDateTime;
 					}
-					return (DateTime)AsNative;
+					return (DateTime)AsNative.AsDateTime;
 				}
 				
-				return (DateTime)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsDateTime), Value);
+				return (DateTime)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsDateTime), Value).AsDateTime;
 			}
 			set
 			{
@@ -489,7 +489,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public DateTime GetAsDateTime(string representationName)
 		{
-			return (DateTime)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (DateTime)Manager.GetAsNative(DataType.Representations[representationName], Value).AsDateTime;
 		}
 		
 		public void SetAsDateTime(string representationName, DateTime tempValue)
@@ -505,14 +505,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (Guid)Value;
+						return (Guid)Value.AsGuid;
 					}
-					return (Guid)AsNative;
+					return (Guid)AsNative.AsGuid;
 				}
 				
-				return (Guid)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsGuid), Value);
+				return (Guid)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsGuid), Value).AsGuid;
 			}
 			set
 			{
@@ -530,7 +530,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public Guid GetAsGuid(string representationName)
 		{
-			return (Guid)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (Guid)Manager.GetAsNative(DataType.Representations[representationName], Value).AsGuid;
 		}
 		
 		public void SetAsGuid(string representationName, Guid tempValue)
@@ -546,14 +546,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (String)Value;
+						return (String)Value.AsString;
 					}
-					return (String)AsNative;
+					return (String)AsNative.AsString;
 				}
 				
-				return (String)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsString), Value);
+				return (String)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsString), Value).AsString;
 			}
 			set
 			{
@@ -571,7 +571,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public string GetAsString(string representationName)
 		{
-			return (string)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (string)Manager.GetAsNative(DataType.Representations[representationName], Value).AsString;
 		}
 		
 		public void SetAsString(string representationName, string tempValue)
@@ -581,7 +581,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 
 		public string AsDisplayString
 		{
-			get { return (string)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsDisplayString), Value); }
+			get { return (string)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsDisplayString), Value).AsString; }
 			set { Value = Manager.SetAsNative(DataType.GetRepresentation(NativeAccessors.AsDisplayString), Value, value); }
 		}
 
@@ -593,37 +593,37 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (Exception)Value;
+						return (Exception)Value.AsObject;
 					}
-					return (Exception)AsNative;
+					return (Exception)AsNative.AsObject;
 				}
 				
-				return (Exception)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsException), Value);
+				return (Exception)Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsException), Value).AsObject;
 			}
 			set
 			{
 				if ((DataType.NativeType == NativeAccessors.AsException.NativeType) && !DataType.HasRepresentation(NativeAccessors.AsException, true))
 				{
 					if (IsNative)
-						Value = value;
+						Value = new TaggedValue((object)value);
 					else
-						AsNative = value;
+						AsNative = new TaggedValue((object)value);
 				}
 				else
-					Value = Manager.SetAsNative(DataType.GetRepresentation(NativeAccessors.AsException), Value, value);
+					Value = Manager.SetAsNative(DataType.GetRepresentation(NativeAccessors.AsException), Value, new TaggedValue((object)value));
 			}
 		}
 
 		public Exception GetAsException(string representationName)
 		{
-			return (Exception)Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (Exception)Manager.GetAsNative(DataType.Representations[representationName], Value).AsObject;
 		}
 		
 		public void SetAsException(string representationName, Exception tempValue)
 		{
-			Value = Manager.SetAsNative(DataType.Representations[representationName], Value, tempValue);
+			Value = Manager.SetAsNative(DataType.Representations[representationName], Value, new TaggedValue((object)tempValue));
 		}
 
 		public byte[] AsByteArray
@@ -634,9 +634,9 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if (IsNative)
 					{
-						if (Value == null)
+						if (Value.IsNull)
 							throw new RuntimeException(RuntimeException.Codes.NilEncountered);
-						return (byte[])Value;
+						return (byte[])Value.AsObject;
 					}
 
 					Stream stream = OpenStream();
@@ -652,14 +652,14 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					}
 				}
 				
-				return (byte[])Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsByteArray), Value);
+				return (byte[])Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsByteArray), Value).AsObject;
 			}
 			set
 			{
 				if ((DataType.NativeType == NativeAccessors.AsByteArray.NativeType) && !DataType.HasRepresentation(NativeAccessors.AsByteArray, true))
 				{
 					if (IsNative)
-						Value = value;
+						Value = new TaggedValue((object)value);
 					else
 					{
 						Stream stream = OpenStream();
@@ -674,18 +674,18 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					}
 				}
 				else
-					Value = Manager.SetAsNative(DataType.GetRepresentation(NativeAccessors.AsByteArray), Value, value);
+					Value = Manager.SetAsNative(DataType.GetRepresentation(NativeAccessors.AsByteArray), Value, new TaggedValue((object)value));
 			}
 		}
 
 		public byte[] GetAsByteArray(string representationName)
 		{
-			return (byte[])Manager.GetAsNative(DataType.Representations[representationName], Value);
+			return (byte[])Manager.GetAsNative(DataType.Representations[representationName], Value).AsObject;
 		}
 		
 		public void SetAsByteArray(string representationName, byte[] tempValue)
 		{
-			Value = Manager.SetAsNative(DataType.Representations[representationName], Value, tempValue);
+			Value = Manager.SetAsNative(DataType.Representations[representationName], Value, new TaggedValue((object)tempValue));
 		}
 
 		public string AsBase64String
@@ -774,7 +774,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 						_writeStream.Close();
 					}
 					else
-						((StreamID)Value).Write(buffer, offset);
+						((StreamID)Value.AsObject).Write(buffer, offset);
 				}
 			}
 		}
@@ -819,13 +819,13 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				{
 					if ((header & 4) != 0) // if expanded form
 					{
-						Value = Manager.StreamManager.Allocate();
+						Value = new TaggedValue((object)Manager.StreamManager.Allocate());
 						Stream stream = Manager.StreamManager.Open(StreamID, LockMode.Exclusive);
 						stream.Write(buffer, offset, buffer.Length - offset);
 						stream.Close();
 					}
 					else
-						Value = StreamID.Read(buffer, offset);
+						Value = new TaggedValue((object)StreamID.Read(buffer, offset));
 				}
 			}
 			else
@@ -833,7 +833,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				if ((header & 2) != 0)
 					Value = null;
 				else
-					Value = StreamID.Null;
+					Value = new TaggedValue((object)StreamID.Null);
 			}
 		}
 						
@@ -844,8 +844,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			{
 				byte[] tempValue = 
 					(DataType.NativeType == NativeAccessors.AsByteArray.NativeType) && !DataType.HasRepresentation(NativeAccessors.AsByteArray, true)
-						? (byte[])Value
-						: (byte[])Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsByteArray), this);
+						? (byte[])Value.AsObject
+						: (byte[])Manager.GetAsNative(DataType.GetRepresentation(NativeAccessors.AsByteArray), new TaggedValue((object)this)).AsObject;
 				return new MemoryStream(tempValue, 0, tempValue.Length, false, true);
 			}
 			return Manager.StreamManager.Open(StreamID, LockMode.Exclusive);
@@ -856,13 +856,12 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			return Manager.GetAsDataValue(DataType.Representations[representationName], AsNative).OpenStream();
 		}
 
-		public override object CopyNativeAs(Schema.IDataType dataType)
+		public override TaggedValue CopyNativeAs(Schema.IDataType dataType)
 		{
 			if (IsNative)
 			{
-				ICloneable cloneable = Value as ICloneable;
-				if (cloneable != null)
-					return cloneable.Clone();
+				if (Value.Tag != TaggedValue.TagKind.Object)
+					return Value;
 					
 				if (DataType.IsCompound)
 					return DataValue.CopyNative(Manager, DataType.CompoundRowType, Value);
@@ -871,8 +870,8 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			}
 
 			if (StreamID == StreamID.Null)
-				return StreamID;
-			return Manager.StreamManager.Reference(StreamID);
+				return new TaggedValue((object)StreamID);
+			return new TaggedValue((object)Manager.StreamManager.Reference(StreamID));
 		}
 
 		public override string ToString()
@@ -904,7 +903,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		private NativeRow _nativeRow;
 		private int _index;
 		
-		protected override object Value
+		protected override TaggedValue Value
 		{
 			get { return _nativeRow.Values[_index]; }
 			set 
@@ -927,7 +926,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 		private NativeList _nativeList;
 		private int _index;
 		
-		protected override object Value
+		protected override TaggedValue Value
 		{
 			get { return _nativeList.Values[_index]; }
 			set { _nativeList.Values[_index] = value; }

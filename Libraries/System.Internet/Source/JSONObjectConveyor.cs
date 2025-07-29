@@ -20,24 +20,24 @@ namespace Alphora.Dataphor.Libraries.System.Internet
 		
 		public override bool IsStreaming { get { return base.IsStreaming; } }
 		
-		public override object Read(Stream stream)
+		public override TaggedValue Read(Stream stream)
 		{
 			using (var reader = new StreamReader(stream))
 			{
 				using (var jsonReader = new JsonTextReader(reader))
 				{
-					return JToken.ReadFrom(jsonReader);
+					return new TaggedValue((object)JToken.ReadFrom(jsonReader));
 				}
 			}
 		}
 		
-		public override void Write(object tempValue, Stream stream)
+		public override void Write(TaggedValue tempValue, Stream stream)
 		{
 			using (var writer = new StreamWriter(stream))
 			{
 				using (var jsonWriter = new JsonTextWriter(writer))
 				{
-					JToken instance = (JToken)tempValue;
+					JToken instance = (JToken)tempValue.AsObject;
 					instance.WriteTo(jsonWriter);
 				}
 			}

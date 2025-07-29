@@ -212,7 +212,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			if (_firstKey != null)
 			{
 				RowTreeNode indexNode;
-				result = FindIndexKey(_firstKey.DataType, (NativeRow)_firstKey.AsNative, out indexNode, out _entryNumber);
+				result = FindIndexKey(_firstKey.DataType, (NativeRow)_firstKey.AsNative.AsObject, out indexNode, out _entryNumber);
 				SetIndexNode(indexNode);
 			}
 			else
@@ -263,7 +263,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				}
 
 				// Make sure that the entry is >= FFirstKey
-				if (!_bOF && (_firstKey != null) && (_accessPath.Compare(_manager, _indexNode.Tree.KeyRowType, _indexNode.Node.Keys[_entryNumber], _firstKey.DataType, (NativeRow)_firstKey.AsNative) < 0))
+				if (!_bOF && (_firstKey != null) && (_accessPath.Compare(_manager, _indexNode.Tree.KeyRowType, _indexNode.Node.Keys[_entryNumber], _firstKey.DataType, (NativeRow)_firstKey.AsNative.AsObject) < 0))
 					First();
 			}
 			else
@@ -281,7 +281,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				}
 					
 				// Make sure that the entry is <= FFirstKey
-				if (!_bOF && (_firstKey != null) && (_accessPath.Compare(_manager, _indexNode.Tree.KeyRowType, _indexNode.Node.Keys[_entryNumber], _firstKey.DataType, (NativeRow)_firstKey.AsNative) > 0))
+				if (!_bOF && (_firstKey != null) && (_accessPath.Compare(_manager, _indexNode.Tree.KeyRowType, _indexNode.Node.Keys[_entryNumber], _firstKey.DataType, (NativeRow)_firstKey.AsNative.AsObject) > 0))
 					First();
 			}
 			
@@ -315,7 +315,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				}
 					
 				// Make sure that the entry is <= LLastKey
-				if (!_eOF && (_lastKey != null) && (_accessPath.Compare(_manager, _indexNode.Tree.KeyRowType, _indexNode.Node.Keys[_entryNumber], _lastKey.DataType, (NativeRow)_lastKey.AsNative) > 0))
+				if (!_eOF && (_lastKey != null) && (_accessPath.Compare(_manager, _indexNode.Tree.KeyRowType, _indexNode.Node.Keys[_entryNumber], _lastKey.DataType, (NativeRow)_lastKey.AsNative.AsObject) > 0))
 					Last();
 			}
 			else
@@ -332,7 +332,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				}
 				
 				// Make sure that the entry is >= LLastKey
-				if (!_eOF && (_lastKey != null) && (_accessPath.Compare(_manager, _indexNode.Tree.KeyRowType, _indexNode.Node.Keys[_entryNumber], _lastKey.DataType, (NativeRow)_lastKey.AsNative) < 0))
+				if (!_eOF && (_lastKey != null) && (_accessPath.Compare(_manager, _indexNode.Tree.KeyRowType, _indexNode.Node.Keys[_entryNumber], _lastKey.DataType, (NativeRow)_lastKey.AsNative.AsObject) < 0))
 					Last();
 			}
 				
@@ -355,7 +355,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			if (_lastKey != null)
 			{
 				RowTreeNode indexNode;
-				result = FindIndexKey(_lastKey.DataType, (NativeRow)_lastKey.AsNative, out indexNode, out _entryNumber);
+				result = FindIndexKey(_lastKey.DataType, (NativeRow)_lastKey.AsNative.AsObject, out indexNode, out _entryNumber);
 				SetIndexNode(indexNode);
 			}
 			else
@@ -537,19 +537,19 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			{
 				if (_firstKey != null)
 				{
-					int compareResult = _accessPath.Compare(_manager, _firstKey.DataType, (NativeRow)_firstKey.AsNative, localKey.DataType, (NativeRow)localKey.AsNative);
+					int compareResult = _accessPath.Compare(_manager, _firstKey.DataType, (NativeRow)_firstKey.AsNative.AsObject, localKey.DataType, (NativeRow)localKey.AsNative.AsObject);
 					if (((_direction == ScanDirection.Forward) && (compareResult > 0)) || ((_direction == ScanDirection.Backward) && (compareResult < 0)))
 						return false;
 				}
 				
 				if (_lastKey != null)
 				{
-					int compareResult = _accessPath.Compare(_manager, _lastKey.DataType, (NativeRow)_lastKey.AsNative, localKey.DataType, (NativeRow)localKey.AsNative);
+					int compareResult = _accessPath.Compare(_manager, _lastKey.DataType, (NativeRow)_lastKey.AsNative.AsObject, localKey.DataType, (NativeRow)localKey.AsNative.AsObject);
 					if (((_direction == ScanDirection.Forward) && (compareResult < 0)) || ((_direction == ScanDirection.Backward) && (compareResult < 0)))
 						return false;
 				}
 
-				bool result = FindIndexKey(localKey.DataType, (NativeRow)localKey.AsNative, out indexNode, out entryNumber);
+				bool result = FindIndexKey(localKey.DataType, (NativeRow)localKey.AsNative.AsObject, out indexNode, out entryNumber);
 				if (result)
 				{
 					SetIndexNode(indexNode);
@@ -580,7 +580,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			{
 				if (_firstKey != null)
 				{
-					int compareResult = _accessPath.Compare(_manager, _firstKey.DataType, (NativeRow)_firstKey.AsNative, localKey.DataType, (NativeRow)localKey.AsNative);
+					int compareResult = _accessPath.Compare(_manager, _firstKey.DataType, (NativeRow)_firstKey.AsNative.AsObject, localKey.DataType, (NativeRow)localKey.AsNative.AsObject);
 					if (((_direction == ScanDirection.Forward) && (compareResult > 0)) || ((_direction == ScanDirection.Backward) && (compareResult < 0)))
 					{
 						First();
@@ -591,7 +591,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 				
 				if (_lastKey != null)
 				{
-					int compareResult = _accessPath.Compare(_manager, _lastKey.DataType, (NativeRow)_lastKey.AsNative, localKey.DataType, (NativeRow)localKey.AsNative);
+					int compareResult = _accessPath.Compare(_manager, _lastKey.DataType, (NativeRow)_lastKey.AsNative.AsObject, localKey.DataType, (NativeRow)localKey.AsNative.AsObject);
 					if (((_direction == ScanDirection.Forward) && (compareResult < 0)) || ((_direction == ScanDirection.Backward) && (compareResult < 0)))
 					{
 						Last();
@@ -600,7 +600,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 					}
 				}
 					
-				bool result = FindIndexKey(localKey.DataType, (NativeRow)localKey.AsNative, out indexNode, out entryNumber);
+				bool result = FindIndexKey(localKey.DataType, (NativeRow)localKey.AsNative.AsObject, out indexNode, out entryNumber);
 				SetIndexNode(indexNode);
 				_entryNumber = entryNumber;
 				
@@ -634,7 +634,7 @@ namespace Alphora.Dataphor.DAE.Runtime.Data
 			#if SAFETABLES
 			CheckActive();
 			#endif
-			return _accessPath.Compare(_manager, key1.DataType, (NativeRow)key1.AsNative, key2.DataType, (NativeRow)key2.AsNative);
+			return _accessPath.Compare(_manager, key1.DataType, (NativeRow)key1.AsNative.AsObject, key2.DataType, (NativeRow)key2.AsNative.AsObject);
 		}
 	}
 }
