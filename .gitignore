@@ -24,3 +24,5 @@ $RANDOM_SEED$
 node_modules/
 .vs/
 *.xml
+
+Libraries/*/net8.0/
