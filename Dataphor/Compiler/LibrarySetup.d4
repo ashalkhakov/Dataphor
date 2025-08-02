@@ -12,10 +12,10 @@ create device Shipping
     class "PostgreSQLDevice.PostgreSQLDevice"
         attributes
         {
-            "Server" = "192.168.50.15",
+            "Server" = "localhost",
 			//Port
             "Database" = "dataphor_dev",
-			"UserID" = "dataphor_dev",
+			"UserID" = "SA",
 			"Password" = "S0rtd3cl+"
         };
 

@@ -22,7 +22,7 @@ namespace Alphora.Dataphor.DAE.Schema
 {
 	public static class LibraryUtility
 	{
-		public const string RegisterFileName = @"Documents\Register.d4";
+		public static string RegisterFileName = @$"Documents{Path.DirectorySeparatorChar}Register.d4";
 		public const string RegisterDocumentLocator = @"doc:{0}:Register";
 
 		public static string GetInstanceLibraryDirectory(string instanceDirectory, string libraryName)

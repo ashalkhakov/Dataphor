@@ -128,12 +128,17 @@ namespace Alphora.Dataphor.Windows
 		
 		public static string CommonAppDataPath(string applicationName, VersionModifier versionModifier)
 		{
-			return BuildAppPath
-			(
-				Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-				applicationName,
-				versionModifier
-			);
+			var root =
+				Environment.OSVersion.Platform == PlatformID.Win32NT
+					? Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData)
+					: Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+				return BuildAppPath
+					(
+						root,
+						applicationName,
+						versionModifier
+					);
 		}
 
 		public static string UserAppDataPath()

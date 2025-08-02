@@ -11,7 +11,8 @@ class "MSSQLDevice.MSSQLDevice"
 	"ServerName" = "localhost",
 	"DatabaseName" = "DataphorTests",
 	"ConnectionClass" = "MSSQLConnection.MSSQLConnection",
-	"UseIntegratedSecurity" = "True"
+	"UserID" = "SA",
+	"Password" = "S0rtd3cl"
 };
 
 //CreateDeviceUser("Admin", "TestingDevice", "sa", "welcome");

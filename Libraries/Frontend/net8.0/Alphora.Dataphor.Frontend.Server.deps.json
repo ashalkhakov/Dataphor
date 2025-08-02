@@ -71,7 +71,7 @@
             "rid": "win",
             "assetType": "runtime",
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "9.0.625.26613"
           },
           "runtimes/win/lib/net8.0/System.Diagnostics.EventLog.dll": {
             "rid": "win",
@@ -171,7 +171,7 @@
         "runtime": {
           "Sigil.dll": {
             "assemblyVersion": "1.0.0",
-            "fileVersion": "5.0.0.5"
+            "fileVersion": "5.0.0.6"
           }
         }
       },
@@ -179,7 +179,7 @@
         "runtime": {
           "Alphora.Dataphor.DAE.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -187,7 +187,7 @@
         "runtime": {
           "Alphora.Dataphor.DAE.NativeCLI.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -195,7 +195,7 @@
         "runtime": {
           "Alphora.Dataphor.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -203,7 +203,7 @@
         "runtime": {
           "Alphora.Dataphor.Windows.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -211,7 +211,7 @@
         "runtime": {
           "AlphoraDataphorCommon.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -219,7 +219,7 @@
         "runtime": {
           "AlphoraDataphorServer.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       }

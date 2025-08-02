@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using Alphora.Dataphor.DAE;
 using Alphora.Dataphor.DAE.Runtime;
 using Alphora.Dataphor.DAE.Runtime.Data;
@@ -18,10 +19,17 @@ namespace Compiler
 			engine.CatalogStoreClassName = "Alphora.Dataphor.DAE.Store.SQLite.SQLiteStore,Alphora.Dataphor.DAE.SQLite";
 			engine.CatalogStoreConnectionString = @"Data Source=%CatalogPath%\DAECatalog";
 
-			var libraries = Path.GetFullPath(System.Environment.CurrentDirectory + @"\..\..\..\..\Libraries");
+			var librariesReturnPath =
+				Environment.OSVersion.Platform == PlatformID.Win32NT
+				? @"\..\..\..\..\Libraries"
+				: @"/../../../../../Libraries";
+
+			var libraries = Path.GetFullPath(System.Environment.CurrentDirectory + librariesReturnPath);
 			engine.LibraryDirectory =
 				string.Join(";",
-					@"C:\Users\User\source\projects\Dataphor\Dataphor\bin",
+					Environment.OSVersion.Platform == PlatformID.Unix
+					? "/Users/User/source/projects/Dataphor/Dataphor/bin"
+					: @"C:\Users\User\source\projects\Dataphor\Dataphor\bin",
 					Path.GetFullPath(System.Environment.CurrentDirectory),
 					libraries);
 			engine.Start();

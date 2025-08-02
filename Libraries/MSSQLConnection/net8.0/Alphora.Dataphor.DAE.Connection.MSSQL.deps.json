@@ -62,7 +62,7 @@
           "runtimes/win-arm64/native/sni.dll": {
             "rid": "win-arm64",
             "assetType": "native",
-            "fileVersion": "4.6.25512.1"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -71,7 +71,7 @@
           "runtimes/win-x64/native/sni.dll": {
             "rid": "win-x64",
             "assetType": "native",
-            "fileVersion": "4.6.25512.1"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -80,15 +80,15 @@
           "runtimes/win-x86/native/sni.dll": {
             "rid": "win-x86",
             "assetType": "native",
-            "fileVersion": "4.6.25512.1"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
-      "Stub.System.Data.SQLite.Core.NetStandard/1.0.119": {
+      "Stub.System.Data.SQLite.Core.NetStandard/1.0.115": {
         "runtime": {
           "lib/netstandard2.1/System.Data.SQLite.dll": {
-            "assemblyVersion": "1.0.119.0",
-            "fileVersion": "1.0.119.0"
+            "assemblyVersion": "1.0.115.0",
+            "fileVersion": "1.0.115.0"
           }
         },
         "runtimeTargets": {
@@ -105,12 +105,12 @@
           "runtimes/win-x64/native/SQLite.Interop.dll": {
             "rid": "win-x64",
             "assetType": "native",
-            "fileVersion": "1.0.119.0"
+            "fileVersion": "0.0.0.0"
           },
           "runtimes/win-x86/native/SQLite.Interop.dll": {
             "rid": "win-x86",
             "assetType": "native",
-            "fileVersion": "1.0.119.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -151,9 +151,18 @@
           }
         }
       },
-      "System.Data.SQLite.Core/1.0.119": {
+      "System.Data.SQLite.Core/1.0.115": {
         "dependencies": {
-          "Stub.System.Data.SQLite.Core.NetStandard": "1.0.119"
+          "Stub.System.Data.SQLite.Core.NetStandard": "1.0.115"
+        }
+      },
+      "System.Data.SQLite.Core.Duplicati.macos.arm64/1.0.116.1": {
+        "runtimeTargets": {
+          "runtimes/osx-arm64/native/SQLite.Interop.dll": {
+            "rid": "osx-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
         }
       },
       "System.Diagnostics.EventLog/9.0.6": {
@@ -168,7 +177,7 @@
             "rid": "win",
             "assetType": "runtime",
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "9.0.625.26613"
           },
           "runtimes/win/lib/net8.0/System.Diagnostics.EventLog.dll": {
             "rid": "win",
@@ -250,7 +259,8 @@
           "Alphora.Dataphor": "1.0.0",
           "Alphora.Dataphor.DAE": "1.0.0",
           "AlphoraDataphorServer": "1.0.0",
-          "System.Data.SQLite.Core": "1.0.119"
+          "System.Data.SQLite.Core": "1.0.115",
+          "System.Data.SQLite.Core.Duplicati.macos.arm64": "1.0.116.1"
         },
         "runtime": {
           "Alphora.Dataphor.DAE.SQLite.dll": {
@@ -296,7 +306,7 @@
         "runtime": {
           "Sigil.dll": {
             "assemblyVersion": "1.0.0",
-            "fileVersion": "5.0.0.5"
+            "fileVersion": "5.0.0.6"
           }
         }
       },
@@ -304,7 +314,7 @@
         "runtime": {
           "Alphora.Dataphor.DAE.Connection.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -312,7 +322,7 @@
         "runtime": {
           "Alphora.Dataphor.DAE.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -320,7 +330,7 @@
         "runtime": {
           "Alphora.Dataphor.DAE.NativeCLI.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -328,7 +338,7 @@
         "runtime": {
           "Alphora.Dataphor.DAE.SQLite.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -336,7 +346,7 @@
         "runtime": {
           "Alphora.Dataphor.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -344,7 +354,7 @@
         "runtime": {
           "Alphora.Dataphor.Windows.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -352,7 +362,7 @@
         "runtime": {
           "AlphoraDataphorCommon.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -360,7 +370,7 @@
         "runtime": {
           "AlphoraDataphorServer.dll": {
             "assemblyVersion": "3.1.0.0",
-            "fileVersion": "3.1.0.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       }
@@ -421,12 +431,12 @@
       "path": "runtime.win-x86.runtime.native.system.data.sqlclient.sni/4.4.0",
       "hashPath": "runtime.win-x86.runtime.native.system.data.sqlclient.sni.4.4.0.nupkg.sha512"
     },
-    "Stub.System.Data.SQLite.Core.NetStandard/1.0.119": {
+    "Stub.System.Data.SQLite.Core.NetStandard/1.0.115": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-dI7ngiCNgdm+n00nQvFTa+LbHvE9MIQXwMSLRzJI/KAJ7G1WmCachsvfE1CD6xvb3OXJvYYEfv3+S/LHyhN0Rg==",
-      "path": "stub.system.data.sqlite.core.netstandard/1.0.119",
-      "hashPath": "stub.system.data.sqlite.core.netstandard.1.0.119.nupkg.sha512"
+      "sha512": "sha512-afpVRUKjuLZ17W2iv779YORpWQN40rJ82g/ASC6Yq1J4emO+8hL316AISf5nJWfXecygLdqevzXxQZR7z2yRww==",
+      "path": "stub.system.data.sqlite.core.netstandard/1.0.115",
+      "hashPath": "stub.system.data.sqlite.core.netstandard.1.0.115.nupkg.sha512"
     },
     "System.Configuration.ConfigurationManager/9.0.6": {
       "type": "package",
@@ -442,12 +452,19 @@
       "path": "system.data.sqlclient/4.9.0",
       "hashPath": "system.data.sqlclient.4.9.0.nupkg.sha512"
     },
-    "System.Data.SQLite.Core/1.0.119": {
+    "System.Data.SQLite.Core/1.0.115": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-bhQB8HVtRA+OOYw8UTD1F1kU+nGJ0/OZvH1JmlVUI4bGvgVEWeX1NcHjA765NvUoRVuCPlt8PrEpZ1thSsk1jg==",
-      "path": "system.data.sqlite.core/1.0.119",
-      "hashPath": "system.data.sqlite.core.1.0.119.nupkg.sha512"
+      "sha512": "sha512-OuzSKnAnXtbsB7MUddjLiLAUEuEu8kJco3jWllZs+zgYmuiK5VHUHafD74C65HwnnmWVHUvFBrJ0NDAKINuGNQ==",
+      "path": "system.data.sqlite.core/1.0.115",
+      "hashPath": "system.data.sqlite.core.1.0.115.nupkg.sha512"
+    },
+    "System.Data.SQLite.Core.Duplicati.macos.arm64/1.0.116.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-y0EcveykUkGodAMbku7w5BocE/Vqq1b70zK6OIEf0kWCslef/D2J/EvBMxvJXyf74wyJNjm83b1IHeJDSHNryQ==",
+      "path": "system.data.sqlite.core.duplicati.macos.arm64/1.0.116.1",
+      "hashPath": "system.data.sqlite.core.duplicati.macos.arm64.1.0.116.1.nupkg.sha512"
     },
     "System.Diagnostics.EventLog/9.0.6": {
       "type": "package",
